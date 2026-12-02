@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORTED_LOCALES } from "./locales";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { COMPLETE_LOCALES, SUPPORTED_LOCALES } from "./locales";
 import { emailLink, emailText, escapeHtml, toLocale } from "./email-i18n";
+
+
+// Есть ли у языка раздел писем `emails.notify` — читается с диска, потому что
+// список неполных языков меняется с каждым прогоном переводчика.
+function hasNotifySection(locale: string): boolean {
+  const own = JSON.parse(
+    readFileSync(join(process.cwd(), "messages", `${locale}.json`), "utf8"),
+  ) as { emails?: { notify?: unknown } };
+  return own.emails?.notify != null;
+}
 
 const AUTH_KEYS = [
   "greeting", "ignore",
@@ -36,8 +48,15 @@ describe("email texts", () => {
   });
 
   it("falls back to English per key for partial locales", async () => {
-    const t = await emailText("uk");
-    expect(t.text("verify.cta")).toBe("Підтвердити email");
+    // Язык, у которого раздела писем нет вовсе: такие ещё добираются, и
+    // именно на них проверяется подмена по ключу. Брать здесь язык из
+    // COMPLETE_LOCALES нельзя — у него переведено всё, и падение теста
+    // означало бы обратное тому, что он проверяет.
+    const partial = SUPPORTED_LOCALES.find(
+      (l) => !COMPLETE_LOCALES.includes(l) && !hasNotifySection(l),
+    )!;
+    expect(partial, "каждый язык полон — тест больше нечем проверять").toBeTruthy();
+    const t = await emailText(partial);
     expect(t.text("notify.interest.cta")).toBe("Review and accept");
   });
 

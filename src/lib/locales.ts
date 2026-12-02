@@ -6,7 +6,7 @@
 //   3) translating LOCALE_LABELS below
 
 export const SUPPORTED_LOCALES = [
-  "en", "ru", "de", "sk", "pl", "es", "it", "fr", "uk", "ja", "zh", "ar",
+  "en", "ru", "de", "sk", "pl", "es", "it", "fr", "uk", "lt", "ja", "zh", "ar",
   "ro", "ka", "uz", "tg", "tk", "tr", "az", "kk", "ce", "he", "fa",
   "vi", "ko", "th", "hi", "ps", "ur",
 ] as const;
@@ -29,7 +29,11 @@ export const DEFAULT_LOCALE: Locale = "en";
  * падает, как только язык дособрали, — это и есть напоминание сюда вернуться.
  * Добирает словари `scripts/translate-messages.ts`.
  */
-export const COMPLETE_LOCALES: Locale[] = ["en", "ru", "sk", "de", "es", "pl"];
+export const COMPLETE_LOCALES: Locale[] = [
+  // Пять языков ТЗ §25 — украинский, английский, словацкий, литовский,
+  // русский — и четыре, добранных попутно. Сверяется `messages.test.ts`.
+  "en", "ru", "sk", "uk", "lt", "de", "es", "pl",
+];
 
 
 export const LOCALE_LABELS: Record<Locale, string> = {
@@ -42,6 +46,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   it: "Italiano",
   fr: "Français",
   uk: "Українська",
+  lt: "Lietuvių",
   ja: "日本語",
   zh: "中文",
   ar: "العربية",
