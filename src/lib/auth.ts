@@ -7,11 +7,13 @@
 // store provider tokens. The signIn callback below finds, creates or links the
 // local user itself (src/lib/talerid/resolve-user.ts).
 
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth, { CredentialsSignin, type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword } from "@/lib/password";
-import { loginSchema } from "@/lib/validation";
+import {
+  verifyCredentials,
+  type CredentialsRefusal,
+} from "@/lib/two-factor/credentials";
 import {
   TALERID_PROVIDER_ID,
   talerIdProvider,
@@ -52,6 +54,20 @@ declare module "@auth/core/jwt" {
   }
 }
 
+/**
+ * Отказ из-за второго фактора §47, а не из-за пароля.
+ *
+ * Auth.js доносит до места вызова `signIn()` только `code` ошибки класса
+ * `CredentialsSignin` — отсюда и этот класс: по нему форма понимает, спросить
+ * код или сказать «неверный ник или пароль».
+ */
+export class SecondFactorSignin extends CredentialsSignin {
+  constructor(public reason: Exclude<CredentialsRefusal, "invalid">) {
+    super(reason);
+    this.code = reason;
+  }
+}
+
 const talerId = talerIdProvider();
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -70,23 +86,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         username: { label: "Username", type: "text" },
         password: { label: "Password", type: "password" },
+        // §47 — the second factor, when the account has one. Empty on the
+        // first submit: the form does not know yet whether to ask.
+        code: { label: "Code", type: "text" },
       },
       async authorize(raw) {
-        const parsed = loginSchema.safeParse(raw);
-        if (!parsed.success) return null;
-        const { username, password } = parsed.data;
-        const user = await prisma.user.findUnique({ where: { username } });
-        // No hash: the account signs in with Taler ID only.
-        if (!user?.passwordHash) return null;
-        const ok = await verifyPassword(password, user.passwordHash);
-        if (!ok) return null;
-        return {
-          id: user.id,
-          username: user.username,
-          role: user.role,
-          hasEmail: user.email != null,
-          name: user.name ?? user.username,
-        };
+        const outcome = await verifyCredentials(raw);
+        if (outcome.ok) return outcome.user;
+        // A flat null would tell the form only "wrong username or password",
+        // and it has to be able to ask for a code instead. CredentialsSignin
+        // carries a code through Auth.js to the sign-in call site.
+        if (outcome.reason !== "invalid") throw new SecondFactorSignin(outcome.reason);
+        return null;
       },
     }),
     ...(talerId ? [talerId] : []),

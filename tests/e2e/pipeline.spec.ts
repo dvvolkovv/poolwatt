@@ -3,13 +3,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_pipe_owner", password: "Pass1234" };
-const STAFF = { username: "e2e_pipe_staff", password: "Pass1234" };
+const STAFF = { username: "e2e_pipe_staff", password: "Pass1234", totpSecret: "" };
 const SLUG = "e2e-pipe-network";
 
 let operatorId: string;
@@ -68,6 +69,8 @@ test.beforeAll(async () => {
       data: { operatorId, userId: staff.id, roleId: role.id },
     })
   ).id;
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  STAFF.totpSecret = await enableTwoFactor(staff.id);
 });
 
 test.afterAll(async () => {

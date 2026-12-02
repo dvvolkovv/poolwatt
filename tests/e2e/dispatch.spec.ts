@@ -11,12 +11,13 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { BUILT_IN_ROLES } from "@/lib/staff/staff-service";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 
 const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_disp_owner", password: "Pass1234" };
-const ENGINEER = { username: "e2e_disp_engineer", password: "Pass1234" };
-const SPARE = { username: "e2e_disp_spare", password: "Pass1234" };
+const ENGINEER = { username: "e2e_disp_engineer", password: "Pass1234", totpSecret: "" };
+const SPARE = { username: "e2e_disp_spare", password: "Pass1234", totpSecret: "" };
 const SLUG = "e2e-disp-network";
 const CITY = "Prešov";
 const CREW_NAME = "E2E night crew";
@@ -89,6 +90,10 @@ test.beforeAll(async () => {
   await prisma.employee.create({
     data: { operatorId, userId: spareId, roleId: role.id, pointIds: [], regions: ["Wien"] },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  SPARE.totpSecret = await enableTwoFactor(spareId);
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  ENGINEER.totpSecret = await enableTwoFactor(engineerId);
 });
 
 test.afterAll(async () => {

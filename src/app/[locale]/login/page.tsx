@@ -45,6 +45,13 @@ export default async function LoginPage({
           noAccount: t("noAccount"),
           register: t("register"),
           forgotPassword: t("forgotPassword"),
+          codeTitle: t("codeTitle"),
+          codeSubtitle: t("codeSubtitle"),
+          codeLabel: t("codeLabel"),
+          codePlaceholder: t("codePlaceholder"),
+          codeHint: t("codeHint"),
+          signingInAs: t("signingInAs", { username: "{username}" }),
+          back: t("back"),
         }}
       >
         <TalerIdPanel

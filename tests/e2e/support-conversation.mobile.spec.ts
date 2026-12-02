@@ -6,11 +6,12 @@ import { test, expect } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 
 const prisma = new PrismaClient();
 
 const DRIVER = { username: "e2e_msup_driver", password: "Pass1234" };
-const SUPPORT = { username: "e2e_msup_agent", password: "Pass1234" };
+const SUPPORT = { username: "e2e_msup_agent", password: "Pass1234", totpSecret: "" };
 const OWNER = { username: "e2e_msup_owner", password: "Pass1234" };
 const SLUG = "e2e-msup-network";
 
@@ -83,6 +84,8 @@ test.beforeAll(async () => {
   await prisma.employee.create({
     data: { operatorId, userId: supportUserId, roleId: role.id, pointIds: [] },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  SUPPORT.totpSecret = await enableTwoFactor(supportUserId);
 
   // «Занято чужой машиной» — не поломка: ни наряда, ни вывода разъёма из
   // строя, только разговор, который и проверяется.

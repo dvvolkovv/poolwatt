@@ -5,13 +5,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { PrismaClient, Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_rc_owner", password: "Pass1234" };
-const ACC = { username: "e2e_rc_acc", password: "Pass1234" };
+const ACC = { username: "e2e_rc_acc", password: "Pass1234", totpSecret: "" };
 const ADMIN = { username: "e2e_rc_admin", password: "Pass1234" };
 const SLUG = "e2e-receipt-correction";
 const ZONE = "E2ERCORR";
@@ -115,6 +116,8 @@ test.beforeAll(async () => {
   await prisma.employee.create({
     data: { operatorId, userId: accUserId, roleId: role.id, pointIds: [] },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  ACC.totpSecret = await enableTwoFactor(accUserId);
 
   // A charge of this month, so the accountant's page shows it by default.
   const now = new Date();

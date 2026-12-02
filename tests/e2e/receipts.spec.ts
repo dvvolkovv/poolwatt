@@ -4,6 +4,7 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { PrismaClient, Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -11,7 +12,7 @@ const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_rcpt_owner", password: "Pass1234" };
 const DRIVER = { username: "e2e_rcpt_driver", password: "Pass1234" };
-const ACCOUNTANT = { username: "e2e_rcpt_acct", password: "Pass1234" };
+const ACCOUNTANT = { username: "e2e_rcpt_acct", password: "Pass1234", totpSecret: "" };
 const SLUG = "e2e-rcpt-network";
 const ZONE = "E2ERCPT";
 
@@ -166,14 +167,14 @@ test.beforeAll(async () => {
       builtIn: true,
     },
   });
+  const accountantId = (
+    await prisma.user.findUniqueOrThrow({ where: { username: ACCOUNTANT.username } })
+  ).id;
   await prisma.employee.create({
-    data: {
-      operatorId,
-      userId: (await prisma.user.findUniqueOrThrow({ where: { username: ACCOUNTANT.username } })).id,
-      roleId: role.id,
-      pointIds: [],
-    },
+    data: { operatorId, userId: accountantId, roleId: role.id, pointIds: [] },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  ACCOUNTANT.totpSecret = await enableTwoFactor(accountantId);
 
   const payment = await prisma.payment.create({
     data: {

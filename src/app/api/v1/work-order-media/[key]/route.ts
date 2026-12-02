@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { sessionUser } from "@/lib/exchange/api";
+import { staffNeedsEnrolment } from "@/lib/two-factor/staff-gate";
 import { readWorkOrderForUser } from "@/lib/work/work-order-access";
 import { readWorkOrderMedia } from "@/lib/work/work-order-media";
 
@@ -18,6 +19,9 @@ export async function GET(
   const { key } = await params;
   const viewer = await sessionUser();
   if (!viewer) return missing();
+  // §47 — у сотрудника без второго фактора наряда для него не существует,
+  // ровно как и его снимков.
+  if (await staffNeedsEnrolment(viewer.id)) return missing();
 
   const media = await readWorkOrderMedia(key);
   if (!media) return missing();

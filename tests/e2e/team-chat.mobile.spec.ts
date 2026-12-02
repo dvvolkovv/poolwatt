@@ -8,13 +8,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_mchat_owner", password: "Pass1234" };
-const ENGINEER = { username: "e2e_mchat_eng", password: "Pass1234" };
+const ENGINEER = { username: "e2e_mchat_eng", password: "Pass1234", totpSecret: "" };
 const SLUG = "e2e-mchat-network";
 
 let operatorId: string;
@@ -90,6 +91,8 @@ test.beforeAll(async () => {
       addressLine: "Hlavná 3",
     },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  ENGINEER.totpSecret = await enableTwoFactor(engineerId);
   orderId = (
     await prisma.workOrder.create({
       data: {

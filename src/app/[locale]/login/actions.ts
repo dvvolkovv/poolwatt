@@ -1,12 +1,16 @@
 "use server";
 
 import { AuthError } from "next-auth";
+import { getTranslations } from "next-intl/server";
 import { signIn } from "@/lib/auth";
+import { toLocale } from "@/lib/email-i18n";
 import { loginSchema } from "@/lib/validation";
 
 export type LoginFormState = {
   fieldErrors?: { username?: string; password?: string };
   formError?: string;
+  /** §47: пароль верен, но аккаунт просит второй фактор. */
+  needCode?: boolean;
 };
 
 export async function loginAction(
@@ -17,6 +21,10 @@ export async function loginAction(
     username: String(formData.get("username") ?? "").trim(),
     password: String(formData.get("password") ?? ""),
   };
+  const code = String(formData.get("code") ?? "").trim();
+  const locale = toLocale(String(formData.get("locale") ?? "en"));
+  const t = await getTranslations({ locale, namespace: "auth.login" });
+
   const parsed = loginSchema.safeParse(raw);
   if (!parsed.success) {
     const f: LoginFormState["fieldErrors"] = {};
@@ -27,13 +35,13 @@ export async function loginAction(
     return { fieldErrors: f };
   }
 
-  const locale = String(formData.get("locale") ?? "en");
   const callbackUrl = String(formData.get("callbackUrl") ?? `/${locale}/me`);
 
   try {
     await signIn("credentials", {
       username: parsed.data.username,
       password: parsed.data.password,
+      code,
       redirectTo: callbackUrl,
     });
   } catch (err) {
@@ -47,7 +55,14 @@ export async function loginAction(
       throw err;
     }
     if (err instanceof AuthError) {
-      return { formError: "Неверный ник или пароль" };
+      // §47 — «введите код» и «неверный пароль» разные ответы: первый
+      // появляется только после верного пароля.
+      const reason = (err as AuthError & { code?: string }).code;
+      if (reason === "two_factor_required") return { needCode: true };
+      if (reason === "two_factor_invalid") {
+        return { needCode: true, formError: t("codeWrong") };
+      }
+      return { formError: t("wrongCredentials") };
     }
     throw err;
   }

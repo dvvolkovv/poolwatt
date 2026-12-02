@@ -119,6 +119,9 @@ export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
   account: [
     { key: "settings", target: page("/me/settings") },
     { key: "interface", target: page("/me/settings/interface") },
+    // §47 — второй фактор. Плитка у всех: сотруднику он обязателен, всем
+    // остальным доступен.
+    { key: "twoFactor", target: page("/me/settings/two-factor") },
     { key: "signOut", target: { kind: "signOut" } },
   ],
 

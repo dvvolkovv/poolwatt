@@ -187,7 +187,16 @@
       "submitting": "Signing in…",
       "noAccount": "First time here?",
       "register": "Register",
-      "forgotPassword": "Forgot password?"
+      "forgotPassword": "Forgot password?",
+      "wrongCredentials": "Wrong nickname or password",
+      "codeTitle": "One more step",
+      "codeSubtitle": "Enter the six-digit code from your authenticator app.",
+      "codeLabel": "Code",
+      "codePlaceholder": "123456",
+      "codeHint": "Lost your phone? Enter one of your recovery codes instead.",
+      "codeWrong": "That code does not match. Try the next one the app shows.",
+      "signingInAs": "Signing in as {username}",
+      "back": "Use a different account"
     },
     "talerId": {
       "signIn": "Sign in with Taler ID",
@@ -1181,6 +1190,29 @@
       "month": "Month",
       "submit": "Save",
       "success": "Saved."
+    },
+    "twoFactor": {
+      "title": "Two-factor sign-in",
+      "body": "An authenticator app on your phone shows a six-digit code that changes every 30 seconds. With this on, signing in asks for the code after the password.",
+      "staffRequired": "Your network gave you a staff role, and staff sign in with a second factor. Turn it on to reach work orders, the warehouse and the network's documents.",
+      "stateOn": "On since {date}",
+      "stateOff": "Off",
+      "start": "Turn on",
+      "scan": "Scan this with your authenticator app",
+      "secretLabel": "Or type the key by hand",
+      "confirmLabel": "Code from the app",
+      "confirm": "Confirm",
+      "confirmWrong": "That code does not match. Check the clock on your phone and try the next one.",
+      "recoveryTitle": "Your recovery codes",
+      "recoveryBody": "Keep these somewhere safe. Each works once, and they are the only way in if you lose the phone. They are not shown again.",
+      "recoveryLeft": "{count} recovery codes left",
+      "recoveryReissue": "Issue new recovery codes",
+      "done": "Done",
+      "disable": "Turn off",
+      "disableConfirm": "Enter a current code to turn it off",
+      "disableWrong": "That code does not match, so two-factor sign-in stays on.",
+      "disabled": "Two-factor sign-in is off.",
+      "enabled": "Two-factor sign-in is on."
     }
   },
   "verifyEmail": {
@@ -3137,7 +3169,8 @@
       "buy": "Buy",
       "charge": "Charge",
       "transfer": "Transfer",
-      "topUp": "Top up"
+      "topUp": "Top up",
+      "twoFactor": "Two-factor sign-in"
     },
     "units": {
       "walletBalance": "kWh",

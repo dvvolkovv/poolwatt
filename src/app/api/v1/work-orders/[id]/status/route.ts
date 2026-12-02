@@ -17,6 +17,7 @@ import {
   sessionUser,
   unauthorized,
 } from "@/lib/exchange/api";
+import { staffNeedsEnrolment } from "@/lib/two-factor/staff-gate";
 import { readWorkOrderForUser } from "@/lib/work/work-order-access";
 import { WorkOrderError, advanceWorkOrder } from "@/lib/work/work-order-service";
 
@@ -40,6 +41,11 @@ export async function POST(
   const { id } = await params;
   const user = await sessionUser();
   if (!user) return unauthorized();
+  // §47 — рабочий метод за вторым фактором: без него страница просит его
+  // включить, и метод должен говорить то же самое, а не пускать мимо.
+  if (await staffNeedsEnrolment(user.id)) {
+    return fail("second factor required (ТЗ §47)", 403);
+  }
 
   const parsed = await parseBody(request, bodySchema);
   if ("response" in parsed) return parsed.response;

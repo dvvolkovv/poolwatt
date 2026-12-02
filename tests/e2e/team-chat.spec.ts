@@ -5,13 +5,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_chat_owner", password: "Pass1234" };
-const ENGINEER = { username: "e2e_chat_eng", password: "Pass1234" };
+const ENGINEER = { username: "e2e_chat_eng", password: "Pass1234", totpSecret: "" };
 const STRANGER = { username: "e2e_chat_stranger", password: "Pass1234" };
 const SLUG = "e2e-chat-network";
 
@@ -67,6 +68,8 @@ test.beforeAll(async () => {
   const employee = await prisma.employee.create({
     data: { operatorId, userId: engineerId, roleId: role.id, pointIds: [] },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  ENGINEER.totpSecret = await enableTwoFactor(engineerId);
   const point = await prisma.acceptancePoint.create({
     data: {
       operatorId,

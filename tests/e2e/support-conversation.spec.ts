@@ -7,12 +7,13 @@ import { test, expect } from "@playwright/test";
 import { PrismaClient, Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { notifyRecoveredTickets } from "../../src/lib/work/ticket-recovery";
 
 const prisma = new PrismaClient();
 
 const DRIVER = { username: "e2e_sup_driver", password: "Pass1234" };
-const SUPPORT = { username: "e2e_sup_agent", password: "Pass1234" };
+const SUPPORT = { username: "e2e_sup_agent", password: "Pass1234", totpSecret: "" };
 const STRANGER = { username: "e2e_sup_stranger", password: "Pass1234" };
 const OWNER = { username: "e2e_sup_owner", password: "Pass1234" };
 const SLUG = "e2e-support-conversation";
@@ -114,6 +115,8 @@ test.beforeAll(async () => {
   await prisma.employee.create({
     data: { operatorId, userId: supportUserId, roleId: role.id, pointIds: [] },
   });
+  // §47 — сотрудник без второго фактора на рабочие страницы не попадёт.
+  SUPPORT.totpSecret = await enableTwoFactor(supportUserId);
 });
 
 test.afterAll(async () => {

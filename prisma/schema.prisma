@@ -74,6 +74,9 @@ model User {
   refundsDecided          PaymentRefund[]          @relation("RefundDecidedBy")
   chatMessages            ChatMessage[]            @relation("ChatMessageAuthor")
   chatReads               ChatRead[]               @relation("ChatReadUser")
+  // §47 — «вход с двухфакторной аутентификацией».
+  twoFactor               UserTwoFactor?
+  recoveryCodes           TwoFactorRecoveryCode[]
 
   // Exchange core (ТЗ §4–§8).
   ownedCompanies     Company[]            @relation("CompanyOwner")
@@ -3505,4 +3508,39 @@ enum RestockStatus {
   OPEN
   ORDERED
   CLOSED
+}
+
+// §47 «вход с двухфакторной аутентификацией» — TOTP (RFC 6238).
+//
+// Секрет лежит запечатанным (`crypto-box`), а не хешем: код проверяется
+// пересчётом, как подпись оборудования §15, поэтому сервер обязан держать
+// сам секрет. Строка без `confirmedAt` — ещё не фактор: секрет создан в
+// момент показа QR, и только верный код из приложения доказывает, что
+// приложение его получило.
+model UserTwoFactor {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Запечатано, как подписной секрет ключа оборудования: две колонки, шифр и
+  // одноразовый вектор (`src/lib/crypto-box.ts`).
+  secretEnc   String
+  secretIv    String
+  confirmedAt DateTime?
+  // Шаг последнего принятого кода: код живёт 30 секунд, и внутри них он не
+  // должен сработать второй раз.
+  lastStep    BigInt?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Десять одноразовых кодов, показанных один раз при включении. Без них
+// потерянный телефон запирает владельца сети в его же кабинете, и единственный
+// путь назад — правка базы руками.
+model TwoFactorRecoveryCode {
+  id       String    @id @default(cuid())
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String
+  usedAt   DateTime?
+
+  @@index([userId])
 }
