@@ -1094,7 +1094,8 @@
     "verifySubmitLabel": "Patvirtinti",
     "publicCta": "Tai mūsų įmonė — pareikšti šią kortelę",
     "publicBadge": "Patvirtinta",
-    "publicBanner": "Jūs pareiškėte teises į šią kortelę. Redaguokite ją savo kabinete."
+    "publicBanner": "Jūs pareiškėte teises į šią kortelę. Redaguokite ją savo kabinete.",
+    "askSupport": "Rašykite į palaikymą"
   },
   "charger": {
     "backToNavigator": "Atgal į navigatorių",
@@ -2838,7 +2839,12 @@
         "ac_fast": "AC, nuo 11 kW",
         "dc_fast": "DC, nuo 50 kW",
         "dc_ultra": "DC, nuo 150 kW"
-      }
+      },
+      "claim": "Ši stotis yra mano",
+      "km": "km",
+      "viewList": "Sąrašas",
+      "viewMap": "Žemėlapis",
+      "cryptoPending": "Stotis priima kriptovaliutą, tačiau mūsų apdorojimas dar nėra prijungtas: čia negalite mokėti kriptovaliuta per Poolwatt."
     },
     "point": {
       "title": "Taškas",
@@ -3125,7 +3131,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Atšaukti"
+    "cancel": "Atšaukti",
+    "walk": "Pėsčiomis"
   },
   "adminReceiptClaims": {
     "title": "Grąžinti čekiai",

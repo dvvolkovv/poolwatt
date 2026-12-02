@@ -1442,7 +1442,12 @@
         "ac_fast": "AC, da 11 kW",
         "dc_fast": "DC, da 50 kW",
         "dc_ultra": "DC, da 150 kW"
-      }
+      },
+      "claim": "Questa stazione è mia",
+      "km": "km",
+      "viewList": "Elenco",
+      "viewMap": "Mappa",
+      "cryptoPending": "La stazione accetta criptovaluta, ma il nostro acquiring non è ancora connesso: non puoi pagare in crypto tramite Poolwatt qui."
     },
     "point": {
       "title": "Punto",
@@ -1886,7 +1891,8 @@
     "verifySubmitLabel": "Verifica",
     "publicCta": "Questa è la nostra azienda — richiedi questa scheda",
     "publicBadge": "Verificato",
-    "publicBanner": "Hai richiesto questa scheda. Modificala dal tuo cabinet."
+    "publicBanner": "Hai richiesto questa scheda. Modificala dal tuo cabinet.",
+    "askSupport": "Scrivi al supporto"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3131,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "walk": "A piedi"
   },
   "adminReceiptClaims": {
     "title": "Ricevute restituite",

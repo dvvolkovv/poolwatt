@@ -7,6 +7,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { Screen } from "@/components/mobile/screen";
 import { Soon } from "@/components/mobile/soon";
+import { ACTION_TILE_CLASS } from "@/components/mobile/mobile-board";
 import { DeviceKeys } from "@/components/mobile/device-key-button";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export default async function ProfileScreen({
       ) : (
         <Link
           href={`/${locale}/login?callbackUrl=/${locale}/app/profile`}
-          className="mt-4 block rounded-lg border border-hairline px-4 py-3 text-center text-[14px]"
+          className={`${ACTION_TILE_CLASS} mt-4 w-full`}
         >
           {t("profile")}
         </Link>

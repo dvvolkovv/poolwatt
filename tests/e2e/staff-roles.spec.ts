@@ -3,13 +3,17 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { enableTwoFactor } from "./two-factor";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 const OWNER = { username: "e2e_staff_owner", password: "Pass1234" };
-const ENGINEER = { username: "e2e_staff_engineer", password: "Pass1234" };
+const ENGINEER: { username: string; password: string; totpSecret?: string } = {
+  username: "e2e_staff_engineer",
+  password: "Pass1234",
+};
 const SLUG = "e2e-staff-network";
 
 let operatorId: string;
@@ -34,11 +38,15 @@ test.beforeAll(async () => {
     update: { passwordHash: hash },
     create: { username: OWNER.username, passwordHash: hash },
   });
-  await prisma.user.upsert({
+  const engineer = await prisma.user.upsert({
     where: { username: ENGINEER.username },
     update: { passwordHash: hash },
     create: { username: ENGINEER.username, passwordHash: hash },
   });
+  // §47 — рабочие страницы сотрудника закрыты, пока второго фактора нет, и
+  // сотрудника без него отправляют его включать. Фактор включается до роли:
+  // проверять его `UserTwoFactor`, а не `Employee`, и порядок ему всё равно.
+  ENGINEER.totpSecret = await enableTwoFactor(engineer.id, "e2e-staff");
 
   operatorId = (
     await prisma.chargerOperator.create({

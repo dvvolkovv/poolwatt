@@ -20,6 +20,7 @@ import { roundPrice } from "@/lib/exchange/precision";
 import { readShellContext } from "@/lib/mobile/shell-context";
 import { walletChannel } from "@/lib/exchange/realtime";
 import { MobileBalance } from "@/components/mobile/mobile-balance";
+import { ACTION_TILE_CLASS } from "@/components/mobile/mobile-board";
 
 export const dynamic = "force-dynamic";
 
@@ -44,19 +45,21 @@ export default async function MobileHome({
           {t("guestTitle")}
         </h1>
         <p className="text-[14px] text-muted mt-2">{t("guestBody")}</p>
-        <Link
-          href={`/${locale}/register`}
-          className="mt-6 block rounded-md bg-accent text-accent-foreground
-                     py-3 text-center font-semibold"
-        >
-          {t("signUp")}
-        </Link>
-        <Link
-          href={`/${locale}/login?callbackUrl=${root}`}
-          className="mt-3 block rounded-md border border-hairline py-3 text-center"
-        >
-          {t("signIn")}
-        </Link>
+        {/* Плитки, содержимое по центру — правило владельца 2026-12-02. */}
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <Link
+            href={`/${locale}/register`}
+            className={`${ACTION_TILE_CLASS} bg-accent text-accent-foreground`}
+          >
+            {t("signUp")}
+          </Link>
+          <Link
+            href={`/${locale}/login?callbackUrl=${root}`}
+            className={ACTION_TILE_CLASS}
+          >
+            {t("signIn")}
+          </Link>
+        </div>
       </div>
     );
   }

@@ -67,14 +67,20 @@ test("плитки, за которыми пусто, нет вовсе", async 
   await expect(page.getByTestId("tile-bookings")).toBeVisible();
 });
 
-test("плитка «Пополнить» не молчит о том, чего ждёт", async ({ page }) => {
+test("плитка «Перевести» не молчит о том, чего ждёт", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/me");
 
-  const topUp = page.getByTestId("tile-topUp");
-  await expect(topUp).toBeVisible();
-  await expect(topUp).toContainText("ждёт банка");
-  await expect(topUp).toHaveAttribute("aria-disabled", "true");
+  // «Купить» и «Пополнить» убраны 2026-12-02: обе вели на `/me/wallet`, куда
+  // ведёт плитка кошелька. «Перевести» осталась — у неё свой экран и свой
+  // переключатель §24.4, о котором она честно говорит.
+  await expect(page.getByTestId("tile-buy")).toHaveCount(0);
+  await expect(page.getByTestId("tile-topUp")).toHaveCount(0);
+
+  const transfer = page.getByTestId("tile-transfer");
+  await expect(transfer).toBeVisible();
+  await expect(transfer).toContainText("ждёт заключения юриста");
+  await expect(transfer).toHaveAttribute("aria-disabled", "true");
 });
 
 test("никнейм в шапке открывает аккаунт, и кнопка возвращает", async ({

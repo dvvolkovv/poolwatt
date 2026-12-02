@@ -181,12 +181,18 @@ test("the route button asks which navigator to open", async ({ page }) => {
   await expect(sheet.getByTestId("route-waze")).toBeVisible();
 });
 
-test("a busy point says so, and the charge tab leads to the map", async ({ page }) => {
+test("a busy point says so, and the charge tab switches to the map", async ({ page }) => {
   await page.goto(`/ru/app/map?${view}&open=${powerbankId}`);
   await expect(page.getByTestId("mini-card")).toContainText("Занят");
 
+  // 2026-12-02 — вкладка зарядки открывается на списке, и переключатель
+  // «Список / Карта» ведёт на карту и обратно.
   await page.goto("/ru/app/charge");
-  await page.getByTestId("open-map").click();
+  await expect(page.getByTestId("station-list")).toBeVisible();
+  await page.getByTestId("view-switch").locator('[data-view="map"]').click();
   await expect(page).toHaveURL(/\/ru\/app\/map$/);
   await expect(page.getByTestId("point-map")).toBeVisible();
+  await page.getByTestId("view-switch").locator('[data-view="list"]').click();
+  await expect(page).toHaveURL(/\/ru\/app\/charge$/);
+  await expect(page.getByTestId("station-list")).toBeVisible();
 });

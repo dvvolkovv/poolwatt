@@ -8,6 +8,7 @@
 import Link from "next/link";
 import type { ChargerStation } from "@/lib/chargers";
 import { RouteSheet, type RouteLabels } from "@/components/route-sheet";
+import { ACTION_TILE_CLASS } from "./mobile-board";
 
 export type MiniLabels = {
   charge: string;
@@ -125,20 +126,23 @@ export function PointMiniCard({
       )}
       {!ours && <p className="mt-2 text-[12px] leading-snug text-muted">{labels.foreignPin}</p>}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      {/* Правило владельца 2026-12-02: кнопки — плитки, содержимое по
+          центру. Три в ряд: мини-карточка занимает низ экрана, и четвёртая
+          кнопка уехала бы за край. */}
+      <div className="mt-4 grid grid-cols-3 gap-2">
         <RouteSheet
           lat={station.lat}
           lng={station.lng}
           name={station.title}
           labels={routeLabels}
-          className="rounded-full bg-accent px-5 py-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-accent-foreground"
+          className={`${ACTION_TILE_CLASS} bg-accent text-accent-foreground`}
         />
         {ours && (
           <Link
             href={`/${locale}/app/charge/start?p=${station.poolwattPointId}`}
             prefetch={false}
             data-testid="mini-charge"
-            className="rounded-full border border-hairline px-5 py-3 text-[13px] font-semibold uppercase tracking-[0.18em]"
+            className={ACTION_TILE_CLASS}
           >
             {labels.charge}
           </Link>
@@ -149,7 +153,7 @@ export function PointMiniCard({
           }
           prefetch={false}
           data-testid="mini-details"
-          className="rounded-full border border-hairline px-5 py-3 text-[13px] uppercase tracking-[0.18em] text-muted"
+          className={ACTION_TILE_CLASS}
         >
           {labels.details}
         </Link>
@@ -160,7 +164,7 @@ export function PointMiniCard({
             href={`/${locale}/me/claim/STATION/${station.id}`}
             prefetch={false}
             data-testid="mini-claim"
-            className="rounded-full border border-hairline px-5 py-3 text-[13px] uppercase tracking-[0.18em] text-muted"
+            className={ACTION_TILE_CLASS}
           >
             {labels.claim}
           </Link>

@@ -1442,7 +1442,12 @@
         "ac_fast": "AC, à partir de 11 kW",
         "dc_fast": "DC, à partir de 50 kW",
         "dc_ultra": "DC, à partir de 150 kW"
-      }
+      },
+      "claim": "Cette station est à moi",
+      "km": "km",
+      "viewList": "Liste",
+      "viewMap": "Carte",
+      "cryptoPending": "La station accepte les cryptomonnaies, mais notre acquisition n'est pas encore connectée : vous ne pouvez pas payer en crypto via Poolwatt ici."
     },
     "point": {
       "title": "Point",
@@ -1886,7 +1891,8 @@
     "verifySubmitLabel": "Vérifier",
     "publicCta": "C'est notre entreprise — revendiquer cette carte",
     "publicBadge": "Vérifié",
-    "publicBanner": "Vous avez revendiqué cette carte. Modifiez-la depuis votre cabinet."
+    "publicBanner": "Vous avez revendiqué cette carte. Modifiez-la depuis votre cabinet.",
+    "askSupport": "Écrire au support"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3131,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "walk": "À pied"
   },
   "adminReceiptClaims": {
     "title": "Reçus retournés",

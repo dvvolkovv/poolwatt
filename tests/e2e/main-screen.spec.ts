@@ -126,9 +126,14 @@ test("shows the balance, the status badge and the zone price, and keeps the bala
   await expect(page.getByTestId("status-badge")).toHaveText("Prosumer");
   await expect(page.locator("text=0.2000 EUR").first()).toBeVisible();
 
-  // The four quick actions, two of them waiting on the outside world.
-  await expect(page.locator("text=Buy")).toBeVisible();
-  await expect(page.locator("text=awaiting a bank")).toBeVisible();
+  // §22.2 quick actions. 2026-12-02: "Buy" and "Top up" are gone — both led
+  // to /me/wallet, where the buy form and the top-up details live, and the
+  // wallet tile leads there too. "Transfer" stayed: it has a screen of its
+  // own, and a gate it tells the truth about.
+  await expect(page.getByTestId("tile-wallet")).toBeVisible();
+  await expect(page.getByTestId("tile-transfer")).toContainText(
+    "awaiting a legal opinion",
+  );
 
   // US-17 — the socket has to be up before the event, or nobody is listening.
   await expect(page.getByTestId("home-live-state")).toHaveText("Live");

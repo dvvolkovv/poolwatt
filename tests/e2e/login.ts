@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { currentCode, secondsToNextCode } from "./two-factor";
+import { freshCode, secondsToNextCode } from "./two-factor";
 
 /**
  * Sign in with nickname + password, and with the second factor when the
@@ -29,7 +29,7 @@ export async function signInWithPassword(
     const field = page.locator('input[name="code"]');
     await field.waitFor({ state: "visible" });
     for (let attempt = 0; attempt < 3; attempt++) {
-      await field.fill(currentCode(user.totpSecret));
+      await field.fill(await freshCode(user.totpSecret));
       await page.locator('form:has(input[name="code"]) button[type="submit"]').click();
       // Ушли со страницы входа — код приняли.
       await page.waitForTimeout(500);

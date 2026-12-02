@@ -16,6 +16,7 @@ import { walletChannel } from "@/lib/exchange/realtime";
 import { Screen } from "@/components/mobile/screen";
 import { ChargeLive } from "@/components/mobile/charge-live";
 import { ChargeEntry } from "@/components/mobile/charge-entry";
+import { ACTION_TILE_CLASS } from "@/components/mobile/mobile-board";
 
 export const dynamic = "force-dynamic";
 
@@ -158,7 +159,7 @@ export default async function ChargeScreen({
               {receiptId && (
                 <Link
                   href={`/${locale}/app/wallet/receipts/${receiptId}`}
-                  className="mt-3 inline-block text-[14px] text-accent underline"
+                  className={`${ACTION_TILE_CLASS} mt-3 w-full`}
                   data-testid="charge-receipt-link"
                 >
                   {t("receipt")}
@@ -178,7 +179,7 @@ export default async function ChargeScreen({
           {!userId && (
             <Link
               href={`/${locale}/login?callbackUrl=/${locale}/app/charge`}
-              className="mt-8 block rounded-lg border border-hairline px-4 py-3 text-center text-[14px]"
+              className={`${ACTION_TILE_CLASS} mt-8 w-full`}
             >
               {t("signIn")}
             </Link>
