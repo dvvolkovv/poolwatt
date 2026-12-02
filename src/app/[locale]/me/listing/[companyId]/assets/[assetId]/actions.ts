@@ -103,7 +103,13 @@ export async function deleteDashboardLayout(input: unknown): Promise<LayoutActio
 // ─── §30 «Уведомления»: пороги цены и заряда ──────────────────────────────
 
 const thresholdSchema = z.object({
-  kind: z.enum(["PRICE_ABOVE", "PRICE_BELOW", "SOC_ABOVE", "SOC_BELOW"]),
+  kind: z.enum([
+    "PRICE_ABOVE",
+    "PRICE_BELOW",
+    "SOC_ABOVE",
+    "SOC_BELOW",
+    "GENERATION_BELOW_FORECAST",
+  ]),
   zoneId: z.string().min(1).optional(),
   assetId: z.string().min(1).optional(),
   threshold: z.coerce.number(),

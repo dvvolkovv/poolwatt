@@ -352,6 +352,11 @@ export default async function StationConsole({
           zoneId={asset.gridZoneId}
           assetId={assetId}
           hasStorage={hasStorage}
+          hasForecast={
+            (asset.kind === "SOLAR" || asset.kind === "MIXED") &&
+            asset.latitude != null &&
+            asset.longitude != null
+          }
           rules={rules.map((rule) => ({
             id: rule.id,
             kind: rule.kind,
@@ -377,6 +382,7 @@ export default async function StationConsole({
               PRICE_BELOW: t("thresholds.kind.PRICE_BELOW"),
               SOC_ABOVE: t("thresholds.kind.SOC_ABOVE"),
               SOC_BELOW: t("thresholds.kind.SOC_BELOW"),
+              GENERATION_BELOW_FORECAST: t("thresholds.kind.GENERATION_BELOW_FORECAST"),
             },
           }}
         />

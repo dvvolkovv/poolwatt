@@ -924,7 +924,8 @@
           "PRICE_ABOVE": "Zone price above",
           "PRICE_BELOW": "Zone price below",
           "SOC_ABOVE": "Storage charged to",
-          "SOC_BELOW": "Storage discharged to"
+          "SOC_BELOW": "Storage discharged to",
+          "GENERATION_BELOW_FORECAST": "Generation below forecast by"
         }
       }
     }

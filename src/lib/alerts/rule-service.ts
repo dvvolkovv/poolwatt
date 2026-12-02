@@ -25,6 +25,9 @@ const BASE = process.env.NEXTAUTH_URL ?? "https://poolwatt.com";
 const isPriceKind = (kind: AlertRuleKind) =>
   kind === AlertRuleKind.PRICE_ABOVE || kind === AlertRuleKind.PRICE_BELOW;
 
+const isSocKind = (kind: AlertRuleKind) =>
+  kind === AlertRuleKind.SOC_ABOVE || kind === AlertRuleKind.SOC_BELOW;
+
 export interface NewRule {
   kind: AlertRuleKind | keyof typeof AlertRuleKind;
   zoneId?: string;
@@ -59,20 +62,37 @@ export async function createRule(userId: string, input: NewRule): Promise<AlertR
     });
   }
 
-  if (!input.assetId) throw new AlertRuleError("a charge threshold needs an asset");
+  if (!input.assetId) throw new AlertRuleError("that threshold needs an asset");
   if (input.threshold < 0 || input.threshold > 100) {
-    throw new AlertRuleError("a charge threshold is a percentage");
+    throw new AlertRuleError("that threshold is a percentage");
   }
-  // Порог заряда — только владельцу объекта: чужой накопитель не его дело.
+  // Порог по объекту — только его владельцу: чужой накопитель не его дело.
   const asset = await prisma.asset.findUnique({
     where: { id: input.assetId },
-    select: { storageKwh: true, company: { select: { ownerUserId: true } } },
+    select: {
+      kind: true,
+      storageKwh: true,
+      latitude: true,
+      longitude: true,
+      company: { select: { ownerUserId: true } },
+    },
   });
   if (!asset || asset.company.ownerUserId !== userId) {
     throw new AlertRuleError("that asset is not yours");
   }
-  if (asset.storageKwh == null || Number(asset.storageKwh) <= 0) {
+  if (isSocKind(kind) && (asset.storageKwh == null || Number(asset.storageKwh) <= 0)) {
     throw new AlertRuleError("that asset stores nothing, so it has no state of charge");
+  }
+  // §30 «выработка ниже прогноза» живёт только там, где прогноз вообще бывает
+  // (§5: солнце с координатами) — иначе порог молчал бы навсегда.
+  if (kind === AlertRuleKind.GENERATION_BELOW_FORECAST) {
+    const sunny = asset.kind === "SOLAR" || asset.kind === "MIXED";
+    if (!sunny || asset.latitude == null || asset.longitude == null) {
+      throw new AlertRuleError("no weather expectation exists for that asset");
+    }
+    if (input.threshold <= 0) {
+      throw new AlertRuleError("a shortfall threshold must be above zero");
+    }
   }
   return prisma.alertRule.create({
     data: {
@@ -116,20 +136,50 @@ export async function setRuleActive(
 }
 
 /** Текущее значение, с которым сравнивается порог, или null, если его нет. */
-function currentValue(
-  rule: { kind: AlertRuleKind; zone: { spotPrice: Prisma.Decimal | null } | null; asset: { storedKwh: Prisma.Decimal; storageKwh: Prisma.Decimal | null } | null },
-): number | null {
+async function currentValue(rule: {
+  kind: AlertRuleKind;
+  assetId: string | null;
+  zone: { spotPrice: Prisma.Decimal | null } | null;
+  asset: { storedKwh: Prisma.Decimal; storageKwh: Prisma.Decimal | null } | null;
+}): Promise<number | null> {
   if (isPriceKind(rule.kind)) {
     const price = rule.zone?.spotPrice;
     return price == null ? null : Number(price);
   }
-  const asset = rule.asset;
-  if (!asset?.storageKwh || Number(asset.storageKwh) <= 0) return null;
-  return (Number(asset.storedKwh) / Number(asset.storageKwh)) * 100;
+  if (isSocKind(rule.kind)) {
+    const asset = rule.asset;
+    if (!asset?.storageKwh || Number(asset.storageKwh) <= 0) return null;
+    return (Number(asset.storedKwh) / Number(asset.storageKwh)) * 100;
+  }
+  // §30 «выработка ниже прогноза на X %»: сравнивается последний закрытый
+  // интервал, у которого есть и показание, и погодное ожидание (§5). Значение
+  // правила — насколько процентов недобрали.
+  if (!rule.assetId) return null;
+  const expectation = await prisma.weatherExpectation.findFirst({
+    where: { assetId: rule.assetId, expectedKwh: { gt: 0 } },
+    orderBy: { intervalStart: "desc" },
+    select: { intervalStart: true, expectedKwh: true },
+  });
+  if (!expectation) return null;
+  const reading = await prisma.meterReading.findUnique({
+    where: {
+      assetId_intervalStart: {
+        assetId: rule.assetId,
+        intervalStart: expectation.intervalStart,
+      },
+    },
+    select: { energyKwh: true },
+  });
+  if (!reading) return null;
+  const expected = Number(expectation.expectedKwh);
+  const actual = Number(reading.energyKwh);
+  return Math.max(0, ((expected - actual) / expected) * 100);
 }
 
 const crossed = (kind: AlertRuleKind, value: number, threshold: number) =>
-  kind === AlertRuleKind.PRICE_ABOVE || kind === AlertRuleKind.SOC_ABOVE
+  kind === AlertRuleKind.PRICE_ABOVE ||
+  kind === AlertRuleKind.SOC_ABOVE ||
+  kind === AlertRuleKind.GENERATION_BELOW_FORECAST
     ? value >= threshold
     : value <= threshold;
 
@@ -148,7 +198,7 @@ export async function evaluateRules(now = new Date()): Promise<number> {
 
   let fired = 0;
   for (const rule of rules) {
-    const value = currentValue(rule);
+    const value = await currentValue(rule);
     if (value == null) continue;
     const hit = crossed(rule.kind, value, Number(rule.threshold));
 
@@ -195,6 +245,8 @@ function describe(kind: AlertRuleKind): string {
       return "Storage charged to your threshold";
     case AlertRuleKind.SOC_BELOW:
       return "Storage discharged to your threshold";
+    case AlertRuleKind.GENERATION_BELOW_FORECAST:
+      return "Generation below the weather forecast";
   }
 }
 
@@ -233,7 +285,9 @@ export async function notifyPendingRuleEvents(options: NotifyOptions = {}): Prom
     const what = describe(rule.kind);
     const value = isPriceKind(rule.kind)
       ? `${Number(event.value).toFixed(4)} ${rule.zone?.currency ?? "EUR"}/kWh (zone ${rule.zone?.code ?? "—"})`
-      : `${Number(event.value).toFixed(1)} % (${rule.asset?.name ?? "—"})`;
+      : rule.kind === AlertRuleKind.GENERATION_BELOW_FORECAST
+        ? `${Number(event.value).toFixed(1)} % below the forecast (${rule.asset?.name ?? "—"})`
+        : `${Number(event.value).toFixed(1)} % (${rule.asset?.name ?? "—"})`;
     const threshold = isPriceKind(rule.kind)
       ? `${Number(rule.threshold).toFixed(4)}`
       : `${Number(rule.threshold).toFixed(0)} %`;

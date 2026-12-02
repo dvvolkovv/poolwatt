@@ -17,6 +17,7 @@ import { closeInterval } from "@/lib/exchange/interval-close-service";
 import { dispatchZone, withdrawStaleOffers } from "@/lib/exchange/dispatch-service";
 import { detectLinkLoss, notifyPendingAlerts } from "@/lib/exchange/asset-alerts";
 import { evaluateRules, notifyPendingRuleEvents } from "@/lib/alerts/rule-service";
+import { refreshExpectations } from "@/lib/weather/expectation-service";
 import {
   notifyPendingWorkOrders,
   openWorkOrdersForAlerts,
@@ -137,6 +138,23 @@ export async function runSpotRefresh(): Promise<void> {
 export async function runSpotApply(): Promise<void> {
   const moved = await applyCurrentSpotToAllZones();
   if (moved > 0) log(`spot: ${moved} zone(s) moved to the current interval`);
+}
+
+/**
+ * §5 — «сравнение с … погодными данными».
+ *
+ * Прогноз забирается заранее и кладётся в `WeatherExpectation`: показание
+ * проверяется в момент, когда оно пришло, и обращение по сети внутри приёма
+ * телеметрии поставило бы её в зависимость от чужой доступности. Неудача
+ * оставляет прежний прогноз — устаревшее ожидание лучше, чем никакого.
+ */
+export async function runWeatherRefresh(): Promise<void> {
+  try {
+    const written = await refreshExpectations();
+    if (written > 0) log(`weather: ${written} interval expectation(s) stored`);
+  } catch (err) {
+    console.error("[worker] weather refresh failed:", err);
+  }
 }
 
 /**
@@ -353,6 +371,12 @@ async function main() {
   // hour later is what makes a missed publication harmless.
   cron.schedule("10 * * * *", () => {
     void runSpotRefresh();
+  });
+
+  // §5 — the weather expectation every reading is checked against. Fetched
+  // ahead of time: ingestion must not wait on somebody else's uptime.
+  cron.schedule("25 * * * *", () => {
+    void runWeatherRefresh();
   });
 
   // §43 — gifts burn on their own schedule, checked every hour.

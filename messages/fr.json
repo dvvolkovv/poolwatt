@@ -924,7 +924,8 @@
           "PRICE_ABOVE": "Prix de zone au-dessus",
           "PRICE_BELOW": "Prix de zone en dessous",
           "SOC_ABOVE": "Stockage chargé à",
-          "SOC_BELOW": "Stockage déchargé à"
+          "SOC_BELOW": "Stockage déchargé à",
+          "GENERATION_BELOW_FORECAST": "Production inférieure aux prévisions de"
         }
       }
     }

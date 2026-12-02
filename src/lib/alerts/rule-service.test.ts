@@ -101,6 +101,8 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  await prisma.weatherExpectation.deleteMany({ where: { asset: { companyId } } });
+  await prisma.meterReading.deleteMany({ where: { asset: { companyId } } });
   await prisma.asset.deleteMany({ where: { companyId } });
   await prisma.company.deleteMany({ where: { id: companyId } });
   await prisma.gridZone.deleteMany({ where: { id: zoneId } });
@@ -281,5 +283,95 @@ describe("notifyPendingRuleEvents", () => {
         where: { rule: { userId: strangerId }, notifiedAt: null },
       }),
     ).toBe(1);
+  });
+});
+
+// §30 «Выработка ниже прогноза на X %» — поверх погодного ожидания §5.
+describe("GENERATION_BELOW_FORECAST", () => {
+  let solarId: string;
+
+  beforeAll(async () => {
+    solarId = (
+      await prisma.asset.create({
+        data: {
+          companyId,
+          gridZoneId: zoneId,
+          kind: "SOLAR",
+          name: "Sunny roof",
+          capacityKw: "10",
+          latitude: 48.15,
+          longitude: 17.11,
+          status: "ACTIVE",
+        },
+      })
+    ).id;
+  });
+
+  beforeEach(async () => {
+    await prisma.weatherExpectation.deleteMany({ where: { assetId: solarId } });
+    await prisma.meterReading.deleteMany({ where: { assetId: solarId } });
+  });
+
+  it("объекту без прогноза такого порога не бывает", async () => {
+    await expect(
+      createRule(ownerId, {
+        kind: "GENERATION_BELOW_FORECAST",
+        assetId: storageId,
+        threshold: 30,
+      }),
+    ).rejects.toThrow(AlertRuleError);
+  });
+
+  it("недобор ниже порога молчит, выше — срабатывает один раз", async () => {
+    await createRule(ownerId, {
+      kind: "GENERATION_BELOW_FORECAST",
+      assetId: solarId,
+      threshold: 40,
+    });
+    const intervalStart = new Date("2026-06-01T10:00:00.000Z");
+    await prisma.weatherExpectation.create({
+      data: { assetId: solarId, intervalStart, expectedKwh: "8.000" },
+    });
+    // Добрали 6 из 8 — недобор 25 %, порог 40 %: молчит.
+    await prisma.meterReading.create({
+      data: {
+        assetId: solarId,
+        zoneId,
+        intervalStart,
+        intervalEnd: new Date(intervalStart.getTime() + 3_600_000),
+        energyKwh: "6.000",
+        source: "manual",
+        validationStatus: "VALID",
+      },
+    });
+    expect(await evaluateRules()).toBe(0);
+
+    // Теперь 3 из 8 — недобор 62 %.
+    await prisma.meterReading.update({
+      where: { assetId_intervalStart: { assetId: solarId, intervalStart } },
+      data: { energyKwh: "3.000" },
+    });
+    expect(await evaluateRules()).toBe(1);
+    expect(await evaluateRules()).toBe(0);
+    const event = await prisma.alertRuleEvent.findFirstOrThrow({
+      where: { rule: { kind: "GENERATION_BELOW_FORECAST" } },
+    });
+    expect(Number(event.value)).toBeCloseTo(62.5, 1);
+  });
+
+  it("без показания за интервал сравнивать нечего", async () => {
+    await createRule(ownerId, {
+      kind: "GENERATION_BELOW_FORECAST",
+      assetId: solarId,
+      threshold: 40,
+    });
+    await prisma.weatherExpectation.create({
+      data: {
+        assetId: solarId,
+        intervalStart: new Date("2026-06-02T10:00:00.000Z"),
+        expectedKwh: "8.000",
+      },
+    });
+    expect(await evaluateRules()).toBe(0);
   });
 });

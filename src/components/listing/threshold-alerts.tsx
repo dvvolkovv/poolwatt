@@ -14,7 +14,12 @@ import {
 
 export type ThresholdRow = {
   id: string;
-  kind: "PRICE_ABOVE" | "PRICE_BELOW" | "SOC_ABOVE" | "SOC_BELOW";
+  kind:
+    | "PRICE_ABOVE"
+    | "PRICE_BELOW"
+    | "SOC_ABOVE"
+    | "SOC_BELOW"
+    | "GENERATION_BELOW_FORECAST";
   threshold: string;
   /** Зона или имя объекта — что именно измеряется. */
   subject: string;
@@ -40,12 +45,15 @@ export function ThresholdAlerts({
   zoneId,
   assetId,
   hasStorage,
+  hasForecast,
   labels,
 }: {
   rules: ThresholdRow[];
   zoneId: string;
   assetId: string;
   hasStorage: boolean;
+  /** §30 «ниже прогноза» — только там, где прогноз вообще бывает (§5). */
+  hasForecast: boolean;
   labels: ThresholdLabels;
 }) {
   const [kind, setKind] = useState<ThresholdRow["kind"]>("PRICE_ABOVE");
@@ -53,9 +61,12 @@ export function ThresholdAlerts({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const kinds: ThresholdRow["kind"][] = hasStorage
-    ? ["PRICE_ABOVE", "PRICE_BELOW", "SOC_ABOVE", "SOC_BELOW"]
-    : ["PRICE_ABOVE", "PRICE_BELOW"];
+  const kinds: ThresholdRow["kind"][] = [
+    "PRICE_ABOVE",
+    "PRICE_BELOW",
+    ...(hasStorage ? (["SOC_ABOVE", "SOC_BELOW"] as const) : []),
+    ...(hasForecast ? (["GENERATION_BELOW_FORECAST"] as const) : []),
+  ];
   const isPrice = kind === "PRICE_ABOVE" || kind === "PRICE_BELOW";
 
   function submit() {

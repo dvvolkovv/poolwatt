@@ -924,7 +924,8 @@
           "PRICE_ABOVE": "Precio de zona arriba",
           "PRICE_BELOW": "Precio de zona abajo",
           "SOC_ABOVE": "Almacenamiento cargado a",
-          "SOC_BELOW": "Almacenamiento descargado a"
+          "SOC_BELOW": "Almacenamiento descargado a",
+          "GENERATION_BELOW_FORECAST": "Generación por debajo de la previsión en"
         }
       }
     }

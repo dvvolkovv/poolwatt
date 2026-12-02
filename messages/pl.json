@@ -924,7 +924,8 @@
           "PRICE_ABOVE": "Cena strefowa powyżej",
           "PRICE_BELOW": "Cena strefowa poniżej",
           "SOC_ABOVE": "Magazyn naładowany do",
-          "SOC_BELOW": "Magazyn rozładowany do"
+          "SOC_BELOW": "Magazyn rozładowany do",
+          "GENERATION_BELOW_FORECAST": "Generacja poniżej prognozy o"
         }
       }
     }

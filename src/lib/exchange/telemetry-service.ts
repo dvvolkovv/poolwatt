@@ -18,6 +18,7 @@ import { notifyTelemetry } from "./realtime-notify";
 import { mintToken } from "./token-registry";
 import { getOrCreateWallet } from "./wallet-service";
 import { intervalEndFor, intervalStartFor } from "./zone-service";
+import { readExpectation } from "@/lib/weather/expectation-service";
 
 /** §15: "пакет до 1000 интервалов". */
 export const MAX_READINGS_PER_BATCH = 1000;
@@ -116,11 +117,17 @@ export async function ingestReadings(
       continue;
     }
 
+    // §5 — своё погодное ожидание, когда отправитель не прислал собственного.
+    // Его цифра главнее: оборудование, которое считает свою модель, знает
+    // лучше нашей оценки по радиации.
+    const expectedKwh =
+      reading.expectedKwh ?? (await readExpectation(asset.id, intervalStart));
+
     const verdict = validateReading({
       energyKwh: reading.energyKwh,
       intervalMinutes,
       capacityKw,
-      expectedKwh: reading.expectedKwh ?? null,
+      expectedKwh,
     });
 
     const minted = await prisma.$transaction(async (tx) => {

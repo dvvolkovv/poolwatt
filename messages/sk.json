@@ -924,7 +924,8 @@
           "PRICE_ABOVE": "Cena zóny nad",
           "PRICE_BELOW": "Cena zóny pod",
           "SOC_ABOVE": "Úložisko nabité na",
-          "SOC_BELOW": "Úložisko vybitý na"
+          "SOC_BELOW": "Úložisko vybitý na",
+          "GENERATION_BELOW_FORECAST": "Generácia pod predpokladom o"
         }
       }
     }
