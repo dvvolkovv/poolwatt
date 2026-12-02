@@ -30,3 +30,36 @@ export function mergeMessages(base: Messages, override: Messages): Messages {
   }
   return out;
 }
+
+// ─── Что в строке есть переводить ─────────────────────────────────────────
+//
+// 2026-12-02: украинский словарь считался полным, потому что все ключи в нём
+// были — а 183 значения были английскими строками, когда-то скопированными
+// вместо перевода. Проверка «ключ есть» такого не видит. Поэтому полнота
+// языка теперь проверяется и по значениям, но сравнивать в лоб нельзя: часть
+// строк на любом языке выглядит одинаково — «Poolwatt», «CCS2», «€5–15k»,
+// «kWh». Отличает их отсутствие слов сверх имён собственных и единиц.
+
+/** Имена собственные и сокращения, которые не переводятся ни на один язык. */
+export const UNTRANSLATABLE = [
+  "Poolwatt", "Taler ID", "Telegram", "Twitter", "Tesla", "Schuko", "CHAdeMO",
+  "IBAN", "QR", "kWh", "kW", "MWh", "CO2", "CO₂", "SoC", "OCPP", "OCPI",
+  "DATEV", "BMD", "SEPA", "API", "PDF", "CSV", "EUR", "USD", "MQTT", "REST",
+  "HMAC", "SMS", "PIN", "VAT", "ID", "TOTP", "CCS", "GB/T", "DC", "AC",
+  "Apple Pay", "Google Pay", "Visa", "Mastercard", "Wi-Fi", "SLA", "KYB",
+  "KYC", "GDPR", "MiCA", "PSD2", "EMI",
+] as const;
+
+/**
+ * Есть ли в строке слова, которые переводятся. `false` для строк вроде
+ * «Poolwatt», «24/7», «+421 900 000 000», «CCS2» — их совпадение с английской
+ * строкой ничего не говорит о качестве словаря.
+ */
+export function worthTranslating(text: string): boolean {
+  let rest = text;
+  for (const token of UNTRANSLATABLE) rest = rest.split(token).join(" ");
+  // Адреса и ссылки-образцы («you@example.com», «https://…») остаются как
+  // есть на любом языке: это то, что человек увидит в пустом поле.
+  rest = rest.replace(/\S+@\S+\.\S+/g, " ").replace(/https?:\/\/\S+/g, " ");
+  return /\p{L}{2}/u.test(rest.replace(/\{[^}]+\}/g, " "));
+}

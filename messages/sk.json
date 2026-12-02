@@ -33,7 +33,7 @@
     "ctaPrimary": "Prehliadať výrobcov",
     "ctaSecondary": "Zaregistrovať domácnosť",
     "newsflow": {
-      "eyebrow": "Newsflow",
+      "eyebrow": "Správy",
       "subtitle": "Najnovšie titulky o OZE · obnova každých 30 min",
       "categories": {
         "solar": "Solár",
@@ -222,7 +222,7 @@
       "buildRequests": "Žiadosti o výstavbu",
       "contractor": "Moja firma",
       "wallet": "Peňaženka",
-      "listing": "Listing",
+      "listing": "Zoznam",
       "home": "Domov",
       "workOrders": "Príkazy",
       "bookings": "Rezervácie",
@@ -571,8 +571,8 @@
           "label": "Typy konektorov",
           "CCS2": "CCS2",
           "CHAdeMO": "CHAdeMO",
-          "TYPE2": "Type 2",
-          "TYPE1": "Type 1",
+          "TYPE2": "Typ 2",
+          "TYPE1": "Typ 1",
           "TESLA": "Tesla",
           "GB_T": "GB/T",
           "SCHUKO": "Schuko"
@@ -704,7 +704,7 @@
         "kind": {
           "SOLAR": "Slnko",
           "WIND": "Vietor",
-          "BIOGAS": "Biogas",
+          "BIOGAS": "Bioplyn",
           "HYDRO": "Voda",
           "STORAGE": "Batéria",
           "MIXED": "Zmiešaný"

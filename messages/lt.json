@@ -167,7 +167,7 @@
       "usernameLabel": "Slapyvardis",
       "usernamePlaceholder": "pvz. solar_jane",
       "emailLabel": "El. paštas",
-      "emailPlaceholder": "you@example.com",
+      "emailPlaceholder": "jūs@example.com",
       "passwordLabel": "Slaptažodis",
       "passwordPlaceholder": "min 8 simboliai, raidės + skaičiai",
       "submit": "Sukurti paskyrą",
@@ -571,8 +571,8 @@
           "label": "Jungčių tipai",
           "CCS2": "CCS2",
           "CHAdeMO": "CHAdeMO",
-          "TYPE2": "Type 2",
-          "TYPE1": "Type 1",
+          "TYPE2": "Tipas 2",
+          "TYPE1": "Tipas 1",
           "TESLA": "Tesla",
           "GB_T": "GB/T",
           "SCHUKO": "Schuko"
@@ -1112,7 +1112,7 @@
       "none": "El. paštas nenurodytas. Pridėkite, kad galėtumėte atstatyti slaptažodį vėliau.",
       "pendingNote": "Be el. pašto pamirštas slaptažodis negali būti atstatytas — nėra kito būdo jus identifikuoti.",
       "addLabel": "El. paštas",
-      "addPlaceholder": "you@example.com",
+      "addPlaceholder": "jūs@example.com",
       "submit": "Siųsti nuorodą",
       "submitting": "Siunčiama…",
       "successPending": "Patvirtinimo el. laiškas išsiųstas. Paspauskite nuorodą, kad patvirtintumėte."

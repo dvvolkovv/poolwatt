@@ -55,7 +55,7 @@
     "windShare": "Доля ветра",
     "hydroShare": "Доля воды",
     "carbonOffset": "Компенсация CO₂ (24ч)",
-    "greenIndex": "Green Index"
+    "greenIndex": "Зеленый индекс"
   },
   "greenIndex": {
     "carbon-heavy": "Углеродная",
@@ -166,7 +166,7 @@
       "subtitle": "Придумайте ник, укажите email и задайте пароль.",
       "usernameLabel": "Ник",
       "usernamePlaceholder": "например, solar_jane",
-      "emailLabel": "Email",
+      "emailLabel": "Электронная почта",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Пароль",
       "passwordPlaceholder": "от 8 символов, буквы + цифры",
@@ -571,8 +571,8 @@
           "label": "Типы коннекторов",
           "CCS2": "CCS2",
           "CHAdeMO": "CHAdeMO",
-          "TYPE2": "Type 2",
-          "TYPE1": "Type 1",
+          "TYPE2": "Тип 2",
+          "TYPE1": "Тип 1",
           "TESLA": "Tesla",
           "GB_T": "GB/T",
           "SCHUKO": "Schuko"
@@ -1111,7 +1111,7 @@
       "title": "Email для восстановления",
       "none": "Email не указан. Добавьте, чтобы можно было восстановить пароль.",
       "pendingNote": "Без email забытый пароль восстановить нельзя — нет другого способа вас идентифицировать.",
-      "addLabel": "Email",
+      "addLabel": "Электронная почта",
       "addPlaceholder": "you@example.com",
       "submit": "Отправить ссылку",
       "submitting": "Отправка…",
@@ -1258,7 +1258,7 @@
         "renewableTypes": "Типы источников",
         "countriesServed": "Страны работы",
         "contact": "Контакт",
-        "contactEmail": "Email",
+        "contactEmail": "Электронная почта",
         "contactPhone": "Телефон",
         "website": "Сайт",
         "companyInfo": "Реквизиты",
@@ -1267,7 +1267,7 @@
         "foundedYear": "Основана",
         "back": "К списку подрядчиков",
         "ev": "Зарядка для электромобилей",
-        "evBadge": "EV"
+        "evBadge": "Электромобиль"
       },
       "homepage": {
         "title": "Постройте свою электростанцию",
@@ -1434,7 +1434,7 @@
         "body": "Владелец дома принял ваш отклик на заявку #{id}.",
         "contacts": "Контакты",
         "name": "Имя",
-        "email": "Email",
+        "email": "Электронная почта",
         "phone": "Телефон",
         "address": "Адрес",
         "project": "Проект: {source}, пиковая мощность {kw} кВт.",

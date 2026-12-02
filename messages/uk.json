@@ -3,7 +3,7 @@
     "appName": "Poolwatt",
     "tagline": "Домогосподарства постачають відновлювану енергію. Мережа їм платить.",
     "signIn": "Увійти",
-    "signOut": "Sign out",
+    "signOut": "Вийти",
     "settings": "Налаштування",
     "admin": "Адмін",
     "watchlist": "Обране",
@@ -18,9 +18,9 @@
     "themeLight": "Світла",
     "themeDark": "Темна",
     "themeSystem": "Системна",
-    "cabinet": "Cabinet",
-    "cancel": "Cancel",
-    "save": "Save",
+    "cabinet": "Кабінет",
+    "cancel": "Скасувати",
+    "save": "Зберегти",
     "exchange": "Обмін"
   },
   "home": {
@@ -125,19 +125,19 @@
     "cost": "Вартість",
     "lastVerified": "Остання перевірка",
     "directions": "Маршрут",
-    "sourceLive": "Live",
-    "sourceCache": "Cached",
-    "sourceStale": "Cached (live source unreachable)",
-    "sourceMock": "Demo data (live source unreachable)",
-    "errorLoad": "Could not load stations. Retrying with a different source…",
-    "retry": "Retry",
-    "priceLabel": "Price / kWh",
-    "priceFallback": "Tariff varies — contact operator",
-    "priceLive": "Live",
-    "priceUpdated": "Updated",
-    "sortLabel": "Sort",
-    "sortDefault": "Default",
-    "sortPriceAsc": "Cheapest first",
+    "sourceLive": "В реальному часі",
+    "sourceCache": "З кешу",
+    "sourceStale": "З кешу (живий джерело недоступне)",
+    "sourceMock": "Демо-дані (живий джерело недоступне)",
+    "errorLoad": "Не вдалося завантажити станції. Спробуємо інше джерело…",
+    "retry": "Спробувати знову",
+    "priceLabel": "Ціна / кВт·г",
+    "priceFallback": "Тариф уточнюйте у оператора",
+    "priceLive": "Актуальна",
+    "priceUpdated": "Оновлено",
+    "sortLabel": "Сортування",
+    "sortDefault": "За замовчуванням",
+    "sortPriceAsc": "Спочатку дешевше",
     "freeNow": "Вільний зараз",
     "freeNowHelp": "Обіцяти це можуть тільки пункти, які повідомляють свою зайнятість.",
     "availability_FREE": "вільний",
@@ -162,32 +162,32 @@
   },
   "auth": {
     "register": {
-      "title": "Create account",
-      "subtitle": "Pick a nickname, enter your email and set a password.",
-      "usernameLabel": "Nickname",
-      "usernamePlaceholder": "e.g. solar_jane",
-      "passwordLabel": "Password",
-      "passwordPlaceholder": "min 8 chars, letters + digits",
-      "submit": "Create account",
-      "submitting": "Creating…",
-      "haveAccount": "Already have one?",
-      "signIn": "Sign in",
-      "emailNote": "We'll send a confirmation link to this address. You'll need the email to reset your password.",
-      "emailLabel": "Email",
+      "title": "Створити акаунт",
+      "subtitle": "Придумайте нік, вкажіть email та задайте пароль.",
+      "usernameLabel": "Нік",
+      "usernamePlaceholder": "наприклад, solar_jane",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "мін 8 символів, літери + цифри",
+      "submit": "Створити акаунт",
+      "submitting": "Створення…",
+      "haveAccount": "Вже маєте акаунт?",
+      "signIn": "Увійти",
+      "emailNote": "Ми надішлемо на цю адресу посилання для підтвердження. Email потрібен, щоб відновити пароль.",
+      "emailLabel": "Електронна пошта",
       "emailPlaceholder": "you@example.com"
     },
     "login": {
-      "title": "Welcome back",
-      "subtitle": "Sign in with your nickname and password.",
-      "usernameLabel": "Nickname",
-      "usernamePlaceholder": "your nickname",
-      "passwordLabel": "Password",
-      "passwordPlaceholder": "your password",
-      "submit": "Sign in",
-      "submitting": "Signing in…",
-      "noAccount": "First time here?",
-      "register": "Register",
-      "forgotPassword": "Forgot password?"
+      "title": "З поверненням",
+      "subtitle": "Увійдіть за своїм ніком та паролем.",
+      "usernameLabel": "Нік",
+      "usernamePlaceholder": "ваш нік",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "ваш пароль",
+      "submit": "Увійти",
+      "submitting": "Вхід…",
+      "noAccount": "Вперше тут?",
+      "register": "Зареєструватися",
+      "forgotPassword": "Забули пароль?"
     },
     "talerId": {
       "signIn": "Увійти через Taler ID",
@@ -207,18 +207,18 @@
   },
   "cabinet": {
     "addEmailBanner": {
-      "title": "Add an email for password recovery",
-      "body": "Without an email we can't help you recover a forgotten password.",
-      "cta": "Add email",
-      "dismiss": "Later",
+      "title": "Додайте email для відновлення пароля",
+      "body": "Без email ми не зможемо допомогти відновити забутий пароль.",
+      "cta": "Додати email",
+      "dismiss": "Пізніше",
       "pendingTitle": "Підтвердіть свій email",
       "pendingBody": "Ми надіслали посилання для підтвердження на цю адресу. Якщо його немає, перевірте папку «Спам»:",
       "pendingCta": "Надіслати ще раз"
     },
     "sidebar": {
-      "favorites": "Favorites",
-      "settings": "Settings",
-      "signOut": "Sign out",
+      "favorites": "Улюблене",
+      "settings": "Налаштування",
+      "signOut": "Вийти",
       "buildRequests": "Запити на будівництво",
       "contractor": "Моя компанія",
       "wallet": "Кошелек",
@@ -229,13 +229,13 @@
       "roaming": "Роумінг"
     },
     "favorites": {
-      "title": "Favorites",
-      "tabProducers": "Producers",
-      "tabChargers": "Chargers",
-      "emptyProducersTitle": "No favorite producers yet",
-      "emptyProducersBody": "Open the [producer list] and tap the star on a card to save it here.",
-      "emptyChargersTitle": "No favorite chargers yet",
-      "emptyChargersBody": "Open the [navigator] and tap the star on a charger to save it here."
+      "title": "Улюблене",
+      "tabProducers": "Виробники",
+      "tabChargers": "Зарядки",
+      "emptyProducersTitle": "Поки немає улюблених виробників",
+      "emptyProducersBody": "Відкрийте [список виробників] і натисніть зірочку на картці, щоб зберегти її тут.",
+      "emptyChargersTitle": "Поки немає улюблених зарядок",
+      "emptyChargersBody": "Відкрийте [навігатор] і натисніть зірочку на зарядці, щоб зберегти її тут."
     },
     "buildRequest": {
       "title": "Запити на будівництво",
@@ -571,8 +571,8 @@
           "label": "Типи конекторів",
           "CCS2": "CCS2",
           "CHAdeMO": "CHAdeMO",
-          "TYPE2": "Type 2",
-          "TYPE1": "Type 1",
+          "TYPE2": "Тип 2",
+          "TYPE1": "Тип 1",
           "TESLA": "Tesla",
           "GB_T": "GB/T",
           "SCHUKO": "Schuko"
@@ -904,35 +904,35 @@
     }
   },
   "charger": {
-    "backToNavigator": "Back to navigator",
-    "favoriteAdd": "Add to favorites",
-    "favoriteRemove": "Remove from favorites",
-    "buildRoute": "Build a route",
-    "buildRouteHint": "Opens in your device's default maps app.",
-    "connectorsTitle": "Connectors",
-    "totalPoints": "Total points",
-    "maxPower": "Max power",
-    "usageType": "Access",
-    "openHours": "Hours",
-    "costInfo": "Pricing",
-    "rating": "Rating",
-    "lastVerified": "Last verified",
+    "backToNavigator": "Назад до навігатора",
+    "favoriteAdd": "Додати в улюблене",
+    "favoriteRemove": "Видалити з улюбленого",
+    "buildRoute": "Прокласти маршрут",
+    "buildRouteHint": "Відкриється в стандартному картографічному додатку пристрою.",
+    "connectorsTitle": "Роз'єми",
+    "totalPoints": "Всього точок",
+    "maxPower": "Макс. потужність",
+    "usageType": "Доступ",
+    "openHours": "Години роботи",
+    "costInfo": "Тариф",
+    "rating": "Рейтинг",
+    "lastVerified": "Остання перевірка",
     "status": {
-      "operational": "Operational",
-      "planned": "Planned",
-      "temporarily_unavailable": "Temporarily unavailable",
-      "removed": "Removed"
+      "operational": "Працює",
+      "planned": "Планується",
+      "temporarily_unavailable": "Тимчасово недоступна",
+      "removed": "Видалено"
     },
     "usage": {
-      "public": "Public",
-      "membership": "Membership",
-      "private": "Private",
-      "pay_at_location": "Pay at location"
+      "public": "Громадський",
+      "membership": "Членство",
+      "private": "Приватний",
+      "pay_at_location": "Оплата на місці"
     },
-    "priceLabel": "Price / kWh",
-    "priceFallback": "Tariff varies — contact operator",
-    "priceLive": "Live",
-    "priceUpdated": "Updated",
+    "priceLabel": "Ціна / кВт·год",
+    "priceFallback": "Тариф змінюється — зв'яжіться з оператором",
+    "priceLive": "Актуальна",
+    "priceUpdated": "Оновлено",
     "operatorSection": {
       "title": "Про {name}",
       "verifiedBadge": "Підтверджений оператор",
@@ -940,31 +940,31 @@
     }
   },
   "settings": {
-    "title": "Settings",
+    "title": "Налаштування",
     "email": {
-      "title": "Recovery email",
-      "none": "No email on file. Add one so you can recover your password later.",
-      "pendingNote": "Without an email, a forgotten password cannot be reset — there's no other way to identify you.",
-      "addLabel": "Email",
+      "title": "Email для відновлення",
+      "none": "Email не вказано. Додайте, щоб можна було відновити пароль.",
+      "pendingNote": "Без email забутий пароль відновити не можна — немає іншого способу вас ідентифікувати.",
+      "addLabel": "Електронна пошта",
       "addPlaceholder": "you@example.com",
-      "submit": "Send link",
-      "submitting": "Sending…",
-      "successPending": "Verification email sent. Click the link to confirm."
+      "submit": "Відправити посилання",
+      "submitting": "Відправка…",
+      "successPending": "Email для підтвердження надіслано. Перейдіть за посиланням."
     },
     "password": {
-      "title": "Change password",
-      "currentLabel": "Current password",
-      "newLabel": "New password",
-      "submit": "Change",
-      "submitting": "Saving…",
-      "success": "Password updated."
+      "title": "Змінити пароль",
+      "currentLabel": "Поточний пароль",
+      "newLabel": "Новий пароль",
+      "submit": "Змінити",
+      "submitting": "Збереження…",
+      "success": "Пароль оновлено."
     },
     "danger": {
-      "title": "Delete account",
-      "warning": "This wipes your favorites and signs you out. Cannot be undone.",
-      "confirmLabel": "Type {username} to confirm",
-      "submit": "Delete forever",
-      "submitting": "Deleting…"
+      "title": "Видалити акаунт",
+      "warning": "Це видалить ваші улюблені та вийде з системи. Дію не можна скасувати.",
+      "confirmLabel": "Введіть {username} для підтвердження",
+      "submit": "Видалити назавжди",
+      "submitting": "Видалення…"
     },
     "name": {
       "title": "Ім'я",
@@ -1018,53 +1018,53 @@
     }
   },
   "verifyEmail": {
-    "backToSettings": "Back to settings",
+    "backToSettings": "Назад до налаштувань",
     "ok": {
-      "title": "Email confirmed",
-      "body": "You can now use it to recover your password if you forget it."
+      "title": "Email підтверджено",
+      "body": "Тепер його можна використовувати для відновлення пароля, якщо ви його забудете."
     },
     "expired": {
-      "title": "Link expired",
-      "body": "Verification links last one hour. Request a new one from settings."
+      "title": "Посилання застаріло",
+      "body": "Посилання для підтвердження діють одну годину. Запросіть нове в налаштуваннях."
     },
     "missing": {
-      "title": "Missing token",
-      "body": "This link is incomplete. Try opening it again from your email."
+      "title": "Відсутній токен",
+      "body": "Це посилання неповне. Спробуйте відкрити його знову з вашого email."
     },
     "notfound": {
-      "title": "Link not found",
-      "body": "This verification link is no longer valid."
+      "title": "Посилання не знайдено",
+      "body": "Це посилання для підтвердження більше не дійсне."
     }
   },
   "forgotPassword": {
-    "title": "Reset password",
-    "subtitle": "Enter your nickname or email — we'll send a reset link.",
-    "identifierLabel": "Nickname or email",
-    "identifierPlaceholder": "your nickname or you@example.com",
-    "submit": "Send reset link",
-    "submitting": "Sending…",
-    "success": "If that account has a verified email, we sent a reset link.",
-    "noEmail": "This account has no verified email — recovery is not possible. Contact support via @poolwattbot.",
-    "unknown": "We don't recognize that nickname or email.",
-    "backToLogin": "Back to sign in"
+    "title": "Скидання пароля",
+    "subtitle": "Введіть свій нік або email — надішлемо посилання для скидання.",
+    "identifierLabel": "Нік або email",
+    "identifierPlaceholder": "ваш нік або you@example.com",
+    "submit": "Надіслати посилання на скидання",
+    "submitting": "Надсилання…",
+    "success": "Якщо у цього акаунта є підтверджений email, ми надіслали посилання на скидання.",
+    "noEmail": "У цього акаунта немає підтвердженого email — відновлення неможливе. Зв'яжіться з підтримкою через @poolwattbot.",
+    "unknown": "Ми не впізнаємо цей нік або email.",
+    "backToLogin": "Назад до входу"
   },
   "resetPassword": {
-    "title": "Choose a new password",
-    "subtitle": "Pick something you'll remember.",
-    "newLabel": "New password",
-    "submit": "Set password",
-    "submitting": "Saving…",
-    "success": "Password updated. Please sign in.",
-    "backToLogin": "Sign in",
+    "title": "Виберіть новий пароль",
+    "subtitle": "Виберіть щось, що запам'ятаєте.",
+    "newLabel": "Новий пароль",
+    "submit": "Встановити пароль",
+    "submitting": "Збереження…",
+    "success": "Пароль оновлено. Будь ласка, увійдіть знову.",
+    "backToLogin": "Увійти",
     "missing": {
-      "title": "Missing token",
-      "body": "This link is incomplete.",
-      "cta": "Request a new link"
+      "title": "Відсутній токен",
+      "body": "Ця посилання неповна.",
+      "cta": "Запросити нове посилання"
     },
     "expired": {
-      "title": "Link expired or used",
-      "body": "Reset links work once and last one hour.",
-      "cta": "Request a new link"
+      "title": "Посилання застаріло або використано",
+      "body": "Посилання на скидання працюють один раз і діють одну годину.",
+      "cta": "Запросити нове посилання"
     }
   },
   "emails": {
@@ -1120,7 +1120,7 @@
         "body": "Власник будинку прийняв ваш інтерес до заявки на будівництво #{id}.",
         "contacts": "Контактні дані",
         "name": "Ім'я",
-        "email": "Email",
+        "email": "Електронна пошта",
         "phone": "Телефон",
         "address": "Адреса",
         "project": "Проект: {source}, пікова потужність {kw} кВт.",
@@ -1176,53 +1176,53 @@
   },
   "app": {
     "tabs": {
-      "home": "Home",
-      "wallet": "Wallet",
-      "charge": "Charge",
-      "more": "More",
-      "profile": "Profile"
+      "home": "Головна",
+      "wallet": "Гаманець",
+      "charge": "Зарядка",
+      "more": "Більше",
+      "profile": "Профіль"
     },
     "status": {
-      "GUEST": "Guest",
-      "CONSUMER": "Consumer",
-      "PROSUMER": "Prosumer",
-      "COOP_MEMBER": "Cooperative member"
+      "GUEST": "Гість",
+      "CONSUMER": "Споживач",
+      "PROSUMER": "Просюмер",
+      "COOP_MEMBER": "Член кооперативу"
     },
     "home": {
-      "balance": "Energy balance",
-      "money": "Money",
-      "zonePrice": "Price in {zone}",
-      "buy": "Buy",
-      "transfer": "Transfer",
-      "charge": "Charge",
-      "topUp": "Top up",
-      "guestTitle": "Charge anywhere",
-      "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
-      "signUp": "Sign up",
-      "signIn": "Sign in"
+      "balance": "Енергетичний баланс",
+      "money": "Гроші",
+      "zonePrice": "Ціна в зоні {zone}",
+      "buy": "Купити",
+      "transfer": "Перевести",
+      "charge": "Зарядитися",
+      "topUp": "Поповнити",
+      "guestTitle": "Заряджайте будь-де",
+      "guestBody": "Дивіться станції та ціни навколо вас. Зареєструйтесь, щоб платити кВт·год.",
+      "signUp": "Зареєструватись",
+      "signIn": "Увійти"
     },
     "sections": {
-      "station": "My station",
-      "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
-      "contacts": "Contacts and transfers",
-      "roaming": "Roaming",
+      "station": "Моя станція",
+      "coop": "Кооператив",
+      "account": "Кабінет",
+      "card": "Картка",
+      "contacts": "Контакти та перекази",
+      "roaming": "Роумінг",
       "work": "Наряди",
       "bookings": "Бронювання",
       "support": "Підтримка",
       "chat": "Чат команди"
     },
     "soon": {
-      "title": "Not here yet",
-      "body": "This screen arrives in stage {stage}.",
-      "back": "Back"
+      "title": "Ще не тут",
+      "body": "Цей екран з'явиться на етапі {stage}.",
+      "back": "Назад"
     },
     "offline": {
-      "title": "No connection",
-      "body": "This is the last balance this phone saw, at {at}.",
-      "retry": "Try again",
-      "stale": "The figure may be out of date."
+      "title": "Немає з'єднання",
+      "body": "Це останній баланс, який бачив телефон, о {at}.",
+      "retry": "Спробувати ще раз",
+      "stale": "Цифра може бути застарілою."
     },
     "wallet": {
       "balance": "Баланс",
@@ -1854,7 +1854,7 @@
         "renewableTypes": "Типи відновлювальних джерел",
         "countriesServed": "Країни обслуговування",
         "contact": "Контакт",
-        "contactEmail": "Email",
+        "contactEmail": "Електронна пошта",
         "contactPhone": "Телефон",
         "website": "Сайт",
         "companyInfo": "Інформація про компанію",

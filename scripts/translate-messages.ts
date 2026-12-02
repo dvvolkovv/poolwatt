@@ -11,6 +11,14 @@
 //
 //   npx tsx scripts/translate-messages.ts            # все языки
 //   npx tsx scripts/translate-messages.ts de pl      # только эти
+//   npx tsx scripts/translate-messages.ts uk --redo-english
+//
+// Последний режим нужен из-за ловушки, на которой 2026-12-02 попался
+// украинский: ключ в словаре есть, а значение — английская строка, скопированная
+// когда-то вместо перевода. Скрипт такой ключ не считал недостающим, тест на
+// полноту словаря — тоже (ключ-то есть), и язык объявлялся полным, оставаясь
+// наполовину английским. С флагом `--redo-english` такие строки переводятся
+// заново; те, где переводить нечего (Poolwatt, IBAN, «€5k–15k»), остаются.
 //
 // Подстановки вида `{days}` проверяются после перевода: если модель их
 // потеряла или переименовала, строка остаётся английской — лучше английское
@@ -21,6 +29,9 @@ import { join } from "node:path";
 import OpenAI from "openai";
 import { config as loadEnv } from "dotenv";
 import { SUPPORTED_LOCALES, LOCALE_LABELS, type Locale } from "../src/lib/locales";
+// Правило «есть ли здесь что переводить» живёт рядом с тестом полноты
+// словарей, чтобы скрипт и тест не разошлись в ответах.
+import { worthTranslating } from "../src/lib/messages";
 
 loadEnv({ path: ".env" });
 loadEnv({ path: ".env.local", override: true });
@@ -135,17 +146,30 @@ async function runLocale(
   openai: OpenAI,
   locale: Locale,
   source: Record<string, Source>,
+  redoEnglish: boolean,
 ) {
   const path = join(DIR, `${locale}.json`);
   const tree = JSON.parse(readFileSync(path, "utf8")) as Tree;
   const own = flatten(tree);
   let missing = Object.keys(source).filter((key) => !(key in own));
+  const leftovers = redoEnglish
+    ? Object.keys(source).filter(
+        (key) =>
+          key in own &&
+          own[key] === source[key].en &&
+          worthTranslating(source[key].en),
+      )
+    : [];
+  if (leftovers.length > 0) {
+    console.log(`${locale}: ${leftovers.length} строк остались английскими`);
+    missing = [...missing, ...leftovers];
+  }
   if (missing.length === 0) {
     console.log(`${locale}: полный, трогать нечего`);
     return;
   }
   const total = missing.length;
-  console.log(`${locale}: нет ${total} строк`);
+  console.log(`${locale}: взято в работу ${total} строк`);
 
   let kept = 0;
   // Второй проход для того, что не вернулось или вернулось битым: один
@@ -180,13 +204,18 @@ async function runLocale(
     }
 
     const after = flatten(tree);
-    missing = missing.filter((key) => !(key in after));
+    // Второй заход берёт то, что не вернулось: ключа нет вовсе или он так и
+    // остался английским.
+    missing = missing.filter(
+      (key) => !(key in after) || after[key] === source[key].en,
+    );
   }
   console.log(`${locale}: переведено ${kept} из ${total}${missing.length ? `, осталось ${missing.length}` : ""}`);
 }
 
 async function main() {
   const asked = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+  const redoEnglish = process.argv.includes("--redo-english");
   const targets = (asked.length ? asked : SUPPORTED_LOCALES).filter(
     (l): l is Locale => SUPPORTED_LOCALES.includes(l as Locale) && l !== "en",
   );
@@ -200,7 +229,7 @@ async function main() {
 
   console.log(`Английский: ${Object.keys(en).length} строк. Языков: ${targets.length}.`);
   for (const locale of targets) {
-    await runLocale(openai, locale, source);
+    await runLocale(openai, locale, source, redoEnglish);
   }
   console.log("Готово.");
 }

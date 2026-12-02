@@ -3,9 +3,9 @@
     "appName": "Poolwatt",
     "tagline": "Gospodarstwa domowe dostarczają odnawialną energię. Sieć im za to płaci.",
     "signIn": "Zaloguj się",
-    "signOut": "Sign out",
+    "signOut": "Wyloguj się",
     "settings": "Ustawienia",
-    "admin": "Admin",
+    "admin": "Administrator",
     "watchlist": "Obserwowane",
     "request": "Zarejestruj gospodarstwo",
     "hubs": "Huby",
@@ -18,9 +18,9 @@
     "themeLight": "Jasny",
     "themeDark": "Ciemny",
     "themeSystem": "System",
-    "cabinet": "Cabinet",
-    "cancel": "Cancel",
-    "save": "Save",
+    "cabinet": "Konto",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
     "exchange": "Giełda"
   },
   "home": {
@@ -33,15 +33,15 @@
     "ctaPrimary": "Przeglądaj producentów",
     "ctaSecondary": "Zarejestruj gospodarstwo",
     "newsflow": {
-      "eyebrow": "Newsflow",
-      "subtitle": "Latest renewable-energy headlines · refreshed every 30 min",
+      "eyebrow": "Strumień wiadomości",
+      "subtitle": "Najnowsze nagłówki o energii odnawialnej · odświeżane co 30 min",
       "categories": {
-        "solar": "Solar",
-        "wind": "Wind",
-        "storage": "Storage",
-        "grid": "Grid",
-        "policy": "Policy",
-        "general": "General"
+        "solar": "Słońce",
+        "wind": "Wiatr",
+        "storage": "Magazynowanie",
+        "grid": "Sieć",
+        "policy": "Polityka",
+        "general": "Ogólne"
       }
     }
   },
@@ -125,19 +125,19 @@
     "cost": "Koszt",
     "lastVerified": "Ostatnia weryfikacja",
     "directions": "Nawigacja",
-    "sourceLive": "Live",
-    "sourceCache": "Cached",
-    "sourceStale": "Cached (live source unreachable)",
-    "sourceMock": "Demo data (live source unreachable)",
-    "errorLoad": "Could not load stations. Retrying with a different source…",
-    "retry": "Retry",
-    "priceLabel": "Price / kWh",
-    "priceFallback": "Tariff varies — contact operator",
-    "priceLive": "Live",
-    "priceUpdated": "Updated",
-    "sortLabel": "Sort",
-    "sortDefault": "Default",
-    "sortPriceAsc": "Cheapest first",
+    "sourceLive": "Na żywo",
+    "sourceCache": "Z pamięci podręcznej",
+    "sourceStale": "Z pamięci podręcznej (źródło na żywo niedostępne)",
+    "sourceMock": "Dane demo (źródło na żywo niedostępne)",
+    "errorLoad": "Nie można załadować stacji. Próba z innym źródłem…",
+    "retry": "Spróbuj ponownie",
+    "priceLabel": "Cena / kWh",
+    "priceFallback": "Taryfa zmienna — skontaktuj się z operatorem",
+    "priceLive": "Na żywo",
+    "priceUpdated": "Zaktualizowane",
+    "sortLabel": "Sortuj",
+    "sortDefault": "Domyślnie",
+    "sortPriceAsc": "Najtańsze najpierw",
     "freeNow": "Dostępny teraz",
     "freeNowHelp": "Tylko punkty, które zgłaszają swoją zajętość, mogą to obiecać.",
     "availability_FREE": "dostępny",
@@ -162,32 +162,32 @@
   },
   "auth": {
     "register": {
-      "title": "Create account",
-      "subtitle": "Pick a nickname, enter your email and set a password.",
-      "usernameLabel": "Nickname",
-      "usernamePlaceholder": "e.g. solar_jane",
-      "passwordLabel": "Password",
-      "passwordPlaceholder": "min 8 chars, letters + digits",
-      "submit": "Create account",
-      "submitting": "Creating…",
-      "haveAccount": "Already have one?",
-      "signIn": "Sign in",
-      "emailNote": "We'll send a confirmation link to this address. You'll need the email to reset your password.",
-      "emailLabel": "Email",
+      "title": "Utwórz konto",
+      "subtitle": "Wybierz pseudonim, podaj swój e-mail i ustaw hasło.",
+      "usernameLabel": "Pseudonim",
+      "usernamePlaceholder": "np. solar_jane",
+      "passwordLabel": "Hasło",
+      "passwordPlaceholder": "min 8 znaków, litery + cyfry",
+      "submit": "Utwórz konto",
+      "submitting": "Tworzenie…",
+      "haveAccount": "Masz już konto?",
+      "signIn": "Zaloguj się",
+      "emailNote": "Wyślemy link potwierdzający na ten adres. Będziesz potrzebować e-maila, aby zresetować hasło.",
+      "emailLabel": "E-mail",
       "emailPlaceholder": "you@example.com"
     },
     "login": {
-      "title": "Welcome back",
-      "subtitle": "Sign in with your nickname and password.",
-      "usernameLabel": "Nickname",
-      "usernamePlaceholder": "your nickname",
-      "passwordLabel": "Password",
-      "passwordPlaceholder": "your password",
-      "submit": "Sign in",
-      "submitting": "Signing in…",
-      "noAccount": "First time here?",
-      "register": "Register",
-      "forgotPassword": "Forgot password?"
+      "title": "Witaj ponownie",
+      "subtitle": "Zaloguj się swoim nickiem i hasłem.",
+      "usernameLabel": "Nick",
+      "usernamePlaceholder": "twój nick",
+      "passwordLabel": "Hasło",
+      "passwordPlaceholder": "twoje hasło",
+      "submit": "Zaloguj się",
+      "submitting": "Logowanie…",
+      "noAccount": "Pierwszy raz tutaj?",
+      "register": "Zarejestruj się",
+      "forgotPassword": "Zapomniałeś hasła?"
     },
     "talerId": {
       "signIn": "Zaloguj się z Taler ID",
@@ -207,18 +207,18 @@
   },
   "cabinet": {
     "addEmailBanner": {
-      "title": "Add an email for password recovery",
-      "body": "Without an email we can't help you recover a forgotten password.",
-      "cta": "Add email",
-      "dismiss": "Later",
+      "title": "Dodaj e-mail do odzyskiwania hasła",
+      "body": "Bez e-maila nie możemy pomóc w odzyskaniu zapomnianego hasła.",
+      "cta": "Dodaj e-mail",
+      "dismiss": "Później",
       "pendingTitle": "Potwierdź swój email",
       "pendingBody": "Wysłaliśmy link potwierdzający na ten adres. Jeśli go nie ma, sprawdź folder spam:",
       "pendingCta": "Wyślij ponownie"
     },
     "sidebar": {
-      "favorites": "Favorites",
-      "settings": "Settings",
-      "signOut": "Sign out",
+      "favorites": "Ulubione",
+      "settings": "Ustawienia",
+      "signOut": "Wyloguj się",
       "buildRequests": "Zgłoszenia budowlane",
       "contractor": "Moja firma",
       "wallet": "Portfel",
@@ -229,13 +229,13 @@
       "roaming": "Roaming"
     },
     "favorites": {
-      "title": "Favorites",
-      "tabProducers": "Producers",
-      "tabChargers": "Chargers",
-      "emptyProducersTitle": "No favorite producers yet",
-      "emptyProducersBody": "Open the [producer list] and tap the star on a card to save it here.",
-      "emptyChargersTitle": "No favorite chargers yet",
-      "emptyChargersBody": "Open the [navigator] and tap the star on a charger to save it here."
+      "title": "Ulubione",
+      "tabProducers": "Producenci",
+      "tabChargers": "Ładowarki",
+      "emptyProducersTitle": "Brak ulubionych producentów",
+      "emptyProducersBody": "Otwórz [listę producentów] i dotknij gwiazdki na karcie, aby zapisać ją tutaj.",
+      "emptyChargersTitle": "Brak ulubionych ładowarek",
+      "emptyChargersBody": "Otwórz [nawigator] i dotknij gwiazdki na ładowarce, aby zapisać ją tutaj."
     },
     "buildRequest": {
       "title": "Zgłoszenia budowlane",
@@ -904,35 +904,35 @@
     }
   },
   "charger": {
-    "backToNavigator": "Back to navigator",
-    "favoriteAdd": "Add to favorites",
-    "favoriteRemove": "Remove from favorites",
-    "buildRoute": "Build a route",
-    "buildRouteHint": "Opens in your device's default maps app.",
-    "connectorsTitle": "Connectors",
-    "totalPoints": "Total points",
-    "maxPower": "Max power",
-    "usageType": "Access",
-    "openHours": "Hours",
-    "costInfo": "Pricing",
-    "rating": "Rating",
-    "lastVerified": "Last verified",
+    "backToNavigator": "Powrót do nawigatora",
+    "favoriteAdd": "Dodaj do ulubionych",
+    "favoriteRemove": "Usuń z ulubionych",
+    "buildRoute": "Wyznacz trasę",
+    "buildRouteHint": "Otwiera w domyślnej aplikacji mapowej urządzenia.",
+    "connectorsTitle": "Złącza",
+    "totalPoints": "Łączna liczba punktów",
+    "maxPower": "Maks. moc",
+    "usageType": "Dostęp",
+    "openHours": "Godziny",
+    "costInfo": "Cennik",
+    "rating": "Ocena",
+    "lastVerified": "Ostatnia weryfikacja",
     "status": {
-      "operational": "Operational",
-      "planned": "Planned",
-      "temporarily_unavailable": "Temporarily unavailable",
-      "removed": "Removed"
+      "operational": "Działa",
+      "planned": "Planowane",
+      "temporarily_unavailable": "Tymczasowo niedostępne",
+      "removed": "Usunięte"
     },
     "usage": {
-      "public": "Public",
-      "membership": "Membership",
-      "private": "Private",
-      "pay_at_location": "Pay at location"
+      "public": "Publiczny",
+      "membership": "Na podstawie członkostwa",
+      "private": "Prywatny",
+      "pay_at_location": "Płatność na miejscu"
     },
-    "priceLabel": "Price / kWh",
-    "priceFallback": "Tariff varies — contact operator",
-    "priceLive": "Live",
-    "priceUpdated": "Updated",
+    "priceLabel": "Cena / kWh",
+    "priceFallback": "Cennik zmienny — skontaktuj się z operatorem",
+    "priceLive": "Na żywo",
+    "priceUpdated": "Zaktualizowane",
     "operatorSection": {
       "title": "O {name}",
       "verifiedBadge": "Zweryfikowany operator",
@@ -940,31 +940,31 @@
     }
   },
   "settings": {
-    "title": "Settings",
+    "title": "Ustawienia",
     "email": {
-      "title": "Recovery email",
-      "none": "No email on file. Add one so you can recover your password later.",
-      "pendingNote": "Without an email, a forgotten password cannot be reset — there's no other way to identify you.",
+      "title": "Email do odzyskiwania",
+      "none": "Brak emaila w systemie. Dodaj jeden, aby móc później odzyskać hasło.",
+      "pendingNote": "Bez emaila zapomniane hasło nie może być zresetowane — nie ma innego sposobu na identyfikację.",
       "addLabel": "Email",
       "addPlaceholder": "you@example.com",
-      "submit": "Send link",
-      "submitting": "Sending…",
-      "successPending": "Verification email sent. Click the link to confirm."
+      "submit": "Wyślij link",
+      "submitting": "Wysyłanie…",
+      "successPending": "Email weryfikacyjny wysłany. Kliknij link, aby potwierdzić."
     },
     "password": {
-      "title": "Change password",
-      "currentLabel": "Current password",
-      "newLabel": "New password",
-      "submit": "Change",
-      "submitting": "Saving…",
-      "success": "Password updated."
+      "title": "Zmień hasło",
+      "currentLabel": "Aktualne hasło",
+      "newLabel": "Nowe hasło",
+      "submit": "Zmień",
+      "submitting": "Zapisywanie…",
+      "success": "Hasło zaktualizowane."
     },
     "danger": {
-      "title": "Delete account",
-      "warning": "This wipes your favorites and signs you out. Cannot be undone.",
-      "confirmLabel": "Type {username} to confirm",
-      "submit": "Delete forever",
-      "submitting": "Deleting…"
+      "title": "Usuń konto",
+      "warning": "To usunie twoje ulubione i wyloguje cię. Nie można cofnąć.",
+      "confirmLabel": "Wpisz {username}, aby potwierdzić",
+      "submit": "Usuń na zawsze",
+      "submitting": "Usuwanie…"
     },
     "name": {
       "title": "Imię",
@@ -1018,53 +1018,53 @@
     }
   },
   "verifyEmail": {
-    "backToSettings": "Back to settings",
+    "backToSettings": "Powrót do ustawień",
     "ok": {
-      "title": "Email confirmed",
-      "body": "You can now use it to recover your password if you forget it."
+      "title": "Email potwierdzony",
+      "body": "Możesz go teraz użyć do odzyskania hasła, jeśli je zapomnisz."
     },
     "expired": {
-      "title": "Link expired",
-      "body": "Verification links last one hour. Request a new one from settings."
+      "title": "Link wygasł",
+      "body": "Linki weryfikacyjne działają przez godzinę. Poproś o nowy w ustawieniach."
     },
     "missing": {
-      "title": "Missing token",
-      "body": "This link is incomplete. Try opening it again from your email."
+      "title": "Brak tokena",
+      "body": "Ten link jest niekompletny. Spróbuj otworzyć go ponownie z e-maila."
     },
     "notfound": {
-      "title": "Link not found",
-      "body": "This verification link is no longer valid."
+      "title": "Link nie znaleziony",
+      "body": "Ten link weryfikacyjny nie jest już ważny."
     }
   },
   "forgotPassword": {
-    "title": "Reset password",
-    "subtitle": "Enter your nickname or email — we'll send a reset link.",
-    "identifierLabel": "Nickname or email",
-    "identifierPlaceholder": "your nickname or you@example.com",
-    "submit": "Send reset link",
-    "submitting": "Sending…",
-    "success": "If that account has a verified email, we sent a reset link.",
-    "noEmail": "This account has no verified email — recovery is not possible. Contact support via @poolwattbot.",
-    "unknown": "We don't recognize that nickname or email.",
-    "backToLogin": "Back to sign in"
+    "title": "Resetuj hasło",
+    "subtitle": "Wprowadź swój nick lub email — wyślemy link do resetu.",
+    "identifierLabel": "Nick lub email",
+    "identifierPlaceholder": "twój nick lub you@example.com",
+    "submit": "Wyślij link do resetu",
+    "submitting": "Wysyłanie…",
+    "success": "Jeśli to konto ma zweryfikowany email, wysłaliśmy link do resetu.",
+    "noEmail": "To konto nie ma zweryfikowanego emaila — odzyskanie nie jest możliwe. Skontaktuj się z pomocą przez @poolwattbot.",
+    "unknown": "Nie rozpoznajemy tego nicka ani emaila.",
+    "backToLogin": "Powrót do logowania"
   },
   "resetPassword": {
-    "title": "Choose a new password",
-    "subtitle": "Pick something you'll remember.",
-    "newLabel": "New password",
-    "submit": "Set password",
-    "submitting": "Saving…",
-    "success": "Password updated. Please sign in.",
-    "backToLogin": "Sign in",
+    "title": "Wybierz nowe hasło",
+    "subtitle": "Wybierz coś, co zapamiętasz.",
+    "newLabel": "Nowe hasło",
+    "submit": "Ustaw hasło",
+    "submitting": "Zapisywanie…",
+    "success": "Hasło zaktualizowane. Proszę się zalogować.",
+    "backToLogin": "Zaloguj się",
     "missing": {
-      "title": "Missing token",
-      "body": "This link is incomplete.",
-      "cta": "Request a new link"
+      "title": "Brak tokena",
+      "body": "Ten link jest niekompletny.",
+      "cta": "Poproś o nowy link"
     },
     "expired": {
-      "title": "Link expired or used",
-      "body": "Reset links work once and last one hour.",
-      "cta": "Request a new link"
+      "title": "Link wygasł lub użyty",
+      "body": "Linki resetujące działają jednorazowo i ważne są przez godzinę.",
+      "cta": "Poproś o nowy link"
     }
   },
   "emails": {
@@ -1179,34 +1179,34 @@
       "home": "Home",
       "wallet": "Wallet",
       "charge": "Charge",
-      "more": "More",
-      "profile": "Profile"
+      "more": "Więcej",
+      "profile": "Profil"
     },
     "status": {
-      "GUEST": "Guest",
-      "CONSUMER": "Consumer",
-      "PROSUMER": "Prosumer",
-      "COOP_MEMBER": "Cooperative member"
+      "GUEST": "Gość",
+      "CONSUMER": "Konsument",
+      "PROSUMER": "Prosument",
+      "COOP_MEMBER": "Członek spółdzielni"
     },
     "home": {
-      "balance": "Energy balance",
-      "money": "Money",
-      "zonePrice": "Price in {zone}",
-      "buy": "Buy",
-      "transfer": "Transfer",
-      "charge": "Charge",
-      "topUp": "Top up",
-      "guestTitle": "Charge anywhere",
-      "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
-      "signUp": "Sign up",
-      "signIn": "Sign in"
+      "balance": "Bilans energii",
+      "money": "Pieniądze",
+      "zonePrice": "Cena w {zone}",
+      "buy": "Kup",
+      "transfer": "Przelej",
+      "charge": "Naładuj",
+      "topUp": "Doładuj",
+      "guestTitle": "Ładuj wszędzie",
+      "guestBody": "Zobacz stacje i ceny w pobliżu. Zarejestruj się, aby płacić kWh.",
+      "signUp": "Zarejestruj się",
+      "signIn": "Zaloguj się"
     },
     "sections": {
-      "station": "My station",
-      "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
-      "contacts": "Contacts and transfers",
+      "station": "Moja stacja",
+      "coop": "Kooperatywa",
+      "account": "Konto",
+      "card": "Karta",
+      "contacts": "Kontakty i przelewy",
       "roaming": "Roaming",
       "work": "Zlecenia",
       "bookings": "Rezerwacje",
@@ -1214,15 +1214,15 @@
       "chat": "Czat zespołu"
     },
     "soon": {
-      "title": "Not here yet",
-      "body": "This screen arrives in stage {stage}.",
-      "back": "Back"
+      "title": "Jeszcze nie tutaj",
+      "body": "Ten ekran pojawi się na etapie {stage}.",
+      "back": "Wstecz"
     },
     "offline": {
-      "title": "No connection",
-      "body": "This is the last balance this phone saw, at {at}.",
-      "retry": "Try again",
-      "stale": "The figure may be out of date."
+      "title": "Brak połączenia",
+      "body": "To jest ostatni bilans, który widział ten telefon, w {at}.",
+      "retry": "Spróbuj ponownie",
+      "stale": "Liczba może być nieaktualna."
     },
     "wallet": {
       "balance": "Bilans",

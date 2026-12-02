@@ -9,7 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { mergeMessages } from "./messages";
+import { mergeMessages, worthTranslating } from "./messages";
 import { SUPPORTED_LOCALES, COMPLETE_LOCALES } from "./locales";
 
 const DIR = join(process.cwd(), "messages");
@@ -116,4 +116,67 @@ describe("список предлагаемых языков не врёт", () 
       expect(COMPLETE_LOCALES, locale).toContain(locale);
     }
   });
+});
+
+describe("worthTranslating", () => {
+  it("видит слова, которые переводятся", () => {
+    for (const text of ["Sign in", "Buy kWh ahead", "Your station"]) {
+      expect(worthTranslating(text), text).toBe(true);
+    }
+  });
+
+  it("не считает переводимым то, что выглядит одинаково на любом языке", () => {
+    for (const text of [
+      "Poolwatt",
+      "CCS2",
+      "kWh",
+      "€5–15k",
+      "+421 900 000 000",
+      "24/7",
+      "#",
+      "—",
+      "you@example.com",
+      "{count}",
+    ]) {
+      expect(worthTranslating(text), text).toBe(false);
+    }
+  });
+});
+
+// Та самая ловушка 2026-12-02: ключи на месте, значения английские. Один
+// «Status», совпавший по-немецки, — не беда; целый английский раздел посреди
+// словаря — беда, и её видно по доле.
+describe("языки ТЗ §25 переведены по существу, а не по ключам", () => {
+  const en = read("en");
+  const flat = (tree: Record<string, unknown>, prefix = ""): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(tree)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      if (value && typeof value === "object") {
+        Object.assign(out, flat(value as Record<string, unknown>, path));
+      } else {
+        out[path] = String(value);
+      }
+    }
+    return out;
+  };
+  const english = flat(en);
+  const translatable = Object.entries(english).filter(([, value]) =>
+    worthTranslating(value),
+  );
+
+  for (const locale of ["uk", "sk", "lt", "ru"]) {
+    it(`у «${locale}» английских строк меньше трёх процентов`, () => {
+      const own = flat(read(locale));
+      const leftovers = translatable.filter(([key, value]) => own[key] === value);
+      const share = leftovers.length / translatable.length;
+      expect(
+        share,
+        `${leftovers.length} английских строк: ${leftovers
+          .slice(0, 5)
+          .map(([key]) => key)
+          .join(", ")}`,
+      ).toBeLessThan(0.03);
+    });
+  }
 });
