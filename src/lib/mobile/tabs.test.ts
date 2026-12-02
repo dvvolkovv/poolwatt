@@ -32,7 +32,15 @@ describe("moreSections — §22", () => {
   it("offers a plain account bookings, support, the account, the card, contacts and roaming", () => {
     expect(
       moreSections({ signedIn: true, hasAsset: false, isCoopMember: false, isStaff: false }),
-    ).toEqual(["bookings", "support", "account", "card", "contacts", "roaming"]);
+    ).toEqual([
+      "routePlan",
+      "bookings",
+      "support",
+      "account",
+      "card",
+      "contacts",
+      "roaming",
+    ]);
   });
 
   // §51.5 — заявку видно, и искать её не должно быть дольше, чем отправить.

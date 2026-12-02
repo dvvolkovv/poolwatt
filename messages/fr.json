@@ -1267,7 +1267,8 @@
       "work": "Ordres de travail",
       "bookings": "Réservations",
       "support": "Support",
-      "chat": "Chat d'équipe"
+      "chat": "Chat d'équipe",
+      "routePlan": "Stations sur mon chemin"
     },
     "soon": {
       "title": "Pas encore ici",
@@ -1668,6 +1669,34 @@
       "close": "Fermer la commande",
       "closing": "Fermeture…",
       "closedNote": "La commande est clôturée."
+    },
+    "routePlan": {
+      "title": "Stations sur mon chemin",
+      "intro": "Indiquez où vous allez et jusqu'où la voiture peut encore aller. Les distances sont en ligne droite — Poolwatt n'a pas de routeur, donc considérez-les comme un guide, pas un plan.",
+      "fromLabel": "De",
+      "fromMine": "Utiliser ma position",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "À",
+      "toPlaceholder": "Vienne, ou 48.20, 16.37",
+      "rangeLabel": "Autonomie restante, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Un dixième est gardé en réserve : personne n'arrive avec une batterie vide.",
+      "connectorLabel": "Connecteur",
+      "anyConnector": "Tous",
+      "search": "Trouver des stations",
+      "searching": "Recherche…",
+      "noPlace": "Aucun endroit de ce type. Essayez une plus grande ville ou collez des coordonnées.",
+      "noLocation": "Votre téléphone n'a pas partagé la localisation. Tapez le point de départ à la place.",
+      "failed": "Impossible de planifier l'itinéraire. Réessayez.",
+      "resultDistance": "{km} km en ligne droite",
+      "needsStop": "Vous ne pourrez pas y arriver d'un seul coup — arrêtez-vous en chemin.",
+      "noStopNeeded": "L'autonomie couvre tout le chemin.",
+      "recommended": "Le plus loin que vous pouvez atteindre",
+      "unreachable": "Au-delà de l'autonomie",
+      "progress": "{km} km en route",
+      "detour": "{km} km à côté",
+      "none": "Aucune station Poolwatt le long de ce chemin pour l'instant.",
+      "open": "Ouvrir la carte"
     }
   },
   "admin": {

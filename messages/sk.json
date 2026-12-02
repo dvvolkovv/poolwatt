@@ -2700,7 +2700,8 @@
       "contacts": "Kontakty a prevody",
       "roaming": "Roaming",
       "support": "Podpora",
-      "chat": "Tímový chat"
+      "chat": "Tímový chat",
+      "routePlan": "Stanice na mojej ceste"
     },
     "soon": {
       "title": "Obrazovka ešte nie je",
@@ -3061,6 +3062,34 @@
       "close": "Zavrieť príkaz",
       "closing": "Zatváram…",
       "closedNote": "Príkaz je zavretý."
+    },
+    "routePlan": {
+      "title": "Stanice na mojej ceste",
+      "intro": "Povedzte, kam idete a ako ďaleko ešte auto môže ísť. Vzdialenosti sú priamkové — Poolwatt nemá navigáciu, takže ich berte ako vodítko, nie plán.",
+      "fromLabel": "Z",
+      "fromMine": "Použiť moju polohu",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "Do",
+      "toPlaceholder": "Viedeň, alebo 48.20, 16.37",
+      "rangeLabel": "Zostávajúci dojazd, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Desatina je ponechaná v rezervi: nikto nedorazí na prázdnej batérii.",
+      "connectorLabel": "Konektor",
+      "anyConnector": "Akýkoľvek",
+      "search": "Nájsť stanice",
+      "searching": "Hľadám…",
+      "noPlace": "Takéto miesto neexistuje. Skúste väčšie mesto, alebo vložte súradnice.",
+      "noLocation": "Váš telefón nezdieľal polohu. Namiesto toho zadajte východiskový bod.",
+      "failed": "Nemožno naplánovať trasu. Skúste znova.",
+      "resultDistance": "{km} km priamkou",
+      "needsStop": "Nedostanete sa tam na jeden záťah — zastavte na ceste.",
+      "noStopNeeded": "Dojazd pokrýva celú cestu.",
+      "recommended": "Najďalej, kam sa môžete dostať",
+      "unreachable": "Mimo dojazdu",
+      "progress": "{km} km po ceste",
+      "detour": "{km} km bokom",
+      "none": "Žiadna Poolwatt stanica po tejto ceste zatiaľ nie je.",
+      "open": "Otvor kartu"
     }
   },
   "route": {

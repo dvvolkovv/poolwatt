@@ -1267,7 +1267,8 @@
       "work": "Zlecenia",
       "bookings": "Rezerwacje",
       "support": "Wsparcie",
-      "chat": "Czat zespołu"
+      "chat": "Czat zespołu",
+      "routePlan": "Stacje po drodze"
     },
     "soon": {
       "title": "Jeszcze nie tutaj",
@@ -1668,6 +1669,34 @@
       "close": "Zamknij zamówienie",
       "closing": "Zamykam…",
       "closedNote": "Zamówienie zostało zamknięte."
+    },
+    "routePlan": {
+      "title": "Stacje po drodze",
+      "intro": "Powiedz, dokąd się wybierasz i jak daleko samochód może jeszcze jechać. Odległości są w linii prostej — Poolwatt nie ma nawigacji drogowej, więc traktuj je jako wskazówki, a nie plan.",
+      "fromLabel": "Z",
+      "fromMine": "Użyj mojej lokalizacji",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "Do",
+      "toPlaceholder": "Wien, lub 48.20, 16.37",
+      "rangeLabel": "Pozostały zasięg, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Jedna dziesiąta jest zachowana w rezerwie: nikt nie przyjeżdża na pustej baterii.",
+      "connectorLabel": "Złącze",
+      "anyConnector": "Dowolne",
+      "search": "Znajdź stacje",
+      "searching": "Szukam…",
+      "noPlace": "Brak takiego miejsca. Spróbuj większego miasta lub wklej współrzędne.",
+      "noLocation": "Twój telefon nie udostępnił lokalizacji. Wpisz punkt początkowy.",
+      "failed": "Nie udało się zaplanować trasy. Spróbuj ponownie.",
+      "resultDistance": "{km} km w linii prostej",
+      "needsStop": "Nie dasz rady w jednym kursie — zatrzymaj się po drodze.",
+      "noStopNeeded": "Zasięg pokrywa całą drogę.",
+      "recommended": "Najdalej, co możesz osiągnąć",
+      "unreachable": "Poza zasięgiem",
+      "progress": "{km} km w drodze",
+      "detour": "{km} km na bok",
+      "none": "Brak stacji Poolwatt wzdłuż tej trasy.",
+      "open": "Otwórz kartę"
     }
   },
   "admin": {

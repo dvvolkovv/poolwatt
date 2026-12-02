@@ -1267,7 +1267,8 @@
       "work": "Aufträge",
       "bookings": "Buchungen",
       "support": "Unterstützung",
-      "chat": "Team-Chat"
+      "chat": "Team-Chat",
+      "routePlan": "Stationen auf meinem Weg"
     },
     "soon": {
       "title": "Noch nicht hier",
@@ -1668,6 +1669,34 @@
       "close": "Auftrag schließen",
       "closing": "Schließe…",
       "closedNote": "Der Auftrag ist geschlossen."
+    },
+    "routePlan": {
+      "title": "Stationen auf meinem Weg",
+      "intro": "Sag, wohin du fährst und wie weit das Auto noch fahren kann. Entfernungen sind gerade — Poolwatt hat keinen Routenplaner, also behandle sie als Richtlinie, nicht als Plan.",
+      "fromLabel": "Von",
+      "fromMine": "Meine Position verwenden",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "Nach",
+      "toPlaceholder": "Wien, oder 48.20, 16.37",
+      "rangeLabel": "Verbleibende Reichweite, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Ein Zehntel wird als Reserve gehalten: Niemand kommt mit einer leeren Batterie an.",
+      "connectorLabel": "Stecker",
+      "anyConnector": "Alle",
+      "search": "Stationen finden",
+      "searching": "Suche…",
+      "noPlace": "Kein solcher Ort. Versuche eine größere Stadt oder füge Koordinaten ein.",
+      "noLocation": "Dein Telefon hat den Standort nicht geteilt. Gib stattdessen den Ausgangspunkt ein.",
+      "failed": "Die Route konnte nicht geplant werden. Versuche es erneut.",
+      "resultDistance": "{km} km geradeaus",
+      "needsStop": "Du wirst es nicht in einem Zug schaffen — halte unterwegs an.",
+      "noStopNeeded": "Die Reichweite deckt den gesamten Weg ab.",
+      "recommended": "Am weitesten, was du erreichen kannst",
+      "unreachable": "Jenseits der Reichweite",
+      "progress": "{km} km auf dem Weg",
+      "detour": "{km} km Umweg",
+      "none": "Noch keine Poolwatt-Station auf diesem Weg.",
+      "open": "Karte öffnen"
     }
   },
   "dispatch": {

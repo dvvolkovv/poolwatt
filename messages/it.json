@@ -1267,7 +1267,8 @@
       "work": "Ordini di lavoro",
       "bookings": "Prenotazioni",
       "support": "Supporto",
-      "chat": "Chat di squadra"
+      "chat": "Chat di squadra",
+      "routePlan": "Stazioni lungo il mio percorso"
     },
     "soon": {
       "title": "Non qui ancora",
@@ -1668,6 +1669,34 @@
       "close": "Chiudere l'ordine",
       "closing": "Chiusura…",
       "closedNote": "L'ordine è chiuso."
+    },
+    "routePlan": {
+      "title": "Stazioni lungo il mio percorso",
+      "intro": "Dì dove stai andando e quanto lontano può ancora andare l'auto. Le distanze sono in linea retta — Poolwatt non ha un router stradale, quindi trattale come una guida, non come un piano.",
+      "fromLabel": "Da",
+      "fromMine": "Usa la mia posizione",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "A",
+      "toPlaceholder": "Vienna, o 48.20, 16.37",
+      "rangeLabel": "Autonomia residua, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Un decimo è tenuto in riserva: nessuno arriva con la batteria vuota.",
+      "connectorLabel": "Connettore",
+      "anyConnector": "Qualsiasi",
+      "search": "Trova stazioni",
+      "searching": "Cercando…",
+      "noPlace": "Nessun luogo del genere. Prova una città più grande o incolla le coordinate.",
+      "noLocation": "Il tuo telefono non ha condiviso la posizione. Digita il punto di partenza invece.",
+      "failed": "Impossibile pianificare il percorso. Riprova.",
+      "resultDistance": "{km} km in linea retta",
+      "needsStop": "Non ce la farai in un colpo solo — fermati lungo il percorso.",
+      "noStopNeeded": "L'autonomia copre l'intero percorso.",
+      "recommended": "Il più lontano che puoi raggiungere",
+      "unreachable": "Oltre l'autonomia",
+      "progress": "{km} km lungo il percorso",
+      "detour": "{km} km di deviazione",
+      "none": "Nessuna stazione Poolwatt lungo questo percorso ancora.",
+      "open": "Apri la mappa"
     }
   },
   "admin": {

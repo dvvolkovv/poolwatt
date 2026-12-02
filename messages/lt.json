@@ -2702,7 +2702,8 @@
       "contacts": "Kontaktai ir pervedimai",
       "roaming": "Rūmų",
       "support": "Pagalba",
-      "chat": "Komandos pokalbis"
+      "chat": "Komandos pokalbis",
+      "routePlan": "Stotys mano kelyje"
     },
     "soon": {
       "title": "Dar nėra",
@@ -3063,6 +3064,34 @@
       "close": "Uždaryti užsakymą",
       "closing": "Uždaro…",
       "closedNote": "Užsakymas uždarytas."
+    },
+    "routePlan": {
+      "title": "Stotys mano kelyje",
+      "intro": "Pasakykite, kur važiuojate ir kiek toli automobilis dar gali nuvažiuoti. Atstumai yra tiesioginiai — Poolwatt neturi maršruto planavimo, todėl laikykite juos kaip gaires, o ne planą.",
+      "fromLabel": "Iš",
+      "fromMine": "Naudoti mano vietą",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "Į",
+      "toPlaceholder": "Viena, arba 48.20, 16.37",
+      "rangeLabel": "Liko atstumo, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Dešimtadalis laikomas rezervui: niekas nepasiekia tuščios baterijos.",
+      "connectorLabel": "Jungtis",
+      "anyConnector": "Bet kuri",
+      "search": "Rasti stotis",
+      "searching": "Ieškoma…",
+      "noPlace": "Tokio vietos nėra. Išbandykite didesnį miestą arba įklijuokite koordinates.",
+      "noLocation": "Jūsų telefonas nesidalino vieta. Įveskite pradinį tašką.",
+      "failed": "Nepavyko suplanuoti maršruto. Bandykite dar kartą.",
+      "resultDistance": "{km} km tiesiogiai",
+      "needsStop": "Jūs nepavyksite nuvažiuoti vienu kartu — sustokite pakeliui.",
+      "noStopNeeded": "Atstumas apima visą kelią.",
+      "recommended": "Tolimiausia, ką galite pasiekti",
+      "unreachable": "Už atstumo ribų",
+      "progress": "{km} km pakeliui",
+      "detour": "{km} km šalia",
+      "none": "Šiuo keliu dar nėra Poolwatt stoties.",
+      "open": "Atidaryti žemėlapį"
     }
   },
   "route": {

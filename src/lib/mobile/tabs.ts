@@ -21,7 +21,9 @@ export type MobileSection =
   | "account"
   | "card"
   | "contacts"
-  | "roaming";
+  | "roaming"
+  // §32.1 — станции по пути на введённом запасе хода.
+  | "routePlan";
 
 export interface ShellCapabilities {
   signedIn: boolean;
@@ -63,7 +65,9 @@ export function moreSections(caps: ShellCapabilities): MobileSection[] {
   // ждут EMI.
   // Поддержка идёт сразу за бронями: §51 обещает, что заявку видно, и
   // искать её не должно быть дольше, чем отправить.
-  sections.push("bookings", "support", "account", "card", "contacts", "roaming");
+  // «По маршруту» стоит рядом с бронями: водитель приходит сюда перед
+  // дорогой, а бронирует найденное тут же (§32).
+  sections.push("routePlan", "bookings", "support", "account", "card", "contacts", "roaming");
   return sections;
 }
 
@@ -78,4 +82,5 @@ export const SECTION_HREF: Record<MobileSection, string> = {
   card: "/card",
   contacts: "/contacts",
   roaming: "/roaming",
+  routePlan: "/route",
 };

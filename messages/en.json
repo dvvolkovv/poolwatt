@@ -2700,7 +2700,8 @@
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "support": "Support",
-      "chat": "Team chat"
+      "chat": "Team chat",
+      "routePlan": "Stations on my way"
     },
     "soon": {
       "title": "Not here yet",
@@ -3061,6 +3062,34 @@
       "close": "Close the order",
       "closing": "Closing…",
       "closedNote": "The order is closed."
+    },
+    "routePlan": {
+      "title": "Stations on my way",
+      "intro": "Say where you are going and how far the car can still go. Distances are straight-line — Poolwatt has no road router, so treat them as a guide, not a plan.",
+      "fromLabel": "From",
+      "fromMine": "Use my location",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "To",
+      "toPlaceholder": "Wien, or 48.20, 16.37",
+      "rangeLabel": "Range left, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "A tenth is kept in reserve: nobody arrives on an empty battery.",
+      "connectorLabel": "Connector",
+      "anyConnector": "Any",
+      "search": "Find stations",
+      "searching": "Looking…",
+      "noPlace": "No such place. Try a bigger town, or paste coordinates.",
+      "noLocation": "Your phone did not share the location. Type the starting point instead.",
+      "failed": "Could not plan the route. Try again.",
+      "resultDistance": "{km} km straight line",
+      "needsStop": "You will not make it in one go — stop on the way.",
+      "noStopNeeded": "The range covers the whole way.",
+      "recommended": "Farthest you can reach",
+      "unreachable": "Beyond the range",
+      "progress": "{km} km along the way",
+      "detour": "{km} km aside",
+      "none": "No Poolwatt station along this way yet.",
+      "open": "Open the card"
     }
   },
   "route": {

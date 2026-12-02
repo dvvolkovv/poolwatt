@@ -1267,7 +1267,8 @@
       "work": "Órdenes de trabajo",
       "bookings": "Reservas",
       "support": "Soporte",
-      "chat": "Chat del equipo"
+      "chat": "Chat del equipo",
+      "routePlan": "Estaciones en mi camino"
     },
     "soon": {
       "title": "No aquí aún",
@@ -1668,6 +1669,34 @@
       "close": "Cerrar el pedido",
       "closing": "Cerrando…",
       "closedNote": "El pedido está cerrado."
+    },
+    "routePlan": {
+      "title": "Estaciones en mi camino",
+      "intro": "Diga a dónde va y cuán lejos puede llegar el coche. Las distancias son en línea recta — Poolwatt no tiene un enrutador de carreteras, así que trátelas como una guía, no como un plan.",
+      "fromLabel": "Desde",
+      "fromMine": "Usar mi ubicación",
+      "fromPlaceholder": "48.15, 17.11",
+      "toLabel": "A",
+      "toPlaceholder": "Viena, o 48.20, 16.37",
+      "rangeLabel": "Rango restante, km",
+      "rangePlaceholder": "120",
+      "rangeNote": "Se reserva un décimo: nadie llega con la batería vacía.",
+      "connectorLabel": "Conector",
+      "anyConnector": "Cualquiera",
+      "search": "Buscar estaciones",
+      "searching": "Buscando…",
+      "noPlace": "No existe tal lugar. Intente una ciudad más grande o pegue coordenadas.",
+      "noLocation": "Su teléfono no compartió la ubicación. Escriba el punto de partida en su lugar.",
+      "failed": "No se pudo planificar la ruta. Inténtelo de nuevo.",
+      "resultDistance": "{km} km en línea recta",
+      "needsStop": "No lo lograrás de una vez — para en el camino.",
+      "noStopNeeded": "El rango cubre todo el camino.",
+      "recommended": "Lo más lejos que puedes alcanzar",
+      "unreachable": "Fuera del rango",
+      "progress": "{km} km en el camino",
+      "detour": "{km} km a un lado",
+      "none": "Aún no hay estación Poolwatt en este camino.",
+      "open": "Abrir el mapa"
     }
   },
   "admin": {
