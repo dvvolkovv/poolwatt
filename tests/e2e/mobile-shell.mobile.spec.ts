@@ -33,15 +33,17 @@ test("a guest sees three tabs and no site header", async ({ page }) => {
   await expect(page.getByRole("banner")).toHaveCount(0);
 });
 
-test("a signed-in person gets five tabs, a badge and four quick buttons", async ({ page }) => {
+test("a signed-in person gets five tabs and a badge, and nothing repeated", async ({
+  page,
+}) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app");
   await expect(page.locator("[data-tab]")).toHaveCount(5);
   await expect(page.getByTestId("status-badge")).toBeVisible();
   await expect(page.getByTestId("kwh-balance")).toBeVisible();
-  for (const action of ["buy", "transfer", "charge", "topUp"]) {
-    await expect(page.locator(`[data-action=${action}]`)).toBeVisible();
-  }
+  // 2026-12-02 — четыре быстрые кнопки убраны: ни одна не вела туда, куда
+  // нельзя попасть нижней панелью или плиткой хаба.
+  await expect(page.locator("[data-action]")).toHaveCount(0);
 });
 
 test("the wallet tab leads to the wallet screen", async ({ page }) => {
@@ -51,10 +53,12 @@ test("the wallet tab leads to the wallet screen", async ({ page }) => {
   await expect(page).toHaveURL(/\/ru\/app\/wallet$/);
 });
 
-test("the hub lists the sections a consumer may open", async ({ page }) => {
+test("the hub lists the sections a consumer may open, as tiles", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app/more");
+  await expect(page.getByTestId("mobile-board")).toBeVisible();
   await expect(page.locator("[data-section=account]")).toBeVisible();
+  await expect(page.locator("[data-section=account][data-tile]")).toBeVisible();
   await expect(page.locator("[data-section=station]")).toHaveCount(0);
 });
 

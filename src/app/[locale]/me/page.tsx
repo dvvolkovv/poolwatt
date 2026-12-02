@@ -116,12 +116,7 @@ export default async function MainScreen({
         board="root"
         locale={locale}
         ctx={ctx}
-        gates={{
-          transfers: transfersOpen(),
-          // §19, US-07 — положить деньги на счёт нечем, пока нет платёжного
-          // провайдера. Плитка остаётся на месте и говорит, чего ждёт.
-          fiatTopUp: Boolean(process.env.PAYMENT_PROVIDER),
-        }}
+        gates={{ transfers: transfersOpen() }}
       />
     </div>
   );

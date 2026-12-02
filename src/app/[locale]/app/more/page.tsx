@@ -1,11 +1,19 @@
-import Link from "next/link";
+// Хаб «Моё» — доска плиток с разделами, которым не хватило места в нижней
+// панели (§22 экраны 4, 5, 6, 7, 8, 10).
+//
+// До 2026-12-02 это был список текстовых ссылок со шевроном справа. Владелец
+// прошёл кабинет с телефона и попросил: «никаких кнопок в виде ссылок, только
+// плиточки», и всё содержимое по центру. Разделы те же, адреса те же, ключ
+// `data-section` на месте — поменялась только разметка.
+
 import { redirect } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { readShellContext } from "@/lib/mobile/shell-context";
-import { moreSections, SECTION_HREF } from "@/lib/mobile/tabs";
+import { moreSections, SECTION_GLYPH, SECTION_HREF } from "@/lib/mobile/tabs";
 import { unreadTotal } from "@/lib/work/chat-service";
 import { Screen } from "@/components/mobile/screen";
+import { MobileBoard, MobileTile } from "@/components/mobile/mobile-board";
 
 export const dynamic = "force-dynamic";
 
@@ -30,32 +38,18 @@ export default async function MorePage({
 
   return (
     <Screen title={t("more")}>
-      <ul className="mt-4 rounded-lg border border-hairline bg-card divide-y divide-hairline">
+      <MobileBoard>
         {sections.map((section) => (
-          <li key={section}>
-            <Link
-              href={`/${locale}/app${SECTION_HREF[section]}`}
-              data-section={section}
-              className="flex items-center justify-between px-4 py-4 text-[15px]"
-            >
-              {tSections(section)}
-              <span className="flex items-center gap-2">
-                {section === "chat" && unread > 0 && (
-                  <span
-                    className="num rounded-full bg-accent px-2 py-0.5 text-[11px] text-background"
-                    data-testid="chat-unread"
-                  >
-                    {unread}
-                  </span>
-                )}
-                <span aria-hidden className="text-muted">
-                  ›
-                </span>
-              </span>
-            </Link>
-          </li>
+          <MobileTile
+            key={section}
+            href={`/${locale}/app${SECTION_HREF[section]}`}
+            label={tSections(section)}
+            glyph={SECTION_GLYPH[section]}
+            section={section}
+            badge={section === "chat" ? unread : null}
+          />
         ))}
-      </ul>
+      </MobileBoard>
     </Screen>
   );
 }

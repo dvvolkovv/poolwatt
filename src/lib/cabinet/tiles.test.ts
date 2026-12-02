@@ -11,6 +11,7 @@ import {
   orderTiles,
   sanitizeTileOrder,
   tilesFor,
+  type BoardKey,
   type Capabilities,
   type TileDef,
 } from "./tiles";
@@ -72,6 +73,19 @@ describe("CABINET_BOARDS", () => {
       .flat()
       .map((t) => t.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  // Владелец 2026-12-02: «везде всё повторяется в этом личном кабинете».
+  // Так и было: `wallet`, `buy`, `transfer` и `topUp` — четыре плитки на дом
+  // кабинета, и все четыре вели на `/me/wallet`. Одна плитка — один адрес.
+  it("две плитки одной доски не ведут на один адрес", () => {
+    for (const board of Object.keys(CABINET_BOARDS) as BoardKey[]) {
+      const hrefs = CABINET_BOARDS[board]
+        .map((tile) => (tile.target.kind === "page" ? tile.target.href : null))
+        .filter((href): href is string => href !== null);
+      const twice = hrefs.filter((href, i) => hrefs.indexOf(href) !== i);
+      expect(twice, `доска ${board}`).toEqual([]);
+    }
   });
 
   it("группы из одной плитки не бывает: это лишнее нажатие", () => {

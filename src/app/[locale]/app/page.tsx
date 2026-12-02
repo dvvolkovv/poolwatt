@@ -1,7 +1,15 @@
 // §22.2 "Главный экран" — balance big, money under it, the §20 badge, the
-// price in the zone, four quick buttons. US-17 asks for a balance that
-// updates by itself; M2 attaches the wallet socket, M1 shows the figure the
-// server read and leaves it in localStorage for the offline screen.
+// price in the zone. US-17 asks for a balance that updates by itself; M2
+// attaches the wallet socket, M1 shows the figure the server read and leaves
+// it in localStorage for the offline screen.
+//
+// Что изменилось 2026-12-02: четыре быстрые кнопки §22.2 с этого экрана
+// убраны. Владелец прошёл телефон и сказал, что в кабинете всё повторяется —
+// так и было: «Купить» вела в кошелёк, который и так вкладка нижней панели,
+// «Зарядиться» — на вкладку зарядки, «Перевести» и «Пополнить» — на разделы,
+// которые стоят плитками в хабе «Моё». Четыре кнопки, ни одного своего
+// адреса. Быстрый доступ §22.2 даёт нижняя панель: кошелёк и зарядка в один
+// палец с любого экрана, остальное — доска плиток хаба.
 
 import Link from "next/link";
 import { setRequestLocale, getTranslations } from "next-intl/server";
@@ -11,7 +19,6 @@ import { num } from "@/lib/exchange/decimal";
 import { roundPrice } from "@/lib/exchange/precision";
 import { readShellContext } from "@/lib/mobile/shell-context";
 import { walletChannel } from "@/lib/exchange/realtime";
-import { QuickActions } from "@/components/mobile/quick-actions";
 import { MobileBalance } from "@/components/mobile/mobile-balance";
 
 export const dynamic = "force-dynamic";
@@ -102,15 +109,6 @@ export default async function MobileHome({
           </div>
         </div>
       )}
-
-      <QuickActions
-        actions={[
-          { key: "buy", label: t("buy"), href: `${root}/wallet`, glyph: "＋" },
-          { key: "transfer", label: t("transfer"), href: `${root}/contacts`, glyph: "→" },
-          { key: "charge", label: t("charge"), href: `${root}/charge`, glyph: "⌁" },
-          { key: "topUp", label: t("topUp"), href: `${root}/account`, glyph: "⇅" },
-        ]}
-      />
     </div>
   );
 }

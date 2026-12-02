@@ -84,3 +84,22 @@ export const SECTION_HREF: Record<MobileSection, string> = {
   roaming: "/roaming",
   routePlan: "/route",
 };
+
+/**
+ * Знак на плитке раздела. Не переводится: это рисунок, а не слово.
+ * Владелец 2026-12-02 попросил убрать из телефона кнопки-ссылки — хаб стал
+ * доской плиток, а плитке нужен знак.
+ */
+export const SECTION_GLYPH: Record<MobileSection, string> = {
+  work: "\u{1F6E0}",
+  chat: "\u{1F4AC}",
+  station: "\u{1F50C}",
+  coop: "\u{1F91D}",
+  bookings: "\u{1F4C5}",
+  support: "\u2049",
+  account: "\u{1F3E6}",
+  card: "\u{1F4B3}",
+  contacts: "\u21C4",
+  roaming: "\u2708",
+  routePlan: "\u{1F9ED}",
+};

@@ -47,11 +47,11 @@ export type TileTarget =
 
 /**
  * Переключатель, от которого зависит плитка. Закрытый не убирает плитку, а
- * делает её немой и подписывает, чего она ждёт: §22.2 называет «Перевести» и
- * «Пополнить» быстрыми кнопками, и честнее сказать «ждёт банка», чем сделать
- * вид, что раздела нет.
+ * делает её немой и подписывает, чего она ждёт: §22.2 называет «Перевести»
+ * быстрой кнопкой, и честнее сказать, чего она ждёт, чем сделать вид, что
+ * раздела нет.
  */
-export type TileGate = "transfers" | "fiatTopUp";
+export type TileGate = "transfers";
 
 export interface TileDef {
   key: string;
@@ -67,12 +67,14 @@ const group = (g: GroupKey): TileTarget => ({ kind: "group", group: g });
 export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
   root: [
     { key: "wallet", target: page("/me/wallet"), value: "walletBalance" },
-    // §22.2 «быстрые кнопки»: четыре действия, которые были ссылками под
-    // балансом. Две из них ждут внешнюю сторону и говорят об этом словами.
-    { key: "buy", target: page("/me/wallet") },
+    // §22.2 «быстрые кнопки». Владелец 2026-12-02: «везде всё повторяется в
+    // этом личном кабинете». Так и было: «Купить», «Перевести» и «Пополнить»
+    // стояли отдельными плитками, и все три вели на `/me/wallet` — туда же,
+    // куда плитка кошелька. Покупка и реквизиты пополнения живут на странице
+    // кошелька, поэтому отдельных плиток у них больше нет; перевод остался,
+    // потому что у него своя страница и свой переключатель §24.4.
     { key: "charge", target: page("/navigator") },
-    { key: "transfer", target: page("/me/wallet"), gate: "transfers" },
-    { key: "topUp", target: page("/me/wallet"), gate: "fiatTopUp" },
+    { key: "transfer", target: page("/app/contacts"), gate: "transfers" },
     { key: "bookings", target: page("/me/bookings"), value: "bookingsAhead" },
     { key: "support", target: page("/me/tickets"), value: "openTickets" },
     {

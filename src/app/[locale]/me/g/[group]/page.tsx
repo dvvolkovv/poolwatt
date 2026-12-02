@@ -52,10 +52,7 @@ export default async function GroupBoardPage({ params }: Props) {
         board={board}
         locale={locale}
         ctx={ctx}
-        gates={{
-          transfers: transfersOpen(),
-          fiatTopUp: Boolean(process.env.PAYMENT_PROVIDER),
-        }}
+        gates={{ transfers: transfersOpen() }}
       />
     </div>
   );
