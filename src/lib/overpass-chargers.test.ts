@@ -161,6 +161,66 @@ describe("fetchChargersInBBox", () => {
     expect(result.error).toContain("HTTP 504");
   });
 
+  // Владелец 2026-12-02: «очень плохо загружается информация о зарядных
+  // станциях в навигаторе». Главная причина была здесь: просроченный кэш
+  // выбрасывался, и водитель ждал Overpass до двадцати шести секунд, хотя
+  // ответ суточной давности лежал рядом. Теперь просроченный отдаётся сразу,
+  // а обновление уходит в фон.
+  it("serves expired cache at once and refreshes it in the background", async () => {
+    fetchMock.mockResolvedValueOnce(okResponse([SAMPLE_OSM]));
+    await fetchChargersInBBox(BERLIN_BBOX);
+
+    fetchMock.mockReset();
+    // Медленный ответ: если бы его ждали, тест встал бы на 50 мс и получил
+    // source "live".
+    fetchMock.mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve(okResponse([SAMPLE_OSM, { ...SAMPLE_OSM, id: 2 }])), 50),
+        ),
+    );
+
+    const realNow = Date.now;
+    const future = realNow() + 25 * 60 * 60 * 1000;
+    vi.spyOn(Date, "now").mockReturnValue(future);
+
+    const result = await fetchChargersInBBox(BERLIN_BBOX);
+    expect(result.source).toBe("stale");
+    expect(result.stations).toHaveLength(1);
+
+    vi.restoreAllMocks();
+    // Фоновое обновление дошло до сети и переписало кэш.
+    await new Promise((r) => setTimeout(r, 120));
+    expect(fetchMock).toHaveBeenCalled();
+    fetchMock.mockReset();
+    const after = await fetchChargersInBBox(BERLIN_BBOX);
+    expect(after.source).toBe("cache");
+    expect(after.stations).toHaveLength(2);
+  });
+
+  it("refreshes a stale tile only once while the refresh is in flight", async () => {
+    fetchMock.mockResolvedValueOnce(okResponse([SAMPLE_OSM]));
+    await fetchChargersInBBox(BERLIN_BBOX);
+
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(
+      () =>
+        new Promise((resolve) => setTimeout(() => resolve(okResponse([SAMPLE_OSM])), 40)),
+    );
+    const realNow = Date.now;
+    vi.spyOn(Date, "now").mockReturnValue(realNow() + 25 * 60 * 60 * 1000);
+
+    await Promise.all([
+      fetchChargersInBBox(BERLIN_BBOX),
+      fetchChargersInBBox(BERLIN_BBOX),
+      fetchChargersInBBox(BERLIN_BBOX),
+    ]);
+    vi.restoreAllMocks();
+    await new Promise((r) => setTimeout(r, 120));
+    // Три запроса в один прямоугольник — одно обращение к зеркалу.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("uses cache on second call within TTL without hitting the network", async () => {
     fetchMock.mockResolvedValueOnce(okResponse([SAMPLE_OSM]));
     await fetchChargersInBBox(BERLIN_BBOX);

@@ -8,6 +8,7 @@ import {
 import { MOCK_CHARGERS } from "@/lib/chargers-mock";
 import { readMiniBanners } from "@/lib/marketing/content-service";
 import { sessionUser } from "@/lib/exchange/api";
+import { noteHotTile } from "@/lib/points/hot-tiles";
 import { searchPoints } from "@/lib/points/point-search";
 import { pointToStation } from "@/lib/points/point-to-station";
 import { oursOnly, parseMapFilters } from "@/lib/mobile/map-filters";
@@ -107,6 +108,10 @@ export async function GET(req: NextRequest) {
   if ("error" in parsed) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
+
+  // §27 — этот прямоугольник кто-то смотрит, значит его стоит держать
+  // тёплым. Греет воркер раз в минуту, не телефон (`tile-warmer.ts`).
+  void noteHotTile(parsed);
 
   const filters = parseMapFilters(req.nextUrl.searchParams);
   // Семь фильтров §27 опираются на поля, которых у чужого пина нет: пустить

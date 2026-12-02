@@ -137,6 +137,46 @@ async function tryMirrors(
   throw lastErr ?? new Error("All Overpass mirrors failed");
 }
 
+/**
+ * Прямоугольники, которые обновляются прямо сейчас. Нужны, чтобы три
+ * водителя на одном перекрёстке не послали в Overpass три одинаковых
+ * запроса: первый заводит обновление, остальные получают кэш и уходят.
+ */
+const refreshing = new Set<string>();
+
+/**
+ * Обновить плитку в фоне. Ошибку глотает намеренно: у вызвавшего уже есть
+ * что показать, а отказ зеркала — повод попробовать в следующую минуту, не
+ * повод ронять ответ.
+ */
+function refreshInBackground(key: string, bbox: BBox): void {
+  if (refreshing.has(key)) return;
+  refreshing.add(key);
+  void tryMirrors(buildQuery(bbox))
+    .then(({ elements }) => writeCache(key, elements.map(osmToCharger)))
+    .catch(() => undefined)
+    .finally(() => refreshing.delete(key));
+}
+
+/**
+ * Прогреть прямоугольник, ничего не отдавая. Этим живёт проход воркера раз в
+ * минуту: он держит свежими те плитки, которые водители действительно
+ * смотрели, чтобы ни один из них не ждал холодного Overpass.
+ */
+export async function warmBBox(bbox: BBox): Promise<number> {
+  const key = cacheKey(bbox);
+  const { elements } = await tryMirrors(buildQuery(bbox));
+  const stations = elements.map(osmToCharger);
+  await writeCache(key, stations);
+  return stations.length;
+}
+
+/** Сколько миллисекунд назад обновляли эту плитку. `null` — её нет вовсе. */
+export async function bboxCacheAge(bbox: BBox): Promise<number | null> {
+  const cached = await readCache(cacheKey(bbox));
+  return cached ? cached.ageMs : null;
+}
+
 export async function fetchChargersInBBox(
   bbox: BBox,
   opts: { mockFallback?: () => ChargerStation[] } = {},
@@ -148,6 +188,16 @@ export async function fetchChargersInBBox(
     return { stations: cached.data, source: "cache" };
   }
 
+  // Просроченный кэш отдаётся сразу, обновление уходит в фон. Холодный
+  // запрос в Overpass идёт до двадцати шести секунд, и всё это время
+  // водитель смотрел на «Загружаем станции…», хотя ответ суточной давности
+  // лежал на диске. Станции не переезжают за сутки; занятость наших
+  // разъёмов приходит не отсюда, а из нашей базы.
+  if (cached && cached.ageMs < STALE_HARD_LIMIT_MS) {
+    refreshInBackground(key, bbox);
+    return { stations: cached.data, source: "stale" };
+  }
+
   try {
     const { elements, mirror } = await tryMirrors(buildQuery(bbox));
     const stations = elements.map(osmToCharger);
@@ -155,9 +205,8 @@ export async function fetchChargersInBBox(
     return { stations, source: "live", mirror };
   } catch (e) {
     const err = e instanceof Error ? e.message : String(e);
-    if (cached && cached.ageMs < STALE_HARD_LIMIT_MS) {
-      return { stations: cached.data, source: "stale", error: err };
-    }
+    // Кэша здесь уже быть не может: ветка выше его бы вернула. Остаётся
+    // честно сказать, что показывать нечего, или отдать макет.
     if (opts.mockFallback) {
       return {
         stations: opts.mockFallback(),

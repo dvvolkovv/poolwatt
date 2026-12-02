@@ -43,6 +43,7 @@ import { startTelemetrySubscriber } from "./mqtt";
 import { notifyPendingReceipts } from "@/lib/receipts/receipt-delivery";
 import { purgeConnectorStatusLog } from "@/lib/points/connector-status";
 import { purgeWebAuthnChallenges } from "@/lib/webauthn/device-keys";
+import { warmHotTiles } from "@/lib/points/tile-warmer";
 
 function log(...args: unknown[]) {
   console.log(`[worker]`, ...args);
@@ -164,6 +165,27 @@ export async function runWeatherRefresh(): Promise<void> {
  * about every alarm that still owes a notification, including ones raised a
  * moment ago by telemetry ingestion.
  */
+/**
+ * §27 — карта остаётся тёплой. Владелец 2026-12-02 попросил «чтобы он их
+ * мониторил хотя бы один раз в минуту … или сделать так, чтобы он не
+ * создавал лишний трафик»: мониторит сервер, по одному прямоугольнику за
+ * минуту, и телефон водителя при этом молчит.
+ */
+export async function runTileWarm(): Promise<void> {
+  try {
+    const { warmed, stations } = await warmHotTiles();
+    if (warmed) {
+      log(
+        `map: warmed ${warmed.south.toFixed(2)},${warmed.west.toFixed(2)} → ` +
+          `${stations} station(s)`,
+      );
+    }
+  } catch (err) {
+    // Отказ зеркала Overpass — повод попробовать в следующую минуту.
+    console.error("[worker] map tile warm failed:", err);
+  }
+}
+
 export async function runAlertSweep(now = new Date()): Promise<void> {
   try {
     const raised = await detectLinkLoss(now);
@@ -365,6 +387,7 @@ async function main() {
   // §30 / US-29 — an alarm has to reach the engineer within a minute.
   cron.schedule("* * * * *", () => {
     void runAlertSweep();
+    void runTileWarm();
   });
 
   // §6, §16.5 — the day-ahead curve is published once a day, but a retry an
