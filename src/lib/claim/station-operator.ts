@@ -27,7 +27,11 @@ import { slugify } from "@/lib/slugify";
 
 export type StationOperator =
   | { ok: true; operatorId: string; displayName: string; website: string | null }
-  | { ok: false; reason: "station-not-found" | "operator-unknown" };
+  | {
+      ok: false;
+      reason: "station-not-found" | "operator-unknown" | "no-domain";
+      displayName?: string;
+    };
 
 /** Домен сети станции, если он откуда-нибудь известен. */
 export function websiteFor(
@@ -78,6 +82,11 @@ export async function resolveStationOperator(osmId: string): Promise<StationOper
   }
 
   const website = websiteFor(operator, station.operatorInfo?.website ?? null);
+  // Домена нет — подтвердить заявку нечем, и заводить пустую сеть не за чем:
+  // иначе перебором номеров узлов OpenStreetMap можно насыпать в базу сотни
+  // оболочек, которые никто никогда не заберёт. Разбирает поддержка.
+  if (!website) return { ok: false, reason: "no-domain", displayName: operator };
+
   const base = slugify(operator);
   // Слаг уникален в схеме: если он занят сетью с другим псевдонимом,
   // дописываем различитель, а не падаем на заявке.

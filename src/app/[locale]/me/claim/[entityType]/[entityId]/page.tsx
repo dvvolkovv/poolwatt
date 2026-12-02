@@ -24,8 +24,33 @@ export default async function ClaimPage({ params }: Props) {
   // ней и дальше идёт обычным порядком (`station-operator.ts`).
   if (entityType === "STATION") {
     const resolved = await resolveStationOperator(entityId);
-    if (!resolved.ok) notFound();
-    redirect(`/${locale}/me/claim/CHARGER_OPERATOR/${resolved.operatorId}`);
+    if (resolved.ok) {
+      redirect(`/${locale}/me/claim/CHARGER_OPERATOR/${resolved.operatorId}`);
+    }
+    // Станции нет или за ней нет никакой сети — заявлять нечего.
+    if (resolved.reason !== "no-domain") notFound();
+
+    // Сеть есть, домена у неё нет. Объявить домен самому нельзя: тогда «эта
+    // станция моя» про Tesla мог бы сказать любой со своим доменом. Пусть
+    // разбирает поддержка.
+    const tNoDomain = await getTranslations("claim");
+    return (
+      <div className="mx-auto max-w-[560px] px-6 py-12">
+        <h1 className="mb-2 text-2xl font-bold">
+          {tNoDomain("title", { name: resolved.displayName ?? "" })}
+        </h1>
+        <p className="text-sm text-down" data-testid="claim-no-domain">
+          {tNoDomain("noWebsiteFallback")}
+        </p>
+        <Link
+          href={`/${locale}/me/tickets`}
+          className="mt-4 inline-flex items-center justify-center rounded-xl border border-hairline px-5 py-3 text-center text-[13px] font-semibold uppercase tracking-[0.12em]"
+          data-testid="claim-support"
+        >
+          {tNoDomain("askSupport")}
+        </Link>
+      </div>
+    );
   }
 
   let entity:
