@@ -187,7 +187,16 @@
       "submitting": "Prihlasovanie…",
       "noAccount": "Prvýkrát tu?",
       "register": "Registrovať sa",
-      "forgotPassword": "Zabudli ste heslo?"
+      "forgotPassword": "Zabudli ste heslo?",
+      "wrongCredentials": "Nesprávne prezývka alebo heslo",
+      "codeTitle": "Ešte jeden krok",
+      "codeSubtitle": "Zadajte šesťciferný kód z vašej autentifikačnej aplikácie.",
+      "codeLabel": "Kód",
+      "codePlaceholder": "123456",
+      "codeHint": "Stratili ste telefón? Zadajte jeden z vašich obnovovacích kódov.",
+      "codeWrong": "Tento kód sa nezhoduje. Skúste ďalší, ktorý aplikácia zobrazuje.",
+      "signingInAs": "Prihlasovanie ako {username}",
+      "back": "Použiť iný účet"
     },
     "talerId": {
       "signIn": "Prihlásiť sa cez Taler ID",
@@ -1181,6 +1190,29 @@
       "month": "Mesiac",
       "submit": "Uložiť",
       "success": "Uložené."
+    },
+    "twoFactor": {
+      "title": "Dvojfaktorové prihlásenie",
+      "body": "Autentifikačná aplikácia vo vašom telefóne zobrazuje šesťciferný kód, ktorý sa mení každých 30 sekúnd. S týmto zapnutým sa pri prihlásení vyžaduje kód po hesle.",
+      "staffRequired": "Vaša sieť vám pridelila rolu zamestnanca a zamestnanci sa prihlasujú s druhým faktorom. Zapnite to, aby ste mali prístup k pracovným príkazom, skladu a dokumentom siete.",
+      "stateOn": "Zapnuté od {date}",
+      "stateOff": "Vypnuté",
+      "start": "Zapnúť",
+      "scan": "Naskenujte toto s vašou autentifikačnou aplikáciou",
+      "secretLabel": "Alebo zadajte kľúč ručne",
+      "confirmLabel": "Kód z aplikácie",
+      "confirm": "Potvrdiť",
+      "confirmWrong": "Tento kód sa nezhoduje. Skontrolujte hodiny na vašom telefóne a skúste ďalší.",
+      "recoveryTitle": "Vaše obnovovacie kódy",
+      "recoveryBody": "Uložte si ich na bezpečné miesto. Každý funguje raz a sú jediným spôsobom, ako sa dostať dnu, ak stratíte telefón. Nebudú zobrazené znova.",
+      "recoveryLeft": "Zostáva {count} obnovovacích kódov",
+      "recoveryReissue": "Vydajte nové obnovovacie kódy",
+      "done": "Hotovo",
+      "disable": "Vypnúť",
+      "disableConfirm": "Zadajte aktuálny kód na jeho vypnutie",
+      "disableWrong": "Tento kód sa nezhoduje, takže dvojfaktorové prihlásenie zostáva zapnuté.",
+      "disabled": "Dvojfaktorové prihlásenie je vypnuté.",
+      "enabled": "Dvojfaktorové prihlásenie je zapnuté."
     }
   },
   "verifyEmail": {
@@ -3137,7 +3169,8 @@
       "buy": "Kúpiť",
       "charge": "Nabiť",
       "transfer": "Previesť",
-      "topUp": "Doplniť"
+      "topUp": "Doplniť",
+      "twoFactor": "Dvojfaktorové prihlásenie"
     },
     "units": {
       "walletBalance": "kWh",

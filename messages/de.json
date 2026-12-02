@@ -187,7 +187,16 @@
       "submitting": "Anmeldung…",
       "noAccount": "Erstmal hier?",
       "register": "Registrieren",
-      "forgotPassword": "Passwort vergessen?"
+      "forgotPassword": "Passwort vergessen?",
+      "wrongCredentials": "Falscher Benutzername oder Passwort",
+      "codeTitle": "Ein Schritt weiter",
+      "codeSubtitle": "Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein.",
+      "codeLabel": "Code",
+      "codePlaceholder": "123456",
+      "codeHint": "Handy verloren? Geben Sie stattdessen einen Ihrer Wiederherstellungscodes ein.",
+      "codeWrong": "Dieser Code stimmt nicht überein. Versuchen Sie den nächsten, den die App anzeigt.",
+      "signingInAs": "Anmelden als {username}",
+      "back": "Anderes Konto verwenden"
     },
     "talerId": {
       "signIn": "Mit Taler ID anmelden",
@@ -1015,6 +1024,29 @@
       "month": "Monat",
       "submit": "Speichern",
       "success": "Gespeichert."
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Anmeldung",
+      "body": "Eine Authenticator-App auf Ihrem Handy zeigt einen sechsstelligen Code, der alle 30 Sekunden wechselt. Mit dieser Funktion wird nach dem Passwort der Code abgefragt.",
+      "staffRequired": "Ihr Netzwerk hat Ihnen eine Mitarbeiterrolle zugewiesen, und Mitarbeiter melden sich mit einem zweiten Faktor an. Aktivieren Sie dies, um auf Arbeitsaufträge, das Lager und die Dokumente des Netzwerks zuzugreifen.",
+      "stateOn": "Aktiv seit {date}",
+      "stateOff": "Deaktiviert",
+      "start": "Aktivieren",
+      "scan": "Scannen Sie dies mit Ihrer Authenticator-App",
+      "secretLabel": "Oder geben Sie den Schlüssel manuell ein",
+      "confirmLabel": "Code aus der App",
+      "confirm": "Bestätigen",
+      "confirmWrong": "Dieser Code stimmt nicht überein. Überprüfen Sie die Uhrzeit auf Ihrem Handy und versuchen Sie den nächsten.",
+      "recoveryTitle": "Ihre Wiederherstellungscodes",
+      "recoveryBody": "Bewahren Sie diese an einem sicheren Ort auf. Jeder funktioniert einmal, und sie sind der einzige Weg, um reinzukommen, wenn Sie das Handy verlieren. Sie werden nicht erneut angezeigt.",
+      "recoveryLeft": "{count} Wiederherstellungscodes übrig",
+      "recoveryReissue": "Neue Wiederherstellungscodes ausstellen",
+      "done": "Fertig",
+      "disable": "Deaktivieren",
+      "disableConfirm": "Geben Sie einen aktuellen Code ein, um es auszuschalten",
+      "disableWrong": "Dieser Code stimmt nicht überein, daher bleibt die Zwei-Faktor-Anmeldung aktiv.",
+      "disabled": "Die Zwei-Faktor-Anmeldung ist deaktiviert.",
+      "enabled": "Die Zwei-Faktor-Anmeldung ist aktiviert."
     }
   },
   "verifyEmail": {
@@ -3139,7 +3171,8 @@
       "buy": "Kaufen",
       "charge": "Laden",
       "transfer": "Überweisen",
-      "topUp": "Aufladen"
+      "topUp": "Aufladen",
+      "twoFactor": "Zwei-Faktor-Anmeldung"
     },
     "units": {
       "walletBalance": "kWh",

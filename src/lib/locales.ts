@@ -31,8 +31,8 @@ export const DEFAULT_LOCALE: Locale = "en";
  */
 export const COMPLETE_LOCALES: Locale[] = [
   // Пять языков ТЗ §25 — украинский, английский, словацкий, литовский,
-  // русский — и четыре, добранных попутно. Сверяется `messages.test.ts`.
-  "en", "ru", "sk", "uk", "lt", "de", "es", "pl",
+  // русский — и пять, добранных попутно. Сверяется `messages.test.ts`.
+  "en", "ru", "sk", "uk", "lt", "de", "es", "pl", "it", "fr",
 ];
 
 

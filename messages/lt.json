@@ -187,7 +187,16 @@
       "submitting": "Prisijungimas…",
       "noAccount": "Pirmą kartą čia?",
       "register": "Registruotis",
-      "forgotPassword": "Pamiršote slaptažodį?"
+      "forgotPassword": "Pamiršote slaptažodį?",
+      "wrongCredentials": "Neteisingas slapyvardis arba slaptažodis",
+      "codeTitle": "Dar vienas žingsnis",
+      "codeSubtitle": "Įveskite šešių skaitmenų kodą iš savo autentifikavimo programėlės.",
+      "codeLabel": "Kodas",
+      "codePlaceholder": "123456",
+      "codeHint": "Pametėte telefoną? Įveskite vieną iš atkūrimo kodų.",
+      "codeWrong": "Tas kodas nesutampa. Išbandykite kitą, kurį rodo programėlė.",
+      "signingInAs": "Prisijungiate kaip {username}",
+      "back": "Naudokite kitą paskyrą"
     },
     "talerId": {
       "signIn": "Prisijungti su Taler ID",
@@ -1181,6 +1190,29 @@
       "month": "Mėnuo",
       "submit": "Išsaugoti",
       "success": "Išsaugota."
+    },
+    "twoFactor": {
+      "title": "Dviejų veiksnių prisijungimas",
+      "body": "Autentifikavimo programėlė jūsų telefone rodo šešių skaitmenų kodą, kuris keičiasi kas 30 sekundžių. Su šiuo nustatymu prisijungimas prašo kodo po slaptažodžio.",
+      "staffRequired": "Jūsų tinklas suteikė jums darbuotojo rolę, o darbuotojai prisijungia su antruoju faktoriumi. Įjunkite tai, kad pasiektumėte darbo užsakymus, sandėlį ir tinklo dokumentus.",
+      "stateOn": "Įjungta nuo {date}",
+      "stateOff": "Išjungta",
+      "start": "Įjungti",
+      "scan": "Nuskenuokite tai su savo autentifikavimo programėle",
+      "secretLabel": "Arba įveskite raktą rankiniu būdu",
+      "confirmLabel": "Kodas iš programėlės",
+      "confirm": "Patvirtinti",
+      "confirmWrong": "Tas kodas nesutampa. Patikrinkite telefono laikrodį ir išbandykite kitą.",
+      "recoveryTitle": "Jūsų atkūrimo kodai",
+      "recoveryBody": "Laikykite juos saugioje vietoje. Kiekvienas veikia vieną kartą, ir jie yra vienintelis būdas prisijungti, jei pametate telefoną. Jie nebus rodomi vėl.",
+      "recoveryLeft": "Liko {count} atkūrimo kodų",
+      "recoveryReissue": "Išduoti naujus atkūrimo kodus",
+      "done": "Baigta",
+      "disable": "Išjungti",
+      "disableConfirm": "Įveskite dabartinį kodą, kad jį išjungtumėte",
+      "disableWrong": "Tas kodas nesutampa, todėl dvišalis prisijungimas lieka įjungtas.",
+      "disabled": "Dvišalis prisijungimas išjungtas.",
+      "enabled": "Dvišalis prisijungimas įjungtas."
     }
   },
   "verifyEmail": {
@@ -3139,7 +3171,8 @@
       "buy": "Pirkti",
       "charge": "Įkrauti",
       "transfer": "Perkelti",
-      "topUp": "Papildyti"
+      "topUp": "Papildyti",
+      "twoFactor": "Dvišalis prisijungimas"
     },
     "units": {
       "walletBalance": "kWh",

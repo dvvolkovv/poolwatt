@@ -187,7 +187,16 @@
       "submitting": "Iniciando sesión…",
       "noAccount": "¿Primera vez aquí?",
       "register": "Registrarse",
-      "forgotPassword": "¿Olvidaste la contraseña?"
+      "forgotPassword": "¿Olvidaste la contraseña?",
+      "wrongCredentials": "Nombre de usuario o contraseña incorrectos",
+      "codeTitle": "Un paso más",
+      "codeSubtitle": "Introduce el código de seis dígitos de tu aplicación de autenticación.",
+      "codeLabel": "Código",
+      "codePlaceholder": "123456",
+      "codeHint": "¿Perdiste tu teléfono? Introduce uno de tus códigos de recuperación.",
+      "codeWrong": "Ese código no coincide. Prueba el siguiente que muestra la aplicación.",
+      "signingInAs": "Iniciando sesión como {username}",
+      "back": "Usar una cuenta diferente"
     },
     "talerId": {
       "signIn": "Iniciar sesión con Taler ID",
@@ -1015,6 +1024,29 @@
       "month": "Mes",
       "submit": "Guardar",
       "success": "Guardado."
+    },
+    "twoFactor": {
+      "title": "Inicio de sesión de dos factores",
+      "body": "Una aplicación de autenticación en tu teléfono muestra un código de seis dígitos que cambia cada 30 segundos. Con esto activado, iniciar sesión pide el código después de la contraseña.",
+      "staffRequired": "Tu red te dio un rol de personal, y el personal inicia sesión con un segundo factor. Actívalo para acceder a órdenes de trabajo, el almacén y los documentos de la red.",
+      "stateOn": "Activado desde {date}",
+      "stateOff": "Desactivado",
+      "start": "Activar",
+      "scan": "Escanea esto con tu aplicación de autenticación",
+      "secretLabel": "O escribe la clave a mano",
+      "confirmLabel": "Código de la aplicación",
+      "confirm": "Confirmar",
+      "confirmWrong": "Ese código no coincide. Verifica el reloj en tu teléfono y prueba el siguiente.",
+      "recoveryTitle": "Tus códigos de recuperación",
+      "recoveryBody": "Guarda estos en un lugar seguro. Cada uno funciona una vez, y son la única forma de acceder si pierdes el teléfono. No se mostrarán de nuevo.",
+      "recoveryLeft": "{count} códigos de recuperación restantes",
+      "recoveryReissue": "Emitir nuevos códigos de recuperación",
+      "done": "Hecho",
+      "disable": "Desactivar",
+      "disableConfirm": "Introduce un código actual para desactivarlo",
+      "disableWrong": "Ese código no coincide, por lo que el inicio de sesión de dos factores permanece activado.",
+      "disabled": "El inicio de sesión de dos factores está desactivado.",
+      "enabled": "El inicio de sesión de dos factores está activado."
     }
   },
   "verifyEmail": {
@@ -3139,7 +3171,8 @@
       "buy": "Comprar",
       "charge": "Cargar",
       "transfer": "Transferir",
-      "topUp": "Recargar"
+      "topUp": "Recargar",
+      "twoFactor": "Inicio de sesión de dos factores"
     },
     "units": {
       "walletBalance": "kWh",

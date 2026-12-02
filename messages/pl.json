@@ -187,7 +187,16 @@
       "submitting": "Logowanie…",
       "noAccount": "Pierwszy raz tutaj?",
       "register": "Zarejestruj się",
-      "forgotPassword": "Zapomniałeś hasła?"
+      "forgotPassword": "Zapomniałeś hasła?",
+      "wrongCredentials": "Błędny nick lub hasło",
+      "codeTitle": "Jeszcze jeden krok",
+      "codeSubtitle": "Wprowadź sześciocyfrowy kod z aplikacji uwierzytelniającej.",
+      "codeLabel": "Kod",
+      "codePlaceholder": "123456",
+      "codeHint": "Zgubiłeś telefon? Wprowadź jeden z kodów odzyskiwania.",
+      "codeWrong": "Ten kod się nie zgadza. Spróbuj następnego, który pokazuje aplikacja.",
+      "signingInAs": "Logowanie jako {username}",
+      "back": "Użyj innego konta"
     },
     "talerId": {
       "signIn": "Zaloguj się z Taler ID",
@@ -1015,6 +1024,29 @@
       "month": "Miesiąc",
       "submit": "Zapisz",
       "success": "Zapisano."
+    },
+    "twoFactor": {
+      "title": "Logowanie dwuetapowe",
+      "body": "Aplikacja uwierzytelniająca na twoim telefonie pokazuje sześciocyfrowy kod, który zmienia się co 30 sekund. Przy włączonym tym, logowanie wymaga kodu po haśle.",
+      "staffRequired": "Twoja sieć nadała ci rolę pracownika, a pracownicy logują się z drugim czynnikiem. Włącz to, aby uzyskać dostęp do zleceń roboczych, magazynu i dokumentów sieci.",
+      "stateOn": "Włączone od {date}",
+      "stateOff": "Wyłączone",
+      "start": "Włącz",
+      "scan": "Skanuj to za pomocą aplikacji uwierzytelniającej",
+      "secretLabel": "Lub wpisz klucz ręcznie",
+      "confirmLabel": "Kod z aplikacji",
+      "confirm": "Potwierdź",
+      "confirmWrong": "Ten kod się nie zgadza. Sprawdź zegar na swoim telefonie i spróbuj następnego.",
+      "recoveryTitle": "Twoje kody odzyskiwania",
+      "recoveryBody": "Przechowuj je w bezpiecznym miejscu. Każdy działa tylko raz i są jedynym sposobem na dostęp, jeśli zgubisz telefon. Nie będą już pokazywane.",
+      "recoveryLeft": "Pozostało {count} kodów odzyskiwania",
+      "recoveryReissue": "Wydaj nowe kody odzyskiwania",
+      "done": "Gotowe",
+      "disable": "Wyłącz",
+      "disableConfirm": "Wprowadź aktualny kod, aby to wyłączyć",
+      "disableWrong": "Ten kod się nie zgadza, więc logowanie dwuetapowe pozostaje włączone.",
+      "disabled": "Logowanie dwuetapowe jest wyłączone.",
+      "enabled": "Logowanie dwuetapowe jest włączone."
     }
   },
   "verifyEmail": {
@@ -3139,7 +3171,8 @@
       "buy": "Kup",
       "charge": "Naładuj",
       "transfer": "Przelej",
-      "topUp": "Doładuj"
+      "topUp": "Doładuj",
+      "twoFactor": "Logowanie dwuetapowe"
     },
     "units": {
       "walletBalance": "kWh",

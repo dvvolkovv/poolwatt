@@ -20,7 +20,8 @@
     "themeSystem": "システム",
     "cabinet": "Cabinet",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "exchange": "取引所"
   },
   "home": {
     "heroEyebrow": "ライブ · Poolwattグリッド · 60秒ごとに更新",
@@ -136,7 +137,25 @@
     "priceUpdated": "Updated",
     "sortLabel": "Sort",
     "sortDefault": "Default",
-    "sortPriceAsc": "Cheapest first"
+    "sortPriceAsc": "Cheapest first",
+    "freeNow": "今空いています",
+    "freeNowHelp": "占有状況を報告するポイントのみがこれを約束できます。",
+    "availability_FREE": "空いている",
+    "availability_BUSY": "忙しい",
+    "availability_OUT_OF_SERVICE": "サービス外",
+    "availability_UNKNOWN": "不明",
+    "availability_BOOKED": "予約済み",
+    "fullCard": "フルカード",
+    "tabStations": "ステーション",
+    "tabOperators": "オペレーター",
+    "tabMap": "地図",
+    "nearMe": "近く",
+    "locating": "位置を特定中…",
+    "country": "国",
+    "sortDistance": "近い順",
+    "noOperators": "この地域にはオペレーターがいません。",
+    "payments": "支払いを受け付けています",
+    "back": "戻る"
   },
   "bot": {
     "siblingNote": "Telegramボット @PoolwattBot がリアルタイム通知を配信し、プロデューサーがスマートフォンからオファーを投稿できます。"
@@ -153,7 +172,9 @@
       "submitting": "Creating…",
       "haveAccount": "Already have one?",
       "signIn": "Sign in",
-      "emailNote": "We'll send a confirmation link to this address. You'll need the email to reset your password."
+      "emailNote": "We'll send a confirmation link to this address. You'll need the email to reset your password.",
+      "emailLabel": "メール",
+      "emailPlaceholder": "you@example.com"
     },
     "login": {
       "title": "Welcome back",
@@ -166,7 +187,31 @@
       "submitting": "Signing in…",
       "noAccount": "First time here?",
       "register": "Register",
-      "forgotPassword": "Forgot password?"
+      "forgotPassword": "Forgot password?",
+      "wrongCredentials": "ニックネームまたはパスワードが間違っています",
+      "codeTitle": "もう一歩",
+      "codeSubtitle": "認証アプリからの6桁のコードを入力してください。",
+      "codeLabel": "コード",
+      "codePlaceholder": "123456",
+      "codeHint": "電話を失くしましたか？代わりにリカバリーコードの1つを入力してください。",
+      "codeWrong": "そのコードは一致しません。アプリが表示する次のものを試してください。",
+      "signingInAs": "{username}としてサインイン中",
+      "back": "別のアカウントを使用する"
+    },
+    "talerId": {
+      "signIn": "Taler IDでサインイン",
+      "continue": "Taler IDで続行",
+      "pending": "Taler IDを開いています…",
+      "noTalerId": "まだTaler IDはありませんか？",
+      "create": "アプリを入手",
+      "or": "または",
+      "errors": {
+        "cancelled": "Taler IDでのサインインがキャンセルされました。",
+        "emailTaken": "このメールのアカウントは既に存在します。ニックネームでサインインし、設定でTaler IDをリンクしてください。",
+        "taken": "このTaler IDは別のPoolwattアカウントに既にリンクされています。",
+        "alreadyLinked": "あなたのアカウントは別のTaler IDに既にリンクされています。まずそれを解除してください。",
+        "failed": "Taler IDの処理に失敗しました。このブラウザで再試行してください。"
+      }
     }
   },
   "cabinet": {
@@ -174,12 +219,23 @@
       "title": "Add an email for password recovery",
       "body": "Without an email we can't help you recover a forgotten password.",
       "cta": "Add email",
-      "dismiss": "Later"
+      "dismiss": "Later",
+      "pendingTitle": "メールを確認してください",
+      "pendingBody": "このアドレスに確認リンクを送信しました。見当たらない場合は、迷惑メールフォルダを確認してください：",
+      "pendingCta": "再送信"
     },
     "sidebar": {
       "favorites": "Favorites",
       "settings": "Settings",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "buildRequests": "建設リクエスト",
+      "contractor": "私の会社",
+      "wallet": "ウォレット",
+      "listing": "リスティング",
+      "home": "ホーム",
+      "workOrders": "作業指示",
+      "bookings": "予約",
+      "roaming": "ローミング"
     },
     "favorites": {
       "title": "Favorites",
@@ -189,6 +245,272 @@
       "emptyProducersBody": "Open the [producer list] and tap the star on a card to save it here.",
       "emptyChargersTitle": "No favorite chargers yet",
       "emptyChargersBody": "Open the [navigator] and tap the star on a charger to save it here."
+    },
+    "buildRequest": {
+      "title": "建設リクエスト",
+      "empty": "まだ建設リクエストを提出していません。",
+      "newButton": "+ 新しいリクエスト",
+      "new": {
+        "title": "新しい建設リクエスト",
+        "section": {
+          "what": "何を建設するか",
+          "where": "どこに建設するか",
+          "money": "予算とタイムライン",
+          "contact": "連絡先"
+        }
+      },
+      "field": {
+        "source": {
+          "label": "ソース",
+          "SOLAR": "太陽光",
+          "WIND": "風力",
+          "HYBRID": "太陽光 + 風力"
+        },
+        "peakKw": {
+          "label": "ピーク電力 (kW)"
+        },
+        "wantPowerbank": {
+          "label": "パワーバンクを含める"
+        },
+        "powerbankKwh": {
+          "label": "パワーバンク容量 (kWh)"
+        },
+        "wantEvCharger": {
+          "label": "EV充電器を含める"
+        },
+        "evChargerPorts": {
+          "label": "充電ポートの数"
+        },
+        "evPublicForSale": {
+          "label": "通行するドライバーにEV充電を提供する"
+        },
+        "country": {
+          "label": "国"
+        },
+        "city": {
+          "label": "市"
+        },
+        "addressLine": {
+          "label": "住所"
+        },
+        "siteType": {
+          "label": "サイトタイプ",
+          "PRIVATE_HOUSE": "一戸建て",
+          "APARTMENT_ROOF": "アパートの屋上",
+          "LAND_PLOT": "土地",
+          "COMMERCIAL": "商業用"
+        },
+        "availableAreaM2": {
+          "label": "利用可能面積 (m²)"
+        },
+        "roofOrientation": {
+          "label": "屋根の向き",
+          "S": "南",
+          "SE": "南東",
+          "SW": "南西",
+          "E": "東",
+          "W": "西",
+          "UNKNOWN": "わかりません"
+        },
+        "budget": {
+          "label": "予算",
+          "UNDER_5K": "€5kまで",
+          "FROM_5K_TO_15K": "€5–15k",
+          "FROM_15K_TO_30K": "€15–30k",
+          "FROM_30K_TO_60K": "€30–60k",
+          "OVER_60K": "€60k以上",
+          "AWAITING_QUOTE": "見積もり待ち"
+        },
+        "timeline": {
+          "label": "タイムライン",
+          "URGENT_1_3M": "緊急 (1–3ヶ月)",
+          "WITHIN_YEAR": "1年以内",
+          "EXPLORING": "ただ調査中"
+        },
+        "notes": {
+          "label": "ノート (任意)"
+        },
+        "name": {
+          "label": "あなたの名前",
+          "placeholder": "例: アレクサンダー・ヴォルコフ"
+        },
+        "phone": {
+          "label": "電話",
+          "placeholder": "+421 900 000 000"
+        }
+      },
+      "contactHint": "これは受け入れた請負業者と共有します — 他の誰とも共有しません。",
+      "status": {
+        "OPEN": "オープン",
+        "MATCHED": "マッチング済み",
+        "FULFILLED": "完了",
+        "CANCELLED": "キャンセル"
+      },
+      "action": {
+        "submit": "送信",
+        "save": "保存",
+        "cancel": "リクエストをキャンセル",
+        "edit": "編集",
+        "back": "リストに戻る",
+        "newRequest": "新しいリクエスト",
+        "goToSettings": "設定に移動 →"
+      },
+      "error": {
+        "phoneRequired": "リクエストを提出する前に設定で電話番号を追加してください。",
+        "nameRequired": "リクエストを提出する前に設定で名前を追加してください。",
+        "contactRequired": "リクエストを提出する前に設定で名前と電話番号を追加してください。",
+        "notEditable": "このリクエストは処理中で、もはや編集できません。"
+      },
+      "claims": {
+        "title": "興味のある請負業者 ({count})",
+        "empty": "まだ興味を示した請負業者はいません。",
+        "accept": "この契約者を受け入れる",
+        "confirmAccept": "この契約者を受け入れますか？他の興味のある契約者は自動的に拒否され、このビルドリクエストはMATCHEDに移動します。"
+      },
+      "matched": {
+        "title": "あなたのマッチした契約者",
+        "rejectedSiblings": "他の契約者（選択されていない）"
+      },
+      "producerClaims": {
+        "sectionTitle": "興味のあるプロデューサー（{count}）",
+        "accept": "受け入れる",
+        "acceptConfirm": "このプロデューサーを受け入れますか？他の保留中の請求は自動的に拒否されます。"
+      }
+    },
+    "chargerOperator": {
+      "listTitle": "私の充電ネットワーク",
+      "emptyState": "まだ充電ネットワークカードを請求していません。",
+      "emptyStateCta": "ナビゲーターを開く",
+      "backToList": "私のネットワークに戻る",
+      "viewOnMap": "地図で表示",
+      "justClaimedBanner": "このネットワークを請求しました。変更は1分以内にステーションページに表示されます。",
+      "cardSection": "ネットワーク情報",
+      "displayName": "表示名",
+      "description": "ネットワークについて",
+      "websiteUrl": "ウェブサイトURL",
+      "logoUrl": "ロゴURL",
+      "email": "連絡先メール",
+      "phone": "電話",
+      "save": "保存",
+      "saved": "保存されました",
+      "dangerSection": "危険ゾーン",
+      "unlinkHint": "このネットワークをあなたのアカウントから解除します。他の誰かが後で再請求できます。",
+      "unlinkButton": "請求を解除",
+      "unlinkConfirm": "本当にいいですか？これはネットワークをあなたのアカウントから解除します。",
+      "priceSection": "公共料金",
+      "priceHelp": "この価格は、あなたのネットワークがオペレーターとしてリストされている各ステーションカードに表示されます。実際の料金が変更されたときは、常に更新してください。",
+      "pricePerKwhLabel": "kWhあたりの価格",
+      "pricePerKwhPlaceholder": "0.42",
+      "priceCurrencyLabel": "通貨",
+      "priceSave": "公開",
+      "priceClear": "価格をクリア",
+      "priceCleared": "クリアされました",
+      "priceNotSet": "まだ価格は公開されていません。",
+      "priceUpdatedAtPrefix": "最終更新",
+      "apiSection": "APIアクセス",
+      "apiHelp": "自分のシステムから料金更新をプッシュするためのトークンを生成します。各トークンは一度だけ表示されます — パスワードのように保存してください。",
+      "apiKeyLabel": "ラベル",
+      "apiKeyLabelPlaceholder": "例：Production gateway",
+      "apiGenerate": "キーを生成",
+      "apiRevoke": "取り消す",
+      "apiRevokeConfirm": "このキーを取り消しますか？それを使用しているアプリケーションはすぐに動作を停止します。",
+      "apiRevoked": "取り消されました",
+      "apiActive": "アクティブ",
+      "apiNeverUsed": "未使用",
+      "apiLastUsedPrefix": "最後の使用",
+      "apiPlaintextHeading": "このトークンを今すぐ保存",
+      "apiPlaintextSubtitle": "これはプレーンテキストを見る唯一の機会です。秘密管理ツールに保存してください — 私たちはハッシュのみを保持します。",
+      "apiCopy": "コピー",
+      "apiCopied": "コピーされました",
+      "apiDismiss": "保存しました",
+      "apiEmpty": "まだAPIキーはありません。上で生成してプログラムによる更新を有効にしてください。",
+      "apiCreatedPrefix": "作成済み",
+      "apiEndpointHint": "# 価格更新を送信:"
+    },
+    "producer": {
+      "listTitle": "私のプロデューサーカード",
+      "emptyState": "まだプロデューサーカードを請求していません。",
+      "emptyStateCta": "ディレクトリを閲覧",
+      "availableRequests": "利用可能なリクエスト",
+      "requests": {
+        "back": "キャビネットに戻る",
+        "title": "利用可能なリクエスト",
+        "subtitle": "{name}に一致するオープンビルドリクエスト。",
+        "openSection": "オープンリクエスト",
+        "noOpen": "現在、あなたの国とソースに一致するオープンリクエストはありません。",
+        "myClaimsSection": "私の請求",
+        "noClaims": "まだリクエストに興味を示していません。",
+        "messagePlaceholder": "住宅所有者へのオプションメッセージ（最大2000文字）",
+        "expressSubmit": "興味を示す",
+        "expressSubmitting": "送信中…",
+        "status": "ステータス",
+        "withdraw": "取り消す",
+        "withdrawConfirm": "このリクエストへの興味を取り消しますか？"
+      },
+      "backToList": "私のカードに戻る",
+      "viewPublic": "公開ページを表示",
+      "justClaimedBanner": "このカードを請求しました。変更は60秒以内に公開されます。",
+      "cardSection": "カード",
+      "displayName": "表示名",
+      "bio": "短い説明",
+      "logoUrl": "ロゴURL",
+      "websiteUrl": "ウェブサイトURL",
+      "twitterUrl": "Twitter URL",
+      "profileSection": "会社プロフィール",
+      "description": "会社について",
+      "founded": "設立年",
+      "employees": "従業員",
+      "website": "ウェブサイト",
+      "email": "連絡用メール",
+      "phone": "電話",
+      "address": "住所",
+      "ceo": "CEO",
+      "stockTicker": "株式ティッカー",
+      "save": "保存",
+      "saved": "保存済み",
+      "dangerSection": "危険区域",
+      "unlinkHint": "このカードをあなたのアカウントから解除します。他の誰かが最初に取得しない限り、後で再請求できます。",
+      "unlinkButton": "カードの解除",
+      "unlinkConfirm": "本当ですか？これによりカードがあなたのアカウントから解除されます。"
+    },
+    "contractor": {
+      "title": "私の会社",
+      "empty": "まだ会社を登録していません。",
+      "newButton": "+ 会社を登録",
+      "sidebar": {
+        "requests": "利用可能なリクエスト"
+      },
+      "requests": {
+        "title": "利用可能な建設リクエスト",
+        "subtitle": "あなたの国と再生可能エネルギータイプに合ったオープンリクエスト。",
+        "empty": "現在、合致するオープンリクエストはありません。",
+        "expressInterest": "興味を示す",
+        "message": {
+          "label": "住宅所有者への任意のメッセージ",
+          "placeholder": "このプロジェクトに適している理由（10〜500文字、任意）"
+        },
+        "submit": "送信",
+        "submitting": "送信中…",
+        "withdraw": "撤回",
+        "youExpressedInterest": "あなたは興味を示しました。ステータス：保留中"
+      },
+      "new": {
+        "title": "会社を登録",
+        "section": {
+          "identity": "会社の情報",
+          "work": "あなたの業務",
+          "contact": "連絡先とプロフィール",
+          "ev": "EV充電インフラ"
+        }
+      },
+      "field": {
+        "entityType": {
+          "label": "法人タイプ",
+          "LEGAL_ENTITY": "法人（株式会社 / s.r.o. / a.s.）",
+          "SOLE_TRADER": "個人事業主（個人事業主 / OSVČ / ФОП）",
+          "INDIVIDUAL": "個人専門家"
+        }
+      }
     }
   },
   "charger": {
