@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+// Шрифты лежат в репозитории, а не берутся у Google на сборке.
+//
+// `next/font/google` скачивает их при каждой сборке, и примерно через раз
+// загрузка с fonts.gstatic.com не удавалась: сборка падала с 49 ошибками
+// «next/font/google queries have exactly one entry», к коду отношения не
+// имеющими. Повторный запуск собирал — то есть каждый деплой был лотереей.
+// Здесь latin-подмножества переменных начертаний (48 и 31 КБ), и сборка
+// больше не зависит от чужой сети.
+const inter = localFont({
+  src: "./fonts/Inter-latin.woff2",
+  weight: "300 900",
+  style: "normal",
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const jetbrains = localFont({
+  src: "./fonts/JetBrainsMono-latin.woff2",
+  weight: "400 700",
+  style: "normal",
   variable: "--font-jetbrains",
   display: "swap",
 });

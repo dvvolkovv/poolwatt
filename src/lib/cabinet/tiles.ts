@@ -122,6 +122,8 @@ export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
     // §47 — второй фактор. Плитка у всех: сотруднику он обязателен, всем
     // остальным доступен.
     { key: "twoFactor", target: page("/me/settings/two-factor") },
+    // §15 — чем войдёт то, что не браузер.
+    { key: "apiTokens", target: page("/me/settings/api-tokens") },
     { key: "signOut", target: { kind: "signOut" } },
   ],
 

@@ -79,6 +79,8 @@ model User {
   recoveryCodes           TwoFactorRecoveryCode[]
   // §30 «Уведомления» — пороги цены и заряда, которые человек поставил сам.
   alertRules              AlertRule[]
+  // §15 «Авторизация: OAuth 2.0 для пользователей» — личные токены доступа.
+  apiTokens               UserApiToken[]
 
   // Exchange core (ТЗ §4–§8).
   ownedCompanies     Company[]            @relation("CompanyOwner")
@@ -3628,4 +3630,35 @@ model WeatherExpectation {
 
   @@id([assetId, intervalStart])
   @@index([intervalStart])
+}
+
+/// §15 «Авторизация: OAuth 2.0 для пользователей».
+///
+/// У оборудования свой ключ с подписью HMAC (`AssetApiKey`), а у человека до
+/// сих пор была только cookie-сессия Auth.js — то есть всё, что не браузер
+/// (экран машины §36–39, мини-приложение Телеграма, своя интеграция
+/// партнёра), войти не могло вообще.
+///
+/// Хранится хеш, как у ключей оборудования и у ключей сети: секрет показан
+/// один раз. Отзыв действует сразу, потому что проверка идёт по хешу на каждый
+/// запрос, и переживать её нечему.
+model UserApiToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Имя, которое дал человек: «машина», «мини-приложение», «мой скрипт».
+  name       String
+  tokenHash  String    @unique
+  /// Первые знаки секрета — чтобы человек узнал свой токен в списке.
+  prefix     String
+  /// Подмножество `SCOPES` из src/lib/api-tokens/token-service.ts.
+  scopes     String[]
+  expiresAt  DateTime?
+  /// Отметка ставится не чаще раза в минуту: опрос каждые пять секунд не
+  /// должен писать в базу каждый раз.
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }

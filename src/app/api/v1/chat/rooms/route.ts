@@ -6,7 +6,7 @@ import { staffNeedsEnrolment } from "@/lib/two-factor/staff-gate";
 import { listMyRooms } from "@/lib/work/chat-service";
 
 export async function GET() {
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "staff" });
   if (!user) return unauthorized();
   // §47 — рабочий метод за вторым фактором: без него страница просит его
   // включить, и метод должен говорить то же самое, а не пускать мимо.

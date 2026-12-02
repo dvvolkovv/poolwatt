@@ -40,6 +40,7 @@ export const TILE_GLYPH: Record<string, string> = {
   settings: "⚙",
   interface: "🎨",
   twoFactor: "🔑",
+  apiTokens: "🎟",
   signOut: "⎋",
   adminListings: "📄",
   adminBuildRequests: "🔧",

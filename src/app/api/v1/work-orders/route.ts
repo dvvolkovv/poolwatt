@@ -24,7 +24,7 @@ const createSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "staff" });
   if (!user) return unauthorized();
   // §47 — рабочий метод за вторым фактором: без него страница просит его
   // включить, и метод должен говорить то же самое, а не пускать мимо.
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "staff" });
   if (!user) return unauthorized();
   // §47 — рабочий метод за вторым фактором: без него страница просит его
   // включить, и метод должен говорить то же самое, а не пускать мимо.

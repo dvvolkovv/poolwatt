@@ -1071,6 +1071,31 @@
       "body": "Pobierz wszystko, co Poolwatt posiada o Tobie w jednym pliku JSON: Twoje konto, salda, zamówienia, płatności, paragony, rezerwacje, bilety, prezenty i progi. To, co chroni Twoje konto — hasło, sekret drugiego czynnika, kody odzyskiwania — zostało celowo pominięte.",
       "download": "Pobierz moje dane",
       "basis": "GDPR art. 20 — prawo do przenoszenia danych."
+    },
+    "apiTokens": {
+      "title": "Tokeny dostępu",
+      "body": "Token pozwala na działanie czegoś, co nie jest przeglądarką: deska rozdzielcza samochodu, mini-aplikacja Telegram, własny skrypt. Przyznaj mu tylko te uprawnienia, które są potrzebne, i cofnij je w momencie, gdy przestaniesz z niego korzystać.",
+      "nameLabel": "Do czego to służy",
+      "namePlaceholder": "mój samochód",
+      "scopesLabel": "Uprawnienia",
+      "expiryLabel": "Wygasa za, dni",
+      "expiryPlaceholder": "nigdy",
+      "mint": "Utwórz token",
+      "minting": "Tworzenie…",
+      "shownOnce": "Skopiuj to teraz — nie będzie pokazywane ponownie.",
+      "none": "Brak tokenów.",
+      "revoke": "Cofnij",
+      "revoked": "cofnięty",
+      "lastUsed": "ostatnio używany",
+      "neverUsed": "nigdy nie używany",
+      "expires": "wygasa",
+      "scope": {
+        "read": "Odczyt: salda, punkty, moja historia",
+        "charge": "Ładowanie: rozpocznij i zatrzymaj sesję",
+        "trade": "Handel: zamówienia i zakupy z wyprzedzeniem",
+        "book": "Rezerwacja: zarezerwuj złącze",
+        "staff": "Personel: zlecenia robocze, magazyn, czat zespołowy"
+      }
     }
   },
   "verifyEmail": {
@@ -3225,7 +3250,8 @@
       "charge": "Naładuj",
       "transfer": "Przelej",
       "topUp": "Doładuj",
-      "twoFactor": "Logowanie dwuetapowe"
+      "twoFactor": "Logowanie dwuetapowe",
+      "apiTokens": "Tokeny dostępu"
     },
     "units": {
       "walletBalance": "kWh",

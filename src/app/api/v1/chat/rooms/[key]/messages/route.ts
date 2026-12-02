@@ -24,7 +24,7 @@ export async function GET(
   { params }: { params: Promise<{ key: string }> },
 ) {
   const { key } = await params;
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "staff" });
   if (!user) return unauthorized();
   // §47 — рабочий метод за вторым фактором: без него страница просит его
   // включить, и метод должен говорить то же самое, а не пускать мимо.
@@ -44,7 +44,7 @@ export async function POST(
   { params }: { params: Promise<{ key: string }> },
 ) {
   const { key } = await params;
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "staff" });
   if (!user) return unauthorized();
   // §47 — рабочий метод за вторым фактором: без него страница просит его
   // включить, и метод должен говорить то же самое, а не пускать мимо.

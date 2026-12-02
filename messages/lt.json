@@ -1237,6 +1237,31 @@
       "body": "Atsisiųskite viską, ką Poolwatt turi apie jus, kaip vieną JSON failą: jūsų paskyra, likučiai, užsakymai, mokėjimai, kvitai, rezervacijos, bilietai, dovanos ir slenksčiai. Kas saugo jūsų paskyrą — slaptažodis, antrojo faktoriaus paslaptis, atkūrimo kodai — sąmoningai palikta neįtraukta.",
       "download": "Atsisiųsti mano duomenis",
       "basis": "GDPR 20 str. — teisė į duomenų perkeliamumą."
+    },
+    "apiTokens": {
+      "title": "Prieigos žetonai",
+      "body": "Žetonas leidžia kažkam, kas nėra naršyklė, veikti jūsų vardu: automobilio prietaisų skydelis, Telegram mini-programa, jūsų sukurtas skriptas. Suteikite jam tik reikiamas teises ir atšaukite, kai nustosite juo naudotis.",
+      "nameLabel": "Kam tai skirta",
+      "namePlaceholder": "mano automobilis",
+      "scopesLabel": "Teisės",
+      "expiryLabel": "Galioja, dienomis",
+      "expiryPlaceholder": "niekada",
+      "mint": "Sukurti žetoną",
+      "minting": "Kuriama…",
+      "shownOnce": "Nukopijuokite dabar — jis nebus rodomas vėl.",
+      "none": "Dar nėra žetonų.",
+      "revoke": "Atšaukti",
+      "revoked": "atšauktas",
+      "lastUsed": "paskutinį kartą naudotas",
+      "neverUsed": "niekada nenaudotas",
+      "expires": "galioja",
+      "scope": {
+        "read": "Skaityti: likučiai, taškai, mano istorija",
+        "charge": "Krovimas: pradėti ir sustabdyti sesiją",
+        "trade": "Prekyba: užsakymai ir pirkimas iš anksto",
+        "book": "Rezervavimas: rezervuoti jungtį",
+        "staff": "Personalas: darbo užsakymai, sandėlis, komandos pokalbis"
+      }
     }
   },
   "verifyEmail": {
@@ -3225,7 +3250,8 @@
       "charge": "Įkrauti",
       "transfer": "Perkelti",
       "topUp": "Papildyti",
-      "twoFactor": "Dvišalis prisijungimas"
+      "twoFactor": "Dvišalis prisijungimas",
+      "apiTokens": "Prieigos žetonai"
     },
     "units": {
       "walletBalance": "kWh",

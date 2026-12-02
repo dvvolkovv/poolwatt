@@ -1237,6 +1237,31 @@
       "body": "Stiahnite si všetko, čo Poolwatt o vás uchováva ako jeden súbor JSON: váš účet, zostatky, objednávky, platby, potvrdenia, rezervácie, lístky, dary a prahové hodnoty. To, čo chráni váš účet — heslo, tajomstvo druhého faktora, obnovovacie kódy — je zámerne vynechané.",
       "download": "Stiahnuť moje údaje",
       "basis": "GDPR čl. 20 — právo na prenosnosť údajov."
+    },
+    "apiTokens": {
+      "title": "Prístupové tokeny",
+      "body": "Token umožňuje niečomu, čo nie je prehliadač, konať za vás: palubná doska auta, mini-aplikácia Telegramu, váš vlastný skript. Dajte mu len práva, ktoré potrebuje, a odoberte mu ich, hneď ako prestanete používať.",
+      "nameLabel": "Na čo je to",
+      "namePlaceholder": "moje auto",
+      "scopesLabel": "Práva",
+      "expiryLabel": "Platnosť, dni",
+      "expiryPlaceholder": "nikdy",
+      "mint": "Vytvoriť token",
+      "minting": "Vytváram…",
+      "shownOnce": "Skopírujte to teraz — už sa to nezobrazí.",
+      "none": "Žiadne tokeny zatiaľ.",
+      "revoke": "Odobrať",
+      "revoked": "odobraté",
+      "lastUsed": "naposledy použité",
+      "neverUsed": "nikdy nepoužité",
+      "expires": "platnosť končí",
+      "scope": {
+        "read": "Čítať: zostatky, body, moja história",
+        "charge": "Nabíjanie: začať a zastaviť reláciu",
+        "trade": "Obchodovanie: objednávky a nákup vopred",
+        "book": "Rezervácia: rezervovať konektor",
+        "staff": "Personál: pracovné príkazy, sklad, tímový chat"
+      }
     }
   },
   "verifyEmail": {
@@ -3223,7 +3248,8 @@
       "charge": "Nabiť",
       "transfer": "Previesť",
       "topUp": "Doplniť",
-      "twoFactor": "Dvojfaktorové prihlásenie"
+      "twoFactor": "Dvojfaktorové prihlásenie",
+      "apiTokens": "Prístupové tokeny"
     },
     "units": {
       "walletBalance": "kWh",

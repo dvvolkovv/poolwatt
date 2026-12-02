@@ -9,7 +9,7 @@ import { finishSession, readSession } from "@/lib/exchange/charge-session";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "charge" });
   if (!user) return unauthorized();
 
   const session = await readSession(id);

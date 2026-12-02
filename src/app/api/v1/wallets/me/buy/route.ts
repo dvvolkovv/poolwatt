@@ -20,7 +20,7 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const user = await sessionUser();
+  const user = await sessionUser({ scope: "trade" });
   if (!user) return unauthorized();
 
   const parsed = await parseBody(req, bodySchema);

@@ -1237,6 +1237,31 @@
       "body": "Download everything Poolwatt holds about you as one JSON file: your account, balances, orders, payments, receipts, bookings, tickets, gifts and thresholds. What guards your account — the password, the second-factor secret, the recovery codes — is deliberately left out.",
       "download": "Download my data",
       "basis": "GDPR art. 20 — right to data portability."
+    },
+    "apiTokens": {
+      "title": "Access tokens",
+      "body": "A token lets something that is not a browser act for you: a car dashboard, a Telegram mini-app, a script of your own. Give it only the rights it needs, and revoke it the moment you stop using it.",
+      "nameLabel": "What is it for",
+      "namePlaceholder": "my car",
+      "scopesLabel": "Rights",
+      "expiryLabel": "Expires in, days",
+      "expiryPlaceholder": "never",
+      "mint": "Create token",
+      "minting": "Creating…",
+      "shownOnce": "Copy it now — it is not shown again.",
+      "none": "No tokens yet.",
+      "revoke": "Revoke",
+      "revoked": "revoked",
+      "lastUsed": "last used",
+      "neverUsed": "never used",
+      "expires": "expires",
+      "scope": {
+        "read": "Read: balances, points, my history",
+        "charge": "Charging: start and stop a session",
+        "trade": "Trading: orders and buying ahead",
+        "book": "Booking: reserve a connector",
+        "staff": "Staff: work orders, warehouse, team chat"
+      }
     }
   },
   "verifyEmail": {
@@ -3223,7 +3248,8 @@
       "charge": "Charge",
       "transfer": "Transfer",
       "topUp": "Top up",
-      "twoFactor": "Two-factor sign-in"
+      "twoFactor": "Two-factor sign-in",
+      "apiTokens": "Access tokens"
     },
     "units": {
       "walletBalance": "kWh",

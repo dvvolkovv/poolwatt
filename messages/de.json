@@ -1071,6 +1071,31 @@
       "body": "Laden Sie alles herunter, was Poolwatt über Sie in einer JSON-Datei speichert: Ihr Konto, Salden, Bestellungen, Zahlungen, Belege, Buchungen, Tickets, Geschenke und Schwellenwerte. Was Ihr Konto schützt — das Passwort, das Geheimnis des zweiten Faktors, die Wiederherstellungscodes — wurde absichtlich weggelassen.",
       "download": "Laden Sie meine Daten herunter",
       "basis": "GDPR Art. 20 — Recht auf Datenübertragbarkeit."
+    },
+    "apiTokens": {
+      "title": "Zugriffs-Token",
+      "body": "Ein Token ermöglicht es etwas, das kein Browser ist, für Sie zu handeln: ein Armaturenbrett, eine Telegram-Mini-App, ein eigenes Skript. Geben Sie ihm nur die Rechte, die es benötigt, und widerrufen Sie es, sobald Sie es nicht mehr verwenden.",
+      "nameLabel": "Wozu dient es",
+      "namePlaceholder": "mein Auto",
+      "scopesLabel": "Rechte",
+      "expiryLabel": "Läuft ab in, Tagen",
+      "expiryPlaceholder": "nie",
+      "mint": "Token erstellen",
+      "minting": "Erstelle…",
+      "shownOnce": "Kopieren Sie es jetzt — es wird nicht erneut angezeigt.",
+      "none": "Noch keine Tokens.",
+      "revoke": "Widerrufen",
+      "revoked": "widerrufen",
+      "lastUsed": "zuletzt verwendet",
+      "neverUsed": "nie verwendet",
+      "expires": "läuft ab",
+      "scope": {
+        "read": "Lesen: Salden, Punkte, meine Historie",
+        "charge": "Laden: Sitzung starten und stoppen",
+        "trade": "Handel: Aufträge und Vorauskäufe",
+        "book": "Buchung: einen Anschluss reservieren",
+        "staff": "Personal: Arbeitsaufträge, Lager, Team-Chat"
+      }
     }
   },
   "verifyEmail": {
@@ -3225,7 +3250,8 @@
       "charge": "Laden",
       "transfer": "Überweisen",
       "topUp": "Aufladen",
-      "twoFactor": "Zwei-Faktor-Anmeldung"
+      "twoFactor": "Zwei-Faktor-Anmeldung",
+      "apiTokens": "Zugriffs-Token"
     },
     "units": {
       "walletBalance": "kWh",

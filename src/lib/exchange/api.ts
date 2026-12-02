@@ -6,9 +6,11 @@
 // `Idempotency-Key` header on every POST that moves energy or money.
 
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 import type { NextRequest } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import { auth } from "@/lib/auth";
+import { isUserToken, verifyUserToken, type Scope } from "@/lib/api-tokens/token-service";
 import { FeatureClosedError } from "./gates";
 import {
   IdempotencyConflictError,
@@ -32,16 +34,48 @@ export interface SessionUser {
   id: string;
   username: string;
   role: "USER" | "ADMIN";
+  /** §15 — права токена; null, когда человек пришёл браузером со своей сессией. */
+  scopes?: string[] | null;
 }
 
-/** OAuth/session-authenticated caller, or null. */
-export async function sessionUser(): Promise<SessionUser | null> {
+/**
+ * Кто звонит: личный токен §15 или сессия браузера.
+ *
+ * Токен проверяется первым и, если он есть, решает один: пришедший с токеном
+ * получает ровно те права, что в токене, даже если в том же браузере открыта
+ * сессия. `scope` — право, без которого этому методу отвечать нельзя; у
+ * сессии браузера прав полный набор, потому что это сам человек.
+ */
+export async function sessionUser(
+  options: { scope?: Scope } = {},
+): Promise<SessionUser | null> {
+  const header = (await headers()).get("authorization") ?? "";
+  const match = header.match(/^Bearer\s+(\S+)$/i);
+  if (match) {
+    const verified = await verifyUserToken(match[1]);
+    if (verified) {
+      if (options.scope && !verified.scopes.includes(options.scope)) return null;
+      return {
+        id: verified.userId,
+        username: verified.username,
+        role: verified.role,
+        scopes: verified.scopes,
+      };
+    }
+    // Токен человека, который не прошёл — отозван, просрочен, подделан — это
+    // отказ, а не повод посмотреть на cookie: иначе отзыв токена ничего не
+    // значил бы в том браузере, где открыта сессия. Ключ оборудования тоже
+    // приходит `Bearer`, и он не наш: с ним разбирается метод оборудования.
+    if (isUserToken(match[1])) return null;
+  }
+
   const session = await auth();
   if (!session?.user?.id) return null;
   return {
     id: session.user.id,
     username: session.user.username,
     role: session.user.role,
+    scopes: null,
   };
 }
 

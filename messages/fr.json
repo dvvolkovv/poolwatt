@@ -1071,6 +1071,31 @@
       "body": "Téléchargez tout ce que Poolwatt détient à votre sujet sous forme d'un fichier JSON : votre compte, soldes, commandes, paiements, reçus, réservations, billets, cadeaux et seuils. Ce qui protège votre compte — le mot de passe, le secret de deuxième facteur, les codes de récupération — est délibérément omis.",
       "download": "Télécharger mes données",
       "basis": "GDPR art. 20 — droit à la portabilité des données."
+    },
+    "apiTokens": {
+      "title": "Jetons d'accès",
+      "body": "Un jeton permet à quelque chose qui n'est pas un navigateur d'agir pour vous : un tableau de bord de voiture, une mini-application Telegram, un script de votre propre. Donnez-lui uniquement les droits nécessaires, et révoquez-le dès que vous arrêtez de l'utiliser.",
+      "nameLabel": "À quoi ça sert",
+      "namePlaceholder": "ma voiture",
+      "scopesLabel": "Droits",
+      "expiryLabel": "Expire dans, jours",
+      "expiryPlaceholder": "jamais",
+      "mint": "Créer un jeton",
+      "minting": "Création…",
+      "shownOnce": "Copiez-le maintenant — il ne sera pas montré à nouveau.",
+      "none": "Pas encore de jetons.",
+      "revoke": "Révoquer",
+      "revoked": "révoqué",
+      "lastUsed": "dernier utilisé",
+      "neverUsed": "jamais utilisé",
+      "expires": "expire",
+      "scope": {
+        "read": "Lire : soldes, points, mon historique",
+        "charge": "Chargement : démarrer et arrêter une session",
+        "trade": "Échange : commandes et achats à l'avance",
+        "book": "Réservation : réserver un connecteur",
+        "staff": "Personnel : ordres de travail, entrepôt, chat d'équipe"
+      }
     }
   },
   "verifyEmail": {
@@ -3225,7 +3250,8 @@
       "charge": "Charger",
       "transfer": "Transférer",
       "topUp": "Recharger",
-      "twoFactor": "Authentification à deux facteurs"
+      "twoFactor": "Authentification à deux facteurs",
+      "apiTokens": "Jetons d'accès"
     },
     "units": {
       "walletBalance": "kWh",

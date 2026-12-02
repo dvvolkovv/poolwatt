@@ -1071,6 +1071,31 @@
       "body": "Descarga todo lo que Poolwatt tiene sobre ti en un solo archivo JSON: tu cuenta, saldos, pedidos, pagos, recibos, reservas, boletos, regalos y umbrales. Lo que protege tu cuenta — la contraseña, el secreto de segundo factor, los códigos de recuperación — se omite deliberadamente.",
       "download": "Descargar mis datos",
       "basis": "GDPR art. 20 — derecho a la portabilidad de datos."
+    },
+    "apiTokens": {
+      "title": "Tokens de acceso",
+      "body": "Un token permite que algo que no es un navegador actúe por ti: un panel de control del coche, una mini-aplicación de Telegram, un script propio. Dale solo los derechos que necesita y revócalo en el momento en que dejes de usarlo.",
+      "nameLabel": "Para qué es",
+      "namePlaceholder": "mi coche",
+      "scopesLabel": "Derechos",
+      "expiryLabel": "Caduca en, días",
+      "expiryPlaceholder": "nunca",
+      "mint": "Crear token",
+      "minting": "Creando…",
+      "shownOnce": "Cópialo ahora — no se mostrará de nuevo.",
+      "none": "Sin tokens aún.",
+      "revoke": "Revocar",
+      "revoked": "revocado",
+      "lastUsed": "último usado",
+      "neverUsed": "nunca usado",
+      "expires": "caduca",
+      "scope": {
+        "read": "Leer: saldos, puntos, mi historial",
+        "charge": "Carga: iniciar y detener una sesión",
+        "trade": "Comercio: pedidos y compra anticipada",
+        "book": "Reserva: reservar un conector",
+        "staff": "Personal: órdenes de trabajo, almacén, chat del equipo"
+      }
     }
   },
   "verifyEmail": {
@@ -3225,7 +3250,8 @@
       "charge": "Cargar",
       "transfer": "Transferir",
       "topUp": "Recargar",
-      "twoFactor": "Inicio de sesión de dos factores"
+      "twoFactor": "Inicio de sesión de dos factores",
+      "apiTokens": "Tokens de acceso"
     },
     "units": {
       "walletBalance": "kWh",
