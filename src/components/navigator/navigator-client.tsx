@@ -27,6 +27,7 @@ import {
   type BBox,
   type Centre,
 } from "@/lib/navigator/areas";
+import type { MeFix } from "@/lib/navigator/me-position";
 import { ChargerMap, type Viewport } from "./charger-map";
 import { StationCard } from "./station-card";
 import { StationList, type ListStation } from "./station-list";
@@ -56,7 +57,11 @@ export function NavigatorClient({
   const [source, setSource] = useState<SourceTag>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [me, setMe] = useState<Centre | null>(null);
+  const [me, setMe] = useState<MeFix | null>(null);
+  // Якорь — та же засечка, огрублённая до сотни метров. По ней ходит запрос к
+  // серверу: за каждым шагом человека карта перезапрашиваться не должна.
+  const [anchor, setAnchor] = useState<Centre | null>(null);
+  const [focusMe, setFocusMe] = useState(0);
   const [locating, setLocating] = useState(false);
   const [area, setArea] = useState<BBox>(
     () =>
@@ -148,29 +153,63 @@ export function NavigatorClient({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => void load(area, me), FETCH_DEBOUNCE_MS);
+    timer.current = setTimeout(() => void load(area, anchor), FETCH_DEBOUNCE_MS);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [area, me, load]);
+  }, [area, anchor, load]);
 
-  const locate = useCallback(() => {
-    if (!navigator.geolocation) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const centre = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        setMe(centre);
-        setArea(bboxAround(centre, DEFAULT_RADIUS_KM));
-        setLocating(false);
-      },
-      () => setLocating(false),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+  const applyFix = useCallback((fix: MeFix, recentre: boolean) => {
+    setMe(fix);
+    setAnchor((prev) =>
+      prev && distanceKm(prev, fix) < 0.1 ? prev : { lat: fix.lat, lng: fix.lng },
     );
+    if (recentre) setArea(bboxAround(fix, DEFAULT_RADIUS_KM));
   }, []);
+
+  // Точка не замирает там, где её застала первая засечка: пока навигатор
+  // открыт, приёмник телефона её ведёт. Дрожание на месте отсекает
+  // `movedEnough` в слое точки, поэтому сюда идёт всё, что даёт браузер.
+  const watchId = useRef<number | null>(null);
+  const startWatch = useCallback(() => {
+    if (watchId.current != null || !navigator.geolocation) return;
+    watchId.current = navigator.geolocation.watchPosition(
+      (position) => applyFix(toFix(position), false),
+      () => undefined,
+      { enableHighAccuracy: false, maximumAge: 10_000, timeout: 20_000 },
+    );
+  }, [applyFix]);
+
+  useEffect(
+    () => () => {
+      if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
+    },
+    [],
+  );
+
+  const locate = useCallback(
+    (asked: boolean) => {
+      if (!navigator.geolocation) return;
+      setLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          applyFix(toFix(position), true);
+          setLocating(false);
+          startWatch();
+          // «Где я» — это просьба увидеть себя. По нажатию открываем карту и
+          // летим к точке; при тихом опросе на открытии страницы раздел не
+          // меняем — человек пришёл за списком.
+          if (asked) {
+            setView("map");
+            setFocusMe((n) => n + 1);
+          }
+        },
+        () => setLocating(false),
+        { enableHighAccuracy: asked, timeout: 8000, maximumAge: asked ? 0 : 300_000 },
+      );
+    },
+    [applyFix, startWatch],
+  );
 
   // «Согласно моей локации»: спрашиваем один раз при открытии, и только если
   // человек уже разрешал геопозицию этому сайту. Иначе окно браузера
@@ -181,7 +220,7 @@ export function NavigatorClient({
     void navigator.permissions
       .query({ name: "geolocation" as PermissionName })
       .then((status) => {
-        if (!cancelled && status.state === "granted") locate();
+        if (!cancelled && status.state === "granted") locate(false);
       })
       .catch(() => undefined);
     return () => {
@@ -299,7 +338,7 @@ export function NavigatorClient({
         locale={locale}
         locating={locating}
         located={me != null}
-        onLocate={locate}
+        onLocate={() => locate(true)}
       />
 
       <div className="mx-auto w-full max-w-[1200px] px-4 py-2">
@@ -311,13 +350,13 @@ export function NavigatorClient({
       </div>
 
       {errorMsg && (
-        <Banner message={errorMsg} labels={labels} onRetry={() => void load(area, me)} onDismiss={() => setErrorMsg(null)} />
+        <Banner message={errorMsg} labels={labels} onRetry={() => void load(area, anchor)} onDismiss={() => setErrorMsg(null)} />
       )}
       {!errorMsg && (source === "stale" || source === "mock") && (
         <Banner
           message={source === "stale" ? labels.sourceStale : labels.sourceMock}
           labels={labels}
-          onRetry={() => void load(area, me)}
+          onRetry={() => void load(area, anchor)}
           onDismiss={() => setSource(null)}
         />
       )}
@@ -375,6 +414,8 @@ export function NavigatorClient({
             selectedId={selectedId}
             onSelect={openStation}
             onViewportChange={onViewport}
+            me={me}
+            focusMe={focusMe}
           />
           {selected && (
             <div className="absolute inset-x-2 top-2 z-10 max-h-[calc(100%-1rem)] overflow-y-auto sm:inset-x-auto sm:right-4 sm:w-[360px]">
@@ -390,6 +431,15 @@ export function NavigatorClient({
 
     </div>
   );
+}
+
+/** Засечка браузера в нашем виде: координаты и круг погрешности. */
+function toFix(position: GeolocationPosition): MeFix {
+  return {
+    lat: position.coords.latitude,
+    lng: position.coords.longitude,
+    accuracyM: position.coords.accuracy ?? null,
+  };
 }
 
 function sortStations(list: ListStation[], sort: SortKey): ListStation[] {

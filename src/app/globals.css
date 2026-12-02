@@ -172,3 +172,58 @@ html {
     page-break-inside: avoid;
   }
 }
+
+/* Точка «я» на карте (кнопка «Где я»). Мигает она здесь, а не в отрисовщике
+   карты: CSS-анимация идёт на видеокарте и не трогает каждый кадр карты.
+   Ядро точки остаётся видимым при `prefers-reduced-motion` — гаснет только
+   пульсация. */
+.me-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.me-dot__core {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2.5px solid #f5f7fa;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+  z-index: 1;
+}
+
+.me-dot__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.55);
+  animation: me-pulse 1.8s ease-out infinite;
+}
+
+@keyframes me-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-dot__pulse {
+    animation: none;
+    transform: scale(1.6);
+    opacity: 0.35;
+  }
+}

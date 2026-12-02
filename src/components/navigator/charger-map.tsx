@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { ChargerStation } from "@/lib/chargers";
+import type { MeFix } from "@/lib/navigator/me-position";
+import { createMeLayer, type MeLayer } from "./me-layer";
 
 // Mapbox-hosted styles aren't maplibre-compatible (spec diverged after Mapbox
 // went proprietary in 2020); maplibre rejects them with "unknown property" and
@@ -28,6 +30,10 @@ type Props = {
   selectedId: string | null;
   onSelect: (station: ChargerStation) => void;
   onViewportChange: (vp: Viewport) => void;
+  /** Засечка «я» — мигающая точка с кругом погрешности. */
+  me?: MeFix | null;
+  /** Счётчик нажатий «Где я»: каждое новое значение — полёт камеры к точке. */
+  focusMe?: number;
 };
 
 const STATUS_COLOR: Record<string, string> = {
@@ -44,10 +50,18 @@ const POWER_SIZE: Record<string, number> = {
   dc_ultra: 16,
 };
 
-export function ChargerMap({ stations, selectedId, onSelect, onViewportChange }: Props) {
+export function ChargerMap({
+  stations,
+  selectedId,
+  onSelect,
+  onViewportChange,
+  me = null,
+  focusMe = 0,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const meLayerRef = useRef<MeLayer | null>(null);
   const [mapStyle, setMapStyle] = useState<StyleKey>("dark");
   const [is3d, setIs3d] = useState(false);
 
@@ -96,12 +110,22 @@ export function ChargerMap({ stations, selectedId, onSelect, onViewportChange }:
     map.on("moveend", () => notifyBounds(map));
 
     mapRef.current = map;
+    meLayerRef.current = createMeLayer(map);
 
     return () => {
+      meLayerRef.current?.remove();
+      meLayerRef.current = null;
       map.remove();
       mapRef.current = null;
     };
   }, [notifyBounds]);
+
+  // Точка «я». Своя, а не `GeolocateControl`: его точка живёт внутри
+  // отрисовщика карты и не знает ничего про засечку, по которой навигатор
+  // считает расстояния в списке. Здесь обе — одна и та же засечка.
+  useEffect(() => {
+    meLayerRef.current?.update(me);
+  }, [me]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -114,6 +138,25 @@ export function ChargerMap({ stations, selectedId, onSelect, onViewportChange }:
     if (!map) return;
     map.easeTo({ pitch: is3d ? 60 : 0, duration: 600 });
   }, [is3d]);
+
+  // Нажали «Где я» — камера летит к точке. Без этого точка могла оказаться за
+  // краем экрана, и человек по-прежнему себя не видел.
+  //
+  // Эффект стоит последним из тех, что двигают камеру: `easeTo` с наклоном
+  // выше прерывает чужой полёт, и при монтировании раздела «на карте» он
+  // гасил этот полёт целиком — карта оставалась на обзорном масштабе.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !me || focusMe === 0) return;
+    map.flyTo({
+      center: [me.lng, me.lat],
+      zoom: Math.max(map.getZoom(), 14),
+      duration: 900,
+    });
+    // Полёт — следствие нажатия, поэтому зависимость только от его счётчика:
+    // иначе карта улетала бы за каждым шагом человека.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusMe]);
 
   useEffect(() => {
     const map = mapRef.current;

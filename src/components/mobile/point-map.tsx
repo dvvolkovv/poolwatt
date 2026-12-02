@@ -22,6 +22,8 @@ import {
   type MapFilters,
 } from "@/lib/mobile/map-filters";
 import type { RouteLabels } from "@/components/route-sheet";
+import type { MeFix } from "@/lib/navigator/me-position";
+import { createMeLayer, type MeLayer } from "@/components/navigator/me-layer";
 import { MapFilterSheet, type FilterLabels } from "./map-filter-sheet";
 import { PointMiniCard, rollUpAvailability, type MiniLabels } from "./point-mini-card";
 
@@ -86,6 +88,8 @@ export function PointMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const styleReady = useRef(false);
+  const meLayerRef = useRef<MeLayer | null>(null);
+  const watchId = useRef<number | null>(null);
 
   const [stations, setStations] = useState<ChargerStation[]>(
     initialStation ? [initialStation] : [],
@@ -95,7 +99,7 @@ export function PointMap({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [onlyOurs, setOnlyOurs] = useState(false);
-  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
+  const [here, setHere] = useState<MeFix | null>(null);
   const [locationDenied, setLocationDenied] = useState(false);
 
   // Карта поднимается один раз и живёт в обработчиках maplibre, поэтому
@@ -185,6 +189,7 @@ export function PointMap({
       attributionControl: { compact: true },
     });
     mapRef.current = map;
+    meLayerRef.current = createMeLayer(map);
 
     map.on("load", () => {
       map.addSource("points", {
@@ -285,6 +290,10 @@ export function PointMap({
     return () => {
       if (timer.current) clearTimeout(timer.current);
       inflight.current?.abort();
+      if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
+      watchId.current = null;
+      meLayerRef.current?.remove();
+      meLayerRef.current = null;
       map.remove();
       mapRef.current = null;
       styleReady.current = false;
@@ -292,6 +301,12 @@ export function PointMap({
     // Экран поднимает карту один раз; дальше ею управляют эффекты ниже.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Точка «я»: мигающий кружок и круг погрешности. Владелец 2026-12-02:
+  // «нажимаю „Где я“, и я не вижу моей точки, которая будет мигать».
+  useEffect(() => {
+    meLayerRef.current?.update(here);
+  }, [here]);
 
   // Новая выдача — новые пины.
   useEffect(() => {
@@ -322,14 +337,35 @@ export function PointMap({
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const at = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const at: MeFix = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracyM: pos.coords.accuracy ?? null,
+        };
         setHere(at);
         hereRef.current = at;
         setLocationDenied(false);
-        mapRef.current?.easeTo({ center: [at.lng, at.lat], zoom: 13 });
+        mapRef.current?.easeTo({ center: [at.lng, at.lat], zoom: 14 });
+        // Дальше точку ведёт приёмник: пешком до станции человек идёт, и
+        // точка, замершая на месте первой засечки, врала бы.
+        if (watchId.current == null) {
+          watchId.current = navigator.geolocation.watchPosition(
+            (next) => {
+              const moved: MeFix = {
+                lat: next.coords.latitude,
+                lng: next.coords.longitude,
+                accuracyM: next.coords.accuracy ?? null,
+              };
+              setHere(moved);
+              hereRef.current = moved;
+            },
+            () => undefined,
+            { enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 },
+          );
+        }
       },
       () => setLocationDenied(true),
-      { timeout: 8_000, maximumAge: 60_000 },
+      { enableHighAccuracy: true, timeout: 8_000, maximumAge: 60_000 },
     );
   }
 
