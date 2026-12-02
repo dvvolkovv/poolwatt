@@ -909,6 +909,23 @@
         "saved": "Zapisano",
         "delete": "Usuń układ",
         "makeDefault": "Otwórz domyślnie"
+      },
+      "thresholds": {
+        "title": "Moje progi",
+        "help": "Poolwatt pisze do Ciebie raz, gdy liczba przekroczy linię, którą narysowałeś. Pisze ponownie tylko po tym, jak liczba wróci i przekroczy ponownie.",
+        "none": "Brak progów.",
+        "add": "Dodaj",
+        "remove": "Usuń",
+        "firing": "przekroczono teraz",
+        "lastFired": "ostatni",
+        "unitPrice": "za kWh",
+        "unitPercent": "% naładowania",
+        "kind": {
+          "PRICE_ABOVE": "Cena strefowa powyżej",
+          "PRICE_BELOW": "Cena strefowa poniżej",
+          "SOC_ABOVE": "Magazyn naładowany do",
+          "SOC_BELOW": "Magazyn rozładowany do"
+        }
       }
     }
   },
@@ -1047,6 +1064,12 @@
       "disableWrong": "Ten kod się nie zgadza, więc logowanie dwuetapowe pozostaje włączone.",
       "disabled": "Logowanie dwuetapowe jest wyłączone.",
       "enabled": "Logowanie dwuetapowe jest włączone."
+    },
+    "dataExport": {
+      "title": "Moje dane",
+      "body": "Pobierz wszystko, co Poolwatt posiada o Tobie w jednym pliku JSON: Twoje konto, salda, zamówienia, płatności, paragony, rezerwacje, bilety, prezenty i progi. To, co chroni Twoje konto — hasło, sekret drugiego czynnika, kody odzyskiwania — zostało celowo pominięte.",
+      "download": "Pobierz moje dane",
+      "basis": "GDPR art. 20 — prawo do przenoszenia danych."
     }
   },
   "verifyEmail": {

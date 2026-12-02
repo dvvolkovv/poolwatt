@@ -909,6 +909,23 @@
         "saved": "Guardado",
         "delete": "Eliminar diseño",
         "makeDefault": "Abrir con este"
+      },
+      "thresholds": {
+        "title": "Mis umbrales",
+        "help": "Poolwatt te escribe una vez, cuando el número cruza la línea que dibujaste. Escribe de nuevo solo después de que el número haya vuelto y cruzado una vez más.",
+        "none": "Aún no hay umbrales.",
+        "add": "Agregar",
+        "remove": "Eliminar",
+        "firing": "cruzado ahora",
+        "lastFired": "último",
+        "unitPrice": "por kWh",
+        "unitPercent": "% carga",
+        "kind": {
+          "PRICE_ABOVE": "Precio de zona arriba",
+          "PRICE_BELOW": "Precio de zona abajo",
+          "SOC_ABOVE": "Almacenamiento cargado a",
+          "SOC_BELOW": "Almacenamiento descargado a"
+        }
       }
     }
   },
@@ -1047,6 +1064,12 @@
       "disableWrong": "Ese código no coincide, por lo que el inicio de sesión de dos factores permanece activado.",
       "disabled": "El inicio de sesión de dos factores está desactivado.",
       "enabled": "El inicio de sesión de dos factores está activado."
+    },
+    "dataExport": {
+      "title": "Mis datos",
+      "body": "Descarga todo lo que Poolwatt tiene sobre ti en un solo archivo JSON: tu cuenta, saldos, pedidos, pagos, recibos, reservas, boletos, regalos y umbrales. Lo que protege tu cuenta — la contraseña, el secreto de segundo factor, los códigos de recuperación — se omite deliberadamente.",
+      "download": "Descargar mis datos",
+      "basis": "GDPR art. 20 — derecho a la portabilidad de datos."
     }
   },
   "verifyEmail": {

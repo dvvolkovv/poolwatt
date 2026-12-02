@@ -909,6 +909,23 @@
         "saved": "Saved",
         "delete": "Delete layout",
         "makeDefault": "Open with this one"
+      },
+      "thresholds": {
+        "title": "My thresholds",
+        "help": "Poolwatt writes to you once, when the number crosses the line you drew. It writes again only after the number has come back and crossed once more.",
+        "none": "No thresholds yet.",
+        "add": "Add",
+        "remove": "Remove",
+        "firing": "crossed now",
+        "lastFired": "last",
+        "unitPrice": "per kWh",
+        "unitPercent": "% charge",
+        "kind": {
+          "PRICE_ABOVE": "Zone price above",
+          "PRICE_BELOW": "Zone price below",
+          "SOC_ABOVE": "Storage charged to",
+          "SOC_BELOW": "Storage discharged to"
+        }
       }
     }
   },
@@ -1213,6 +1230,12 @@
       "disableWrong": "That code does not match, so two-factor sign-in stays on.",
       "disabled": "Two-factor sign-in is off.",
       "enabled": "Two-factor sign-in is on."
+    },
+    "dataExport": {
+      "title": "My data",
+      "body": "Download everything Poolwatt holds about you as one JSON file: your account, balances, orders, payments, receipts, bookings, tickets, gifts and thresholds. What guards your account — the password, the second-factor secret, the recovery codes — is deliberately left out.",
+      "download": "Download my data",
+      "basis": "GDPR art. 20 — right to data portability."
     }
   },
   "verifyEmail": {

@@ -14,6 +14,11 @@ import { codeAt, stepFor } from "../../src/lib/two-factor/totp";
 
 const prisma = new PrismaClient();
 
+// Один сотрудник, одно состояние фактора: первый случай требует, чтобы его не
+// было, второй его включает. Параллельно это один и тот же человек в двух
+// разных состояниях, поэтому — по порядку.
+test.describe.configure({ mode: "serial" });
+
 const STAFF = { username: "e2e_2fa_staff", password: "Pass1234" };
 const SLUG = "e2e-2fa-network";
 
@@ -46,20 +51,26 @@ test.beforeAll(async () => {
   ).id;
 
   operatorId = (
-    await prisma.chargerOperator.create({
-      data: { slug: SLUG, displayName: "E2E 2FA Network" },
+    await prisma.chargerOperator.upsert({
+      where: { slug: SLUG },
+      update: {},
+      create: { slug: SLUG, displayName: "E2E 2FA Network" },
     })
   ).id;
-  const role = await prisma.staffRole.create({
-    data: {
+  const role = await prisma.staffRole.upsert({
+    where: { operatorId_name: { operatorId, name: "ENGINEER" } },
+    update: {},
+    create: {
       operatorId,
       name: "ENGINEER",
       permissions: ["points.read", "workorders.read", "workorders.write"],
       builtIn: true,
     },
   });
-  await prisma.employee.create({
-    data: { operatorId, userId: staffId, roleId: role.id, pointIds: [] },
+  await prisma.employee.upsert({
+    where: { operatorId_userId: { operatorId, userId: staffId } },
+    update: {},
+    create: { operatorId, userId: staffId, roleId: role.id, pointIds: [] },
   });
 });
 

@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { closeInterval } from "@/lib/exchange/interval-close-service";
 import { dispatchZone, withdrawStaleOffers } from "@/lib/exchange/dispatch-service";
 import { detectLinkLoss, notifyPendingAlerts } from "@/lib/exchange/asset-alerts";
+import { evaluateRules, notifyPendingRuleEvents } from "@/lib/alerts/rule-service";
 import {
   notifyPendingWorkOrders,
   openWorkOrdersForAlerts,
@@ -157,6 +158,22 @@ export async function runAlertSweep(now = new Date()): Promise<void> {
     if (notified > 0) log(`alerts: ${notified} notification(s) sent`);
   } catch (err) {
     console.error("[worker] alert notification failed:", err);
+  }
+
+  // §30 «Уведомления» — пороги, которые человек поставил сам: цена в зоне и
+  // заряд накопителя. Переход через порог — такая же новость, как авария, и
+  // живёт в том же проходе: раз в минуту, письмо должно уйти.
+  try {
+    const fired = await evaluateRules(now);
+    if (fired > 0) log(`thresholds: ${fired} crossing(s)`);
+  } catch (err) {
+    console.error("[worker] threshold evaluation failed:", err);
+  }
+  try {
+    const told = await notifyPendingRuleEvents();
+    if (told > 0) log(`thresholds: ${told} notification(s) sent`);
+  } catch (err) {
+    console.error("[worker] threshold notification failed:", err);
   }
 
   // §48 / US-48 — an alarm becomes a work order, and the engineer hears about

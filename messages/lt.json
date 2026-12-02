@@ -909,6 +909,23 @@
         "saved": "Išsaugota",
         "delete": "Ištrinti išdėstymą",
         "makeDefault": "Atidaryti su šiuo"
+      },
+      "thresholds": {
+        "title": "Mano slenksčiai",
+        "help": "Poolwatt jums parašo vieną kartą, kai skaičius kerta jūsų nubrėžtą liniją. Jis vėl parašo tik po to, kai skaičius grįžta ir vėl kerta.",
+        "none": "Dar nėra slenksčių.",
+        "add": "Pridėti",
+        "remove": "Pašalinti",
+        "firing": "dabar kerta",
+        "lastFired": "paskutinis",
+        "unitPrice": "už kWh",
+        "unitPercent": "% įkrovimas",
+        "kind": {
+          "PRICE_ABOVE": "Zonos kaina virš",
+          "PRICE_BELOW": "Zonos kaina žemiau",
+          "SOC_ABOVE": "Saugykla įkrauta iki",
+          "SOC_BELOW": "Saugykla iškrauta iki"
+        }
       }
     }
   },
@@ -1213,6 +1230,12 @@
       "disableWrong": "Tas kodas nesutampa, todėl dvišalis prisijungimas lieka įjungtas.",
       "disabled": "Dvišalis prisijungimas išjungtas.",
       "enabled": "Dvišalis prisijungimas įjungtas."
+    },
+    "dataExport": {
+      "title": "Mano duomenys",
+      "body": "Atsisiųskite viską, ką Poolwatt turi apie jus, kaip vieną JSON failą: jūsų paskyra, likučiai, užsakymai, mokėjimai, kvitai, rezervacijos, bilietai, dovanos ir slenksčiai. Kas saugo jūsų paskyrą — slaptažodis, antrojo faktoriaus paslaptis, atkūrimo kodai — sąmoningai palikta neįtraukta.",
+      "download": "Atsisiųsti mano duomenis",
+      "basis": "GDPR 20 str. — teisė į duomenų perkeliamumą."
     }
   },
   "verifyEmail": {

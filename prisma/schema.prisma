@@ -77,6 +77,8 @@ model User {
   // §47 — «вход с двухфакторной аутентификацией».
   twoFactor               UserTwoFactor?
   recoveryCodes           TwoFactorRecoveryCode[]
+  // §30 «Уведомления» — пороги цены и заряда, которые человек поставил сам.
+  alertRules              AlertRule[]
 
   // Exchange core (ТЗ §4–§8).
   ownedCompanies     Company[]            @relation("CompanyOwner")
@@ -1714,15 +1716,16 @@ model GridZone {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  assets    Asset[]
-  tokens    EnergyToken[]
-  wallets   Wallet[]
-  orders    Order[]
-  trades    Trade[]
-  payments  Payment[]
-  transfers TokenTransfer[]
-  readings  MeterReading[]
-  campaigns Campaign[]
+  assets     Asset[]
+  tokens     EnergyToken[]
+  wallets    Wallet[]
+  orders     Order[]
+  trades     Trade[]
+  payments   Payment[]
+  transfers  TokenTransfer[]
+  readings   MeterReading[]
+  campaigns  Campaign[]
+  alertRules AlertRule[]
 
   cooperatives         Cooperative[]
   acceptancePoints     AcceptancePoint[]
@@ -1871,11 +1874,13 @@ model Asset {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  apiKeys    AssetApiKey[]
-  readings   MeterReading[]
-  alerts     AssetAlert[]
-  workOrders WorkOrder[]
-  tokens     EnergyToken[]
+  apiKeys      AssetApiKey[]
+  readings     MeterReading[]
+  alerts       AssetAlert[]
+  alertRules   AlertRule[]
+  expectations WeatherExpectation[]
+  workOrders   WorkOrder[]
+  tokens       EnergyToken[]
 
   @@index([companyId, status])
   @@index([gridZoneId, status])
@@ -3543,4 +3548,84 @@ model TwoFactorRecoveryCode {
   usedAt   DateTime?
 
   @@index([userId])
+}
+
+// §30 «Уведомления»: «цена в зоне выше или ниже порога пользователя» и
+// «накопитель заряжен или разряжен до порога».
+//
+// Порог — правило человека, а срабатывание — переход через него. Пока цена
+// держится выше порога, это одна новость, а не письмо каждую минуту: `firing`
+// ставится на переходе и снимается, когда значение вернулось. То же решение,
+// что у `AssetAlert` с мигающей связью.
+enum AlertRuleKind {
+  PRICE_ABOVE
+  PRICE_BELOW
+  SOC_ABOVE
+  SOC_BELOW
+  /// §30 «Выработка ниже прогноза на X %» — порог в процентах ниже погодного
+  /// ожидания закрытого интервала.
+  GENERATION_BELOW_FORECAST
+}
+
+model AlertRule {
+  id     String        @id @default(cuid())
+  userId String
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind   AlertRuleKind
+
+  // Ровно одно из двух: зона для цены, объект для заряда.
+  zoneId  String?
+  zone    GridZone? @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  assetId String?
+  asset   Asset?    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  /// €/кВт·ч для цены, проценты заряда для накопителя.
+  threshold Decimal  @db.Decimal(12, 4)
+  active    Boolean  @default(true)
+  firing    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events AlertRuleEvent[]
+
+  @@index([userId])
+  @@index([active, kind])
+}
+
+/// Переход через порог. Письмо должно уйти, поэтому `notifiedAt` ставится
+/// только после отправки: сбой почты повторяется следующим проходом воркера.
+model AlertRuleEvent {
+  id         String    @id @default(cuid())
+  ruleId     String
+  rule       AlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  /// Значение, на котором сработало: цена зоны или процент заряда.
+  value      Decimal   @db.Decimal(12, 4)
+  occurredAt DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@index([notifiedAt])
+  @@index([ruleId, occurredAt])
+}
+
+/// §5 «сравнение с … погодными данными» — ожидаемая выработка интервала.
+///
+/// Хранится, а не спрашивается на месте: показание проверяется в момент, когда
+/// оно пришло, и обращение по сети внутри приёма телеметрии поставило бы её в
+/// зависимость от чужой доступности. Воркер забирает прогноз на двое суток раз
+/// в час; неудачная попытка оставляет прежний прогноз, как у спотовой цены.
+///
+/// Только для солнца: кривая мощности ветряка требует модели турбины и высоты
+/// ступицы, а биогазу погода безразлична. Выдумывать их ожидание нельзя.
+model WeatherExpectation {
+  assetId       String
+  asset         Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  intervalStart DateTime
+  expectedKwh   Decimal  @db.Decimal(18, 3)
+  /// Коротковолновая радиация Вт/м², из которой посчитано ожидание.
+  radiationWm2  Decimal? @db.Decimal(10, 2)
+  source        String   @default("open-meteo")
+  fetchedAt     DateTime @default(now())
+
+  @@id([assetId, intervalStart])
+  @@index([intervalStart])
 }

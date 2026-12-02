@@ -190,6 +190,21 @@ export default async function SettingsPage({
           />
         )}
 
+        {/* §10 GDPR, ст. 20 — унести свои данные. Стоит перед опасной зоной:
+            человек, который уходит, сначала забирает своё. */}
+        <section className="border-t border-hairline pt-8 mt-8">
+          <h2 className="text-[18px] font-semibold mb-2">{t("dataExport.title")}</h2>
+          <p className="text-sm text-muted mb-4 max-w-[560px]">{t("dataExport.body")}</p>
+          <a
+            href="/api/v1/me/export"
+            download
+            className="inline-flex min-h-[44px] items-center rounded-full border border-hairline px-5 text-[12px] font-semibold uppercase tracking-[0.18em] hover:border-accent hover:text-accent"
+          >
+            {t("dataExport.download")}
+          </a>
+          <p className="mt-2 text-[12px] text-muted">{t("dataExport.basis")}</p>
+        </section>
+
         <DangerZone
           username={user.username}
           labels={{

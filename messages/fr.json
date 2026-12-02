@@ -909,6 +909,23 @@
         "saved": "Enregistré",
         "delete": "Supprimer la disposition",
         "makeDefault": "Ouvrir avec celui-ci"
+      },
+      "thresholds": {
+        "title": "Mes seuils",
+        "help": "Poolwatt vous écrit une fois, lorsque le nombre dépasse la ligne que vous avez tracée. Il écrit à nouveau seulement après que le nombre soit revenu et ait de nouveau franchi la ligne.",
+        "none": "Aucun seuil pour l'instant.",
+        "add": "Ajouter",
+        "remove": "Supprimer",
+        "firing": "franchi maintenant",
+        "lastFired": "dernier",
+        "unitPrice": "par kWh",
+        "unitPercent": "% de charge",
+        "kind": {
+          "PRICE_ABOVE": "Prix de zone au-dessus",
+          "PRICE_BELOW": "Prix de zone en dessous",
+          "SOC_ABOVE": "Stockage chargé à",
+          "SOC_BELOW": "Stockage déchargé à"
+        }
       }
     }
   },
@@ -1047,6 +1064,12 @@
       "disableWrong": "Ce code ne correspond pas, donc la connexion à deux facteurs reste activée.",
       "disabled": "La connexion à deux facteurs est désactivée.",
       "enabled": "La connexion à deux facteurs est activée."
+    },
+    "dataExport": {
+      "title": "Mes données",
+      "body": "Téléchargez tout ce que Poolwatt détient à votre sujet sous forme d'un fichier JSON : votre compte, soldes, commandes, paiements, reçus, réservations, billets, cadeaux et seuils. Ce qui protège votre compte — le mot de passe, le secret de deuxième facteur, les codes de récupération — est délibérément omis.",
+      "download": "Télécharger mes données",
+      "basis": "GDPR art. 20 — droit à la portabilité des données."
     }
   },
   "verifyEmail": {

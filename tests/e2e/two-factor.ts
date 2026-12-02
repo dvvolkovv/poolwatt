@@ -3,7 +3,7 @@
 // что подделывать строку в базе руками значило бы проверять не тот путь.
 
 import { PrismaClient } from "@prisma/client";
-import { codeAt, stepFor } from "../../src/lib/two-factor/totp";
+import { STEP_SECONDS, codeAt, stepFor } from "../../src/lib/two-factor/totp";
 import { beginEnrolment, confirmEnrolment } from "../../src/lib/two-factor/two-factor";
 
 const prisma = new PrismaClient();
@@ -21,3 +21,7 @@ export async function enableTwoFactor(userId: string, account = "e2e"): Promise<
 
 export const currentCode = (secret: string): string =>
   codeAt(secret, stepFor(Date.now()));
+
+/** Сколько секунд до следующего кода: отыгранный код живёт до конца шага. */
+export const secondsToNextCode = (now = Date.now()): number =>
+  STEP_SECONDS - Math.floor((now / 1000) % STEP_SECONDS);

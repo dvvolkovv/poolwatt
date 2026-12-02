@@ -15,6 +15,8 @@ import { readSpotForecast } from "@/lib/exchange/spot-service";
 import { readActiveLayout, readLayouts } from "@/lib/dashboard/dashboard-service";
 import { WIDGET_KEYS, WIDGET_SIZES, isStorageWidget, type WidgetKey } from "@/lib/dashboard/widgets";
 import { AssetAlerts } from "@/components/listing/asset-alerts";
+import { ThresholdAlerts } from "@/components/listing/threshold-alerts";
+import { listRules } from "@/lib/alerts/rule-service";
 import { DashboardEditor } from "@/components/listing/dashboard-editor";
 import { GenerationChart } from "@/components/listing/generation-chart";
 import { StationLive } from "@/components/listing/station-live";
@@ -69,7 +71,7 @@ export default async function StationConsole({
     : "day";
 
   const now = new Date();
-  const [overview, series, tokens, anomalies, alerts, forecast, layouts, active] =
+  const [overview, series, tokens, anomalies, alerts, forecast, layouts, active, rules] =
     await Promise.all([
     readStationOverview(assetId, now),
     generationSeries(assetId, range, now),
@@ -93,6 +95,8 @@ export default async function StationConsole({
     // US-27 — the producer's own panels.
     readLayouts(session.user.id),
     readActiveLayout(session.user.id, layoutParam ?? null),
+    // §30 «Уведомления» — пороги цены и заряда, которые человек поставил сам.
+    listRules(session.user.id),
   ]);
 
   const currency = asset.gridZone.currency;
@@ -343,6 +347,40 @@ export default async function StationConsole({
         }}
       />
 
+      <section className="mt-10">
+        <ThresholdAlerts
+          zoneId={asset.gridZoneId}
+          assetId={assetId}
+          hasStorage={hasStorage}
+          rules={rules.map((rule) => ({
+            id: rule.id,
+            kind: rule.kind,
+            threshold: rule.kind.startsWith("PRICE")
+              ? num(rule.threshold).toFixed(4)
+              : num(rule.threshold).toFixed(0),
+            subject: rule.zone?.code ?? rule.asset?.name ?? "—",
+            firing: rule.firing,
+            lastFiredAt: rule.events[0]?.occurredAt.toISOString() ?? null,
+          }))}
+          labels={{
+            title: t("thresholds.title"),
+            help: t("thresholds.help"),
+            none: t("thresholds.none"),
+            add: t("thresholds.add"),
+            remove: t("thresholds.remove"),
+            firing: t("thresholds.firing"),
+            lastFired: t("thresholds.lastFired"),
+            unitPrice: `${currency}/kWh`,
+            unitPercent: t("thresholds.unitPercent"),
+            kind: {
+              PRICE_ABOVE: t("thresholds.kind.PRICE_ABOVE"),
+              PRICE_BELOW: t("thresholds.kind.PRICE_BELOW"),
+              SOC_ABOVE: t("thresholds.kind.SOC_ABOVE"),
+              SOC_BELOW: t("thresholds.kind.SOC_BELOW"),
+            },
+          }}
+        />
+      </section>
     </div>
   );
 }

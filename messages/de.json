@@ -909,6 +909,23 @@
         "saved": "Gespeichert",
         "delete": "Layout löschen",
         "makeDefault": "Mit diesem öffnen"
+      },
+      "thresholds": {
+        "title": "Meine Schwellen",
+        "help": "Poolwatt schreibt Ihnen einmal, wenn die Zahl die von Ihnen gezogene Linie überschreitet. Es schreibt erneut, nachdem die Zahl zurückgekommen ist und erneut überschreitet.",
+        "none": "Noch keine Schwellen.",
+        "add": "Hinzufügen",
+        "remove": "Entfernen",
+        "firing": "jetzt überschritten",
+        "lastFired": "zuletzt",
+        "unitPrice": "pro kWh",
+        "unitPercent": "% Ladung",
+        "kind": {
+          "PRICE_ABOVE": "Zonenpreis über",
+          "PRICE_BELOW": "Zonenpreis unter",
+          "SOC_ABOVE": "Speicher geladen auf",
+          "SOC_BELOW": "Speicher entladen auf"
+        }
       }
     }
   },
@@ -1047,6 +1064,12 @@
       "disableWrong": "Dieser Code stimmt nicht überein, daher bleibt die Zwei-Faktor-Anmeldung aktiv.",
       "disabled": "Die Zwei-Faktor-Anmeldung ist deaktiviert.",
       "enabled": "Die Zwei-Faktor-Anmeldung ist aktiviert."
+    },
+    "dataExport": {
+      "title": "Meine Daten",
+      "body": "Laden Sie alles herunter, was Poolwatt über Sie in einer JSON-Datei speichert: Ihr Konto, Salden, Bestellungen, Zahlungen, Belege, Buchungen, Tickets, Geschenke und Schwellenwerte. Was Ihr Konto schützt — das Passwort, das Geheimnis des zweiten Faktors, die Wiederherstellungscodes — wurde absichtlich weggelassen.",
+      "download": "Laden Sie meine Daten herunter",
+      "basis": "GDPR Art. 20 — Recht auf Datenübertragbarkeit."
     }
   },
   "verifyEmail": {

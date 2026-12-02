@@ -909,6 +909,23 @@
         "saved": "Uložené",
         "delete": "Zmazať rozloženie",
         "makeDefault": "Otvárať toto"
+      },
+      "thresholds": {
+        "title": "Moje prahové hodnoty",
+        "help": "Poolwatt vám napíše raz, keď číslo prekročí čiaru, ktorú ste nakreslili. Napíše znova až po tom, čo číslo opäť klesne a znova prekročí.",
+        "none": "Zatiaľ žiadne prahové hodnoty.",
+        "add": "Pridať",
+        "remove": "Odstrániť",
+        "firing": "teraz prekročil",
+        "lastFired": "posledný",
+        "unitPrice": "za kWh",
+        "unitPercent": "% nabitia",
+        "kind": {
+          "PRICE_ABOVE": "Cena zóny nad",
+          "PRICE_BELOW": "Cena zóny pod",
+          "SOC_ABOVE": "Úložisko nabité na",
+          "SOC_BELOW": "Úložisko vybitý na"
+        }
       }
     }
   },
@@ -1213,6 +1230,12 @@
       "disableWrong": "Tento kód sa nezhoduje, takže dvojfaktorové prihlásenie zostáva zapnuté.",
       "disabled": "Dvojfaktorové prihlásenie je vypnuté.",
       "enabled": "Dvojfaktorové prihlásenie je zapnuté."
+    },
+    "dataExport": {
+      "title": "Moje údaje",
+      "body": "Stiahnite si všetko, čo Poolwatt o vás uchováva ako jeden súbor JSON: váš účet, zostatky, objednávky, platby, potvrdenia, rezervácie, lístky, dary a prahové hodnoty. To, čo chráni váš účet — heslo, tajomstvo druhého faktora, obnovovacie kódy — je zámerne vynechané.",
+      "download": "Stiahnuť moje údaje",
+      "basis": "GDPR čl. 20 — právo na prenosnosť údajov."
     }
   },
   "verifyEmail": {

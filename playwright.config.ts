@@ -1,4 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+import { config as loadEnv } from "dotenv";
+
+// Тесты ходят в базу напрямую и теперь ещё и запечатывают секреты второго
+// фактора §47 — для этого нужен `API_KEY_ENC_KEY`. Playwright сам `.env.local`
+// не читает, поэтому пара файлов загружается здесь, как в `bot/config.ts`.
+loadEnv({ path: ".env" });
+loadEnv({ path: ".env.local", override: true });
 
 export default defineConfig({
   testDir: "./tests/e2e",

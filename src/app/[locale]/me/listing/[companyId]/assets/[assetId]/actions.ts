@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolveAlert } from "@/lib/exchange/asset-alerts";
 import { deleteLayout, saveLayout } from "@/lib/dashboard/dashboard-service";
+import { AlertRuleError, createRule, deleteRule } from "@/lib/alerts/rule-service";
 
 const schema = z.object({
   alertId: z.string().min(1),
@@ -97,4 +98,49 @@ export async function deleteDashboardLayout(input: unknown): Promise<LayoutActio
   } catch (err) {
     return { ok: false, formError: err instanceof Error ? err.message : "Could not delete." };
   }
+}
+
+// ─── §30 «Уведомления»: пороги цены и заряда ──────────────────────────────
+
+const thresholdSchema = z.object({
+  kind: z.enum(["PRICE_ABOVE", "PRICE_BELOW", "SOC_ABOVE", "SOC_BELOW"]),
+  zoneId: z.string().min(1).optional(),
+  assetId: z.string().min(1).optional(),
+  threshold: z.coerce.number(),
+});
+
+export type ThresholdResult = { ok: boolean; formError?: string };
+
+export async function addThreshold(input: unknown): Promise<ThresholdResult> {
+  const session = await auth();
+  if (!session?.user) return { ok: false, formError: "Not authenticated." };
+
+  const parsed = thresholdSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, formError: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  try {
+    await createRule(session.user.id, parsed.data);
+  } catch (err) {
+    if (err instanceof AlertRuleError) return { ok: false, formError: err.message };
+    throw err;
+  }
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function removeThreshold(ruleId: unknown): Promise<ThresholdResult> {
+  const session = await auth();
+  if (!session?.user) return { ok: false, formError: "Not authenticated." };
+  if (typeof ruleId !== "string" || ruleId === "") {
+    return { ok: false, formError: "Invalid input." };
+  }
+  try {
+    await deleteRule(session.user.id, ruleId);
+  } catch (err) {
+    if (err instanceof AlertRuleError) return { ok: false, formError: err.message };
+    throw err;
+  }
+  revalidatePath("/");
+  return { ok: true };
 }
