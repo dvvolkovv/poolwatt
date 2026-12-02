@@ -2,6 +2,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getChargerById } from "@/lib/chargers-mock";
+import { fetchChargerByOsmId } from "@/lib/overpass-chargers";
 import { loadPointAsStation } from "@/lib/points/point-detail";
 import { readPolicy } from "@/lib/reservations/reservation-service";
 import { BookForm } from "@/components/reservations/book-form";
@@ -45,9 +46,15 @@ export default async function ChargerDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  // A Poolwatt point first — it is a card somebody is answerable for; the
-  // mock/OSM catalogue is the fallback.
-  const charger = (await loadPointAsStation(id)) ?? getChargerById(id);
+  // A Poolwatt point first — it is a card somebody is answerable for; then
+  // the mock catalogue, then the OpenStreetMap node itself.
+  //
+  // The node lookup was missing until 2026-12-02, and that made every
+  // "details" link on a foreign pin answer 404: the map happily handed out
+  // `/c/<osm id>`, and this page only knew our own points and the mock
+  // catalogue. A pin a driver can see on the map has to have a card.
+  const charger =
+    (await loadPointAsStation(id)) ?? getChargerById(id) ?? (await fetchChargerByOsmId(id));
   if (!charger) notFound();
 
   // §28 — те же блоки, что рисует мобильная карточка, от того же читателя.
@@ -112,6 +119,7 @@ export default async function ChargerDetailPage({
       "payMethod.WHITE_LABEL_CARD": tMap("payMethod.WHITE_LABEL_CARD"),
       "payMethod.BANK_CARD": tMap("payMethod.BANK_CARD"),
       "payMethod.QR": tMap("payMethod.QR"),
+      "payMethod.CRYPTO": tMap("payMethod.CRYPTO"),
     },
     weekday: Object.fromEntries(
       ["0", "1", "2", "3", "4", "5", "6"].map((d) => [d, tPoint(`weekday.${d}`)]),
@@ -218,6 +226,20 @@ export default async function ChargerDetailPage({
               name={charger.title}
               label={t("buildRoute")}
             />
+            {/* §27 — «эта станция моя». Для чужого пина право выдаётся не
+                ему, а сети, которой он принадлежит по тегам: заявка приводит
+                к ней письмом на её домен. Плитка стоит у всех, кого ещё
+                никто не подтвердил. */}
+            {!charger.poolwattPointId && !isVerified && (
+              <Link
+                href={`/${locale}/me/claim/STATION/${charger.id}`}
+                prefetch={false}
+                data-testid="claim-station"
+                className="rounded-full border border-hairline px-5 py-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-muted hover:text-foreground"
+              >
+                {tMap("claim")}
+              </Link>
+            )}
             {/* §51 — the button is on the card, where the driver already is. */}
             {charger.poolwattPointId && (
               <Link

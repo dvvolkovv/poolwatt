@@ -16,6 +16,9 @@ import { mayReview, readMyReview, readReviews } from "@/lib/points/point-reviews
 import { readLiveContent } from "@/lib/marketing/content-service";
 import { ContentSection } from "@/components/marketing/content-block";
 import { RouteSheet } from "@/components/route-sheet";
+import { StationMap } from "@/components/mobile/station-map";
+import { ACTION_TILE_CLASS } from "@/components/mobile/mobile-board";
+import { cryptoAcquiringOpen } from "@/lib/exchange/gates";
 import { ReviewForm } from "@/components/points/review-form";
 import {
   AvailabilityStrip,
@@ -88,6 +91,7 @@ export default async function MobilePointCard({
       "payMethod.WHITE_LABEL_CARD": tMap("payMethod.WHITE_LABEL_CARD"),
       "payMethod.BANK_CARD": tMap("payMethod.BANK_CARD"),
       "payMethod.QR": tMap("payMethod.QR"),
+      "payMethod.CRYPTO": tMap("payMethod.CRYPTO"),
     },
     weekday: Object.fromEntries(
       ["0", "1", "2", "3", "4", "5", "6"].map((d) => [d, t(`weekday.${d}`)]),
@@ -175,7 +179,15 @@ export default async function MobilePointCard({
         ) : null}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      {/* §28 — где это место. Карта стоит до кнопок: сперва «вот тут», потом
+          «поехали». */}
+      {card.latitude != null && card.longitude != null && (
+        <StationMap lat={card.latitude} lng={card.longitude} label={card.name} />
+      )}
+
+      {/* Правило владельца 2026-12-02: кнопки — плитки, содержимое по
+          центру, никаких кнопок-ссылок. Два столбца, чтобы палец попадал. */}
+      <div className="mt-4 grid grid-cols-2 gap-2">
         {card.latitude != null && card.longitude != null && (
           <RouteSheet
             lat={card.latitude}
@@ -188,16 +200,17 @@ export default async function MobilePointCard({
               google: tRoute("google"),
               apple: tRoute("apple"),
               waze: tRoute("waze"),
+              walk: tRoute("walk"),
               cancel: tRoute("cancel"),
             }}
-            className="rounded-full bg-accent px-5 py-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-accent-foreground"
+            className={ACTION_TILE_CLASS}
           />
         )}
         <Link
           href={`/${locale}/app/charge/start?p=${card.id}`}
           prefetch={false}
           data-testid="card-charge"
-          className="rounded-full border border-hairline px-5 py-3 text-[13px] font-semibold uppercase tracking-[0.18em]"
+          className={ACTION_TILE_CLASS}
         >
           {labels.t.charge}
         </Link>
@@ -206,7 +219,7 @@ export default async function MobilePointCard({
             href={`/${locale}/c/${card.id}`}
             prefetch={false}
             data-testid="card-book"
-            className="rounded-full border border-hairline px-5 py-3 text-[13px] uppercase tracking-[0.18em] text-muted"
+            className={ACTION_TILE_CLASS}
           >
             {labels.t.book}
           </Link>
@@ -215,11 +228,32 @@ export default async function MobilePointCard({
           href={`/${locale}/c/${card.id}/report`}
           prefetch={false}
           data-testid="card-report"
-          className="rounded-full border border-hairline px-5 py-3 text-[13px] uppercase tracking-[0.18em] text-muted"
+          className={ACTION_TILE_CLASS}
         >
           {tReport("title")}
         </Link>
+        {/* §27 — сеть, которую ещё никто не подтвердил, можно назвать своей:
+            решает письмо на её домен. */}
+        {!card.owner.verified && (
+          <Link
+            href={`/${locale}/me/claim/CHARGER_OPERATOR/${card.owner.operatorId}`}
+            prefetch={false}
+            data-testid="card-claim"
+            className={ACTION_TILE_CLASS}
+          >
+            {tMap("claim")}
+          </Link>
+        )}
       </div>
+
+      {/* §19 — приём криптовалюты объявлен станцией; исполняет его наш
+          эквайринг, и он пока не подключён. Говорим об этом прямо, чтобы
+          водитель не приехал платить тем, чего мы не принимаем. */}
+      {card.paymentMethods.includes("CRYPTO") && !cryptoAcquiringOpen() && (
+        <p className="mt-3 text-[12px] leading-snug text-muted" data-testid="crypto-pending">
+          {tMap("cryptoPending")}
+        </p>
+      )}
 
       {/* §41 — реклама партнёра в карточке его собственного пункта. */}
       <ContentSection

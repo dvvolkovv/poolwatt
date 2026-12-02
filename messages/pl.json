@@ -1356,8 +1356,6 @@
       "denied": "Brak aparatu — wpisz kod",
       "notOurs": "To nie jest kod Poolwatt",
       "nearby": "Najbliższe punkty",
-      "nearbyHelp": "Zezwól na lokalizację, aby zobaczyć odległości",
-      "nearbyEmpty": "Brak naszych punktów w pobliżu",
       "point": "Punkt",
       "connector": "Złącze",
       "amount": "Ile wziąć",
@@ -1387,8 +1385,7 @@
       "signIn": "Zaloguj się, aby rozpocząć ładowanie",
       "qrTitle": "Kody QR złączy",
       "qrHint": "Wydrukuj i naklej na złącze",
-      "print": "Drukuj",
-      "openMap": "Otwórz mapę"
+      "print": "Drukuj"
     },
     "map": {
       "title": "Mapa",
@@ -1437,14 +1434,20 @@
         "POOLWATT_CARD": "Karta Poolwatt",
         "WHITE_LABEL_CARD": "Karty white label",
         "BANK_CARD": "Karty bankowe",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Kryptowaluta"
       },
       "powerLevel": {
         "ac_slow": "AC, do 11 kW",
         "ac_fast": "AC, od 11 kW",
         "dc_fast": "DC, od 50 kW",
         "dc_ultra": "DC, od 150 kW"
-      }
+      },
+      "claim": "Ta stacja jest moja",
+      "km": "km",
+      "viewList": "Lista",
+      "viewMap": "Mapa",
+      "cryptoPending": "Stacja akceptuje kryptowaluty, ale nasz acquiring nie jest jeszcze podłączony: nie możesz płacić kryptowalutą przez Poolwatt tutaj."
     },
     "point": {
       "title": "Punkt",
@@ -1888,7 +1891,8 @@
     "verifySubmitLabel": "Potwierdź",
     "publicCta": "To nasza firma — zgłoś tę kartę",
     "publicBadge": "Zweryfikowane",
-    "publicBanner": "Zgłosiłeś tę kartę. Edytuj ją w swoim kabinet."
+    "publicBanner": "Zgłosiłeś tę kartę. Edytuj ją w swoim kabinet.",
+    "askSupport": "Napisz do wsparcia"
   },
   "public": {
     "contractor": {
@@ -2094,7 +2098,8 @@
       "POOLWATT_CARD": "Karta Poolwatt",
       "WHITE_LABEL_CARD": "Karta White label",
       "BANK_CARD": "Karta bankowa",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Kryptowaluta"
     },
     "amenity": {
       "PARKING": "Parking",
@@ -3126,7 +3131,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "walk": "Pieszo"
   },
   "adminReceiptClaims": {
     "title": "Zwrócone paragony",

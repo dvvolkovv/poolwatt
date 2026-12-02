@@ -174,3 +174,28 @@ export function assertAggregatorOpen(env: Env = process.env): void {
     throw new FeatureClosedError("There is no aggregator to buy outside the book from");
   }
 }
+
+/**
+ * §19 — приём криптовалюты через наш эквайринг. Владелец 2026-12-02: «нужно
+ * сделать так, чтобы можно было видеть, принимают ли они криптовалюту. Мы, по
+ * сути, предоставим туда возможность приёма криптовалюты через наш
+ * эквайринг».
+ *
+ * Эквайринга нет: ни провайдера, ни кошельков, ни курса, ни лицензии на
+ * обмен. Закрыто означает, что станция может объявить о готовности принимать
+ * криптовалюту — и это видно в её карточке и в фильтре карты, — но платёж
+ * криптовалютой у нас не исполняется, и карточка об этом честно говорит.
+ * Никогда не означает «бейджа нет»: водителю важно знать, куда он сможет
+ * приехать, когда эквайринг включат.
+ */
+export function cryptoAcquiringOpen(env: Env = process.env): boolean {
+  return env.CRYPTO_ACQUIRING === "true";
+}
+
+export function assertCryptoAcquiringOpen(env: Env = process.env): void {
+  if (!cryptoAcquiringOpen(env)) {
+    throw new FeatureClosedError(
+      "Crypto acquiring is not connected yet: a station may declare it, but we cannot settle it",
+    );
+  }
+}

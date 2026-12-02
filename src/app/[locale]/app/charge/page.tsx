@@ -27,6 +27,8 @@ export default async function ChargeScreen({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("app.charge");
+  const tMap = await getTranslations("app.map");
+  const tRoute = await getTranslations("route");
 
   const session = await auth();
   const userId = session?.user?.id ?? null;
@@ -50,11 +52,51 @@ export default async function ChargeScreen({
     submit: t("submit"),
     denied: t("denied"),
     notOurs: t("notOurs"),
-    nearby: t("nearby"),
-    nearbyHelp: t("nearbyHelp"),
-    nearbyEmpty: t("nearbyEmpty"),
-    openMap: t("openMap"),
   };
+
+  // §27 — список ближайших станций. Слова те же, что на карте: это один
+  // набор станций в двух видах, и называться они должны одинаково.
+  const listLabels = {
+    nearby: t("nearby"),
+    loading: tMap("loading"),
+    empty: tMap("empty"),
+    locate: tMap("locate"),
+    locateDenied: tMap("locateDenied"),
+    charge: tMap("charge"),
+    details: tMap("details"),
+    claim: tMap("claim"),
+    freeOf: tMap("freeOf"),
+    priceTokens: tMap("priceTokens"),
+    crypto: tMap("payMethod.CRYPTO"),
+    foreignPin: tMap("foreignPin"),
+    km: tMap("km"),
+    pointType: {
+      CHARGING_STATION: tMap("pointType.CHARGING_STATION"),
+      POWERBANK: tMap("pointType.POWERBANK"),
+      GENERATION: tMap("pointType.GENERATION"),
+      MIXED: tMap("pointType.MIXED"),
+    },
+    availability: {
+      FREE: tMap("availability.FREE"),
+      BUSY: tMap("availability.BUSY"),
+      OUT_OF_SERVICE: tMap("availability.OUT_OF_SERVICE"),
+      BOOKED: tMap("availability.BOOKED"),
+      UNKNOWN: tMap("availability.UNKNOWN"),
+    },
+  };
+
+  const routeLabels = {
+    route: tRoute("route"),
+    openIn: tRoute("openIn"),
+    system: tRoute("system"),
+    google: tRoute("google"),
+    apple: tRoute("apple"),
+    waze: tRoute("waze"),
+    walk: tRoute("walk"),
+    cancel: tRoute("cancel"),
+  };
+
+  const switchLabels = { list: tMap("viewList"), map: tMap("viewMap") };
 
   return (
     <Screen title={t("title")}>
@@ -126,7 +168,13 @@ export default async function ChargeScreen({
           )}
           {/* §20 — гостю видны пункты и цены; войти его попросит экран
               расчёта, а не пустая вкладка. */}
-          <ChargeEntry locale={locale} labels={entryLabels} />
+          <ChargeEntry
+            locale={locale}
+            labels={entryLabels}
+            listLabels={listLabels}
+            routeLabels={routeLabels}
+            switchLabels={switchLabels}
+          />
           {!userId && (
             <Link
               href={`/${locale}/login?callbackUrl=/${locale}/app/charge`}

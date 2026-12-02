@@ -1356,8 +1356,6 @@
       "denied": "Sin cámara — escriba el código en su lugar",
       "notOurs": "Este no es un código de Poolwatt",
       "nearby": "Puntos más cercanos",
-      "nearbyHelp": "Permita la ubicación para ver distancias",
-      "nearbyEmpty": "No hay puntos nuestros cerca",
       "point": "Punto",
       "connector": "Conector",
       "amount": "Cuánto tomar",
@@ -1387,8 +1385,7 @@
       "signIn": "Inicie sesión para comenzar a cargar",
       "qrTitle": "Códigos QR del conector",
       "qrHint": "Imprima y pegue en el conector",
-      "print": "Imprimir",
-      "openMap": "Abrir el mapa"
+      "print": "Imprimir"
     },
     "map": {
       "title": "Mapa",
@@ -1437,7 +1434,8 @@
         "POOLWATT_CARD": "Tarjeta Poolwatt",
         "WHITE_LABEL_CARD": "Tarjetas de marca blanca",
         "BANK_CARD": "Tarjetas bancarias",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Criptomoneda"
       },
       "powerLevel": {
         "ac_slow": "AC, hasta 11 kW",
@@ -2094,7 +2092,8 @@
       "POOLWATT_CARD": "tarjeta Poolwatt",
       "WHITE_LABEL_CARD": "tarjeta White label",
       "BANK_CARD": "Tarjeta bancaria",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Criptomoneda"
     },
     "amenity": {
       "PARKING": "Estacionamiento",

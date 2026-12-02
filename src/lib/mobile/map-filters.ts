@@ -33,6 +33,10 @@ export const PAYMENT_METHODS = [
   "WHITE_LABEL_CARD",
   "BANK_CARD",
   "QR",
+  // §19 — приём криптовалюты через наш эквайринг. Станция объявляет о
+  // готовности; исполняет платёж эквайринг, и он пока закрыт
+  // (`cryptoAcquiringOpen` в `gates.ts`).
+  "CRYPTO",
 ] as const;
 
 export interface MapFilters {

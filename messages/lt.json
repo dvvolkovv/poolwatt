@@ -1625,7 +1625,8 @@
       "POOLWATT_CARD": "Poolwatt kortelė",
       "WHITE_LABEL_CARD": "White label kortelė",
       "BANK_CARD": "Banko kortelė",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Kriptovaliuta"
     },
     "amenity": {
       "PARKING": "Parkavimas",
@@ -2751,8 +2752,6 @@
       "denied": "Nėra kameros — įveskite kodą",
       "notOurs": "Tai ne Poolwatt kodas",
       "nearby": "Artimiausi taškai",
-      "nearbyHelp": "Leiskite geolokacijai matyti atstumus",
-      "nearbyEmpty": "Netoli nėra mūsų taškų",
       "point": "Taškas",
       "connector": "Jungtis",
       "amount": "Kiek paimti",
@@ -2782,8 +2781,7 @@
       "signIn": "Prisijunkite, kad pradėtumėte įkrovimą",
       "qrTitle": "Jungčių QR kodai",
       "qrHint": "Išspausdinkite ir priklijuokite ant jungties",
-      "print": "Spausdinti",
-      "openMap": "Atidaryti žemėlapį"
+      "print": "Spausdinti"
     },
     "map": {
       "title": "Žemėlapis",
@@ -2832,7 +2830,8 @@
         "POOLWATT_CARD": "Poolwatt kortelė",
         "WHITE_LABEL_CARD": "White label kortelės",
         "BANK_CARD": "Banko kortelės",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Kriptovaliuta"
       },
       "powerLevel": {
         "ac_slow": "AC, iki 11 kW",

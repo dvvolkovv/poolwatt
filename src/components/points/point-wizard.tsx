@@ -31,7 +31,7 @@ type Step = (typeof STEPS)[number];
 
 const CONNECTOR_TYPES = ["CCS2", "CHAdeMO", "TYPE2", "TYPE1", "TESLA", "GB_T", "SCHUKO"] as const;
 const SOURCES = ["SOLAR", "WIND", "BIOGAS", "HYDRO", "GRID", "MIXED"] as const;
-const PAYMENTS = ["TOKEN", "POOLWATT_CARD", "WHITE_LABEL_CARD", "BANK_CARD", "QR"] as const;
+const PAYMENTS = ["TOKEN", "POOLWATT_CARD", "WHITE_LABEL_CARD", "BANK_CARD", "QR", "CRYPTO"] as const;
 const AMENITIES = ["PARKING", "CAFE", "TOILET", "WIFI", "ACCESSIBLE", "COVERED"] as const;
 const VISIBILITY = ["PUBLIC", "COOP_MEMBERS", "OWN_CLIENTS"] as const;
 

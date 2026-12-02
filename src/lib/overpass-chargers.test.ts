@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   bboxFromCenter,
+  fetchChargerByOsmId,
   fetchChargersInBBox,
   filterMockByBBox,
   osmToCharger,
@@ -88,6 +89,64 @@ describe("osmToCharger", () => {
     expect(station.connections).toHaveLength(1);
     expect(station.connections[0].connectorType).toBe("Type2");
     expect(station.totalPoints).toBe(3);
+  });
+});
+
+describe("osmToCharger website tags", () => {
+  // §27, заявка на владение: без домена сети подтвердить «эта станция моя»
+  // нечем. Домен у OSM часто есть — мы его просто выбрасывали.
+  it("picks up the operator website so a claim has a domain to verify", () => {
+    const s = osmToCharger({
+      ...SAMPLE_OSM,
+      tags: { ...SAMPLE_OSM.tags, website: "https://tesla.com/findus" },
+    });
+    expect(s.operatorInfo?.website).toBe("https://tesla.com/findus");
+  });
+
+  it("prefers the operator's own website tag over the generic one", () => {
+    const s = osmToCharger({
+      ...SAMPLE_OSM,
+      tags: {
+        ...SAMPLE_OSM.tags,
+        website: "https://mall.example",
+        "operator:website": "https://tesla.com",
+      },
+    });
+    expect(s.operatorInfo?.website).toBe("https://tesla.com");
+  });
+
+  it("no website tag means no operatorInfo, not an empty one", () => {
+    expect(osmToCharger(SAMPLE_OSM).operatorInfo).toBeUndefined();
+  });
+});
+
+describe("fetchChargerByOsmId", () => {
+  it("returns the node as a station", async () => {
+    fetchMock.mockResolvedValueOnce(okResponse([SAMPLE_OSM]));
+    const s = await fetchChargerByOsmId("12345");
+    expect(s?.id).toBe("12345");
+    expect(s?.operator).toBe("Tesla");
+  });
+
+  it("a node that is not there is null, not a throw", async () => {
+    fetchMock.mockResolvedValueOnce(okResponse([]));
+    expect(await fetchChargerByOsmId("999")).toBeNull();
+  });
+
+  it("refuses anything that is not a node id", async () => {
+    expect(await fetchChargerByOsmId("1;out;")).toBeNull();
+    expect(await fetchChargerByOsmId("abc")).toBeNull();
+    expect(await fetchChargerByOsmId("")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("serves the second call from cache", async () => {
+    fetchMock.mockResolvedValueOnce(okResponse([SAMPLE_OSM]));
+    await fetchChargerByOsmId("12345");
+    fetchMock.mockReset();
+    const s = await fetchChargerByOsmId("12345");
+    expect(s?.id).toBe("12345");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

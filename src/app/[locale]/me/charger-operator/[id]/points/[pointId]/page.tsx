@@ -210,7 +210,7 @@ function flatten(t: (key: string) => string): Record<string, string> {
     "kind.CHARGING_STATION", "kind.POWERBANK", "kind.GENERATION", "kind.MIXED",
     "source.SOLAR", "source.WIND", "source.BIOGAS", "source.HYDRO", "source.GRID", "source.MIXED",
     "payment.TOKEN", "payment.POOLWATT_CARD", "payment.WHITE_LABEL_CARD", "payment.BANK_CARD",
-    "payment.QR",
+    "payment.QR", "payment.CRYPTO",
     "amenity.PARKING", "amenity.CAFE", "amenity.TOILET", "amenity.WIFI", "amenity.ACCESSIBLE",
     "amenity.COVERED",
     "visibility.PUBLIC", "visibility.COOP_MEMBERS", "visibility.OWN_CLIENTS",

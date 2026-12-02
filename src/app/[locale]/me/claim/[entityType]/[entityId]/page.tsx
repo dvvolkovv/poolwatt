@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveStationOperator } from "@/lib/claim/station-operator";
 import { ClaimForm } from "./claim-form";
 
 type Props = {
@@ -15,6 +17,15 @@ export default async function ClaimPage({ params }: Props) {
   const session = await auth();
   if (!session?.user) {
     redirect(`/${locale}/login?callbackUrl=/${locale}/me/claim/${entityType}/${entityId}`);
+  }
+
+  // §27 — заявка на станцию OpenStreetMap. Своего права у пина нет: право
+  // есть у сети, которой он принадлежит по тегам, поэтому заявка приводит к
+  // ней и дальше идёт обычным порядком (`station-operator.ts`).
+  if (entityType === "STATION") {
+    const resolved = await resolveStationOperator(entityId);
+    if (!resolved.ok) notFound();
+    redirect(`/${locale}/me/claim/CHARGER_OPERATOR/${resolved.operatorId}`);
   }
 
   let entity:
@@ -75,7 +86,20 @@ export default async function ClaimPage({ params }: Props) {
           }}
         />
       ) : (
-        <p className="text-sm text-down">{t("noWebsiteFallback")}</p>
+        <>
+          {/* Домена у сети нет ни в тегах узла, ни в нашем справочнике.
+              Объявить его самому нельзя: тогда «эта станция моя» мог бы
+              сказать про Tesla кто угодно со своим доменом. Разбирает
+              поддержка. */}
+          <p className="text-sm text-down">{t("noWebsiteFallback")}</p>
+          <Link
+            href={`/${locale}/me/tickets`}
+            className="mt-4 inline-flex items-center justify-center rounded-xl border border-hairline px-5 py-3 text-center text-[13px] font-semibold uppercase tracking-[0.12em]"
+            data-testid="claim-support"
+          >
+            {t("askSupport")}
+          </Link>
+        </>
       )}
     </div>
   );

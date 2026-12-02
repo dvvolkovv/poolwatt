@@ -1094,7 +1094,8 @@
     "verifySubmitLabel": "Overiť",
     "publicCta": "Toto je naša spoločnosť — prevziať kartu",
     "publicBadge": "Overené",
-    "publicBanner": "Prevzali ste túto kartu. Upravte ju vo svojom kabinete."
+    "publicBanner": "Prevzali ste túto kartu. Upravte ju vo svojom kabinete.",
+    "askSupport": "Napísať podpore"
   },
   "charger": {
     "backToNavigator": "Späť na navigátor",
@@ -1625,7 +1626,8 @@
       "POOLWATT_CARD": "Karta Poolwatt",
       "WHITE_LABEL_CARD": "White label karta",
       "BANK_CARD": "Banková karta",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Kryptovaluta"
     },
     "amenity": {
       "PARKING": "Parkovanie",
@@ -2749,8 +2751,6 @@
       "denied": "Kamera nie je dostupná — zadajte kód",
       "notOurs": "Toto nie je kód Poolwatt",
       "nearby": "Najbližšie body",
-      "nearbyHelp": "Povoľte polohu, aby ste videli vzdialenosť",
-      "nearbyEmpty": "V okolí nie sú naše body",
       "point": "Bod",
       "connector": "Konektor",
       "amount": "Koľko si vziať",
@@ -2780,8 +2780,7 @@
       "signIn": "Prihláste sa, aby ste mohli nabíjať",
       "qrTitle": "QR kódy konektorov",
       "qrHint": "Vytlačte a nalepte na konektor",
-      "print": "Tlač",
-      "openMap": "Otvoriť mapu"
+      "print": "Tlač"
     },
     "map": {
       "title": "Mapa",
@@ -2830,14 +2829,20 @@
         "POOLWATT_CARD": "Karta Poolwatt",
         "WHITE_LABEL_CARD": "White label karty",
         "BANK_CARD": "Bankové karty",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Kryptovaluta"
       },
       "powerLevel": {
         "ac_slow": "AC, do 11 kW",
         "ac_fast": "AC, od 11 kW",
         "dc_fast": "DC, od 50 kW",
         "dc_ultra": "DC, od 150 kW"
-      }
+      },
+      "claim": "Táto stanica je moja",
+      "km": "km",
+      "viewList": "Zoznam",
+      "viewMap": "Mapa",
+      "cryptoPending": "Stanica prijíma kryptovalutu, no náš akvizičný systém zatiaľ nie je pripojený: platiť kryptovalutou cez Poolwatt tu ešte nie je možné."
     },
     "point": {
       "title": "Bod",
@@ -3124,7 +3129,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Zrušiť"
+    "cancel": "Zrušiť",
+    "walk": "Pešo"
   },
   "adminReceiptClaims": {
     "title": "Vrátené doklady",

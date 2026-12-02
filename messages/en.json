@@ -1094,7 +1094,8 @@
     "verifySubmitLabel": "Verify",
     "publicCta": "This is our company — claim this card",
     "publicBadge": "Verified",
-    "publicBanner": "You've claimed this card. Edit it from your cabinet."
+    "publicBanner": "You've claimed this card. Edit it from your cabinet.",
+    "askSupport": "Write to support"
   },
   "charger": {
     "backToNavigator": "Back to navigator",
@@ -1625,7 +1626,8 @@
       "POOLWATT_CARD": "Poolwatt card",
       "WHITE_LABEL_CARD": "White label card",
       "BANK_CARD": "Bank card",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Cryptocurrency"
     },
     "amenity": {
       "PARKING": "Parking",
@@ -2749,8 +2751,6 @@
       "denied": "No camera — type the code instead",
       "notOurs": "This is not a Poolwatt code",
       "nearby": "Nearest points",
-      "nearbyHelp": "Allow location to see distances",
-      "nearbyEmpty": "No points of ours nearby",
       "point": "Point",
       "connector": "Connector",
       "amount": "How much to take",
@@ -2780,8 +2780,7 @@
       "signIn": "Sign in to start charging",
       "qrTitle": "Connector QR codes",
       "qrHint": "Print and stick on the connector",
-      "print": "Print",
-      "openMap": "Open the map"
+      "print": "Print"
     },
     "map": {
       "title": "Map",
@@ -2830,14 +2829,20 @@
         "POOLWATT_CARD": "Poolwatt card",
         "WHITE_LABEL_CARD": "White label cards",
         "BANK_CARD": "Bank cards",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Cryptocurrency"
       },
       "powerLevel": {
         "ac_slow": "AC, up to 11 kW",
         "ac_fast": "AC, from 11 kW",
         "dc_fast": "DC, from 50 kW",
         "dc_ultra": "DC, from 150 kW"
-      }
+      },
+      "claim": "This station is mine",
+      "km": "km",
+      "viewList": "List",
+      "viewMap": "Map",
+      "cryptoPending": "The station accepts cryptocurrency, but our acquiring is not connected yet: you cannot pay in crypto through Poolwatt here."
     },
     "point": {
       "title": "Point",
@@ -3124,7 +3129,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "walk": "On foot"
   },
   "adminReceiptClaims": {
     "title": "Returned receipts",

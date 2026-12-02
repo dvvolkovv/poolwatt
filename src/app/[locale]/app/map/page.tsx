@@ -10,6 +10,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { parseMapFilters } from "@/lib/mobile/map-filters";
 import { loadPointAsStation } from "@/lib/points/point-detail";
 import { PointMap } from "@/components/mobile/point-map";
+import { ViewSwitch } from "@/components/mobile/view-switch";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export default async function MapScreen({ params, searchParams }: Props) {
     priceTokens: t("priceTokens"),
     priceUtc: t("priceUtc"),
     foreignPin: t("foreignPin"),
+    claim: t("claim"),
     pointType: {
       CHARGING_STATION: t("pointType.CHARGING_STATION"),
       POWERBANK: t("pointType.POWERBANK"),
@@ -91,6 +93,7 @@ export default async function MapScreen({ params, searchParams }: Props) {
       WHITE_LABEL_CARD: t("payMethod.WHITE_LABEL_CARD"),
       BANK_CARD: t("payMethod.BANK_CARD"),
       QR: t("payMethod.QR"),
+      CRYPTO: t("payMethod.CRYPTO"),
     },
     powerLevel: {
       ac_slow: t("powerLevel.ac_slow"),
@@ -107,6 +110,7 @@ export default async function MapScreen({ params, searchParams }: Props) {
     google: tRoute("google"),
     apple: tRoute("apple"),
     waze: tRoute("waze"),
+    walk: tRoute("walk"),
     cancel: tRoute("cancel"),
   };
 
@@ -114,15 +118,26 @@ export default async function MapScreen({ params, searchParams }: Props) {
   // `Screen` даёт колонку с отступами, а карте нужен весь экран.
   return (
     <div className="flex h-[100dvh] flex-col px-0 pt-[max(0.5rem,env(safe-area-inset-top))]">
-      <header className="flex h-12 shrink-0 items-center gap-3 px-4">
-        <Link
-          href={`/${locale}/app/charge`}
-          aria-label={t("title")}
-          className="-ml-1 px-1 text-[20px] leading-none text-muted"
-        >
-          ‹
-        </Link>
-        <h1 className="text-[20px] font-semibold tracking-[-0.01em]">{t("title")}</h1>
+      <header className="shrink-0 px-4">
+        <div className="flex h-12 items-center gap-3">
+          <Link
+            href={`/${locale}/app/charge`}
+            aria-label={t("title")}
+            className="-ml-1 px-1 text-[20px] leading-none text-muted"
+          >
+            ‹
+          </Link>
+          <h1 className="text-[20px] font-semibold tracking-[-0.01em]">{t("title")}</h1>
+        </div>
+        {/* §27 — тот же набор станций в двух видах; вид живёт в адресе. */}
+        <div className="pb-2">
+          <ViewSwitch
+            current="map"
+            listHref={`/${locale}/app/charge`}
+            mapHref={`/${locale}/app/map`}
+            labels={{ list: t("viewList"), map: t("viewMap") }}
+          />
+        </div>
       </header>
       <div className="min-h-0 flex-1 pb-20">
         <PointMap

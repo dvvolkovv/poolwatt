@@ -14,6 +14,8 @@ export type RouteLabels = {
   google: string;
   apple: string;
   waze: string;
+  /** §27 — «или дойти пешком»: просьба владельца 2026-12-02. */
+  walk: string;
   cancel: string;
 };
 
@@ -35,6 +37,19 @@ function systemUrl(lat: number, lng: number, name?: string): string {
     return `geo:0,0?q=${lat},${lng}${name ? `(${encodeURIComponent(name)})` : ""}`;
   }
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
+/**
+ * Пешком. Станция во дворе торгового центра стоит в двухстах метрах от
+ * парковки, и «доехать» туда нельзя: владелец 2026-12-02 попросил
+ * «сопроводить, по сути, автомобиль до этой заправки, или дойти пешком».
+ * Режим передаётся обеим картам их же параметром, и обе его понимают.
+ */
+function walkUrl(lat: number, lng: number): string {
+  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  const isiOS = /iPad|iPhone|iPod/.test(ua) && !("MSStream" in window);
+  if (isiOS) return `maps://?daddr=${lat},${lng}&dirflg=w`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
 }
 
 export function RouteSheet({ lat, lng, name, labels, className }: Props) {
@@ -64,6 +79,7 @@ export function RouteSheet({ lat, lng, name, labels, className }: Props) {
       label: labels.waze,
       url: () => `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
     },
+    { key: "walk", label: labels.walk, url: () => walkUrl(lat, lng) },
   ];
 
   return (

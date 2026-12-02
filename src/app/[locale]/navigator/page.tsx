@@ -81,6 +81,7 @@ export default async function NavigatorPage({ params, searchParams }: Props) {
     payment_WHITE_LABEL_CARD: tPayment("WHITE_LABEL_CARD"),
     payment_BANK_CARD: tPayment("BANK_CARD"),
     payment_QR: tPayment("QR"),
+    payment_CRYPTO: tPayment("CRYPTO"),
   };
 
   // US-23 — the filters live in the address, so the view a driver found is a

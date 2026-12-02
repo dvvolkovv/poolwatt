@@ -1356,8 +1356,6 @@
       "denied": "Камера недоступна — введіть код",
       "notOurs": "Це не код Poolwatt",
       "nearby": "Найближчі пункти",
-      "nearbyHelp": "Дозвольте геолокацію, щоб побачити відстані",
-      "nearbyEmpty": "Поряд немає наших пунктів",
       "point": "Пункт",
       "connector": "Роз'єм",
       "amount": "Скільки взяти",
@@ -1387,8 +1385,7 @@
       "signIn": "Увійдіть, щоб почати зарядку",
       "qrTitle": "QR-коди роз'ємів",
       "qrHint": "Роздрукуйте та наклейте на роз'єм",
-      "print": "Друк",
-      "openMap": "Відкрити карту"
+      "print": "Друк"
     },
     "map": {
       "title": "Карта",
@@ -1437,7 +1434,8 @@
         "POOLWATT_CARD": "Карта Poolwatt",
         "WHITE_LABEL_CARD": "White label карти",
         "BANK_CARD": "Банківські карти",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Криптовалюта"
       },
       "powerLevel": {
         "ac_slow": "AC, до 11 кВт",
@@ -2143,7 +2141,8 @@
       "POOLWATT_CARD": "карта Poolwatt",
       "WHITE_LABEL_CARD": "White label карта",
       "BANK_CARD": "банківська карта",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Криптовалюта"
     },
     "amenity": {
       "PARKING": "Парковка",

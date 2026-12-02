@@ -1,24 +1,35 @@
 "use client";
 
-// Вкладка «Зарядка», когда сеанса нет: QR, код руками и что рядом.
+// Вкладка «Зарядка», когда сеанса нет.
+//
+// Порядок на экране поменялся 2026-12-02 по просьбе владельца: «когда мы
+// заходим в кабинет, если мы нажимаем кнопочку „зарядиться“, то мы сразу же
+// видим список зарядных станций». Значит первым идёт список ближайших, а не
+// кнопка сканера: список отвечает на вопрос «куда ехать», а сканер нужен
+// только тому, кто уже стоит у станции — и он у неё, а не в дороге.
+//
+// Переключатель «Список / Карта» стоит над списком: карта — тот же набор
+// станций точками (§27).
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { QrScan, type QrScanLabels } from "./qr-scan";
-import { NearbyPoints } from "./nearby-points";
+import { StationList, type StationListLabels } from "./station-list";
+import { ViewSwitch } from "./view-switch";
+import type { RouteLabels } from "@/components/route-sheet";
 import type { ConnectorCode } from "@/lib/exchange/qr-code";
+import { useRouter } from "next/navigation";
 
 export function ChargeEntry({
   locale,
   labels,
+  listLabels,
+  routeLabels,
+  switchLabels,
 }: {
   locale: string;
-  labels: QrScanLabels & {
-    nearby: string;
-    nearbyHelp: string;
-    nearbyEmpty: string;
-    openMap: string;
-  };
+  labels: QrScanLabels;
+  listLabels: StationListLabels;
+  routeLabels: RouteLabels;
+  switchLabels: { list: string; map: string };
 }) {
   const router = useRouter();
 
@@ -30,23 +41,16 @@ export function ChargeEntry({
 
   return (
     <div>
-      <QrScan labels={labels} onCode={open} />
-      {/* §27 — список «что рядом» коротким, карта с фильтрами по кнопке. */}
-      <Link
-        href={`/${locale}/app/map`}
-        data-testid="open-map"
-        className="mt-6 block rounded-lg border border-hairline px-4 py-3 text-center text-[14px]"
-      >
-        {labels.openMap}
-      </Link>
-      <NearbyPoints
-        locale={locale}
-        labels={{
-          nearby: labels.nearby,
-          nearbyHelp: labels.nearbyHelp,
-          nearbyEmpty: labels.nearbyEmpty,
-        }}
+      <ViewSwitch
+        current="list"
+        listHref={`/${locale}/app/charge`}
+        mapHref={`/${locale}/app/map`}
+        labels={switchLabels}
       />
+      <StationList locale={locale} labels={listLabels} routeLabels={routeLabels} />
+      <div className="mt-8">
+        <QrScan labels={labels} onCode={open} />
+      </div>
     </div>
   );
 }

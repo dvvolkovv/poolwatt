@@ -1094,7 +1094,8 @@
     "verifySubmitLabel": "Подтвердить",
     "publicCta": "Это наша компания — забрать карточку",
     "publicBadge": "Подтверждено",
-    "publicBanner": "Вы заявили права на эту карточку. Редактируйте её в кабинете."
+    "publicBanner": "Вы заявили права на эту карточку. Редактируйте её в кабинете.",
+    "askSupport": "Написать в поддержку"
   },
   "charger": {
     "backToNavigator": "К навигатору",
@@ -1625,7 +1626,8 @@
       "POOLWATT_CARD": "Карта Poolwatt",
       "WHITE_LABEL_CARD": "White label карта",
       "BANK_CARD": "Банковская карта",
-      "QR": "QR"
+      "QR": "QR",
+      "CRYPTO": "Криптовалюта"
     },
     "amenity": {
       "PARKING": "Парковка",
@@ -2749,8 +2751,6 @@
       "denied": "Камера недоступна — введите код",
       "notOurs": "Это не код Poolwatt",
       "nearby": "Ближайшие пункты",
-      "nearbyHelp": "Разрешите геолокацию, чтобы увидеть расстояние",
-      "nearbyEmpty": "Рядом нет наших пунктов",
       "point": "Пункт",
       "connector": "Разъём",
       "amount": "Сколько взять",
@@ -2780,8 +2780,7 @@
       "signIn": "Войдите, чтобы начать зарядку",
       "qrTitle": "QR-коды разъёмов",
       "qrHint": "Распечатайте и наклейте на разъём",
-      "print": "Печать",
-      "openMap": "Открыть карту"
+      "print": "Печать"
     },
     "map": {
       "title": "Карта",
@@ -2830,14 +2829,20 @@
         "POOLWATT_CARD": "Карта Poolwatt",
         "WHITE_LABEL_CARD": "White label карты",
         "BANK_CARD": "Банковские карты",
-        "QR": "QR"
+        "QR": "QR",
+        "CRYPTO": "Криптовалюта"
       },
       "powerLevel": {
         "ac_slow": "AC, до 11 кВт",
         "ac_fast": "AC, от 11 кВт",
         "dc_fast": "DC, от 50 кВт",
         "dc_ultra": "DC, от 150 кВт"
-      }
+      },
+      "claim": "Это моя станция",
+      "km": "км",
+      "viewList": "Список",
+      "viewMap": "Карта",
+      "cryptoPending": "Станция принимает криптовалюту, но наш эквайринг пока не подключён: заплатить криптовалютой через Poolwatt здесь ещё нельзя."
     },
     "point": {
       "title": "Пункт",
@@ -3124,7 +3129,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "walk": "Пешком"
   },
   "adminReceiptClaims": {
     "title": "Возвращённые чеки",

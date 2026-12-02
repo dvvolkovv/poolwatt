@@ -12,6 +12,8 @@ import { RouteSheet, type RouteLabels } from "@/components/route-sheet";
 export type MiniLabels = {
   charge: string;
   details: string;
+  /** §27 — «за неё можно взять ответственность»: просьба владельца 2026-12-02. */
+  claim: string;
   freeOf: string;
   priceTokens: string;
   priceUtc: string;
@@ -151,6 +153,18 @@ export function PointMiniCard({
         >
           {labels.details}
         </Link>
+        {/* §27 — чужой пин можно назвать своим: письмо на домен сети решит,
+            правда ли это (`/me/claim/STATION/<id>`). */}
+        {!ours && (
+          <Link
+            href={`/${locale}/me/claim/STATION/${station.id}`}
+            prefetch={false}
+            data-testid="mini-claim"
+            className="rounded-full border border-hairline px-5 py-3 text-[13px] uppercase tracking-[0.18em] text-muted"
+          >
+            {labels.claim}
+          </Link>
+        )}
       </div>
     </div>
   );

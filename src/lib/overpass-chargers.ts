@@ -383,7 +383,54 @@ export function osmToCharger(el: OsmElement): ChargerStation {
     lastVerified: null,
     photoUrl: null,
     renewable: detectRenewable(t, operator),
+    // §27, заявка на владение: домен сети — единственное, чем «эта станция
+    // моя» можно подтвердить без человека. В OSM он часто есть; своё поле
+    // сети идёт первым, потому что `website` у пина нередко чужой — торгового
+    // центра, на парковке которого станция стоит.
+    ...(() => {
+      const site =
+        t["operator:website"] || t["contact:website"] || t["website"] || null;
+      return site
+        ? {
+            operatorInfo: {
+              website: site,
+              phone: t["operator:phone"] || t["contact:phone"] || t["phone"] || "",
+              email: t["operator:email"] || t["contact:email"] || t["email"] || "",
+            },
+          }
+        : {};
+    })(),
   };
+}
+
+/**
+ * Одна станция OpenStreetMap по её номеру узла — ТЗ §27.
+ *
+ * Нужна в двух местах: карточка чужого пина (до этого `/c/<osm id>` отвечала
+ * 404, потому что искала только в нашей базе и в макете) и заявка «эта
+ * станция моя», которой нужны оператор и его домен из тегов.
+ *
+ * Номер проверяется на то, что он номер: строка уходит в язык запросов
+ * Overpass, и `1;out;` в ней — это чужой запрос от нашего имени.
+ */
+export async function fetchChargerByOsmId(id: string): Promise<ChargerStation | null> {
+  if (!/^\d{1,19}$/.test(id)) return null;
+
+  const key = `node-${id}`;
+  const cached = await readCache(key);
+  if (cached && cached.ageMs < FRESH_TTL_MS) return cached.data[0] ?? null;
+
+  try {
+    const query = `[out:json][timeout:${OVERPASS_TIMEOUT_S}];node(${id});out body;`;
+    const { elements } = await tryMirrors(query);
+    const stations = elements.map(osmToCharger);
+    await writeCache(key, stations);
+    return stations[0] ?? null;
+  } catch {
+    // Просроченный кэш лучше пустой карточки.
+    if (cached && cached.ageMs < STALE_HARD_LIMIT_MS) return cached.data[0] ?? null;
+    return null;
+  }
 }
 
 // Exported only for tests / fallback ─ resolves mock chargers that fall

@@ -86,8 +86,17 @@ export function MobileTile({
 }
 
 /**
- * Плитка-действие: то же квадратное пятно, но нажатие обрабатывает клиент
- * (лист маршрута, лист покупки), а не переход по адресу. Выносится сюда,
- * чтобы правило «только плитки» держалось и там, где кнопка не ссылка.
+ * Плитка-действие под карточкой: то же пятно с содержимым по центру, но не
+ * квадрат — в ряд из трёх квадраты заняли бы пол-экрана. Нужна и ссылкам, и
+ * кнопкам (лист маршрута), чтобы правило «только плитки» держалось и там,
+ * где кнопка не ссылка.
+ *
+ * Собрана отдельно, а не из `TILE_CLASS` с `aspect-auto` сверху: две утилиты
+ * одного свойства Tailwind разрешает порядком в таблице стилей, а не
+ * порядком в строке, и результат был бы случайным.
  */
-export const MOBILE_TILE_CLASS = TILE_CLASS;
+export const ACTION_TILE_CLASS =
+  "flex min-w-0 items-center justify-center rounded-xl border bg-card px-2 py-3 " +
+  "text-center text-[12px] font-semibold uppercase tracking-[0.12em] " +
+  "border-[color:var(--tile-line,var(--color-hairline))] " +
+  "hover:border-[color:var(--tile-line-strong,var(--color-accent))] transition-colors";
