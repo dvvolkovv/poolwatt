@@ -1261,6 +1261,7 @@
         "charge": "Nabíjanie: začať a zastaviť reláciu",
         "trade": "Obchodovanie: objednávky a nákup vopred",
         "book": "Rezervácia: rezervovať konektor",
+        "coop": "Družstvo: hlasovať o veciach družstva",
         "staff": "Personál: pracovné príkazy, sklad, tímový chat"
       }
     }

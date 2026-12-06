@@ -1094,6 +1094,7 @@
         "charge": "Chargement : démarrer et arrêter une session",
         "trade": "Échange : commandes et achats à l'avance",
         "book": "Réservation : réserver un connecteur",
+        "coop": "Coopérative : voter sur les affaires de la coopérative",
         "staff": "Personnel : ordres de travail, entrepôt, chat d'équipe"
       }
     }

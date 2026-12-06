@@ -1094,6 +1094,7 @@
         "charge": "Carga: iniciar y detener una sesión",
         "trade": "Comercio: pedidos y compra anticipada",
         "book": "Reserva: reservar un conector",
+        "coop": "Cooperativa: votar sobre asuntos de la cooperativa",
         "staff": "Personal: órdenes de trabajo, almacén, chat del equipo"
       }
     }

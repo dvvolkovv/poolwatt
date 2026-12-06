@@ -17,7 +17,7 @@ import { hasTwoFactor } from "@/lib/two-factor/two-factor";
 export class TokenError extends Error {}
 
 /** Права: токену для экрана машины нечего делать в деньгах. */
-export const SCOPES = ["read", "charge", "trade", "book", "staff"] as const;
+export const SCOPES = ["read", "charge", "trade", "book", "coop", "staff"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export const MAX_TOKENS_PER_USER = 20;

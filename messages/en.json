@@ -1309,6 +1309,7 @@
         "charge": "Charging: start and stop a session",
         "trade": "Trading: orders and buying ahead",
         "book": "Booking: reserve a connector",
+        "coop": "Cooperative: vote on cooperative matters",
         "staff": "Staff: work orders, warehouse, team chat"
       }
     }
