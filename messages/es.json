@@ -1262,7 +1262,8 @@
       "wallet": "Billetera",
       "charge": "Carga",
       "more": "Más",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "exchange": "Intercambio"
     },
     "status": {
       "GUEST": "Invitado",
@@ -1281,7 +1282,19 @@
       "guestTitle": "Cargar en cualquier lugar",
       "guestBody": "Vea las estaciones y precios a su alrededor. Regístrese para pagar con kWh.",
       "signUp": "Registrarse",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "markets": "Mercados",
+      "marketsHint": "spot por zona",
+      "updatedAt": "actualizado {time}",
+      "greenShare": "{pct} % verde",
+      "buyAheadZone": "zona {zone}",
+      "giftsAndReceipts": "Regalos y recibos",
+      "gifts": "Regalos",
+      "giftsActive": "{count} activos",
+      "giftsNone": "ninguno aún",
+      "receipts": "Recibos",
+      "receiptsLast": "último {date}",
+      "receiptsNone": "ninguno aún"
     },
     "sections": {
       "station": "Mi estación",
@@ -1388,7 +1401,12 @@
       "signIn": "Inicie sesión para comenzar a cargar",
       "qrTitle": "Códigos QR del conector",
       "qrHint": "Imprima y pegue en el conector",
-      "print": "Imprimir"
+      "print": "Imprimir",
+      "find": "Encontrar",
+      "nearbyNow": "Cerca de ti ahora",
+      "scanHint": "en el conector",
+      "manualShort": "Escribir un código",
+      "manualDigits": "6 caracteres"
     },
     "map": {
       "title": "Mapa",
@@ -1730,7 +1748,68 @@
       "open": "Abrir el mapa"
     },
     "exchange": {
-      "noZone": "Todavía no hay ninguna zona de negociación."
+      "noZone": "Todavía no hay ninguna zona de negociación.",
+      "myStation": "Mi estación",
+      "myStationHint": "vende por sí sola",
+      "perDay": "kWh en 24 h",
+      "companies": "Empresas en el intercambio",
+      "soon": "pronto",
+      "producers": "Productores",
+      "networks": "Redes de carga",
+      "networksSoon": "listado en preparación",
+      "signInToTrade": "Inicia sesión para hacer un pedido"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Cuenta",
+      "documents": "Documentos y recibos",
+      "money": "Dinero",
+      "business": "Mi negocio",
+      "work": "Trabajo",
+      "support": "Soporte y cerrar sesión"
+    },
+    "dest": {
+      "admin": "Panel de operador",
+      "work": "Órdenes de trabajo",
+      "chat": "Chat del equipo",
+      "map": "Mapa de estaciones",
+      "routePlan": "A lo largo de mi ruta",
+      "bookings": "Mis reservas",
+      "favorites": "Favoritos",
+      "roaming": "Roaming",
+      "complaint": "Reportar un punto",
+      "profileLogin": "Perfil e inicio de sesión",
+      "security": "Seguridad",
+      "language": "Idioma y apariencia",
+      "tokens": "Tokens de acceso",
+      "identity": "Mi identidad",
+      "company": "Empresa y KYB",
+      "crypto": "Billetera crypto",
+      "account": "Cuenta IBAN",
+      "card": "Tarjeta",
+      "transfers": "Transferencias",
+      "receipts": "Recibos",
+      "producer": "Convertirse en productor",
+      "network": "Red de carga",
+      "contractor": "Contratista",
+      "construction": "Construcción",
+      "coop": "Cooperativa",
+      "station": "Mi estación",
+      "support": "Mis tickets",
+      "signOut": "Cerrar sesión"
+    },
+    "destClosed": {
+      "identity": "esperando a un proveedor",
+      "crypto": "esperando a una red",
+      "account": "esperando al EMI",
+      "card": "esperando procesamiento",
+      "transfers": "esperando un dictamen legal"
+    },
+    "complaint": {
+      "title": "Reportar un punto",
+      "pick": "Elige el punto donde cargaste",
+      "empty": "Aún no hay cargas — elige un punto en el mapa.",
+      "onMap": "Elegir en el mapa"
     }
   },
   "admin": {

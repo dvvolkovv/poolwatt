@@ -1094,7 +1094,8 @@
         "charge": "Încărcare: începe și oprește o sesiune",
         "trade": "Comerț: comenzi și precomandă",
         "book": "Rezervare: rezervă un conector",
-        "staff": "Personal: comenzi de lucru, depozit, chat de echipă"
+        "staff": "Personal: comenzi de lucru, depozit, chat de echipă",
+        "coop": "Cooperativă: votați pe problemele cooperativei"
       }
     }
   },
@@ -1261,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "Bursă"
     },
     "status": {
       "GUEST": "Guest",
@@ -1280,7 +1282,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "Piețe",
+      "marketsHint": "spot pe zone",
+      "updatedAt": "actualizat {time}",
+      "greenShare": "{pct} % verde",
+      "buyAheadZone": "zona {zone}",
+      "giftsAndReceipts": "Cadouri și chitanțe",
+      "gifts": "Cadouri",
+      "giftsActive": "{count} active",
+      "giftsNone": "încă niciunul",
+      "receipts": "Chitanțe",
+      "receiptsLast": "ultimul {date}",
+      "receiptsNone": "încă niciunul"
     },
     "sections": {
       "station": "My station",
@@ -1293,7 +1307,9 @@
       "bookings": "Rezerve",
       "support": "Asistență",
       "chat": "Chat echipă",
-      "routePlan": "Stații pe drumul meu"
+      "routePlan": "Stații pe drumul meu",
+      "admin": "Panou operator",
+      "exchange": "Schimb"
     },
     "soon": {
       "title": "Not here yet",
@@ -1385,7 +1401,12 @@
       "signIn": "Conectați-vă pentru a începe încărcarea",
       "qrTitle": "Coduri QR pentru conectori",
       "qrHint": "Tipăriți și lipiți pe conector",
-      "print": "Tipărire"
+      "print": "Tipărire",
+      "find": "Găsește",
+      "nearbyNow": "Aproape de tine acum",
+      "scanHint": "pe conector",
+      "manualShort": "Introdu un cod",
+      "manualDigits": "6 caractere"
     },
     "map": {
       "title": "Hartă",
@@ -1442,7 +1463,12 @@
         "ac_fast": "AC, de la 11 kW",
         "dc_fast": "DC, de la 50 kW",
         "dc_ultra": "DC, de la 150 kW"
-      }
+      },
+      "claim": "Această stație este a mea",
+      "km": "km",
+      "viewList": "Listă",
+      "viewMap": "Hartă",
+      "cryptoPending": "Stația acceptă criptomonede, dar achiziția noastră nu este conectată încă: nu poți plăti în crypto prin Poolwatt aici."
     },
     "point": {
       "title": "Punct",
@@ -1720,6 +1746,70 @@
       "detour": "{km} km în lateral",
       "none": "Încă nu există stație Poolwatt pe acest drum.",
       "open": "Deschide harta"
+    },
+    "exchange": {
+      "noZone": "Nici o zonă de tranzacționare nu a fost configurată încă.",
+      "myStation": "Stația mea",
+      "myStationHint": "vinde singură",
+      "perDay": "kWh în 24 h",
+      "companies": "Companii pe schimb",
+      "soon": "în curând",
+      "producers": "Producători",
+      "networks": "Rețele de încărcare",
+      "networksSoon": "listare în pregătire",
+      "signInToTrade": "Conectează-te pentru a plasa o comandă"
+    },
+    "groups": {
+      "panel": "Panou",
+      "account": "Cont",
+      "documents": "Documente și verificări",
+      "money": "Bani",
+      "business": "Afacerea mea",
+      "work": "Lucru",
+      "support": "Asistență și deconectare"
+    },
+    "dest": {
+      "admin": "Panoul operatorului",
+      "work": "Comenzi de lucru",
+      "chat": "Chat echipă",
+      "map": "Hartă stații",
+      "routePlan": "Pe ruta mea",
+      "bookings": "Rezervele mele",
+      "favorites": "Preferate",
+      "roaming": "Roaming",
+      "complaint": "Raportează un punct",
+      "profileLogin": "Profil și conectare",
+      "security": "Securitate",
+      "language": "Limba și aspect",
+      "tokens": "Token-uri de acces",
+      "identity": "Identitatea mea",
+      "company": "Companie și KYB",
+      "crypto": "Portofel crypto",
+      "account": "Cont IBAN",
+      "card": "Card",
+      "transfers": "Transferuri",
+      "receipts": "Chitanțe",
+      "producer": "Devino producător",
+      "network": "Rețea de încărcare",
+      "contractor": "Contractor",
+      "construction": "Construcție",
+      "coop": "Cooperativă",
+      "station": "Stația mea",
+      "support": "Biletele mele",
+      "signOut": "Deconectare"
+    },
+    "destClosed": {
+      "identity": "așteptând un furnizor",
+      "crypto": "așteptând o rețea",
+      "account": "așteptând EMI",
+      "card": "așteptând procesare",
+      "transfers": "așteptând un aviz juridic"
+    },
+    "complaint": {
+      "title": "Raportează un punct",
+      "pick": "Alege punctul unde ai încărcat",
+      "empty": "Încărcări nu sunt — alege un punct pe hartă.",
+      "onMap": "Alege pe hartă"
     }
   },
   "admin": {
@@ -1886,7 +1976,8 @@
     "verifySubmitLabel": "Verifică",
     "publicCta": "Aceasta este compania noastră — revendicați această carte",
     "publicBadge": "Verificat",
-    "publicBanner": "Ați revendicat această carte. Editați-o din cabinetul dumneavoastră."
+    "publicBanner": "Ați revendicat această carte. Editați-o din cabinetul dumneavoastră.",
+    "askSupport": "Scrieți la suport"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3216,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Anulare"
+    "cancel": "Anulare",
+    "walk": "Pe jos"
   },
   "adminReceiptClaims": {
     "title": "Chitanțe returnate",
@@ -3192,7 +3284,8 @@
       "listing": "Listare companie",
       "chargerOperator": "Rețea de încărcare",
       "install": "Instalează pe telefon",
-      "listings": "Coada de listare"
+      "listings": "Coada de listare",
+      "adminPanel": "Panoul operatorului"
     }
   },
   "install": {
@@ -3250,7 +3343,8 @@
       "transfer": "Transfer",
       "topUp": "Reîncărcare",
       "twoFactor": "Autentificare cu doi factori",
-      "apiTokens": "Token-uri de acces"
+      "apiTokens": "Token-uri de acces",
+      "adminOverview": "Prezentare generală a panoului"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3316,5 +3410,53 @@
       "WORK_ORDER": "Comandă de lucru"
     },
     "offline": "Fără semnal — mesajul nu a fost trimis, încearcă din nou"
+  },
+  "adminOverview": {
+    "title": "Panou operator",
+    "intro": "Totul ce decide platforma singură: cozi de aplicații, zone, planuri de taxe și reconciliere. Numărul de pe card este ceea ce așteaptă o decizie chiar acum.",
+    "waiting": "așteptând",
+    "empty": "nimic de așteptat",
+    "section": {
+      "listings": {
+        "title": "Aplicații de listare",
+        "hint": "Companii care cer permisiunea de a tranzacționa: documente, verificare, decizie."
+      },
+      "buildRequests": {
+        "title": "Aplicații de construcție",
+        "hint": "Oameni care doresc panouri, un powerbank sau un încărcător, și antreprenorii pentru acestea."
+      },
+      "contractors": {
+        "title": "Antreprenori",
+        "hint": "Companii de instalare: verificarea documentelor, aprobat, refuzat."
+      },
+      "points": {
+        "title": "Puncte",
+        "hint": "Carduri pentru puncte de acceptare și încărcătoare — revizuire înainte de a ajunge pe hartă."
+      },
+      "receiptClaims": {
+        "title": "Reclamații pentru chitanțe",
+        "hint": "Chitanțe pe care contabilul unui partener le-a returnat suportului ca fiind greșite."
+      },
+      "zones": {
+        "title": "Zone",
+        "hint": "Zone de rețea și prețul spot pe kilowatt-oră în fiecare."
+      },
+      "roaming": {
+        "title": "Coridoare de roaming",
+        "hint": "Cu cine schimbăm încărcătoare și la ce preț."
+      },
+      "feePlans": {
+        "title": "Planuri de taxe",
+        "hint": "Taxele platformei și cine este pe ce plan."
+      },
+      "reconciliation": {
+        "title": "Reconciliere",
+        "hint": "Banii și kilowatt-orile zilei: ce trebuie să se adune."
+      },
+      "marketing": {
+        "title": "Conținut",
+        "hint": "Știri, pagini și materiale de pe site."
+      }
+    }
   }
 }

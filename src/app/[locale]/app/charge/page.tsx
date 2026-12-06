@@ -204,6 +204,8 @@ export default async function ChargeScreen({
             waiting: t("waiting"),
             stop: t("stop"),
             stopHint: t("stopHint"),
+            untilLimit: t("untilLimit"),
+            limit: t("limit"),
             report: t("report"),
             done: t("done"),
           }}

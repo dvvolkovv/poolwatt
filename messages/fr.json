@@ -1262,7 +1262,8 @@
       "wallet": "Portefeuille",
       "charge": "Charge",
       "more": "Plus",
-      "profile": "Profil"
+      "profile": "Profil",
+      "exchange": "Échange"
     },
     "status": {
       "GUEST": "Invité",
@@ -1281,7 +1282,19 @@
       "guestTitle": "Chargez partout",
       "guestBody": "Voir les stations et les prix autour de vous. Inscrivez-vous pour payer avec kWh.",
       "signUp": "Inscription",
-      "signIn": "Connexion"
+      "signIn": "Connexion",
+      "markets": "Marchés",
+      "marketsHint": "spot par zone",
+      "updatedAt": "mis à jour {time}",
+      "greenShare": "{pct} % vert",
+      "buyAheadZone": "zone {zone}",
+      "giftsAndReceipts": "Cadeaux et reçus",
+      "gifts": "Cadeaux",
+      "giftsActive": "{count} actifs",
+      "giftsNone": "aucun pour l'instant",
+      "receipts": "Reçus",
+      "receiptsLast": "dernier {date}",
+      "receiptsNone": "aucun pour l'instant"
     },
     "sections": {
       "station": "Ma station",
@@ -1388,7 +1401,12 @@
       "signIn": "Connectez-vous pour commencer la charge",
       "qrTitle": "Codes QR des connecteurs",
       "qrHint": "Imprimez et collez sur le connecteur",
-      "print": "Imprimer"
+      "print": "Imprimer",
+      "find": "Trouver",
+      "nearbyNow": "Près de vous maintenant",
+      "scanHint": "sur le connecteur",
+      "manualShort": "Tapez un code",
+      "manualDigits": "6 caractères"
     },
     "map": {
       "title": "Carte",
@@ -1730,7 +1748,68 @@
       "open": "Ouvrir la carte"
     },
     "exchange": {
-      "noZone": "Aucune zone de marché n’est encore configurée."
+      "noZone": "Aucune zone de marché n’est encore configurée.",
+      "myStation": "Ma station",
+      "myStationHint": "vend seule",
+      "perDay": "kWh en 24 h",
+      "companies": "Entreprises sur l'échange",
+      "soon": "bientôt",
+      "producers": "Producteurs",
+      "networks": "Réseaux de recharge",
+      "networksSoon": "listing en préparation",
+      "signInToTrade": "Connectez-vous pour passer une commande"
+    },
+    "groups": {
+      "panel": "Panneau",
+      "account": "Compte",
+      "documents": "Documents et reçus",
+      "money": "Argent",
+      "business": "Mon entreprise",
+      "work": "Travail",
+      "support": "Support et déconnexion"
+    },
+    "dest": {
+      "admin": "Panneau d'opérateur",
+      "work": "Ordres de travail",
+      "chat": "Chat d'équipe",
+      "map": "Carte des stations",
+      "routePlan": "Sur mon itinéraire",
+      "bookings": "Mes réservations",
+      "favorites": "Favoris",
+      "roaming": "Roaming",
+      "complaint": "Signaler un point",
+      "profileLogin": "Profil et connexion",
+      "security": "Sécurité",
+      "language": "Langue et apparence",
+      "tokens": "Jetons d'accès",
+      "identity": "Mon identité",
+      "company": "Société et KYB",
+      "crypto": "Portefeuille crypto",
+      "account": "Compte IBAN",
+      "card": "Carte",
+      "transfers": "Transferts",
+      "receipts": "Reçus",
+      "producer": "Devenir producteur",
+      "network": "Réseau de recharge",
+      "contractor": "Entrepreneur",
+      "construction": "Construction",
+      "coop": "Coopérative",
+      "station": "Ma station",
+      "support": "Mes tickets",
+      "signOut": "Se déconnecter"
+    },
+    "destClosed": {
+      "identity": "en attente d'un fournisseur",
+      "crypto": "en attente d'un réseau",
+      "account": "en attente de l'EMI",
+      "card": "en attente de traitement",
+      "transfers": "en attente d'un avis juridique"
+    },
+    "complaint": {
+      "title": "Signaler un point",
+      "pick": "Choisissez le point où vous avez chargé",
+      "empty": "Aucune charge pour l'instant — choisissez un point sur la carte.",
+      "onMap": "Choisir sur la carte"
     }
   },
   "admin": {

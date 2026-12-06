@@ -36,6 +36,9 @@ export type ChargeLiveLabels = {
   waiting: string;
   stop: string;
   stopHint: string;
+  /** «до лимита» и «лимит» — подписи полосы до согласованного объёма. */
+  untilLimit: string;
+  limit: string;
   report: string;
   done: string;
 };
@@ -92,26 +95,61 @@ export function ChargeLive({
     });
   }
 
+  // Макет, принятый владельцем 2026-12-06, экран 3: одна цифра на экран.
+  // Карточка сеанса голубая — это живое, — под ней полоса до лимита, и две
+  // плитки действий вместо кнопки с подчёркнутой ссылкой под ней.
+  const limitKwh = session.plannedKwh;
+  const share =
+    limitKwh > 0
+      ? Math.min(1, Math.max(0, session.deliveredKwh / limitKwh))
+      : 0;
+  const leftKwh = Math.max(0, limitKwh - session.deliveredKwh);
+
   return (
     <div data-testid="charge-live">
-      <section className="mt-2">
-        <div className="text-[12px] uppercase tracking-[0.16em] text-muted">
-          {labels.live}
+      <section
+        className="mt-1.5 rounded-[22px] border border-blue/25 bg-card px-4 py-4 text-center"
+        data-testid="charge-live-card"
+      >
+        <div className="text-[10px] uppercase tracking-[0.18em] text-blue">
+          {labels.live} · {session.pointName}
+          {session.connectorType ? ` · ${session.connectorType}` : ""}
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="num text-[44px] leading-none" data-testid="charge-delivered">
+        <div className="num mt-2 text-[46px] leading-[1.05] tracking-[-0.02em]">
+          <span data-testid="charge-delivered">
             {session.deliveredKwh.toFixed(3)}
           </span>
-          <span className="text-[16px] text-muted">kWh</span>
+          <span className="ml-1.5 text-[15px] text-muted">kWh</span>
         </div>
+        <div className="mt-2 text-[12px] text-muted">
+          <span className="num">{powerKw == null ? "—" : powerKw}</span> kW ·{" "}
+          {elapsed(session.startedAt, now)} · {labels.untilLimit}{" "}
+          <span className="num">{leftKwh.toFixed(3)}</span> kWh
+        </div>
+
+        {/* Полоса до согласованного лимита: он — то, на что водитель
+            согласился в расчёте §16.6, а не возможности станции. */}
+        <div className="mt-3.5 h-2 overflow-hidden rounded-[5px] bg-card-alt">
+          <span
+            className="block h-full bg-gradient-to-r from-blue to-green"
+            style={{ width: `${(share * 100).toFixed(1)}%` }}
+          />
+        </div>
+        <div className="mt-1.5 flex justify-between text-[11px] text-muted">
+          <span>
+            {labels.limit} <span className="num">{limitKwh.toFixed(3)}</span> kWh
+          </span>
+          <span className="num">{(share * 100).toFixed(0)} %</span>
+        </div>
+
         {session.deliveredKwh === 0 && (
-          <p className="mt-2 text-[13px] text-muted" data-testid="charge-waiting">
+          <p className="mt-3 text-[13px] text-muted" data-testid="charge-waiting">
             {labels.waiting}
           </p>
         )}
       </section>
 
-      <section className="mt-6 grid grid-cols-3 gap-2">
+      <section className="mt-3 grid grid-cols-3 gap-2.5">
         <Tile label={labels.power} value={powerKw == null ? "—" : `${powerKw} kW`} />
         <Tile label={labels.elapsed} value={elapsed(session.startedAt, now)} />
         <Tile
@@ -120,36 +158,51 @@ export function ChargeLive({
         />
       </section>
 
-      <section className="mt-6 rounded-lg border border-hairline bg-card px-4 py-3">
-        <div className="text-[15px]">{session.pointName}</div>
-        {session.pointAddress && (
-          <div className="text-[13px] text-muted">{session.pointAddress}</div>
-        )}
-        <div className="mt-2 text-[13px] text-muted">
-          {session.connectorType} · <span className="num">{session.connectorPowerKw}</span> kW
-        </div>
-      </section>
+      {session.pointAddress && (
+        <p className="mt-3 px-0.5 text-center text-[12.5px] text-muted">
+          {session.pointAddress}
+        </p>
+      )}
 
-      <button
-        type="button"
-        onClick={finish}
-        disabled={pending}
-        data-testid="charge-stop"
-        className="mt-6 w-full rounded-lg border border-hairline px-4 py-4 text-[16px] disabled:opacity-60"
-      >
-        {labels.stop}
-      </button>
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={finish}
+          disabled={pending}
+          data-testid="charge-stop"
+          className="flex min-h-[86px] min-w-0 flex-col items-center justify-center
+                     gap-1.5 rounded-2xl border border-down/40 bg-card px-3 py-3
+                     text-center disabled:opacity-60"
+        >
+          <span aria-hidden className="text-[21px] leading-none text-down">
+            ✕
+          </span>
+          <span className="text-[13px] font-semibold leading-tight text-muted-strong">
+            {labels.stop}
+          </span>
+        </button>
+        <Link
+          href={`/${locale}/c/${session.pointId}/report`}
+          prefetch={false}
+          data-testid="charge-report"
+          className="flex min-h-[86px] min-w-0 flex-col items-center justify-center
+                     gap-1.5 rounded-2xl border border-hairline bg-card px-3 py-3
+                     text-center"
+        >
+          <span aria-hidden className="text-[21px] leading-none text-accent">
+            ⚠
+          </span>
+          <span className="text-[13px] font-semibold leading-tight text-muted-strong">
+            {labels.report}
+          </span>
+        </Link>
+      </div>
+
       {/* Мост OCPP закрыт: кнопка рассчитывает сеанс, а кабель водитель
           отсоединяет сам. Честнее сказать это, чем изобразить команду. */}
-      <p className="mt-2 text-[12px] text-muted">{labels.stopHint}</p>
-
-      <Link
-        href={`/${locale}/c/${session.pointId}/report`}
-        className="mt-6 block text-center text-[14px] text-muted underline"
-        data-testid="charge-report"
-      >
-        {labels.report}
-      </Link>
+      <p className="mt-2.5 px-0.5 text-center text-[12px] text-muted">
+        {labels.stopHint}
+      </p>
     </div>
   );
 }

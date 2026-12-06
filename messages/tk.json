@@ -1063,7 +1063,8 @@
       "disableConfirm": "Öçürmek üçin häzirki kody giriziň",
       "disableWrong": "Bu kod laýyk gelmeýär, ş therefore iki faktorlu giriş açyk galýar.",
       "disabled": "Iki faktorlu giriş öçürildi.",
-      "enabled": "Iki faktorlu giriş açyk."
+      "enabled": "Iki faktorlu giriş açyk.",
+      "stateOn": "{date}-den başlap açyk"
     },
     "dataExport": {
       "title": "Meniň maglumatlarım",
@@ -1093,7 +1094,8 @@
         "charge": "Zarýad: sessiýa başlatmak we bes etmek",
         "trade": "Söwda: buýurtylar we öňünden satyn almak",
         "book": "Rezervasiýa: bir goşundyny rezerv etmek",
-        "staff": "Işçiler: iş buýurtylary, ammaryň, topar söhbetdeşligi"
+        "staff": "Işçiler: iş buýurtylary, ammaryň, topar söhbetdeşligi",
+        "coop": "Kooperatiw: kooperatiw meseleleri boýunça ses bermek"
       }
     }
   },
@@ -1260,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "Birža"
     },
     "status": {
       "GUEST": "Guest",
@@ -1279,7 +1282,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "Bazarlary",
+      "marketsHint": "zona boýunça spot",
+      "updatedAt": "{time}-de täzelenen",
+      "greenShare": "{pct} % ýaşyl",
+      "buyAheadZone": "zona {zone}",
+      "giftsAndReceipts": "Berlen we çekler",
+      "gifts": "Berlenler",
+      "giftsActive": "{count} işjeň",
+      "giftsNone": "heniz ýok",
+      "receipts": "Çekler",
+      "receiptsLast": "soňky {date}",
+      "receiptsNone": "heniz ýok"
     },
     "sections": {
       "station": "My station",
@@ -1292,7 +1307,9 @@
       "bookings": "Bronlar",
       "support": "Goldaw",
       "chat": "Komanda söhbeti",
-      "routePlan": "Menim ýolumdaky stansiýalar"
+      "routePlan": "Menim ýolumdaky stansiýalar",
+      "admin": "Operator panel",
+      "exchange": "Birža"
     },
     "soon": {
       "title": "Not here yet",
@@ -1387,7 +1404,12 @@
       "qrTitle": "Baglanyşdyryjy QR kodlary",
       "qrHint": "Çap edip, baglanyşdyryjynyň üstüne ýapıştıryň",
       "print": "Çap etmek",
-      "openMap": "Karty aç"
+      "openMap": "Karty aç",
+      "find": "Tap",
+      "nearbyNow": "Şu wagt ýakyn",
+      "scanHint": "birikdirijide",
+      "manualShort": "Kodu ýazyň",
+      "manualDigits": "6 simwoly"
     },
     "map": {
       "title": "Karta",
@@ -1444,7 +1466,12 @@
         "ac_fast": "AC, 11 kW-dan",
         "dc_fast": "DC, 50 kW-dan",
         "dc_ultra": "DC, 150 kW-dan"
-      }
+      },
+      "claim": "Bu stansiýa meniň",
+      "km": "km",
+      "viewList": "Sanaw",
+      "viewMap": "Karta",
+      "cryptoPending": "Stansiýa kripto-walýutany kabul edýär, ýöne biziň ekwaýrimiz heniz baglanyşdyrylmandyr: Poolwatt arkaly kripto bilen tölemek mümkin däl."
     },
     "point": {
       "title": "Punkt",
@@ -1722,6 +1749,70 @@
       "detour": "{km} km ýoldan daşda",
       "none": "Heniz bu ýol boýunça Poolwatt stansiýasy ýok.",
       "open": "Kartany aç"
+    },
+    "exchange": {
+      "noZone": "Heniz söwda zony döredilmedi.",
+      "myStation": "Meniň stansiýam",
+      "myStationHint": "özüniň satýar",
+      "perDay": "kWh 24 sagatda",
+      "companies": "Biržadaky kompaniýalar",
+      "soon": "gysga wagtynda",
+      "producers": "Öndürijiler",
+      "networks": "Şarj torlary",
+      "networksSoon": "sanaw taýýarlanylýar",
+      "signInToTrade": "Sargyt bermek üçin girmegiňiz gerek"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Hesap",
+      "documents": "Dokumentler we barlaglar",
+      "money": "Pul",
+      "business": "Meniň kärhanam",
+      "work": "Iş",
+      "support": "Goldaw we çykmak"
+    },
+    "dest": {
+      "admin": "Operator panel",
+      "work": "Iş sargytlary",
+      "chat": "Komanda söhbetdeşligi",
+      "map": "Stansiýa kartasy",
+      "routePlan": "Menim ýolum bilen",
+      "bookings": "Meniň rezervasiýalarım",
+      "favorites": "Halanlar",
+      "roaming": "Roaming",
+      "complaint": "Punkt barada habar bermek",
+      "profileLogin": "Profil we girmegiňiz",
+      "security": "Howpsuzlyk",
+      "language": "Dil we görnüş",
+      "tokens": "Giriş tokenleri",
+      "identity": "Meniň şahsyýetim",
+      "company": "Şirket we KYB",
+      "crypto": "Krypto-şahsyýet",
+      "account": "IBAN hasaby",
+      "card": "Kart",
+      "transfers": "Transferler",
+      "receipts": "Çekler",
+      "producer": "Producent bol",
+      "network": "Zarýad tor",
+      "contractor": "Kontraktor",
+      "construction": "Gurluşyk",
+      "coop": "Kooperatiw",
+      "station": "Meniň stansiýam",
+      "support": "Meniň ýüz tutmalarım",
+      "signOut": "Çykmak"
+    },
+    "destClosed": {
+      "identity": " üpjün edijini garaşýar",
+      "crypto": "tor saýlamagyny garaşýar",
+      "account": "EMI garaşýar",
+      "card": "prosesi garaşýar",
+      "transfers": "hukukçy bilen maslahatlaşmagy garaşýar"
+    },
+    "complaint": {
+      "title": "Punkt barada habar ber",
+      "pick": "Zarýad eden punktuňyzy saýlaň",
+      "empty": "Heniz zarýad edilmedi — kartoçkadan punkt saýlaň.",
+      "onMap": "Kartoçkadan saýlaň"
     }
   },
   "admin": {
@@ -1888,7 +1979,8 @@
     "verifySubmitLabel": "Tassyklamak",
     "publicCta": "Bu biziň kompaniýamyz — bu karty talap ediň",
     "publicBadge": "Tassyklanan",
-    "publicBanner": "Siz bu karty talap etdiniz. Onu kabinetiňizden üýtgediň."
+    "publicBanner": "Siz bu karty talap etdiniz. Onu kabinetiňizden üýtgediň.",
+    "askSupport": "Döwlet ediň"
   },
   "public": {
     "contractor": {
@@ -3127,7 +3219,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Ýatyryň"
+    "cancel": "Ýatyryň",
+    "walk": "Ýygnak bilen"
   },
   "adminReceiptClaims": {
     "title": "Gaýtarylan çeki",
@@ -3194,7 +3287,8 @@
       "listing": "Kompaniýanyň sanawy",
       "chargerOperator": "Zarýad beriş toru",
       "install": "Telefonuňyza ýerleşdiriň",
-      "listings": "Sanaw gözlemesi"
+      "listings": "Sanaw gözlemesi",
+      "adminPanel": "Operator paneli"
     }
   },
   "install": {
@@ -3252,7 +3346,8 @@
       "transfer": "Gözden geçirmek",
       "topUp": "Doldurmak",
       "twoFactor": "Iki faktoryň girmegi",
-      "apiTokens": "Giriş tokenleri"
+      "apiTokens": "Giriş tokenleri",
+      "adminOverview": "Paneliň gözden geçirişi"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3279,6 +3374,92 @@
   "interfaceSettings": {
     "title": "Interfeýs",
     "subtitle": "Kabinet plitkalarynyň görnüşi we olaryň näme tertipde durýandygy.",
-    "accentTitle": "Plitkanyň çyzgy"
+    "accentTitle": "Plitkanyň çyzgy",
+    "accentHint": "Tema boýunça alty reňk, şonuň üçin çyzgy ýagty we garaňkyda hem okalýar.",
+    "orderTitle": "Plitkanyň tertibi",
+    "orderHint": "Plitkany çekiň ýa-da oklar bilen ulanyň — oklar hem klawiaturadan işleýär.",
+    "up": "Ýokary",
+    "down": "Aşak",
+    "save": "Ýatda saklamak",
+    "saved": "Saklandy",
+    "reset": "Tertibi gaýtadan dikeltmek",
+    "accents": {
+      "accent": "Amber",
+      "green": "Green",
+      "blue": "Cyan",
+      "amber": "Sary",
+      "violet": "Börek",
+      "neutral": "Nötr"
+    }
+  },
+  "adminOverview": {
+    "title": "Operator panel",
+    "intro": "Platformyň özbaşdak çözýän ähli zady: ýüz tutmalar, zona, töleg meýilnamalary we hasaplaşyk. Kartadaky san häzir çözülmegi garaşýan zady görkezýär.",
+    "waiting": "garaşylýar",
+    "empty": "garaşylýan hiç zat ýok",
+    "section": {
+      "listings": {
+        "title": "Listing ýüz tutmalary",
+        "hint": "Töwekgelçilik etmek üçin rugsat soran kompaniýalar: resminamalar, gözden geçirme, çözgüt."
+      },
+      "buildRequests": {
+        "title": "Gurluşyk ýüz tutmalary",
+        "hint": "Panelleri, güýç bankyny ýa-da zaryt ediji, we olara degişli ýerine ýetirijiler."
+      },
+      "contractors": {
+        "title": "Yerine ýetirijiler",
+        "hint": "Montaj kompaniýalary: resminamalaryň gözden geçirilmegi, kabul edilmegi, ret edilmegi."
+      },
+      "points": {
+        "title": "Punktlar",
+        "hint": "Kabullanyş punktlary we zaryt kartalary — karto çykmazdan öň gözden geçiriň."
+      },
+      "receiptClaims": {
+        "title": "Çek boýunça talaplar",
+        "hint": "Partnýorlaryň hasapçylary tarapyndan ýalňyş diýip gaýtarylan çekler."
+      },
+      "zones": {
+        "title": "Zonalar",
+        "hint": "Şebeke zonalary we her biriniň kilowatt-sagat üçin ýerinde bahasy."
+      },
+      "roaming": {
+        "title": "Roaming koridorlary",
+        "hint": "Zarytlar bilen kimleri çalyşýarys we haýsy bahadan."
+      },
+      "feePlans": {
+        "title": "Töleg meýilnamalary",
+        "hint": "Platformanyň tölegleri we kimleriň haýsy meýilnamada."
+      },
+      "reconciliation": {
+        "title": "Hasaplaşyk",
+        "hint": "Günüň puly we kilowatt-sagat: nämeler goşulmalydyr."
+      },
+      "marketing": {
+        "title": "Mazmun",
+        "hint": "Habarlary, sahypalary we sahypa materiallaryny."
+      }
+    }
+  },
+  "chat": {
+    "eyebrow": "Topar",
+    "title": "Topar çatyşy",
+    "orderChat": "Bu sargyt boýunça çatyşy",
+    "rooms": "Otaglar",
+    "noRooms": "Heniz hiç hili otagda däl",
+    "pick": "Otag saýla",
+    "empty": "Heniz hiç zat aýdylmady",
+    "placeholder": "Topara ýaz",
+    "send": "Göndermek",
+    "sending": "…",
+    "system": "Sistem",
+    "live": "Canly",
+    "queued": "Telefonda saklandy: signal gaýdanda çykýar",
+    "unread": "täze",
+    "kind": {
+      "NETWORK": "Şebeke",
+      "CREW": "Topar",
+      "WORK_ORDER": "Iş sargy"
+    },
+    "offline": "Signal ýok — habar gitmedi, gaýtadan synanyşyň"
   }
 }

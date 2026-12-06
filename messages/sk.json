@@ -2801,7 +2801,9 @@
       "nearbyNow": "V okolí teraz",
       "scanHint": "na konektore",
       "manualShort": "Zadať kód",
-      "manualDigits": "6 znakov"
+      "manualDigits": "6 znakov",
+      "untilLimit": "do limitu",
+      "limit": "limit"
     },
     "map": {
       "title": "Mapa",

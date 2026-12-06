@@ -2849,7 +2849,9 @@
       "nearbyNow": "Near you now",
       "scanHint": "on the connector",
       "manualShort": "Type a code",
-      "manualDigits": "6 characters"
+      "manualDigits": "6 characters",
+      "untilLimit": "to the limit",
+      "limit": "limit"
     },
     "map": {
       "title": "Map",

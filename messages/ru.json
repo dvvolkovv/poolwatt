@@ -2849,7 +2849,9 @@
       "nearbyNow": "Рядом сейчас",
       "scanHint": "на разъёме",
       "manualShort": "Ввести код",
-      "manualDigits": "6 знаков"
+      "manualDigits": "6 знаков",
+      "untilLimit": "до лимита",
+      "limit": "лимит"
     },
     "map": {
       "title": "Карта",

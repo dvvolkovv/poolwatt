@@ -2659,7 +2659,8 @@
       "wallet": "Piniginė",
       "charge": "Įkrovimas",
       "more": "Daugiau",
-      "profile": "Profilis"
+      "profile": "Profilis",
+      "exchange": "Birža"
     },
     "status": {
       "GUEST": "Svečias",
@@ -2678,7 +2679,19 @@
       "guestTitle": "Įkraukite bet kur",
       "guestBody": "Žiūrėkite stotis ir kainas aplink jus. Užsiregistruokite, kad galėtumėte mokėti kWh.",
       "signUp": "Užsiregistruoti",
-      "signIn": "Prisijungti"
+      "signIn": "Prisijungti",
+      "markets": "Rinkos",
+      "marketsHint": "spot pagal zonas",
+      "updatedAt": "atnaujinta {time}",
+      "greenShare": "{pct} % žaliųjų",
+      "buyAheadZone": "zona {zone}",
+      "giftsAndReceipts": "Dovanos ir čekiai",
+      "gifts": "Dovanos",
+      "giftsActive": "{count} aktyvūs",
+      "giftsNone": "dar nėra",
+      "receipts": "Čekiai",
+      "receiptsLast": "paskutinis {date}",
+      "receiptsNone": "dar nėra"
     },
     "wallet": {
       "balance": "Balansas",
@@ -2785,7 +2798,12 @@
       "signIn": "Prisijunkite, kad pradėtumėte įkrovimą",
       "qrTitle": "Jungčių QR kodai",
       "qrHint": "Išspausdinkite ir priklijuokite ant jungties",
-      "print": "Spausdinti"
+      "print": "Spausdinti",
+      "find": "Rasti",
+      "nearbyNow": "Šalia dabar",
+      "scanHint": "ant jungties",
+      "manualShort": "Įveskite kodą",
+      "manualDigits": "6 simboliai"
     },
     "map": {
       "title": "Žemėlapis",
@@ -3127,7 +3145,68 @@
       "open": "Atidaryti žemėlapį"
     },
     "exchange": {
-      "noZone": "Kol kas nėra nė vienos prekybos zonos."
+      "noZone": "Kol kas nėra nė vienos prekybos zonos.",
+      "myStation": "Mano stotis",
+      "myStationHint": "parduoda pati",
+      "perDay": "kWh per 24 val",
+      "companies": "Įmonės biržoje",
+      "soon": "netrukus",
+      "producers": "Gamintojai",
+      "networks": "Įkrovimo tinklai",
+      "networksSoon": "sąrašas ruošiama",
+      "signInToTrade": "Prisijunkite, kad pateiktumėte užsakymą"
+    },
+    "groups": {
+      "panel": "Pultas",
+      "account": "Paskyra",
+      "documents": "Dokumentai ir čekiai",
+      "money": "Pinigai",
+      "business": "Mano verslas",
+      "work": "Darbas",
+      "support": "Pagalba ir atsijungimas"
+    },
+    "dest": {
+      "admin": "Operatoriaus pultas",
+      "work": "Darbo užsakymai",
+      "chat": "Komandos pokalbis",
+      "map": "Stoties žemėlapis",
+      "routePlan": "Pagal mano maršrutą",
+      "bookings": "Mano rezervacijos",
+      "favorites": "Mėgstamiausi",
+      "roaming": "Roamingas",
+      "complaint": "Pranešti apie punktą",
+      "profileLogin": "Profilis ir prisijungimas",
+      "security": "Saugumas",
+      "language": "Kalba ir išvaizda",
+      "tokens": "Prieigos tokenai",
+      "identity": "Mano tapatybė",
+      "company": "Įmonė ir KYB",
+      "crypto": "Kryptovaliutų piniginė",
+      "account": "IBAN sąskaita",
+      "card": "Kortelė",
+      "transfers": "Pervedimai",
+      "receipts": "Kvitas",
+      "producer": "Tapti gamintoju",
+      "network": "Įkrovimo tinklas",
+      "contractor": "Sutarties vykdytojas",
+      "construction": "Statyba",
+      "coop": "Kooperatyvas",
+      "station": "Mano stotis",
+      "support": "Mano bilietai",
+      "signOut": "Atsijungti"
+    },
+    "destClosed": {
+      "identity": "laukiama paslaugų teikėjo",
+      "crypto": "laukiama tinklo",
+      "account": "laukiama EMI",
+      "card": "laukiama apdorojimo",
+      "transfers": "laukiama teisininko nuomonės"
+    },
+    "complaint": {
+      "title": "Pranešti apie punktą",
+      "pick": "Pasirinkite punktą, kuriame įkrovėtės",
+      "empty": "Dar nebuvo įkrovimų — pasirinkite punktą žemėlapyje.",
+      "onMap": "Pasirinkti žemėlapyje"
     }
   },
   "route": {

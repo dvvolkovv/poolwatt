@@ -1262,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Laden",
       "more": "Mehr",
-      "profile": "Profil"
+      "profile": "Profil",
+      "exchange": "Börse"
     },
     "status": {
       "GUEST": "Gast",
@@ -1281,7 +1282,19 @@
       "guestTitle": "Überall laden",
       "guestBody": "Sehen Sie die Stationen und Preise in Ihrer Nähe. Melden Sie sich an, um mit kWh zu bezahlen.",
       "signUp": "Registrieren",
-      "signIn": "Anmelden"
+      "signIn": "Anmelden",
+      "markets": "Märkte",
+      "marketsHint": "Spot nach Zone",
+      "updatedAt": "aktualisiert {time}",
+      "greenShare": "{pct} % grün",
+      "buyAheadZone": "Zone {zone}",
+      "giftsAndReceipts": "Geschenke und Belege",
+      "gifts": "Geschenke",
+      "giftsActive": "{count} aktiv",
+      "giftsNone": "noch keine",
+      "receipts": "Belege",
+      "receiptsLast": "letzter {date}",
+      "receiptsNone": "noch keine"
     },
     "sections": {
       "station": "Meine Station",
@@ -1388,7 +1401,12 @@
       "signIn": "Anmelden, um mit dem Laden zu beginnen",
       "qrTitle": "Connector QR-Codes",
       "qrHint": "Drucken und auf den Connector kleben",
-      "print": "Drucken"
+      "print": "Drucken",
+      "find": "Finden",
+      "nearbyNow": "In Ihrer Nähe",
+      "scanHint": "am Anschluss",
+      "manualShort": "Code eingeben",
+      "manualDigits": "6 Zeichen"
     },
     "map": {
       "title": "Karte",
@@ -1730,7 +1748,68 @@
       "open": "Karte öffnen"
     },
     "exchange": {
-      "noZone": "Es ist noch keine Handelszone eingerichtet."
+      "noZone": "Es ist noch keine Handelszone eingerichtet.",
+      "myStation": "Meine Station",
+      "myStationHint": "verkauft selbstständig",
+      "perDay": "kWh in 24 h",
+      "companies": "Unternehmen an der Börse",
+      "soon": "bald",
+      "producers": "Produzenten",
+      "networks": "Ladennetze",
+      "networksSoon": "Listing in Vorbereitung",
+      "signInToTrade": "Anmelden, um eine Bestellung aufzugeben"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Konto",
+      "documents": "Dokumente und Belege",
+      "money": "Geld",
+      "business": "Mein Unternehmen",
+      "work": "Arbeit",
+      "support": "Support und Abmelden"
+    },
+    "dest": {
+      "admin": "Betreiberpanel",
+      "work": "Arbeitsaufträge",
+      "chat": "Team-Chat",
+      "map": "Stationskarte",
+      "routePlan": "Entlang meiner Route",
+      "bookings": "Meine Buchungen",
+      "favorites": "Favoriten",
+      "roaming": "Roaming",
+      "complaint": "Punkt melden",
+      "profileLogin": "Profil und Anmeldung",
+      "security": "Sicherheit",
+      "language": "Sprache und Aussehen",
+      "tokens": "Zugriffstoken",
+      "identity": "Meine Identität",
+      "company": "Unternehmen und KYB",
+      "crypto": "Krypto-Wallet",
+      "account": "IBAN-Konto",
+      "card": "Karte",
+      "transfers": "Überweisungen",
+      "receipts": "Quittungen",
+      "producer": "Produzent werden",
+      "network": "Ladenetzwerk",
+      "contractor": "Auftragnehmer",
+      "construction": "Bau",
+      "coop": "Genossenschaft",
+      "station": "Meine Station",
+      "support": "Meine Tickets",
+      "signOut": "Abmelden"
+    },
+    "destClosed": {
+      "identity": "wartet auf einen Anbieter",
+      "crypto": "wartet auf ein Netzwerk",
+      "account": "wartet auf die EMI",
+      "card": "wartet auf die Verarbeitung",
+      "transfers": "wartet auf eine rechtliche Stellungnahme"
+    },
+    "complaint": {
+      "title": "Punkt melden",
+      "pick": "Wählen Sie den Punkt, an dem Sie geladen haben",
+      "empty": "Noch keine Ladevorgänge — wählen Sie einen Punkt auf der Karte.",
+      "onMap": "Auf der Karte wählen"
     }
   },
   "dispatch": {

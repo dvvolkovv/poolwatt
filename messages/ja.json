@@ -1093,7 +1093,8 @@
         "charge": "充電: セッションの開始と停止",
         "trade": "取引: 注文と事前購入",
         "book": "予約: コネクタを予約",
-        "staff": "スタッフ: 作業指示、倉庫、チームチャット"
+        "staff": "スタッフ: 作業指示、倉庫、チームチャット",
+        "coop": "協同組合: 協同組合の問題に投票する"
       },
       "expiryLabel": "残り日数"
     }
@@ -1261,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "取引所"
     },
     "status": {
       "GUEST": "Guest",
@@ -1280,7 +1282,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "市場",
+      "marketsHint": "ゾーン別スポット",
+      "updatedAt": "更新日時 {time}",
+      "greenShare": "{pct} % グリーン",
+      "buyAheadZone": "ゾーン {zone}",
+      "giftsAndReceipts": "ギフトとレシート",
+      "gifts": "ギフト",
+      "giftsActive": "{count} アクティブ",
+      "giftsNone": "まだありません",
+      "receipts": "レシート",
+      "receiptsLast": "最後の {date}",
+      "receiptsNone": "まだありません"
     },
     "sections": {
       "station": "My station",
@@ -1293,7 +1307,9 @@
       "bookings": "予約",
       "support": "サポート",
       "chat": "チームチャット",
-      "routePlan": "道中のステーション"
+      "routePlan": "道中のステーション",
+      "admin": "オペレーターパネル",
+      "exchange": "取引所"
     },
     "soon": {
       "title": "Not here yet",
@@ -1385,7 +1401,12 @@
       "signIn": "充電を開始するにはサインインしてください",
       "qrTitle": "コネクタQRコード",
       "qrHint": "印刷してコネクタに貼り付けてください",
-      "print": "印刷"
+      "print": "印刷",
+      "find": "見つける",
+      "nearbyNow": "今近くに",
+      "scanHint": "コネクタに",
+      "manualShort": "コードを入力",
+      "manualDigits": "6文字"
     },
     "map": {
       "title": "地図",
@@ -1442,7 +1463,12 @@
         "ac_fast": "AC, 11 kW以上",
         "dc_fast": "DC, 50 kW以上",
         "dc_ultra": "DC, 150 kW以上"
-      }
+      },
+      "claim": "このステーションは私のもの",
+      "km": "km",
+      "viewList": "リスト",
+      "viewMap": "地図",
+      "cryptoPending": "このステーションは暗号通貨を受け入れていますが、当社の決済はまだ接続されていません：ここではPoolwattを通じて暗号で支払うことはできません。"
     },
     "point": {
       "title": "ポイント",
@@ -1720,6 +1746,70 @@
       "detour": "{km} km 迂回",
       "none": "この道にはまだPoolwattの駅はありません。",
       "open": "地図を開く"
+    },
+    "exchange": {
+      "noZone": "取引ゾーンはまだ設定されていません。",
+      "myStation": "私のステーション",
+      "myStationHint": "自分で販売",
+      "perDay": "24時間あたりkWh",
+      "companies": "取引所の企業",
+      "soon": "まもなく",
+      "producers": "プロデューサー",
+      "networks": "充電ネットワーク",
+      "networksSoon": "リスト作成中",
+      "signInToTrade": "注文を出すにはサインイン"
+    },
+    "groups": {
+      "panel": "パネル",
+      "account": "アカウント",
+      "documents": "書類とチェック",
+      "money": "お金",
+      "business": "私のビジネス",
+      "work": "仕事",
+      "support": "サポートとサインアウト"
+    },
+    "dest": {
+      "admin": "オペレーターパネル",
+      "work": "作業指示",
+      "chat": "チームチャット",
+      "map": "ステーションマップ",
+      "routePlan": "私のルートに沿って",
+      "bookings": "私の予約",
+      "favorites": "お気に入り",
+      "roaming": "ローミング",
+      "complaint": "ポイントを報告",
+      "profileLogin": "プロフィールとサインイン",
+      "security": "セキュリティ",
+      "language": "言語と外観",
+      "tokens": "アクセス トークン",
+      "identity": "私のアイデンティティ",
+      "company": "会社とKYB",
+      "crypto": "暗号ウォレット",
+      "account": "IBANアカウント",
+      "card": "カード",
+      "transfers": "送金",
+      "receipts": "領収書",
+      "producer": "プロデューサーになる",
+      "network": "充電ネットワーク",
+      "contractor": "請負業者",
+      "construction": "建設",
+      "coop": "協同組合",
+      "station": "私のステーション",
+      "support": "私のチケット",
+      "signOut": "サインアウト"
+    },
+    "destClosed": {
+      "identity": "プロバイダーを待っています",
+      "crypto": "ネットワークを待っています",
+      "account": "EMIを待っています",
+      "card": "処理を待っています",
+      "transfers": "法的意見を待っています"
+    },
+    "complaint": {
+      "title": "ポイントを報告する",
+      "pick": "充電したポイントを選択してください",
+      "empty": "まだ充電はありません — 地図からポイントを選択してください。",
+      "onMap": "地図で選択"
     }
   },
   "admin": {
@@ -1886,7 +1976,8 @@
     "verifySubmitLabel": "確認",
     "publicCta": "これは私たちの会社です — このカードを請求してください",
     "publicBadge": "確認済み",
-    "publicBanner": "このカードを請求しました。あなたのキャビネットから編集してください。"
+    "publicBanner": "このカードを請求しました。あなたのキャビネットから編集してください。",
+    "askSupport": "サポートに連絡する"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3216,8 @@
     "google": "Google マップ",
     "apple": "Apple マップ",
     "waze": "Waze",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "walk": "徒歩"
   },
   "adminReceiptClaims": {
     "title": "返却された領収書",
@@ -3192,7 +3284,8 @@
       "listing": "会社リスト",
       "chargerOperator": "充電ネットワーク",
       "install": "電話にインストール",
-      "listings": "リスト待ち"
+      "listings": "リスト待ち",
+      "adminPanel": "オペレーターパネル"
     }
   },
   "install": {
@@ -3250,7 +3343,8 @@
       "transfer": "転送",
       "topUp": "チャージ",
       "twoFactor": "二要素サインイン",
-      "apiTokens": "アクセス トークン"
+      "apiTokens": "アクセス トークン",
+      "adminOverview": "パネルの概要"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3316,5 +3410,53 @@
       "WORK_ORDER": "作業指示"
     },
     "offline": "信号がありません — メッセージは送信されませんでした、再試行してください"
+  },
+  "adminOverview": {
+    "title": "オペレーターパネル",
+    "intro": "プラットフォームが自動的に決定するすべて: 申請のキュー、ゾーン、料金プラン、精算。カードの数字は、現在決定を待っているものです。",
+    "waiting": "待機中",
+    "empty": "待機中のものはありません",
+    "section": {
+      "listings": {
+        "title": "リスティング申請",
+        "hint": "取引を許可されることを求める企業: 書類、審査、決定。"
+      },
+      "buildRequests": {
+        "title": "建設申請",
+        "hint": "パネル、パワーバンク、または充電器を希望する人々と、それに対する請負業者。"
+      },
+      "contractors": {
+        "title": "請負業者",
+        "hint": "設置会社: 書類の確認、承認、拒否。"
+      },
+      "points": {
+        "title": "ポイント",
+        "hint": "受け入れポイントと充電器カード — マップに到達する前のレビュー。"
+      },
+      "receiptClaims": {
+        "title": "レシートの請求",
+        "hint": "パートナーの会計士が誤りとしてサポートに返したレシート。"
+      },
+      "zones": {
+        "title": "ゾーン",
+        "hint": "グリッドゾーンと各ゾーンのキロワット時のスポット価格。"
+      },
+      "roaming": {
+        "title": "ローミング回廊",
+        "hint": "誰と充電器を交換し、どの価格で。"
+      },
+      "feePlans": {
+        "title": "料金プラン",
+        "hint": "プラットフォームの手数料と、誰がどのプランにいるか。"
+      },
+      "reconciliation": {
+        "title": "精算",
+        "hint": "その日の金額とキロワット時: 合計されるべきもの。"
+      },
+      "marketing": {
+        "title": "コンテンツ",
+        "hint": "ニュース、ページ、サイトの素材。"
+      }
+    }
   }
 }

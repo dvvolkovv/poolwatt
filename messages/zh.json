@@ -1093,7 +1093,8 @@
         "charge": "充电：开始和停止会话",
         "trade": "交易：订单和预购",
         "book": "预订：保留连接器",
-        "staff": "员工：工作订单、仓库、团队聊天"
+        "staff": "员工：工作订单、仓库、团队聊天",
+        "coop": "合作社：对合作社事务投票"
       },
       "expiryLabel": "过期时间，天"
     }
@@ -1261,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "交易所"
     },
     "status": {
       "GUEST": "Guest",
@@ -1280,7 +1282,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "市场",
+      "marketsHint": "按区域现货",
+      "updatedAt": "更新于 {time}",
+      "greenShare": "{pct} % 绿色",
+      "buyAheadZone": "区域 {zone}",
+      "giftsAndReceipts": "礼物和收据",
+      "gifts": "礼物",
+      "giftsActive": "{count} 个活动",
+      "giftsNone": "还没有",
+      "receipts": "收据",
+      "receiptsLast": "最后 {date}",
+      "receiptsNone": "还没有"
     },
     "sections": {
       "station": "My station",
@@ -1293,7 +1307,9 @@
       "bookings": "预订",
       "support": "支持",
       "chat": "团队聊天",
-      "routePlan": "我路上的站点"
+      "routePlan": "我路上的站点",
+      "admin": "操作面板",
+      "exchange": "交易"
     },
     "soon": {
       "title": "Not here yet",
@@ -1385,7 +1401,12 @@
       "signIn": "登录以开始充电",
       "qrTitle": "连接器 QR 代码",
       "qrHint": "打印并粘贴在连接器上",
-      "print": "打印"
+      "print": "打印",
+      "find": "查找",
+      "nearbyNow": "附近",
+      "scanHint": "在连接器上",
+      "manualShort": "输入代码",
+      "manualDigits": "6个字符"
     },
     "map": {
       "title": "地图",
@@ -1442,7 +1463,12 @@
         "ac_fast": "交流，最低11 kW",
         "dc_fast": "直流，最低50 kW",
         "dc_ultra": "直流，最低150 kW"
-      }
+      },
+      "claim": "这个站是我的",
+      "km": "公里",
+      "viewList": "列表",
+      "viewMap": "地图",
+      "cryptoPending": "该站点接受加密货币，但我们的收单尚未连接：您无法通过Poolwatt在这里使用加密货币支付。"
     },
     "point": {
       "title": "点",
@@ -1720,6 +1746,70 @@
       "detour": "{km} 公里偏离",
       "none": "沿此路线尚无 Poolwatt 站点。",
       "open": "打开地图"
+    },
+    "exchange": {
+      "noZone": "尚未设置交易区。",
+      "myStation": "我的站",
+      "myStationHint": "自主销售",
+      "perDay": "24小时内的kWh",
+      "companies": "交易所的公司",
+      "soon": "即将到来",
+      "producers": "生产者",
+      "networks": "充电网络",
+      "networksSoon": "上市准备中",
+      "signInToTrade": "登录以下订单"
+    },
+    "groups": {
+      "panel": "面板",
+      "account": "账户",
+      "documents": "文件和检查",
+      "money": "资金",
+      "business": "我的业务",
+      "work": "工作",
+      "support": "支持与退出"
+    },
+    "dest": {
+      "admin": "操作面板",
+      "work": "工作订单",
+      "chat": "团队聊天",
+      "map": "站点地图",
+      "routePlan": "沿我的路线",
+      "bookings": "我的预订",
+      "favorites": "收藏夹",
+      "roaming": "漫游",
+      "complaint": "举报点",
+      "profileLogin": "个人资料与登录",
+      "security": "安全",
+      "language": "语言与外观",
+      "tokens": "访问令牌",
+      "identity": "我的身份",
+      "company": "公司和KYB",
+      "crypto": "加密钱包",
+      "account": "IBAN账户",
+      "card": "卡",
+      "transfers": "转账",
+      "receipts": "收据",
+      "producer": "成为生产者",
+      "network": "充电网络",
+      "contractor": "承包商",
+      "construction": "建设",
+      "coop": "合作社",
+      "station": "我的站点",
+      "support": "我的工单",
+      "signOut": "登出"
+    },
+    "destClosed": {
+      "identity": "等待提供者",
+      "crypto": "等待网络",
+      "account": "等待EMI",
+      "card": "等待处理",
+      "transfers": "等待法律意见"
+    },
+    "complaint": {
+      "title": "举报点",
+      "pick": "选择您充电的点",
+      "empty": "尚无充电记录 — 在地图上选择一个点。",
+      "onMap": "在地图上选择"
     }
   },
   "admin": {
@@ -1886,7 +1976,8 @@
     "verifySubmitLabel": "验证",
     "publicCta": "这是我们的公司 — 声明此卡",
     "publicBadge": "已验证",
-    "publicBanner": "您已声明此卡。请在您的个人账户中编辑。"
+    "publicBanner": "您已声明此卡。请在您的个人账户中编辑。",
+    "askSupport": "写信给支持"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3216,8 @@
     "google": "谷歌地图",
     "apple": "苹果地图",
     "waze": "Waze",
-    "cancel": "取消"
+    "cancel": "取消",
+    "walk": "步行"
   },
   "adminReceiptClaims": {
     "title": "退回的收据",
@@ -3192,7 +3284,8 @@
       "listing": "公司列表",
       "chargerOperator": "充电网络",
       "install": "在手机上安装",
-      "listings": "申请队列"
+      "listings": "申请队列",
+      "adminPanel": "操作面板"
     }
   },
   "install": {
@@ -3250,7 +3343,8 @@
       "transfer": "转账",
       "topUp": "充值",
       "twoFactor": "双因素登录",
-      "apiTokens": "访问令牌"
+      "apiTokens": "访问令牌",
+      "adminOverview": "面板概览"
     },
     "units": {
       "walletBalance": "千瓦时",
@@ -3316,5 +3410,53 @@
       "WORK_ORDER": "工作订单"
     },
     "offline": "没有信号 — 消息未发送，请重试"
+  },
+  "adminOverview": {
+    "title": "操作面板",
+    "intro": "平台自行决定的一切：申请队列、区域、费用计划和对账。卡上的数字是当前等待决策的内容。",
+    "waiting": "等待中",
+    "empty": "没有等待",
+    "section": {
+      "listings": {
+        "title": "上市申请",
+        "hint": "请求允许交易的公司：文件、筛查、决策。"
+      },
+      "buildRequests": {
+        "title": "建设申请",
+        "hint": "希望安装面板、储能电池或充电器的人，以及他们的承包商。"
+      },
+      "contractors": {
+        "title": "承包商",
+        "hint": "安装公司：文件检查、批准、拒绝。"
+      },
+      "points": {
+        "title": "接收点",
+        "hint": "接收点和充电器卡 — 在它们到达地图之前进行审核。"
+      },
+      "receiptClaims": {
+        "title": "收据索赔",
+        "hint": "合作伙伴的会计退回给支持的错误收据。"
+      },
+      "zones": {
+        "title": "区域",
+        "hint": "电网区域及每个区域的现货价格。"
+      },
+      "roaming": {
+        "title": "漫游走廊",
+        "hint": "我们与谁交换充电器，以及价格。"
+      },
+      "feePlans": {
+        "title": "费用计划",
+        "hint": "平台费用及每个人的计划。"
+      },
+      "reconciliation": {
+        "title": "对账",
+        "hint": "当天的资金和千瓦时：需要相加的内容。"
+      },
+      "marketing": {
+        "title": "内容",
+        "hint": "新闻、页面和网站材料。"
+      }
+    }
   }
 }

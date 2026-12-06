@@ -1094,7 +1094,8 @@
         "charge": "الشحن: بدء وإيقاف جلسة",
         "trade": "التجارة: الطلبات والشراء مسبقاً",
         "book": "الحجز: حجز موصل",
-        "staff": "الموظفون: أوامر العمل، المستودع، دردشة الفريق"
+        "staff": "الموظفون: أوامر العمل، المستودع، دردشة الفريق",
+        "coop": "تعاونية: التصويت في شؤون التعاونية"
       }
     }
   },
@@ -1261,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "البورصة"
     },
     "status": {
       "GUEST": "Guest",
@@ -1280,7 +1282,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "الأسواق",
+      "marketsHint": "السوق حسب المنطقة",
+      "updatedAt": "محدث {time}",
+      "greenShare": "{pct} % أخضر",
+      "buyAheadZone": "المنطقة {zone}",
+      "giftsAndReceipts": "الهدايا والإيصالات",
+      "gifts": "الهدايا",
+      "giftsActive": "{count} نشطة",
+      "giftsNone": "لا شيء بعد",
+      "receipts": "الإيصالات",
+      "receiptsLast": "الأخيرة {date}",
+      "receiptsNone": "لا شيء بعد"
     },
     "sections": {
       "station": "My station",
@@ -1293,7 +1307,9 @@
       "bookings": "حجوزات",
       "support": "دعم",
       "chat": "دردشة الفريق",
-      "routePlan": "محطات في طريقي"
+      "routePlan": "محطات في طريقي",
+      "admin": "لوحة المشغل",
+      "exchange": "تبادل"
     },
     "soon": {
       "title": "Not here yet",
@@ -1385,7 +1401,12 @@
       "signIn": "تسجيل الدخول لبدء الشحن",
       "qrTitle": "رموز QR للموصلات",
       "qrHint": "اطبع والصق على الموصل",
-      "print": "طباعة"
+      "print": "طباعة",
+      "find": "ابحث",
+      "nearbyNow": "قريب منك الآن",
+      "scanHint": "على الموصل",
+      "manualShort": "أدخل رمز",
+      "manualDigits": "6 أحرف"
     },
     "map": {
       "title": "الخريطة",
@@ -1442,7 +1463,12 @@
         "ac_fast": "AC، من 11 كيلو واط",
         "dc_fast": "DC، من 50 كيلو واط",
         "dc_ultra": "DC، من 150 كيلو واط"
-      }
+      },
+      "claim": "هذه المحطة لي",
+      "km": "كم",
+      "viewList": "قائمة",
+      "viewMap": "خريطة",
+      "cryptoPending": "تقبل المحطة العملات المشفرة، لكن نظام الدفع لدينا لم يتصل بعد: لا يمكنك الدفع بالعملات المشفرة عبر Poolwatt هنا."
     },
     "point": {
       "title": "نقطة",
@@ -1720,6 +1746,70 @@
       "detour": "{km} كم جانباً",
       "none": "لا توجد محطة Poolwatt على هذا الطريق بعد.",
       "open": "فتح الخريطة"
+    },
+    "exchange": {
+      "noZone": "لم يتم إعداد منطقة تداول بعد.",
+      "myStation": "محطتي",
+      "myStationHint": "تبيع بمفردها",
+      "perDay": "كيلوواط·ساعة في 24 ساعة",
+      "companies": "الشركات في البورصة",
+      "soon": "قريباً",
+      "producers": "المنتجون",
+      "networks": "شبكات الشحن",
+      "networksSoon": "قائمة قيد الإعداد",
+      "signInToTrade": "تسجيل الدخول لتقديم طلب"
+    },
+    "groups": {
+      "panel": "لوحة",
+      "account": "حساب",
+      "documents": "المستندات والفواتير",
+      "money": "المال",
+      "business": "عملي",
+      "work": "عمل",
+      "support": "الدعم وتسجيل الخروج"
+    },
+    "dest": {
+      "admin": "لوحة المشغل",
+      "work": "أوامر العمل",
+      "chat": "دردشة الفريق",
+      "map": "خريطة المحطة",
+      "routePlan": "على طريقي",
+      "bookings": "حجوزاتي",
+      "favorites": "المفضلة",
+      "roaming": "التجوال",
+      "complaint": "الإبلاغ عن نقطة",
+      "profileLogin": "الملف الشخصي وتسجيل الدخول",
+      "security": "الأمان",
+      "language": "اللغة والمظهر",
+      "tokens": "رموز الوصول",
+      "identity": "هويتي",
+      "company": "الشركة و KYB",
+      "crypto": "محفظة العملات الرقمية",
+      "account": "حساب IBAN",
+      "card": "بطاقة",
+      "transfers": "التحويلات",
+      "receipts": "الإيصالات",
+      "producer": "كن منتجًا",
+      "network": "شبكة الشحن",
+      "contractor": "المقاول",
+      "construction": "البناء",
+      "coop": "التعاونية",
+      "station": "محطتي",
+      "support": "تذاكري",
+      "signOut": "تسجيل الخروج"
+    },
+    "destClosed": {
+      "identity": "في انتظار مزود الخدمة",
+      "crypto": "في انتظار الشبكة",
+      "account": "في انتظار EMI",
+      "card": "في انتظار المعالجة",
+      "transfers": "في انتظار الرأي القانوني"
+    },
+    "complaint": {
+      "title": "الإبلاغ عن نقطة",
+      "pick": "اختر النقطة التي شحنت فيها",
+      "empty": "لا توجد شحنات بعد - اختر نقطة على الخريطة.",
+      "onMap": "اختر على الخريطة"
     }
   },
   "admin": {
@@ -1886,7 +1976,8 @@
     "verifySubmitLabel": "تحقق",
     "publicCta": "هذه شركتنا — استرد هذه البطاقة",
     "publicBadge": "تم التحقق",
-    "publicBanner": "لقد قمت بالمطالبة بهذه البطاقة. قم بتحريرها من حسابك."
+    "publicBanner": "لقد قمت بالمطالبة بهذه البطاقة. قم بتحريرها من حسابك.",
+    "askSupport": "اكتب إلى الدعم"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3216,8 @@
     "google": "خرائط Google",
     "apple": "خرائط Apple",
     "waze": "Waze",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "walk": "على الأقدام"
   },
   "adminReceiptClaims": {
     "title": "الإيصالات المعادة",
@@ -3192,7 +3284,8 @@
       "listing": "قائمة الشركات",
       "chargerOperator": "شبكة الشحن",
       "install": "تثبيت على الهاتف",
-      "listings": "قائمة الانتظار"
+      "listings": "قائمة الانتظار",
+      "adminPanel": "لوحة المشغل"
     }
   },
   "install": {
@@ -3250,7 +3343,8 @@
       "transfer": "تحويل",
       "topUp": "إعادة شحن",
       "twoFactor": "تسجيل الدخول ذو العاملين",
-      "apiTokens": "رموز الوصول"
+      "apiTokens": "رموز الوصول",
+      "adminOverview": "نظرة عامة على اللوحة"
     },
     "units": {
       "walletBalance": "كيلووات ساعة",
@@ -3316,5 +3410,53 @@
       "WORK_ORDER": "طلب عمل"
     },
     "offline": "لا توجد إشارة — لم يتم إرسال الرسالة، حاول مرة أخرى"
+  },
+  "adminOverview": {
+    "title": "لوحة المشغل",
+    "intro": "كل ما تقرره المنصة بنفسها: قوائم الطلبات، المناطق، خطط الرسوم والتسوية. الرقم على البطاقة هو ما ينتظر قرارًا الآن.",
+    "waiting": "في الانتظار",
+    "empty": "لا شيء في الانتظار",
+    "section": {
+      "listings": {
+        "title": "طلبات الإدراج",
+        "hint": "شركات تطلب السماح بالتجارة: الوثائق، الفحص، القرار."
+      },
+      "buildRequests": {
+        "title": "طلبات البناء",
+        "hint": "أشخاص يريدون تركيب الألواح، بنك الطاقة أو الشاحن، والمقاولون لهم."
+      },
+      "contractors": {
+        "title": "المقاولون",
+        "hint": "شركات التركيب: فحص الوثائق، الموافقة، الرفض."
+      },
+      "points": {
+        "title": "النقاط",
+        "hint": "بطاقات نقاط الاستلام والشحن - مراجعة قبل أن تصل إلى الخريطة."
+      },
+      "receiptClaims": {
+        "title": "مطالبات الإيصالات",
+        "hint": "إيصالات أعادها محاسب الشريك للدعم كخطأ."
+      },
+      "zones": {
+        "title": "المناطق",
+        "hint": "مناطق الشبكة وسعر السوق لكل كيلووات ساعة في كل منها."
+      },
+      "roaming": {
+        "title": "ممرات التجوال",
+        "hint": "مع من نتبادل الشواحن، وبأي سعر."
+      },
+      "feePlans": {
+        "title": "خطط الرسوم",
+        "hint": "رسوم المنصة ومن هو في أي خطة."
+      },
+      "reconciliation": {
+        "title": "التسوية",
+        "hint": "أموال وكيلووات ساعات اليوم: ما يجب أن يتطابق."
+      },
+      "marketing": {
+        "title": "المحتوى",
+        "hint": "الأخبار، الصفحات ومواد الموقع."
+      }
+    }
   }
 }

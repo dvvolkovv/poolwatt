@@ -20,7 +20,8 @@
     "themeSystem": "سسٹم",
     "cabinet": "Cabinet",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "exchange": "تبادلہ"
   },
   "home": {
     "heroEyebrow": "لائیو · Poolwatt گرِڈ · ہر 60 سیکنڈ اپ ڈیٹ",
@@ -136,7 +137,25 @@
     "priceUpdated": "Updated",
     "sortLabel": "Sort",
     "sortDefault": "Default",
-    "sortPriceAsc": "Cheapest first"
+    "sortPriceAsc": "Cheapest first",
+    "freeNow": "اب آزاد",
+    "freeNowHelp": "صرف وہ پوائنٹس جو اپنی مصروفیت کی اطلاع دیتے ہیں یہ وعدہ کر سکتے ہیں۔",
+    "availability_FREE": "آزاد",
+    "availability_BUSY": "مصروف",
+    "availability_OUT_OF_SERVICE": "سروس سے باہر",
+    "availability_UNKNOWN": "نامعلوم",
+    "availability_BOOKED": "بک کیا گیا",
+    "fullCard": "مکمل کارڈ",
+    "tabStations": "اسٹیشن",
+    "tabOperators": "آپریٹرز",
+    "tabMap": "نقشہ",
+    "nearMe": "میرے قریب",
+    "locating": "آپ کو تلاش کر رہے ہیں…",
+    "country": "ملک",
+    "sortDistance": "نزدیک ترین پہلے",
+    "noOperators": "اس علاقے میں کوئی آپریٹر نہیں۔",
+    "payments": "ادائیگی قبول کی گئی",
+    "back": "پیچھے"
   },
   "bot": {
     "siblingNote": "ٹیلیگرام بوٹ @PoolwattBot لائیو الرٹس بھیجتا ہے اور پروڈیوسرز کو فون سے آفرز شائع کرنے دیتا ہے۔"
@@ -153,7 +172,9 @@
       "submitting": "Creating…",
       "haveAccount": "Already have one?",
       "signIn": "Sign in",
-      "emailNote": "We'll send a confirmation link to this address. You'll need the email to reset your password."
+      "emailNote": "We'll send a confirmation link to this address. You'll need the email to reset your password.",
+      "emailLabel": "ای میل",
+      "emailPlaceholder": "you@example.com"
     },
     "login": {
       "title": "Welcome back",
@@ -166,7 +187,31 @@
       "submitting": "Signing in…",
       "noAccount": "First time here?",
       "register": "Register",
-      "forgotPassword": "Forgot password?"
+      "forgotPassword": "Forgot password?",
+      "wrongCredentials": "غلط نک نیم یا پاس ورڈ",
+      "codeTitle": "ایک اور قدم",
+      "codeSubtitle": "اپنی توثیق کرنے والی ایپ سے چھ ہندسوں کا کوڈ درج کریں۔",
+      "codeLabel": "کوڈ",
+      "codePlaceholder": "123456",
+      "codeHint": "اپنا فون کھو دیا؟ اس کے بجائے اپنے بحالی کے کوڈ میں سے ایک درج کریں۔",
+      "codeWrong": "یہ کوڈ میل نہیں کھاتا۔ ایپ میں دکھائے جانے والے اگلے کوڈ کو آزمائیں۔",
+      "signingInAs": "{username} کے طور پر لاگ ان ہو رہا ہے",
+      "back": "ایک مختلف اکاؤنٹ استعمال کریں"
+    },
+    "talerId": {
+      "signIn": "Taler ID کے ساتھ لاگ ان کریں",
+      "continue": "Taler ID کے ساتھ جاری رکھیں",
+      "pending": "Taler ID کھول رہے ہیں…",
+      "noTalerId": "کیا ابھی تک کوئی Taler ID نہیں؟",
+      "create": "ایپ حاصل کریں",
+      "or": "یا",
+      "errors": {
+        "cancelled": "Taler ID کے ساتھ لاگ ان منسوخ کر دیا گیا۔",
+        "emailTaken": "اس ای میل کے ساتھ ایک اکاؤنٹ پہلے ہی موجود ہے۔ اپنے نک نیم کے ساتھ لاگ ان کریں، پھر سیٹنگز میں Taler ID کو لنک کریں۔",
+        "taken": "یہ Taler ID پہلے ہی دوسرے Poolwatt اکاؤنٹ سے منسلک ہے۔",
+        "alreadyLinked": "آپ کا اکاؤنٹ پہلے ہی دوسرے Taler ID سے منسلک ہے۔ پہلے اسے منسلک کریں۔",
+        "failed": "Taler ID کے ساتھ ختم نہیں کر سکے۔ براہ کرم اسی براؤزر میں دوبارہ کوشش کریں۔"
+      }
     }
   },
   "cabinet": {
@@ -174,12 +219,23 @@
       "title": "Add an email for password recovery",
       "body": "Without an email we can't help you recover a forgotten password.",
       "cta": "Add email",
-      "dismiss": "Later"
+      "dismiss": "Later",
+      "pendingTitle": "اپنی ای میل کی تصدیق کریں",
+      "pendingBody": "ہم نے اس ایڈریس پر تصدیقی لنک بھیجا ہے۔ اگر یہ نہیں ہے تو، اسپام فولڈر چیک کریں:",
+      "pendingCta": "دوبارہ بھیجیں"
     },
     "sidebar": {
       "favorites": "Favorites",
       "settings": "Settings",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "buildRequests": "تعمیر کی درخواستیں",
+      "contractor": "میری کمپنی",
+      "wallet": "والٹ",
+      "listing": "فہرست",
+      "home": "ہوم",
+      "workOrders": "کام کے احکامات",
+      "bookings": "بکنگ",
+      "roaming": "روامنگ"
     },
     "favorites": {
       "title": "Favorites",
@@ -189,6 +245,689 @@
       "emptyProducersBody": "Open the [producer list] and tap the star on a card to save it here.",
       "emptyChargersTitle": "No favorite chargers yet",
       "emptyChargersBody": "Open the [navigator] and tap the star on a charger to save it here."
+    },
+    "buildRequest": {
+      "title": "تعمیر کی درخواستیں",
+      "empty": "آپ نے ابھی تک کوئی تعمیر کی درخواست نہیں دی ہے۔",
+      "newButton": "+ نئی درخواست",
+      "new": {
+        "title": "نئی تعمیر کی درخواست",
+        "section": {
+          "what": "کیا بنانا ہے",
+          "where": "کہاں بنانا ہے",
+          "money": "بجٹ اور وقت",
+          "contact": "رابطہ"
+        }
+      },
+      "field": {
+        "source": {
+          "label": "ذرائع",
+          "SOLAR": "شمسی",
+          "WIND": "ہوائی",
+          "HYBRID": "شمسی + ہوا"
+        },
+        "peakKw": {
+          "label": "پیک پاور (kW)"
+        },
+        "wantPowerbank": {
+          "label": "پاور بینک شامل کریں"
+        },
+        "powerbankKwh": {
+          "label": "پاور بینک کی گنجائش (kWh)"
+        },
+        "wantEvCharger": {
+          "label": "EV چارجنگ شامل کریں"
+        },
+        "evChargerPorts": {
+          "label": "چارجنگ پورٹس کی تعداد"
+        },
+        "evPublicForSale": {
+          "label": "گزرنے والے ڈرائیورز کو EV چارجنگ کی پیشکش کریں"
+        },
+        "country": {
+          "label": "ملک"
+        },
+        "city": {
+          "label": "شہر"
+        },
+        "addressLine": {
+          "label": "پتہ"
+        },
+        "siteType": {
+          "label": "سائٹ کی قسم",
+          "PRIVATE_HOUSE": "نجی گھر",
+          "APARTMENT_ROOF": "مکانی عمارت کی چھت",
+          "LAND_PLOT": "زمین کا پلاٹ",
+          "COMMERCIAL": "کمرشل"
+        },
+        "availableAreaM2": {
+          "label": "دستیاب رقبہ (m²)"
+        },
+        "roofOrientation": {
+          "label": "چھت کی سمت",
+          "S": "جنوب",
+          "SE": "جنوب مشرق",
+          "SW": "جنوب مغرب",
+          "E": "مشرق",
+          "W": "مغرب",
+          "UNKNOWN": "مجھے نہیں معلوم"
+        },
+        "budget": {
+          "label": "بجٹ",
+          "UNDER_5K": "€5k تک",
+          "FROM_5K_TO_15K": "€5–15k",
+          "FROM_15K_TO_30K": "€15–30k",
+          "FROM_30K_TO_60K": "€30–60k",
+          "OVER_60K": "€60k+",
+          "AWAITING_QUOTE": "اقتباس کا انتظار"
+        },
+        "timeline": {
+          "label": "وقت کی حد",
+          "URGENT_1_3M": "فوری (1–3 ماہ)",
+          "WITHIN_YEAR": "ایک سال کے اندر",
+          "EXPLORING": "صرف جانچ رہا ہوں"
+        },
+        "notes": {
+          "label": "نوٹس (اختیاری)"
+        },
+        "name": {
+          "label": "آپ کا نام",
+          "placeholder": "جیسے کہ الیگزینڈر والکوف"
+        },
+        "phone": {
+          "label": "فون",
+          "placeholder": "+421 900 000 000"
+        }
+      },
+      "contactHint": "ہم یہ صرف اس ٹھیکیدار کے ساتھ شیئر کرتے ہیں جسے آپ قبول کرتے ہیں — کسی اور کے ساتھ نہیں۔",
+      "status": {
+        "OPEN": "کھلا",
+        "MATCHED": "میل کھاتا ہوا",
+        "FULFILLED": "مکمل",
+        "CANCELLED": "منسوخ"
+      },
+      "action": {
+        "submit": "جمع کروائیں",
+        "save": "محفوظ کریں",
+        "cancel": "درخواست منسوخ کریں",
+        "edit": "ترمیم کریں",
+        "back": "فہرست پر واپس جائیں",
+        "newRequest": "نئی درخواست",
+        "goToSettings": "ترتیبات پر جائیں →"
+      },
+      "error": {
+        "phoneRequired": "درخواست دائر کرنے سے پہلے ترتیبات میں اپنا فون نمبر شامل کریں۔",
+        "nameRequired": "درخواست دائر کرنے سے پہلے ترتیبات میں اپنا نام شامل کریں۔",
+        "contactRequired": "درخواست دائر کرنے سے پہلے ترتیبات میں اپنا نام اور فون نمبر شامل کریں۔",
+        "notEditable": "یہ درخواست پروسیس میں ہے اور مزید ترمیم نہیں کی جا سکتی۔"
+      },
+      "claims": {
+        "title": "دلچسپی رکھنے والے ٹھیکیدار ({count})",
+        "empty": "ابھی تک کسی ٹھیکیدار نے دلچسپی ظاہر نہیں کی۔",
+        "accept": "اس ٹھیکیدار کو قبول کریں",
+        "confirmAccept": "کیا آپ اس ٹھیکیدار کو قبول کرتے ہیں؟ دوسرے دلچسپی رکھنے والے ٹھیکیدار خود بخود مسترد ہو جائیں گے اور یہ تعمیراتی درخواست MATCHED کی حالت میں منتقل ہو جائے گی۔"
+      },
+      "matched": {
+        "title": "آپ کا منتخب کردہ ٹھیکیدار",
+        "rejectedSiblings": "دیگر ٹھیکیدار (منتخب نہیں کیے گئے)"
+      },
+      "producerClaims": {
+        "sectionTitle": "دلچسپی رکھنے والے پروڈیوسر ({count})",
+        "accept": "قبول کریں",
+        "acceptConfirm": "کیا آپ اس پروڈیوسر کو قبول کرتے ہیں؟ دوسرے زیر التواء دعوے خود بخود مسترد ہو جائیں گے۔"
+      }
+    },
+    "chargerOperator": {
+      "listTitle": "میری چارجنگ نیٹ ورکس",
+      "emptyState": "آپ نے ابھی تک کوئی چارجنگ نیٹ ورک کارڈ نہیں لیا۔",
+      "emptyStateCta": "نیویگیٹر کھولیں",
+      "backToList": "میرے نیٹ ورکس پر واپس جائیں",
+      "viewOnMap": "نقشے پر دیکھیں",
+      "justClaimedBanner": "آپ نے ابھی اس نیٹ ورک کا دعویٰ کیا ہے۔ تبدیلیاں اسٹیشن کے صفحات پر ایک منٹ کے اندر ظاہر ہوں گی۔",
+      "cardSection": "نیٹ ورک کی معلومات",
+      "displayName": "ظاہر ہونے والا نام",
+      "description": "نیٹ ورک کے بارے میں",
+      "websiteUrl": "ویب سائٹ کا URL",
+      "logoUrl": "لوگو کا URL",
+      "email": "رابطہ ای میل",
+      "phone": "فون",
+      "save": "محفوظ کریں",
+      "saved": "محفوظ کر لیا گیا",
+      "dangerSection": "خطرے کا علاقہ",
+      "unlinkHint": "اس نیٹ ورک کو آپ کے اکاؤنٹ سے منقطع کرتا ہے۔ کوئی اور بعد میں اسے دوبارہ دعویٰ کر سکتا ہے۔",
+      "unlinkButton": "دعویٰ منقطع کریں",
+      "unlinkConfirm": "کیا آپ کو یقین ہے؟ یہ نیٹ ورک کو آپ کے اکاؤنٹ سے منقطع کر دے گا۔",
+      "priceSection": "عوامی ٹیرف",
+      "priceHelp": "یہ قیمت ہر اسٹیشن کارڈ پر ظاہر ہوگی جو آپ کے نیٹ ورک کو آپریٹر کے طور پر درج کرتی ہے۔ جب بھی آپ کا حقیقی دنیا کا ٹیرف تبدیل ہو تو اسے اپ ڈیٹ کریں۔",
+      "pricePerKwhLabel": "فی kWh قیمت",
+      "pricePerKwhPlaceholder": "0.42",
+      "priceCurrencyLabel": "کرنسی",
+      "priceSave": "شائع کریں",
+      "priceClear": "قیمت صاف کریں",
+      "priceCleared": "صاف کر دیا گیا",
+      "priceNotSet": "ابھی تک کوئی قیمت شائع نہیں کی گئی۔",
+      "priceUpdatedAtPrefix": "آخری بار اپ ڈیٹ ہوا",
+      "apiSection": "API تک رسائی",
+      "apiHelp": "اپنی سسٹمز سے ٹیرف کی تازہ کاریوں کو دھکیلنے کے لیے ایک ٹوکن تیار کریں۔ ہر ٹوکن ایک بار دکھایا جاتا ہے — اسے پاس ورڈ کی طرح محفوظ کریں۔",
+      "apiKeyLabel": "لیبل",
+      "apiKeyLabelPlaceholder": "جیسے کہ پروڈکشن گیٹ وے",
+      "apiGenerate": "کی کوڈ بنائیں",
+      "apiRevoke": "منسوخ کریں",
+      "apiRevokeConfirm": "کیا آپ اس کی کوڈ کو منسوخ کرنا چاہتے ہیں؟ اس کا استعمال کرنے والی ایپلیکیشنز فوراً کام کرنا بند کر دیں گی۔",
+      "apiRevoked": "منسوخ",
+      "apiActive": "فعال",
+      "apiNeverUsed": "کبھی استعمال نہیں ہوا",
+      "apiLastUsedPrefix": "آخری بار استعمال کیا",
+      "apiPlaintextHeading": "اس کوڈ کو ابھی محفوظ کریں",
+      "apiPlaintextSubtitle": "یہ آپ کو صرف ایک بار نظر آئے گا۔ اسے اپنے رازوں کے مینیجر میں محفوظ کریں — ہم صرف ایک ہیش رکھتے ہیں۔",
+      "apiCopy": "کاپی کریں",
+      "apiCopied": "کاپی کر لیا",
+      "apiDismiss": "میں نے اسے محفوظ کر لیا ہے",
+      "apiEmpty": "ابھی تک کوئی API کی نہیں ہے۔ اوپر ایک بنائیں تاکہ پروگراماتی اپ ڈیٹس کو فعال کیا جا سکے۔",
+      "apiCreatedPrefix": "بنایا گیا",
+      "apiEndpointHint": "# قیمت کی اپ ڈیٹ بھیجیں:"
+    },
+    "producer": {
+      "listTitle": "میری پروڈیوسر کارڈز",
+      "emptyState": "آپ نے ابھی تک کوئی پروڈیوسر کارڈ نہیں لیا۔",
+      "emptyStateCta": "ڈائریکٹری براؤز کریں",
+      "availableRequests": "دستیاب درخواستیں",
+      "requests": {
+        "back": "کابینہ میں واپس",
+        "title": "دستیاب درخواستیں",
+        "subtitle": "{name} کے مطابق کھلی تعمیر کی درخواستیں۔",
+        "openSection": "کھلی درخواستیں",
+        "noOpen": "آپ کے ملک اور ذریعہ کے مطابق ابھی کوئی کھلی درخواستیں نہیں ہیں۔",
+        "myClaimsSection": "میرے دعوے",
+        "noClaims": "آپ نے ابھی تک کسی درخواست میں دلچسپی ظاہر نہیں کی۔",
+        "messagePlaceholder": "گھر کے مالک کے لیے اختیاری پیغام (زیادہ سے زیادہ 2000 حروف)",
+        "expressSubmit": "دلچسپی ظاہر کریں",
+        "expressSubmitting": "بھیج رہے ہیں…",
+        "status": "حیثیت",
+        "withdraw": "واپس لیں",
+        "withdrawConfirm": "کیا آپ اس درخواست میں اپنی دلچسپی واپس لینا چاہتے ہیں؟"
+      },
+      "backToList": "میرے کارڈز کی طرف واپس",
+      "viewPublic": "عوامی صفحہ دیکھیں",
+      "justClaimedBanner": "آپ نے ابھی اس کارڈ کا دعویٰ کیا ہے۔ تبدیلیاں 60 سیکنڈ کے اندر عوامی طور پر ظاہر ہوں گی۔",
+      "cardSection": "کارڈ",
+      "displayName": "ظاہر ہونے والا نام",
+      "bio": "مختصر تفصیل",
+      "logoUrl": "لوگو کا URL",
+      "websiteUrl": "ویب سائٹ کا URL",
+      "twitterUrl": "ٹویٹر کا URL",
+      "profileSection": "کمپنی کا پروفائل",
+      "description": "کمپنی کے بارے میں",
+      "founded": "تاسیس (سال)",
+      "employees": "ملازمین",
+      "website": "ویب سائٹ",
+      "email": "رابطہ ای میل",
+      "phone": "فون",
+      "address": "پتہ",
+      "ceo": "سی ای او",
+      "stockTicker": "اسٹاک ٹکر",
+      "save": "محفوظ کریں",
+      "saved": "محفوظ کر لیا",
+      "dangerSection": "خطرے کا علاقہ",
+      "unlinkHint": "اس کارڈ کو اپنے اکاؤنٹ سے منسلک نہیں کرتا۔ اگر کوئی اور پہلے نہیں لیتا تو آپ بعد میں دوبارہ دعویٰ کر سکتے ہیں۔",
+      "unlinkButton": "منسلک ختم کریں",
+      "unlinkConfirm": "کیا آپ کو یقین ہے؟ یہ کارڈ کو آپ کے اکاؤنٹ سے منسلک ختم کر دے گا۔"
+    },
+    "contractor": {
+      "title": "میری کمپنی",
+      "empty": "آپ نے ابھی تک کوئی کمپنی رجسٹر نہیں کی ہے۔",
+      "newButton": "+ کمپنی رجسٹر کریں",
+      "sidebar": {
+        "requests": "دستیاب درخواستیں"
+      },
+      "requests": {
+        "title": "دستیاب تعمیر کی درخواستیں",
+        "subtitle": "آپ کے ملک اور قابل تجدید اقسام کے مطابق کھلی درخواستیں۔",
+        "empty": "اس وقت کوئی موزوں کھلی درخواستیں نہیں ہیں۔",
+        "expressInterest": "دلچسپی ظاہر کریں",
+        "message": {
+          "label": "گھر کے مالک کے لیے اختیاری پیغام",
+          "placeholder": "آپ اس پروجیکٹ کے لیے کیوں بہترین ہیں (10–500 حروف، اختیاری)"
+        },
+        "submit": "بھیجیں",
+        "submitting": "بھیج رہے ہیں…",
+        "withdraw": "واپس لیں",
+        "youExpressedInterest": "آپ نے دلچسپی ظاہر کی۔ حیثیت: زیر غور"
+      },
+      "new": {
+        "title": "اپنی کمپنی رجسٹر کریں",
+        "section": {
+          "identity": "کمپنی کی شناخت",
+          "work": "آپ کیا کرتے ہیں",
+          "contact": "رابطہ اور پروفائل",
+          "ev": "ای وی چارجنگ انفراسٹرکچر"
+        }
+      },
+      "field": {
+        "entityType": {
+          "label": "ادارہ کی قسم",
+          "LEGAL_ENTITY": "قانونی ادارہ (محدود / s.r.o. / a.s.)",
+          "SOLE_TRADER": "اکیلے تاجر (آئی پی / OSVČ / ФОП)",
+          "INDIVIDUAL": "انفرادی ماہر"
+        },
+        "displayName": {
+          "label": "نام ظاہر کریں"
+        },
+        "legalName": {
+          "label": "مکمل قانونی نام"
+        },
+        "registrationNumber": {
+          "label": "رجسٹریشن نمبر (IČO / EDRPOU / وغیرہ)"
+        },
+        "country": {
+          "label": "ہیڈکوارٹر کا ملک"
+        },
+        "city": {
+          "label": "شہر"
+        },
+        "foundedYear": {
+          "label": "سال بنیاد"
+        },
+        "workCategories": {
+          "label": "آپ کیا کرتے ہیں",
+          "DESIGN": "ڈیزائن / انجینئرنگ",
+          "MANUFACTURE": "سامان کی تیاری",
+          "SUPPLY": "سامان کی فراہمی",
+          "INSTALLATION": "تنصیب / تعمیراتی کام",
+          "COMMISSIONING": "کمیشننگ",
+          "MAINTENANCE": "نگہداشت / O&M"
+        },
+        "renewableTypes": {
+          "label": "قابل تجدید اقسام",
+          "SOLAR": "شمسی",
+          "WIND": "ہوا",
+          "HYDRO": "ہائڈرو",
+          "BIOMASS": "بایوماس / بایوگیس",
+          "GEOTHERMAL": "جیوتھرمل",
+          "HYBRID": "ہائبرڈ"
+        },
+        "countriesServed": {
+          "label": "خدمت فراہم کردہ ممالک (ISO-2 کوڈ، کاما سے جدا)"
+        },
+        "bio": {
+          "label": "آپ کی کمپنی کے بارے میں (100–2000 حروف)"
+        },
+        "websiteUrl": {
+          "label": "ویب سائٹ کا URL"
+        },
+        "logoUrl": {
+          "label": "لوگو کا URL"
+        },
+        "contactEmail": {
+          "label": "رابطہ ای میل"
+        },
+        "contactPhone": {
+          "label": "رابطہ فون (E.164)"
+        },
+        "providesEvCharging": {
+          "label": "یہ کمپنی EV چارجنگ اسٹیشنز چلاتی ہے"
+        },
+        "evPowerSource": {
+          "label": "بجلی کا ذریعہ",
+          "GRID": "گرڈ (باقاعدہ یوٹیلیٹی پاور)",
+          "MIXED": "مخلوط (گرڈ + اپنی قابل تجدید / تصدیق شدہ سبز)",
+          "RENEWABLE_ONLY": "صرف قابل تجدید (100% اپنی شمسی / ہوا / آف گرڈ)"
+        },
+        "evStationCount": {
+          "label": "چارجنگ اسٹیشنز کی تعداد"
+        },
+        "evConnectorTypes": {
+          "label": "کنیکٹر کی اقسام",
+          "CCS2": "CCS2",
+          "CHAdeMO": "CHAdeMO",
+          "TYPE2": "قسم 2",
+          "TYPE1": "قسم 1",
+          "TESLA": "Tesla",
+          "GB_T": "GB/T",
+          "SCHUKO": "Schuko"
+        },
+        "evPowerLevels": {
+          "label": "پاور کی سطح",
+          "AC_SLOW": "AC سست (≤7 kW)",
+          "AC_FAST": "AC تیز (11–22 kW)",
+          "DC_FAST": "DC تیز (50–150 kW)",
+          "DC_ULTRA": "DC الٹرا (≥150 kW)"
+        },
+        "evUsageType": {
+          "label": "رسائی کی قسم",
+          "PUBLIC": "عوامی (کوئی بھی استعمال کر سکتا ہے)",
+          "MEMBERSHIP": "رکنیت (صرف رجسٹرڈ صارفین)",
+          "PRIVATE": "نجی (صرف اپنی گاڑیاں / ملازمین)",
+          "PAY_AT_LOCATION": "مقام پر ادائیگی (نقد / کارڈ)"
+        },
+        "evMaxPowerKw": {
+          "label": "ہر پوائنٹ کی زیادہ سے زیادہ طاقت (kW)"
+        },
+        "evDescription": {
+          "label": "آپ کی EV چارجنگ انفراسٹرکچر کی تفصیل",
+          "placeholder": "جیسے: براتیسلاوا–ویانا کوریڈور کے ساتھ 12 اسٹیشن، 240 kW چھت پر PV + گرڈ بیک اپ سے چلنے والے، 24/7 عوامی موبائل ایپ کی فعالیت کے ساتھ"
+        }
+      },
+      "status": {
+        "PENDING": "جائزہ لینے کے لیے زیر غور",
+        "APPROVED": "منظور شدہ",
+        "REJECTED": "رد کر دیا گیا",
+        "SUSPENDED": "معطل"
+      },
+      "action": {
+        "submit": "رجسٹریشن جمع کروائیں",
+        "save": "تبدیلیاں محفوظ کریں",
+        "edit": "ترمیم کریں",
+        "withdraw": "رجسٹریشن واپس لیں",
+        "back": "فہرست میں واپس جائیں",
+        "newContractor": "نئی کمپنی رجسٹر کریں",
+        "confirmWithdraw": "کیا آپ کو یقین ہے؟ یہ رجسٹریشن کو حذف کر دے گا۔"
+      },
+      "error": {
+        "notEditable": "یہ رجسٹریشن پروسیس میں ہے اور مزید ترمیم نہیں کی جا سکتی۔"
+      }
+    },
+    "listing": {
+      "title": "پروڈیوسر کی فہرست",
+      "intro": "kWh ٹوکنز بنانے کے لیے، اپنی کمپنی رجسٹر کریں، دستاویزات منسلک کریں اور درخواست آپریٹر کو بھیجیں۔",
+      "companies": "میری کمپنیاں",
+      "empty": "ابھی تک کوئی کمپنیاں نہیں ہیں۔",
+      "newCompany": "کمپنی رجسٹر کریں",
+      "open": "کھولیں",
+      "assetsCount": "اثاثے",
+      "applicationStatus": "درخواست",
+      "noApplication": "کوئی نہیں",
+      "form": {
+        "title": "کمپنی کی تفصیلات",
+        "legalName": "قانونی نام",
+        "country": "ملک (دو حرفی کوڈ)",
+        "regNumber": "رجسٹریشن نمبر",
+        "vatNumber": "VAT نمبر (اختیاری)",
+        "type": "شرکت کی قسم",
+        "website": "ویب سائٹ (اختیاری)",
+        "contactName": "رابطہ شخص",
+        "contactEmail": "رابطہ ای میل",
+        "contactPhone": "فون",
+        "submit": "رجسٹر کریں",
+        "cancel": "کینسل",
+        "saving": "محفوظ کر رہے ہیں…"
+      },
+      "type": {
+        "PRODUCER": "پروڈیوسر",
+        "WHOLESALE": "ہول سیل خریدار",
+        "COOPERATIVE": "کوآپریٹو",
+        "OPERATOR": "چارجنگ آپریٹر"
+      },
+      "status": {
+        "DRAFT": "ڈرافٹ",
+        "SUBMITTED": "جائزہ کے تحت",
+        "APPROVED": "منظور شدہ",
+        "REJECTED": "رد کیا گیا"
+      },
+      "kyb": {
+        "PENDING": "زیر التواء",
+        "APPROVED": "پاس",
+        "REJECTED": "ناکام"
+      },
+      "detail": {
+        "back": "کمپنیوں کی طرف واپس",
+        "documents": "دستاویزات",
+        "documentsHelp": "PDF، JPEG یا PNG، 20 MB تک۔ کمپنی کی رجسٹریشن، لائسنس، جنریشن اثاثے کے کاغذات، گرڈ کنکشن کا معاہدہ۔",
+        "noDocuments": "ابھی کوئی دستاویزات نہیں ہیں۔",
+        "upload": "فائل منسلک کریں",
+        "uploading": "اپ لوڈ کر رہے ہیں…",
+        "remove": "ہٹائیں",
+        "submit": "جائزے کے لیے بھیجیں",
+        "submitting": "بھیج رہے ہیں…",
+        "submittedNotice": "درخواست آپریٹر کے پاس ہے۔ جب تک یہ جائزہ میں ہے، دستاویزات تبدیل نہیں کی جا سکتیں۔",
+        "approvedNotice": "لسٹنگ منظور ہو گئی۔ آپ کے اثاثے ٹیسٹ کنکشن میں منتقل ہو گئے ہیں — ٹیلی میٹری سیٹ کریں۔",
+        "rejectedNotice": "درخواست رد کر دی گئی۔ آپریٹر کی نشاندہی کردہ چیزوں کو درست کریں اور دوبارہ بھیجیں: دستاویزات اب ایڈیٹ ایبل ہیں۔",
+        "operatorComment": "آپریٹر کا تبصرہ",
+        "decidedAt": "فیصلہ کیا گیا",
+        "needDocuments": "کم از کم ایک دستاویز منسلک کریں — ورنہ بھیجنے کے لیے کچھ نہیں ہے۔",
+        "assets": "جنریشن اثاثے",
+        "assetsLink": "اثاثے اور مانیٹرنگ",
+        "tokensLink": "ٹوکن"
+      },
+      "assets": {
+        "title": "اثاثے اور مانیٹرنگ",
+        "intro": "ایک جنریشن آبجیکٹ کو منسلک کریں، ایک کلید حاصل کریں اور ریڈنگ بھیجنا شروع کریں۔ پہلی ریڈنگ یہاں اسی وقت ظاہر ہوتی ہیں جب انہیں قبول کیا جاتا ہے۔",
+        "empty": "ابھی کوئی اثاثے نہیں ہیں۔",
+        "newAsset": "ایک اثاثہ شامل کریں",
+        "form": {
+          "title": "نیا اثاثہ",
+          "kind": "جنریشن کی قسم",
+          "name": "نام",
+          "capacityKw": "درجہ بند طاقت، kW",
+          "storageKwh": "ذخیرہ کرنے کی صلاحیت، kWh",
+          "address": "پتہ",
+          "latitude": "عرض بلد",
+          "longitude": "طول بلد",
+          "zone": "تجارتی زون",
+          "meterId": "میٹر نمبر",
+          "goCertificateRef": "اصل کی ضمانت (رجسٹری حوالہ)",
+          "submit": "شامل کریں",
+          "cancel": "منسوخ کریں",
+          "saving": "محفوظ کر رہے ہیں…"
+        },
+        "kind": {
+          "SOLAR": "سورج",
+          "WIND": "ہوا",
+          "BIOGAS": "بایو گیس",
+          "HYDRO": "پانی",
+          "STORAGE": "ذخیرہ",
+          "MIXED": "مخلوط"
+        },
+        "status": {
+          "DRAFT": "مسودہ",
+          "REVIEW": "جائزے میں",
+          "TEST": "ٹیسٹ کنکشن",
+          "ACTIVE": "فعال",
+          "SUSPENDED": "معطل"
+        },
+        "statusLabel": "حیثیت",
+        "activatedAt": "فعال ہونے کی تاریخ",
+        "cleanSince": "صاف ٹیلی میٹری سے",
+        "capacity": "طاقت",
+        "meter": "میٹر",
+        "keys": "ٹیلی میٹری کی چابیاں",
+        "keysHelp": "ایک چابی ایک بار دکھائی جاتی ہے۔ پڑھائیاں دو طریقوں سے آتی ہیں۔ REST: POST /api/v1/telemetry/readings کے ساتھ Authorization ہیڈر جس میں «Bearer» اور چابی ہو۔ MQTT: موضوع poolwatt/v1/assets/{assetId}/readings پر شائع کریں، JSON جسم کے ساتھ جس میں key، intervalStart اور energyKwh ہو۔ ایک چابی جو دستخطی راز کے ساتھ جاری کی گئی ہو ہر پیغام پر دستخط کرنا ضروری ہے: MQTT میں ts کے ساتھ Unix وقت کے سیکنڈز میں اور sig کے ساتھ «v1=» اور لائن v1.<ts>.MQTT.<topic>.<interval>:<kWh کو تین اعشاریوں تک HMAC-SHA256 کے ساتھ شامل کریں، کئی پڑھائیاں سیمی کالن کے ذریعے جڑی ہوئی ہیں۔",
+        "noKeys": "ابھی تک کوئی چابیاں نہیں ہیں۔",
+        "issueKey": "چابی جاری کریں",
+        "issuing": "جاری کر رہے ہیں…",
+        "keyLabel": "لیبل (جیسے \"انورٹر کلاؤڈ\")",
+        "revoke": "منسوخ کریں",
+        "revoked": "منسوخ",
+        "lastUsed": "آخری بار استعمال کیا",
+        "never": "کبھی نہیں",
+        "keyOnce": "اب اس کلید کو محفوظ کریں — یہ دوبارہ نہیں دکھائی دے گا۔",
+        "secretOnce": "دستخط کا راز — اسے کلید کے ساتھ محفوظ کریں۔ ہر درخواست پر دستخط کریں: X-Poolwatt-Timestamp میں سیکنڈز میں یونکس وقت، X-Poolwatt-Signature میں «v1=» اور اس راز کے ساتھ لی گئی لائن v1.<timestamp>.POST.<path>.<body کا SHA-256> کا HMAC-SHA256۔",
+        "signing": "دستخط",
+        "signed": "اپنی درخواستوں پر دستخط کرتا ہے",
+        "unsigned": "کوئی دستخط نہیں — دستخط کرنے کے لیے کلید دوبارہ جاری کریں",
+        "readings": "تازہ ترین پڑھائیاں",
+        "noReadings": "ابھی کوئی پڑھائیاں نہیں ہیں۔ آپ equipment کی پہلی بار بھیجی گئی مدت یہاں دکھائی دے گی۔",
+        "interval": "مدت",
+        "energy": "kWh",
+        "validation": "تصدیق",
+        "minted": "جاری کیا گیا",
+        "note": "نوٹ",
+        "validationStatus": {
+          "RECEIVED": "موصول ہوا",
+          "VALID": "معتبر",
+          "SUSPICIOUS": "مشکوک",
+          "REJECTED": "رد کر دیا گیا"
+        },
+        "rules": "فروخت کے قواعد",
+        "rulesHelp": "حصص کا مجموعہ 100 ہونا چاہیے۔ جو فروخت نہیں ہوتا وہ ان حصص کے ذریعے ذخیرہ یا آپ کو جاتا ہے۔",
+        "minSalePrice": "کم از کم قیمت، €/kWh",
+        "shareToMarket": "بازار میں، %",
+        "shareToStorage": "ذخیرہ میں، %",
+        "shareToSelf": "اپنے لیے، %",
+        "saveRules": "قواعد محفوظ کریں",
+        "saved": "محفوظ کیا گیا",
+        "console": "اسٹیشن کنسول →",
+        "reserveSoc": "ریزرو، %"
+      },
+      "tokens": {
+        "title": "ٹوکین",
+        "intro": "جاری کردہ، فروخت شدہ اور غیر فروخت شدہ kWh اثاثہ اور مدت کے لحاظ سے۔",
+        "asset": "اثاثہ",
+        "period": "مدت",
+        "days": "{days} دن",
+        "from": "سے",
+        "to": "تک",
+        "apply": "دکھائیں",
+        "csv": "CSV ڈاؤن لوڈ کریں",
+        "minted": "جاری کیا گیا",
+        "available": "فروخت کے لیے دستیاب",
+        "sold": "فروخت ہوا",
+        "stored": "ذخیرہ کیا گیا",
+        "routed": "اجریگیٹر کو منتقل کیا گیا",
+        "burned": "جلایا گیا",
+        "batches": "بیچ",
+        "noBatches": "اس مدت میں کوئی بیچ نہیں۔",
+        "interval": "وقفہ",
+        "amount": "kWh",
+        "status": "حیثیت",
+        "certificate": "اصل کی ضمانت",
+        "noAssets": "پہلے ایک پیداوار کا اثاثہ شامل کریں۔",
+        "tokenStatus": {
+          "AVAILABLE": "دستیاب",
+          "RESERVED": "محفوظ",
+          "STORED": "محفوظ کیا گیا",
+          "SOLD": "بیچا گیا",
+          "BURNED": "جلایا گیا",
+          "ROUTED": "منتقل کیا گیا"
+        }
+      }
+    },
+    "home": {
+      "eyebrow": "اہم اسکرین",
+      "status": {
+        "GUEST": "مہمان",
+        "CONSUMER": "صارف",
+        "PROSUMER": "پروسمیر",
+        "COOP_MEMBER": "کواپ کے رکن"
+      },
+      "kwhBalance": "kWh بیلنس",
+      "fiatBalance": "پیسہ",
+      "available": "دستیاب",
+      "live": "براہ راست",
+      "offline": "آف لائن — آخری لوڈ کیے گئے بیلنس دکھا رہا ہے",
+      "noWallet": "ابھی تک کوئی والیٹ نہیں — kWh خریدیں یا منتقلی حاصل کریں اور ایک کھل جائے گا۔",
+      "zonePrice": "زون کی قیمت",
+      "bestAsk": "بہترین پیشکش",
+      "zone": "زون",
+      "actions": {
+        "buy": "خریدیں",
+        "transfer": "منتقل کریں",
+        "charge": "چارج کریں",
+        "topUp": "پیسہ ڈالیں",
+        "transferClosed": "قانونی رائے کا انتظار",
+        "topUpClosed": "بینک کا انتظار"
+      }
+    },
+    "station": {
+      "eyebrow": "اسٹیشن کنسول",
+      "back": "اثاثوں کی طرف واپس",
+      "capacity": "صلاحیت",
+      "live": "براہ راست",
+      "offline": "آف لائن — آخری لوڈ کے اعداد و شمار",
+      "stale": "15 منٹ سے زیادہ کوئی پڑھائی نہیں — اس صفحے پر ڈیٹا پیچھے ہے۔",
+      "nowKw": "ابھی پیداوار",
+      "today": "آخری 24 گھنٹے",
+      "week": "آخری 7 دن",
+      "month": "آخری 30 دن",
+      "year": "پچھلا سال",
+      "efficiency": "نامیاتی",
+      "revenue": "آمدنی",
+      "avgPrice": "اوسط فروخت قیمت",
+      "chart": "پیداوار",
+      "chartEmpty": "اس مدت میں کوئی پڑھائی نہیں",
+      "range": {
+        "day": "دن",
+        "week": "ہفتہ",
+        "month": "مہینہ"
+      },
+      "tokens": "ٹوکین، آخری 30 دن",
+      "minted": "جاری کردہ",
+      "sold": "فروخت شدہ",
+      "unsold": "غیر فروخت شدہ",
+      "stored": "ذخیرہ میں",
+      "routed": "اجریگیشن کے لئے",
+      "equipment": "سامان",
+      "noKeys": "ابھی تک کوئی ٹیلی میٹری کی",
+      "revoked": "منسوخ",
+      "neverUsed": "کبھی منسلک نہیں ہوا",
+      "alerts": {
+        "title": "الارمز",
+        "none": "کوئی کھلی الارمز نہیں",
+        "notified": "انجینئر کو مطلع کیا گیا",
+        "pending": "اطلاع زیر التواء",
+        "notePlaceholder": "کیا کیا گیا",
+        "clear": "صاف کریں",
+        "kind": {
+          "TELEMETRY_ANOMALY": "ٹیلی میٹری کی بے قاعدگی",
+          "LINK_LOST": "سامان آف لائن",
+          "SUSPENDED": "اثاثہ معطل"
+        }
+      },
+      "widget": {
+        "nowKw": "اب",
+        "today": "آج",
+        "week": "اس ہفتے",
+        "month": "اس مہینے",
+        "year": "اس سال",
+        "efficiency": "صلاحیت کا عنصر",
+        "revenue": "آمدنی",
+        "avgPrice": "اوسط قیمت",
+        "minted": "جاری",
+        "sold": "فروختہ",
+        "unsold": "غیر فروختہ",
+        "stored": "ذخیرہ شدہ",
+        "routed": "اجتماع کنندہ کو",
+        "storageSoc": "چارج کی حالت",
+        "zonePrice": "زون کی قیمت",
+        "priceForecast": "قیمت کی پیش گوئی",
+        "generationChart": "پیداوار کا چارٹ",
+        "alerts": "الارمز",
+        "equipment": "سامان"
+      },
+      "noForecast": "ابھی تک کوئی دن کی پیش گوئی شائع نہیں ہوئی ہے۔",
+      "panel": {
+        "title": "آپ کا اپنا پینل",
+        "help": "ویجٹس منتخب کریں، ان کا ترتیب اور سائز مقرر کریں، اور ایک نام کے تحت لے آؤٹ محفوظ کریں۔ کئی ہو سکتے ہیں — “صبح”، “مالیات”، “ٹیکنالوجی”۔ جب تک کوئی نہ ہو، پینل سب کچھ دکھاتا ہے۔",
+        "name": "لے آؤٹ کا نام",
+        "newName": "مثال کے طور پر، مالیات",
+        "add": "شامل کریں:",
+        "remove": "ہٹائیں",
+        "up": "اوپر",
+        "down": "نیچے",
+        "size": "سائز",
+        "save": "لے آؤٹ محفوظ کریں",
+        "saved": "محفوظ کیا گیا",
+        "delete": "لے آؤٹ حذف کریں",
+        "makeDefault": "اس کے ساتھ کھولیں"
+      },
+      "thresholds": {
+        "title": "میرے تھریشولڈز",
+        "help": "Poolwatt آپ کو ایک بار لکھتا ہے، جب نمبر آپ کی کھینچی ہوئی لائن کو عبور کرتا ہے۔ یہ دوبارہ صرف اس وقت لکھتا ہے جب نمبر واپس آ کر دوبارہ عبور کرے۔",
+        "none": "ابھی تک کوئی تھریشولڈ نہیں ہیں۔",
+        "add": "شامل کریں",
+        "remove": "ہٹائیں",
+        "firing": "اب عبور کر چکا ہے",
+        "lastFired": "آخری",
+        "unitPrice": "فی kWh",
+        "unitPercent": "% چارج",
+        "kind": {
+          "PRICE_ABOVE": "زون کی قیمت اوپر",
+          "PRICE_BELOW": "زون کی قیمت نیچے",
+          "SOC_ABOVE": "ذخیرہ چارج کیا گیا",
+          "SOC_BELOW": "ذخیرہ خالی کیا گیا",
+          "GENERATION_BELOW_FORECAST": "پیداوار پیش گوئی سے کم"
+        }
+      }
     }
   },
   "charger": {
@@ -220,7 +959,12 @@
     "priceLabel": "Price / kWh",
     "priceFallback": "Tariff varies — contact operator",
     "priceLive": "Live",
-    "priceUpdated": "Updated"
+    "priceUpdated": "Updated",
+    "operatorSection": {
+      "title": "{name} کے بارے میں",
+      "verifiedBadge": "تصدیق شدہ آپریٹر",
+      "claimCta": "یہ ہماری کمپنی ہے — اس کارڈ کا دعویٰ کریں"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -248,6 +992,111 @@
       "confirmLabel": "Type {username} to confirm",
       "submit": "Delete forever",
       "submitting": "Deleting…"
+    },
+    "name": {
+      "title": "نام",
+      "placeholder": "آپ کا نام",
+      "submit": "محفوظ کریں",
+      "success": "نام اپ ڈیٹ ہو گیا"
+    },
+    "language": {
+      "title": "زبان",
+      "help": "صفحات اور ای میلز کی زبان۔ انتخاب اکاؤنٹ کے لیے یاد رکھا جاتا ہے۔"
+    },
+    "phone": {
+      "title": "فون",
+      "placeholder": "+421 900 000 000",
+      "submit": "محفوظ کریں",
+      "success": "فون اپ ڈیٹ ہو گیا"
+    },
+    "talerId": {
+      "title": "Taler ID",
+      "linked": "منسلک۔ آپ Taler ID کے ساتھ سائن ان کر سکتے ہیں۔",
+      "notLinked": "Taler ID کو منسلک کریں تاکہ بغیر نک نام اور پاس ورڈ کے سائن ان کر سکیں۔",
+      "link": "Taler ID منسلک کریں",
+      "unlink": "منقطع کریں",
+      "unlinking": "منقطع کیا جا رہا ہے…",
+      "needsPassword": "Taler ID کو منقطع کرنے کے لیے پہلے پاس ورڈ سیٹ کریں — ورنہ آپ سائن ان نہیں کر سکیں گے۔",
+      "linkedNotice": "Taler ID منسلک ہو گیا۔"
+    },
+    "setPassword": {
+      "title": "پاس ورڈ سیٹ کریں",
+      "note": "آپ کے اکاؤنٹ کا ابھی تک کوئی پاس ورڈ نہیں ہے۔ ایک سیٹ کریں تاکہ آپ اپنے نک نام کے ساتھ بھی سائن ان کر سکیں۔",
+      "newLabel": "نیا پاس ورڈ",
+      "submit": "پاس ورڈ سیٹ کریں",
+      "submitting": "محفوظ کر رہا ہے…"
+    },
+    "receipts": {
+      "title": "رسیدیں",
+      "hint": "ایک رسید ہمیشہ آپ کے بوجھ میں ہوتی ہے۔ منتخب کریں کہ آپ اسے اور کیسے چاہتے ہیں۔",
+      "email": "ای میل کے ذریعے",
+      "push": "پش نوٹیفکیشن",
+      "pushClosed": "ابھی دستیاب نہیں",
+      "submit": "محفوظ کریں",
+      "success": "محفوظ کر لیا گیا"
+    },
+    "birthday": {
+      "title": "سالگرہ",
+      "help": "صرف دن اور مہینہ — شراکت دار سالگرہ کا تحفہ بھیج سکتے ہیں۔ اسے ہٹانے کے لیے دونوں خالی چھوڑ دیں۔",
+      "day": "دن",
+      "month": "مہینہ",
+      "submit": "محفوظ کریں",
+      "success": "محفوظ کر لیا گیا۔"
+    },
+    "twoFactor": {
+      "title": "دو مرحلے میں سائن ان",
+      "body": "آپ کے فون پر ایک توثیق کرنے والی ایپ ہر 30 سیکنڈ میں بدلتا ہوا چھ ہندسوں کا کوڈ دکھاتی ہے۔ اس کے ساتھ، سائن ان کرنے کے لیے پاس ورڈ کے بعد کوڈ کی ضرورت ہوتی ہے۔",
+      "staffRequired": "آپ کے نیٹ ورک نے آپ کو عملے کا کردار دیا، اور عملہ دوسرے عنصر کے ساتھ سائن ان کرتا ہے۔ اسے آن کریں تاکہ ورک آرڈرز، گودام اور نیٹ ورک کے دستاویزات تک رسائی حاصل کر سکیں۔",
+      "stateOn": "{date} سے آن",
+      "stateOff": "بند",
+      "start": "چالو کریں",
+      "scan": "اسے اپنے تصدیقی ایپ سے اسکین کریں",
+      "secretLabel": "یا کلید کو ہاتھ سے ٹائپ کریں",
+      "confirmLabel": "ایپ سے کوڈ",
+      "confirm": "تصدیق کریں",
+      "confirmWrong": "یہ کوڈ میل نہیں کھاتا۔ اپنے فون کا وقت چیک کریں اور اگلا کوشش کریں۔",
+      "recoveryTitle": "آپ کے بحالی کے کوڈ",
+      "recoveryBody": "ان کو محفوظ جگہ پر رکھیں۔ ہر ایک ایک بار کام کرتا ہے، اور اگر آپ فون کھو دیں تو یہ واحد طریقہ ہے۔ یہ دوبارہ نہیں دکھائے جائیں گے۔",
+      "recoveryLeft": "{count} بحالی کے کوڈ باقی ہیں",
+      "recoveryReissue": "نئے بحالی کے کوڈ جاری کریں",
+      "done": "ہو گیا",
+      "disable": "بند کریں",
+      "disableConfirm": "اسے بند کرنے کے لیے موجودہ کوڈ درج کریں",
+      "disableWrong": "یہ کوڈ میل نہیں کھاتا، لہذا دو مرحلے کی سائن ان فعال رہے گی۔",
+      "disabled": "دو مرحلے کی سائن ان بند ہے۔",
+      "enabled": "دو مرحلے کی سائن ان فعال ہے۔"
+    },
+    "dataExport": {
+      "title": "میرے ڈیٹا",
+      "body": "اپنے بارے میں Poolwatt کے پاس موجود سب کچھ ایک JSON فائل کے طور پر ڈاؤن لوڈ کریں: آپ کا اکاؤنٹ، بیلنس، آرڈرز، ادائیگیاں، رسیدیں، بکنگ، ٹکٹ، تحفے اور حدیں۔ جو آپ کے اکاؤنٹ کی حفاظت کرتا ہے — پاس ورڈ، دوسرے مرحلے کا راز، بحالی کے کوڈ — جان بوجھ کر چھوڑ دیا گیا ہے۔",
+      "download": "میرا ڈیٹا ڈاؤن لوڈ کریں",
+      "basis": "GDPR آرٹ۔ 20 — ڈیٹا کی منتقلی کا حق۔"
+    },
+    "apiTokens": {
+      "title": "رسائی کے ٹوکن",
+      "body": "ایک ٹوکن کسی چیز کو جو براؤزر نہیں ہے آپ کی طرف سے عمل کرنے کی اجازت دیتا ہے: ایک کار کا ڈیش بورڈ، ایک ٹیلیگرام منی ایپ، آپ کا اپنا اسکرپٹ۔ اسے صرف وہی حقوق دیں جن کی اسے ضرورت ہے، اور جب آپ اسے استعمال کرنا بند کریں تو اسے واپس لے لیں۔",
+      "nameLabel": "یہ کس لیے ہے",
+      "namePlaceholder": "میری گاڑی",
+      "scopesLabel": "حقوق",
+      "expiryLabel": "مدت ختم، دن",
+      "expiryPlaceholder": "کبھی نہیں",
+      "mint": "ٹوکن بنائیں",
+      "minting": "بنا رہے ہیں…",
+      "shownOnce": "اب اسے کاپی کریں — یہ دوبارہ نہیں دکھایا جائے گا۔",
+      "none": "ابھی تک کوئی ٹوکن نہیں۔",
+      "revoke": "واپس لیں",
+      "revoked": "واپس لیا گیا",
+      "lastUsed": "آخری بار استعمال کیا گیا",
+      "neverUsed": "کبھی استعمال نہیں کیا گیا",
+      "expires": "ختم ہوتا ہے",
+      "scope": {
+        "read": "پڑھنا: بیلنس، پوائنٹس، میری تاریخ",
+        "charge": "چارجنگ: سیشن شروع اور بند کریں",
+        "trade": "تجارت: آرڈرز اور پیشگی خریداری",
+        "book": "بکنگ: کنیکٹر محفوظ کریں",
+        "coop": "تعاون: تعاون کے معاملات پر ووٹ دیں",
+        "staff": "عملہ: کام کے احکامات، گودام، ٹیم چیٹ"
+      }
     }
   },
   "verifyEmail": {
@@ -317,6 +1166,68 @@
       "subject": "Poolwatt: {name} کے لیے تصدیقی کوڈ",
       "body": "اس ای میل کے ذریعے Poolwatt پر {name} پروفائل کی ملکیت کی درخواست کی گئی ہے۔ آپ کا تصدیقی کوڈ:",
       "expires": "کوڈ 30 منٹ تک کارآمد ہے۔"
+    },
+    "notify": {
+      "hi": "ہیلو {name},",
+      "buildStatus": {
+        "subject": "آپ کی تعمیر کی درخواست #{id}: {status}",
+        "body": "آپ کی تعمیر کی درخواست #{id} کا درجہ بدل گیا ہے: {status}.",
+        "cta": "اپنی درخواست دیکھیں"
+      },
+      "buildStatusName": {
+        "OPEN": "کھلا",
+        "MATCHED": "میل کھاتا ہے",
+        "FULFILLED": "مکمل",
+        "CANCELLED": "منسوخ"
+      },
+      "contractorStatus": {
+        "subject": "آپ کی ٹھیکیدار کی رجسٹریشن #{id}: {status}",
+        "body": "آپ کی ٹھیکیدار کی رجسٹریشن #{id} کا درجہ بدل گیا ہے: {status}.",
+        "cta": "اپنی رجسٹریشن دیکھیں"
+      },
+      "contractorStatusName": {
+        "PENDING": "جائزہ کے منتظر",
+        "APPROVED": "منظور شدہ",
+        "REJECTED": "رد",
+        "SUSPENDED": "معطل"
+      },
+      "interest": {
+        "subject": "{company} آپ کی تعمیر کی درخواست #{id} میں دلچسپی رکھتا ہے",
+        "contractor": "کمپنی {company} نے آپ کی تعمیر کی درخواست #{id} میں دلچسپی ظاہر کی ہے.",
+        "producer": "کمپنی {company} (ایک تصدیق شدہ پروڈیوسر) نے آپ کی تعمیر کی درخواست #{id} میں دلچسپی ظاہر کی ہے.",
+        "cta": "جائزہ لیں اور قبول کریں"
+      },
+      "accepted": {
+        "subject": "آپ کی درخواست #{id} میں دلچسپی قبول کی گئی: رابطے کی تفصیلات اندر ہیں",
+        "body": "گھر کے مالک نے آپ کی درخواست #{id} میں دلچسپی قبول کی ہے.",
+        "contacts": "رابطے کی تفصیلات",
+        "name": "نام",
+        "email": "ای میل",
+        "phone": "فون",
+        "address": "پتہ",
+        "project": "پروجیکٹ: {source}, {kw} kW چوٹی.",
+        "cta": "اپنی ڈیش بورڈ کھولیں"
+      },
+      "rejected": {
+        "subject": "گھر کے مالک نے درخواست #{id} کے لیے دوسرے ٹھیکیدار کا انتخاب کیا",
+        "body": "گھر کے مالک نے تعمیر کی درخواست #{id} کے لیے دوسرے ٹھیکیدار کا انتخاب کیا ہے.",
+        "more": "آپ نئے میل کھاتے ہوئے درخواستیں دیکھیں گے جب وہ آئیں گی."
+      },
+      "listingDecision": {
+        "subject": "آپ کی لسٹنگ کی درخواست #{id}: {status}",
+        "body": "آپ کی لسٹنگ کی درخواست #{id} کا جائزہ لیا گیا ہے. فیصلہ: {status}.",
+        "comment": "آپریٹر کا تبصرہ: {comment}",
+        "cta": "اپنی لسٹنگ کی درخواستیں کھولیں"
+      },
+      "listingStatusName": {
+        "APPROVED": "منظور شدہ",
+        "REJECTED": "رد"
+      }
+    },
+    "receipt": {
+      "subject": "Poolwatt رسید {number}",
+      "body": "آپ کی رسید {kind} کے لیے تیار ہے. یہ آپ کے والیٹ میں بھی ہے:",
+      "cta": "رسید کھولیں"
     }
   },
   "app": {
@@ -364,6 +1275,369 @@
       "body": "This is the last balance this phone saw, at {at}.",
       "retry": "Try again",
       "stale": "The figure may be out of date."
+    }
+  },
+  "admin": {
+    "buildRequest": {
+      "title": "تعمیر کی درخواستیں",
+      "filter": {
+        "status": "حیثیت",
+        "country": "ملک",
+        "all": "سب"
+      },
+      "table": {
+        "id": "ID",
+        "createdAt": "تخلیق",
+        "owner": "مالک",
+        "source": "ماخذ",
+        "country": "ملک",
+        "status": "حیثیت"
+      },
+      "action": {
+        "setStatus": "حیثیت تبدیل کریں",
+        "adminNote": "اندرونی نوٹ",
+        "submit": "درخواست دیں"
+      },
+      "claims": {
+        "title": "دعویٰ آڈٹ"
+      }
+    },
+    "contractor": {
+      "title": "ٹھیکیدار",
+      "filter": {
+        "status": "حیثیت",
+        "country": "ملک",
+        "entityType": "ادارہ کی قسم",
+        "all": "سب"
+      },
+      "table": {
+        "createdAt": "تخلیق",
+        "owner": "مالک",
+        "displayName": "نام",
+        "entityType": "قسم",
+        "country": "ملک",
+        "status": "حیثیت"
+      },
+      "action": {
+        "setStatus": "حیثیت تبدیل کریں",
+        "adminNote": "اندرونی نوٹ (ضروری)",
+        "submit": "درخواست دیں",
+        "approve": "منظور کریں",
+        "reject": "رد کریں"
+      }
+    },
+    "listings": {
+      "title": "لسٹنگ درخواستیں",
+      "empty": "کوئی درخواستیں نہیں",
+      "company": "کمپنی",
+      "country": "ملک",
+      "type": "قسم",
+      "status": "حیثیت",
+      "submitted": "جمع کرائی گئی",
+      "documents": "دستاویزات",
+      "kyb": "KYB",
+      "review": "جائزہ",
+      "approve": "منظور کریں",
+      "reject": "رد کرنا",
+      "comment": "تبصرہ (رد کرنے کے لیے ضروری)",
+      "screening": {
+        "title": "KYB اور پابندیوں کی جانچ",
+        "help": "ابھی تک کوئی KYB فراہم کنندہ معاہدہ نہیں ہوا، لہذا آپریٹر ریکارڈ بناتا ہے: کمپنی کو اس کے قومی رجسٹر میں تلاش کریں، اس اور اس کے مالکان کو یکجا پابندیوں کی فہرستوں میں تلاش کریں، پھر لکھیں کہ آپ نے کیا چیک کیا اور کیا پایا۔ بغیر KYB اور پابندیوں کے فیصلے کے ریکارڈ کے درخواست کی منظوری نہیں دی جا سکتی (ٹی زڈ §4).",
+        "kind": "چیک",
+        "result": "نتیجہ",
+        "evidence": "کیا چیک کیا گیا",
+        "evidencePlaceholder": "مثلاً ORSR نکالنا 12345/B؛ یورپی یونین کی یکجا پابندیوں کی فہرست — کوئی میچ نہیں",
+        "save": "ریکارڈ کریں",
+        "saving": "ریکارڈ کر رہے ہیں…",
+        "latest": "تازہ ترین نتائج",
+        "none": "ابھی تک کوئی چیک نہیں.",
+        "blocked": "منظور نہیں کر سکتے:",
+        "ready": "جانچ مکمل ہو گئی، درخواست کی منظوری دی جا سکتی ہے.",
+        "provider": "ذرائع",
+        "checkedAt": "چیک کیا گیا",
+        "kindNames": {
+          "KYB": "KYB",
+          "SANCTIONS": "پابندیاں",
+          "ADVERSE_MEDIA": "منفی میڈیا"
+        },
+        "resultNames": {
+          "CLEAR": "صاف",
+          "HIT": "میچ",
+          "INCONCLUSIVE": "غیر فیصلہ کن"
+        }
+      },
+      "decided": "فیصلہ کیا گیا",
+      "reviewer": "جائزہ لینے والا",
+      "assets": "اثاثے",
+      "account": "IBAN کھولا گیا",
+      "back": "درخواستوں کی طرف واپس",
+      "noDocuments": "کوئی دستاویزات منسلک نہیں"
+    },
+    "navListings": "فہرستیں",
+    "navZones": "زونز اور قیمتیں",
+    "zones": {
+      "title": "زونز اور قیمتیں",
+      "intro": "ہر زون کا اس کا ±کارنر سے حوالہ (ٹی زڈ §6, §16.5). ایک زون فیڈ پر اس کے اندر موجود وقفے کی قیمت لیتا ہے؛ ایک دستی زون وہی رکھتا ہے جو آپریٹر نے مقرر کیا.",
+      "feedClosed": "باہر کا فیڈ بند ہے: ENTSOE_TOKEN سیٹ نہیں ہے، لہذا ہر زون اپنی دستی قیمت پر رہتا ہے.",
+      "feedOpen": "باہر کا فیڈ آن ہے.",
+      "zone": "زون",
+      "currency": "کرنسی",
+      "interval": "وقفہ، منٹ",
+      "source": "قیمت کا ذریعہ",
+      "areaCode": "زرائع پر بولی کا زون",
+      "corridor": "کارنر، ±%",
+      "spotPrice": "اسپاٹ حوالہ",
+      "spotPriceAt": "مدت کے لئے",
+      "manual": "دستی",
+      "none": "—",
+      "history": "حوالہ کی تاریخ",
+      "historyFor": "نئے ترین مدت",
+      "noHistory": "ابھی کچھ محفوظ نہیں ہوا۔",
+      "price": "قیمت، فی kWh",
+      "fetchedAt": "حاصل کیا گیا",
+      "refresh": "ابھی تازہ کریں",
+      "refreshing": "تازہ کر رہا ہوں…",
+      "refreshed": "تازہ کیا گیا: {stored} مدت محفوظ کی گئی۔",
+      "refreshFailed": "ماخذ کو پڑھا نہیں جا سکا: {error}. پچھلا حوالہ متاثر نہیں ہوا۔"
+    },
+    "navReconciliation": "ہم آہنگی",
+    "reconciliation": {
+      "title": "ٹوکین رجسٹری ہم آہنگی",
+      "intro": "ہر رات رجسٹری کو ان میٹر ریڈنگز کے خلاف چیک کیا جاتا ہے جن سے یہ جاری کی گئی تھی (ТЗ §16.11). کچھ بھی خود بخود درست نہیں ہوتا: اختلاف ایک اوپر کی خرابی ہے، اور ایک چیک جو اپنی ہی دریافتوں کو درست کرتا ہے انہیں چھپاتا ہے۔",
+      "runNow": "اب چلائیں",
+      "running": "چل رہا ہے…",
+      "ranOk": "ہو گیا: {checked} موازنوں میں کوئی اختلاف نہیں۔",
+      "ranDrift": "ہو گیا: {drifts} اختلاف(ات) پایا گیا۔",
+      "ranFailed": "چلانے میں ناکام: {error}",
+      "noRuns": "ابھی تک کوئی دورے نہیں ہوئے۔ ورکر ہر رات 03:15 پر ایک کرتا ہے۔",
+      "startedAt": "شروع ہوا",
+      "window": "ونڈو",
+      "result": "نتیجہ",
+      "drifts": "اختلافات",
+      "clean": "صاف",
+      "failed": "اختلاف",
+      "unfinished": "مکمل نہیں ہوا",
+      "checks": "چیک",
+      "checked": "موازنہ کیا گیا",
+      "expected": "متوقع",
+      "found": "پایا گیا",
+      "lastRun": "آخری دورہ",
+      "externalFeed": "«نیٹ ورک کے ڈیٹا» کا مطلب یہاں وہ ریڈنگز ہیں جو خود اثاثوں کے ذریعہ دستخط شدہ ہیں۔ گرڈ آپریٹر کے اپنے بیان کے خلاف موازنہ کرنے کے لئے ایک معاہدہ اور ان سے فیڈ کی ضرورت ہوتی ہے — فی اثاثہ روزانہ کا مجموعہ اس طرح بنایا گیا ہے کہ یہ فیڈ اس کے ساتھ رکھا جا سکے۔"
+    },
+    "navPoints": "نقطہ کارڈ",
+    "navMarketing": "پارٹنر مواد",
+    "navReceiptClaims": "واپس کردہ رسیدیں"
+  },
+  "adminOverview": {
+    "title": "آپریٹر پینل",
+    "intro": "سب کچھ جو پلیٹ فارم خود فیصلہ کرتا ہے: درخواست کی قطاریں، زون، فیس کے منصوبے اور ہم آہنگی۔ کارڈ پر نمبر وہ ہے جو ابھی فیصلہ کا انتظار کر رہا ہے۔",
+    "waiting": "انتظار",
+    "empty": "کچھ انتظار نہیں",
+    "section": {
+      "listings": {
+        "title": "لسٹنگ کی درخواستیں",
+        "hint": "کمپنیاں جو تجارت کی اجازت مانگ رہی ہیں: دستاویزات، اسکریننگ، فیصلہ۔"
+      },
+      "buildRequests": {
+        "title": "تعمیر کی درخواستیں",
+        "hint": "لوگ جو پینل، پاور بینک یا چارجر چاہتے ہیں، اور ان کے لیے ٹھیکیدار۔"
+      },
+      "contractors": {
+        "title": "ٹھیکیدار",
+        "hint": "انسٹالیشن کمپنیاں: دستاویزات کی جانچ، منظوری، انکار۔"
+      },
+      "points": {
+        "title": "نقاط",
+        "hint": "قبولیت کے نقطے اور چارجر کارڈز — نقشے پر پہنچنے سے پہلے جائزہ لیں۔"
+      },
+      "receiptClaims": {
+        "title": "ریسیپٹ کے دعوے",
+        "hint": "ریسیپٹس جو پارٹنر کے اکاؤنٹنٹ نے غلط ہونے کی وجہ سے سپورٹ کو واپس کیں۔"
+      },
+      "zones": {
+        "title": "زونز",
+        "hint": "بجلی کی زونز اور ہر ایک میں کلو واٹ گھنٹہ کی اسپاٹ قیمت۔"
+      },
+      "roaming": {
+        "title": "روaming کوریڈور",
+        "hint": "ہم کس کے ساتھ چارجرز کا تبادلہ کرتے ہیں، اور کس قیمت پر۔"
+      },
+      "feePlans": {
+        "title": "فیس کے منصوبے",
+        "hint": "پلیٹ فارم کی فیس اور کون سا منصوبہ کس کے لیے ہے۔"
+      },
+      "reconciliation": {
+        "title": "ہم آہنگی",
+        "hint": "دن کی رقم اور کلو واٹ گھنٹے: کیا ملنا چاہیے۔"
+      },
+      "marketing": {
+        "title": "مواد",
+        "hint": "خبریں، صفحات اور سائٹ کا مواد۔"
+      }
+    }
+  },
+  "claim": {
+    "title": "دعویٰ {name}",
+    "instructions": "کمپنی کے ڈومین پر ایک کارپوریٹ ای میل درج کریں۔ ہم ملکیت کی تصدیق کے لیے 6 ہندسوں کا تصدیقی کوڈ بھیجیں گے۔",
+    "emailLabel": "کارپوریٹ ای میل",
+    "submitLabel": "کوڈ بھیجیں",
+    "domainHint": "کمپنی کی ویب سائٹ سے میل کھانا چاہیے: {website}",
+    "noWebsiteFallback": "اس کارڈ کا کوئی ویب سائٹ ریکارڈ نہیں ہے۔ اسے دعویٰ کرنے کے لیے براہ کرم admin@poolwatt.com پر ای میل کریں۔",
+    "verifyTitle": "{name} کے لیے کوڈ کی تصدیق",
+    "verifyInstructions": "ای میل سے 6 ہندسوں کا کوڈ درج کریں۔ کوڈ 30 منٹ کے لیے درست ہے۔",
+    "codeLabel": "6 ہندسوں کا کوڈ",
+    "verifySubmitLabel": "تصدیق کریں",
+    "publicCta": "یہ ہماری کمپنی ہے — اس کارڈ کا دعویٰ کریں",
+    "publicBadge": "تصدیق شدہ",
+    "publicBanner": "آپ نے اس کارڈ کا دعویٰ کیا ہے۔ اسے اپنے کابینہ سے ایڈٹ کریں۔",
+    "askSupport": "سپورٹ کو لکھیں"
+  },
+  "public": {
+    "contractor": {
+      "listing": {
+        "title": "ٹھیکیدار",
+        "subtitle": "پائیدار توانائی کے شراکت دار — آپ کے پاور اسٹیشن کی ڈیزائن، تنصیب، اور کمیشننگ۔",
+        "empty": "ابھی تک کوئی منظور شدہ ٹھیکیدار نہیں ہیں۔",
+        "emptyCta": "پہلے بنیں — اپنی کمپنی رجسٹر کریں →",
+        "page": "صفحہ {page} کا {total}",
+        "total": "{count} ٹھیکیدار"
+      },
+      "filter": {
+        "country": "ملک",
+        "renewable": "پائیدار",
+        "all": "سب",
+        "apply": "درخواست دیں",
+        "clear": "فلٹر صاف کریں",
+        "evOnly": "صرف EV چارجنگ آپریٹرز"
+      },
+      "detail": {
+        "about": "کے بارے میں",
+        "whatWeDo": "ہم کیا کرتے ہیں",
+        "workCategories": "خدمات",
+        "renewableTypes": "پائیدار اقسام",
+        "countriesServed": "خدمت کرنے والے ممالک",
+        "contact": "رابطہ",
+        "contactEmail": "ای میل",
+        "contactPhone": "فون",
+        "website": "ویب سائٹ",
+        "companyInfo": "کمپنی کی معلومات",
+        "legalName": "قانونی نام",
+        "registrationNumber": "رجسٹریشن #",
+        "foundedYear": "تاسیس",
+        "back": "ٹھیکیداروں کی طرف واپس",
+        "ev": "EV چارجنگ انفراسٹرکچر",
+        "evBadge": "EV"
+      },
+      "homepage": {
+        "title": "اپنی پاور اسٹیشن بنائیں",
+        "subtitle": "یورپ بھر میں شراکت دار آپ کے شمسی، ہوا، یا ہائبرڈ سیٹ اپ کی ڈیزائن، تنصیب اور کمیشننگ کے لیے تیار ہیں۔",
+        "viewAll": "تمام ٹھیکیدار دیکھیں →"
+      }
+    }
+  },
+  "exchange": {
+    "eyebrow": "تبادلہ",
+    "title": "تجارتی ٹرمینل",
+    "stats": {
+      "interval": "ترسیل کا وقفہ",
+      "spot": "اسپاٹ حوالہ",
+      "corridor": "قیمت کا کوریڈور",
+      "bestBid": "بہترین بولی",
+      "bestAsk": "بہترین پیشکش"
+    },
+    "book": {
+      "title": "آرڈر بک",
+      "bids": "بولیاں",
+      "asks": "پیشکشیں",
+      "empty": "اس وقفے میں کوئی آرڈرز نہیں"
+    },
+    "trades": {
+      "title": "حالیہ تجارتیں",
+      "empty": "ابھی تک کوئی تجارت نہیں",
+      "time": "وقت",
+      "amount": "kWh",
+      "price": "قیمت"
+    },
+    "ticket": {
+      "title": "نیا آرڈر",
+      "buy": "خریدیں",
+      "sell": "بیچیں",
+      "market": "مارکیٹ",
+      "limit": "حد",
+      "amount": "مقدار، kWh",
+      "price": "حد قیمت",
+      "interval": "ترسیل کا وقفہ",
+      "estimate": "تخمینی قیمت",
+      "balanceKwh": "kWh بیلنس",
+      "availableFiat": "دستیاب",
+      "submit": "آرڈر دیں",
+      "corridorHint": "قیمت کا کوریڈور",
+      "filled": "پُر ہوا",
+      "rejected": "رد کر دیا گیا",
+      "loginRequired": "تجارت کرنے کے لیے سائن ان کریں۔",
+      "login": "سائن ان کریں",
+      "reserve": "فنڈز محفوظ"
+    },
+    "myOrders": {
+      "title": "میرے آرڈرز",
+      "empty": "اس زون میں کوئی آرڈرز نہیں",
+      "cancel": "منسوخ کریں",
+      "filled": "پُر ہوا",
+      "spot": "اسپاٹ",
+      "reserved": "محفوظ",
+      "delivering": "ترسیل شروع ہو چکی ہے — واپس نہیں لی جا سکتی"
+    },
+    "wallet": {
+      "eyebrow": "والٹ",
+      "title": "kWh اور پیسے",
+      "kwhBalance": "kWh بیلنس",
+      "fiatBalance": "پیسہ",
+      "reserved": "محفوظ",
+      "available": "دستیاب",
+      "avgPrice": "اوسط خرید کی قیمت",
+      "lifetimeBought": "کل خریدا گیا",
+      "account": "حساب",
+      "noAccount": "ابھی کوئی حساب نہیں",
+      "openAccount": "حساب کھولیں",
+      "buyAhead": "پہلے سے kWh خریدیں",
+      "buyAheadHelp": "ڈیفالٹ مارکیٹ قیمت؛ بہتر قیمت کے انتظار کے لیے حد مقرر کریں۔",
+      "amount": "مقدار، kWh",
+      "limitPrice": "حد قیمت (اختیاری)",
+      "buy": "خریدیں",
+      "history": "تاریخ",
+      "historyEmpty": "ابھی کچھ نہیں",
+      "noWallet": "ابھی کوئی والیٹ نہیں — kWh خریدیں یا ایک ٹرانسفر وصول کریں تاکہ ایک کھل سکے۔",
+      "zone": "زون",
+      "receipts": "رسیدیں",
+      "receiptKwh": "kWh",
+      "receiptTotal": "کل",
+      "issuedAt": "جاری کیا گیا",
+      "live": "براہ راست",
+      "offline": "غیر فعال — آخری لوڈ کردہ بیلنس دکھا رہا ہے",
+      "quickBuy": "ایک کلک میں، مارکیٹ قیمت پر",
+      "noLiquidity": "فروخت پر نہیں"
+    },
+    "ladder": {
+      "title": "آگے کے وقفے",
+      "now": "اب",
+      "bid": "بولی",
+      "ask": "پیشکش",
+      "mine": "میرا"
+    },
+    "receipt": {
+      "eyebrow": "رسید",
+      "kindTrade": "kWh کی خریداری",
+      "kindCharge": "چارجنگ سیشن",
+      "back": "والیٹ میں واپس",
+      "issuedAt": "جاری کیا گیا",
+      "zone": "زون",
+      "kwh": "توانائی",
+      "price": "قیمت",
+      "notional": "قدر",
+      "fee": "فیس",
+      "total": "کل",
+      "reference": "حوالہ",
+      "tokens": "خرچ کردہ ٹوکن"
     }
   }
 }

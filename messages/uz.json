@@ -1094,7 +1094,8 @@
         "charge": "Zaryadlash: sessiyani boshlash va to'xtatish",
         "trade": "Savdo: buyurtmalar va oldindan sotib olish",
         "book": "Bronlash: ulanishni zaxiralash",
-        "staff": "Xodimlar: ish buyurtmalari, ombor, jamoa chat"
+        "staff": "Xodimlar: ish buyurtmalari, ombor, jamoa chat",
+        "coop": "Kooperativ: kooperativ masalalari bo'yicha ovoz berish"
       }
     }
   },
@@ -1261,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "Exchange"
     },
     "status": {
       "GUEST": "Guest",
@@ -1280,7 +1282,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "Markets",
+      "marketsHint": "zona bo'yicha spot",
+      "updatedAt": "yangilandi {time}",
+      "greenShare": "{pct} % yashil",
+      "buyAheadZone": "zona {zone}",
+      "giftsAndReceipts": "Paketlar va cheklar",
+      "gifts": "Paketlar",
+      "giftsActive": "{count} faol",
+      "giftsNone": "hali yo'q",
+      "receipts": "Cheklar",
+      "receiptsLast": "oxirgi {date}",
+      "receiptsNone": "hali yo'q"
     },
     "sections": {
       "station": "My station",
@@ -1293,7 +1307,9 @@
       "bookings": "Bronlar",
       "support": "Qo'llab-quvvatlash",
       "chat": "Jamoa chat",
-      "routePlan": "Yo'limdagi stansiyalar"
+      "routePlan": "Yo'limdagi stansiyalar",
+      "admin": "Operator panel",
+      "exchange": "Birja"
     },
     "soon": {
       "title": "Not here yet",
@@ -1385,7 +1401,12 @@
       "signIn": "Zaryadlashni boshlash uchun kirish",
       "qrTitle": "Ulanish QR kodlari",
       "qrHint": "Chop eting va ulanishga yopishtiring",
-      "print": "Chop etish"
+      "print": "Chop etish",
+      "find": "Topish",
+      "nearbyNow": "Hozir yaqin",
+      "scanHint": "ulovda",
+      "manualShort": "Kod kiriting",
+      "manualDigits": "6 belgidan"
     },
     "map": {
       "title": "Xarita",
@@ -1442,7 +1463,12 @@
         "ac_fast": "AC, 11 kW dan",
         "dc_fast": "DC, 50 kW dan",
         "dc_ultra": "DC, 150 kW dan"
-      }
+      },
+      "claim": "Bu stansiya mening",
+      "km": "km",
+      "viewList": "Ro'yxat",
+      "viewMap": "Xarita",
+      "cryptoPending": "Stansiya kriptovalyutani qabul qiladi, lekin bizning acquiring hali ulanishmagan: Poolwatt orqali bu yerda kripto bilan to'lash mumkin emas."
     },
     "point": {
       "title": "Nuqta",
@@ -1720,6 +1746,70 @@
       "detour": "{km} km chetga",
       "none": "Hozircha bu yo'lda Poolwatt stansiyasi yo'q.",
       "open": "Xarita ochish"
+    },
+    "exchange": {
+      "noZone": "Hali savdo zonasi o'rnatilmagan.",
+      "myStation": "Mening stansiyam",
+      "myStationHint": "o'z-o'zidan sotadi",
+      "perDay": "kWh 24 soatda",
+      "companies": "Birjadagi kompaniyalar",
+      "soon": "tez orada",
+      "producers": "Ishlab chiqaruvchilar",
+      "networks": "Zarj tarmoqlari",
+      "networksSoon": "ro'yxat tayyorlanmoqda",
+      "signInToTrade": "Buyurtma berish uchun kirish"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Hisob",
+      "documents": "Hujjatlar va tekshiruvlar",
+      "money": "Pul",
+      "business": "Mening biznesim",
+      "work": "Ish",
+      "support": "Qo'llab-quvvatlash va chiqish"
+    },
+    "dest": {
+      "admin": "Operator paneli",
+      "work": "Ish buyurtmalari",
+      "chat": "Jamoa chat",
+      "map": "Stansiyalar xaritasi",
+      "routePlan": "Mening marshrutim bo'ylab",
+      "bookings": "Mening bronlarim",
+      "favorites": "Sevimlilar",
+      "roaming": "Roaming",
+      "complaint": "Nuqtani xabar qilish",
+      "profileLogin": "Profil va kirish",
+      "security": "Xavfsizlik",
+      "language": "Til va ko'rinish",
+      "tokens": "Kirish tokenlari",
+      "identity": "Mening shaxsiyatim",
+      "company": "Kompaniya va KYB",
+      "crypto": "Kripto-cho'ntak",
+      "account": "IBAN hisob",
+      "card": "Karta",
+      "transfers": "O'tkazmalar",
+      "receipts": "Chiqimlar",
+      "producer": "Ishlab chiqaruvchi bo'ling",
+      "network": "Zaryadlash tarmog'i",
+      "contractor": "Podryadchi",
+      "construction": "Qurilish",
+      "coop": "Kooperativ",
+      "station": "Mening stantsiyam",
+      "support": "Mening chiptalarim",
+      "signOut": "Chiqish"
+    },
+    "destClosed": {
+      "identity": "provayderni kutmoqda",
+      "crypto": "tarmoqni kutmoqda",
+      "account": "EMI ni kutmoqda",
+      "card": "qayta ishlashni kutmoqda",
+      "transfers": "yuridik fikrni kutmoqda"
+    },
+    "complaint": {
+      "title": "Nuqtani xabar berish",
+      "pick": "Zaryad olgan nuqtani tanlang",
+      "empty": "Hali zaryadlar yo'q — xaritada nuqtani tanlang.",
+      "onMap": "Xaritadan tanlang"
     }
   },
   "admin": {
@@ -1886,7 +1976,8 @@
     "verifySubmitLabel": "Tasdiqlash",
     "publicCta": "Bu bizning kompaniyamiz — ushbu kartani talab qiling",
     "publicBadge": "Tasdiqlangan",
-    "publicBanner": "Siz ushbu kartani talab qildingiz. Uni kabinetingizdan tahrirlang."
+    "publicBanner": "Siz ushbu kartani talab qildingiz. Uni kabinetingizdan tahrirlang.",
+    "askSupport": "Yordamga yozing"
   },
   "public": {
     "contractor": {
@@ -3125,7 +3216,8 @@
     "google": "Google Maps",
     "apple": "Apple Maps",
     "waze": "Waze",
-    "cancel": "Bekor qilish"
+    "cancel": "Bekor qilish",
+    "walk": "Piyoda"
   },
   "adminReceiptClaims": {
     "title": "Qaytarilgan cheklar",
@@ -3192,7 +3284,8 @@
       "listing": "Kompaniya ro'yxati",
       "chargerOperator": "Zarjlash tarmog'i",
       "install": "Telefonga o'rnatish",
-      "listings": "Ro'yxat navbati"
+      "listings": "Ro'yxat navbati",
+      "adminPanel": "Operator paneli"
     }
   },
   "install": {
@@ -3250,7 +3343,8 @@
       "transfer": "O'tkazish",
       "topUp": "To'ldirish",
       "twoFactor": "Ikki faktorli kirish",
-      "apiTokens": "Kirish tokenlari"
+      "apiTokens": "Kirish tokenlari",
+      "adminOverview": "Panel ko'rinishi"
     },
     "units": {
       "walletBalance": "kVt·s",
@@ -3316,5 +3410,53 @@
       "WORK_ORDER": "Ish buyurtmasi"
     },
     "offline": "Signal yo'q — xabar yuborilmadi, qaytadan urinib ko'ring"
+  },
+  "adminOverview": {
+    "title": "Operator panel",
+    "intro": "Platforma o'z-o'zidan hal qiladigan hamma narsa: ariza navbatlari, zonalar, to'lov rejalar va hisob-kitob. Kartadagi raqam hozirda qaror kutayotgan narsani ko'rsatadi.",
+    "waiting": "kutmoqda",
+    "empty": "hech narsa kutmayapti",
+    "section": {
+      "listings": {
+        "title": "Listing applications",
+        "hint": "Savdoga ruxsat so'rayotgan kompaniyalar: hujjatlar, tekshirish, qaror."
+      },
+      "buildRequests": {
+        "title": "Build requests",
+        "hint": "Panellar, quvvat banki yoki zaryadlovchi xohlaydigan odamlar va ularning pudratchilari."
+      },
+      "contractors": {
+        "title": "Contractors",
+        "hint": "O'rnatish kompaniyalari: hujjatlarni tekshirish, tasdiqlash, rad etish."
+      },
+      "points": {
+        "title": "Points",
+        "hint": "Qabul qilish nuqtalari va zaryadlovchi kartalar — xarita chiqishidan oldin ko'rib chiqish."
+      },
+      "receiptClaims": {
+        "title": "Receipt claims",
+        "hint": "Hamkorning buxgalteri noto'g'ri deb qaytarilgan cheklar."
+      },
+      "zones": {
+        "title": "Zones",
+        "hint": "Tarmoq zonalari va har biridagi kilovatt-soat uchun joy narxi."
+      },
+      "roaming": {
+        "title": "Roaming corridors",
+        "hint": "Qanday zaryadlovchilar bilan almashamiz va qaysi narxda."
+      },
+      "feePlans": {
+        "title": "Fee plans",
+        "hint": "Platforma to'lovlari va kim qaysi rejada."
+      },
+      "reconciliation": {
+        "title": "Reconciliation",
+        "hint": "Kunlik pul va kilovatt-soatlar: nima birlashishi kerak."
+      },
+      "marketing": {
+        "title": "Content",
+        "hint": "Yangiliklar, sahifalar va sayt materiallari."
+      }
+    }
   }
 }

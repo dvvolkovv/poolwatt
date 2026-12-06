@@ -1262,7 +1262,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "Więcej",
-      "profile": "Profil"
+      "profile": "Profil",
+      "exchange": "Giełda"
     },
     "status": {
       "GUEST": "Gość",
@@ -1281,7 +1282,19 @@
       "guestTitle": "Ładuj wszędzie",
       "guestBody": "Zobacz stacje i ceny w pobliżu. Zarejestruj się, aby płacić kWh.",
       "signUp": "Zarejestruj się",
-      "signIn": "Zaloguj się"
+      "signIn": "Zaloguj się",
+      "markets": "Rynki",
+      "marketsHint": "spot według strefy",
+      "updatedAt": "zaktualizowano {time}",
+      "greenShare": "{pct} % zielone",
+      "buyAheadZone": "strefa {zone}",
+      "giftsAndReceipts": "Prezenty i paragony",
+      "gifts": "Prezenty",
+      "giftsActive": "{count} aktywnych",
+      "giftsNone": "jeszcze brak",
+      "receipts": "Paragony",
+      "receiptsLast": "ostatni {date}",
+      "receiptsNone": "jeszcze brak"
     },
     "sections": {
       "station": "Moja stacja",
@@ -1388,7 +1401,12 @@
       "signIn": "Zaloguj się, aby rozpocząć ładowanie",
       "qrTitle": "Kody QR złączy",
       "qrHint": "Wydrukuj i naklej na złącze",
-      "print": "Drukuj"
+      "print": "Drukuj",
+      "find": "Znajdź",
+      "nearbyNow": "Blisko ciebie teraz",
+      "scanHint": "na złączu",
+      "manualShort": "Wpisz kod",
+      "manualDigits": "6 znaków"
     },
     "map": {
       "title": "Mapa",
@@ -1730,7 +1748,68 @@
       "open": "Otwórz kartę"
     },
     "exchange": {
-      "noZone": "Nie ma jeszcze żadnej strefy obrotu."
+      "noZone": "Nie ma jeszcze żadnej strefy obrotu.",
+      "myStation": "Moja stacja",
+      "myStationHint": "sprzedaje samodzielnie",
+      "perDay": "kWh w 24 h",
+      "companies": "Firmy na giełdzie",
+      "soon": "wkrótce",
+      "producers": "Producenci",
+      "networks": "Sieci ładowania",
+      "networksSoon": "listing w przygotowaniu",
+      "signInToTrade": "Zaloguj się, aby złożyć zamówienie"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Konto",
+      "documents": "Dokumenty i paragony",
+      "money": "Pieniądze",
+      "business": "Moja firma",
+      "work": "Praca",
+      "support": "Wsparcie i wylogowanie"
+    },
+    "dest": {
+      "admin": "Panel operatora",
+      "work": "Zlecenia robocze",
+      "chat": "Czat zespołu",
+      "map": "Mapa stacji",
+      "routePlan": "Po mojej trasie",
+      "bookings": "Moje rezerwacje",
+      "favorites": "Ulubione",
+      "roaming": "Roaming",
+      "complaint": "Zgłoś punkt",
+      "profileLogin": "Profil i logowanie",
+      "security": "Bezpieczeństwo",
+      "language": "Język i wygląd",
+      "tokens": "Tokeny dostępu",
+      "identity": "Moja tożsamość",
+      "company": "Firma i KYB",
+      "crypto": "Portfel kryptowalut",
+      "account": "Konto IBAN",
+      "card": "Karta",
+      "transfers": "Przelewy",
+      "receipts": "Paragony",
+      "producer": "Zostań producentem",
+      "network": "Sieć ładowania",
+      "contractor": "Wykonawca",
+      "construction": "Budowa",
+      "coop": "Kooperatywa",
+      "station": "Moja stacja",
+      "support": "Moje zgłoszenia",
+      "signOut": "Wyloguj się"
+    },
+    "destClosed": {
+      "identity": "czeka na dostawcę",
+      "crypto": "czeka na sieć",
+      "account": "czeka na EMI",
+      "card": "czeka na przetwarzanie",
+      "transfers": "czeka na opinię prawną"
+    },
+    "complaint": {
+      "title": "Zgłoś punkt",
+      "pick": "Wybierz punkt, w którym ładowałeś",
+      "empty": "Brak ładowań — wybierz punkt na mapie.",
+      "onMap": "Wybierz na mapie"
     }
   },
   "admin": {
