@@ -47,8 +47,10 @@ describe("ADMIN_SECTIONS", () => {
       join(APP_DIR, "admin", "layout.tsx"),
       "utf8",
     );
+    // Только адреса ссылок: простой поиск «/admin/...» по тексту файла
+    // ловил ещё и путь импорта (`@/lib/admin/access`).
     const inMenu = new Set(
-      [...layout.matchAll(/\/admin\/[a-z-]+/g)].map((m) => m[0]),
+      [...layout.matchAll(/`\/\$\{locale\}(\/admin\/[a-z-]+)`/g)].map((m) => m[1]),
     );
     expect([...inMenu].sort()).toEqual(ADMIN_SECTIONS.map((s) => s.href).sort());
   });

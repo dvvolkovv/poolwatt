@@ -2730,7 +2730,8 @@
       "roaming": "Rūmų",
       "support": "Pagalba",
       "chat": "Komandos pokalbis",
-      "routePlan": "Stotys mano kelyje"
+      "routePlan": "Stotys mano kelyje",
+      "admin": "Operatoriaus skydelis"
     },
     "soon": {
       "title": "Dar nėra",

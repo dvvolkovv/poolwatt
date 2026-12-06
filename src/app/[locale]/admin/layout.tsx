@@ -2,6 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { isPlatformOperator } from "@/lib/admin/access";
 
 export default async function AdminLayout({
   children,
@@ -15,7 +16,7 @@ export default async function AdminLayout({
 
   const session = await auth();
   if (!session?.user) redirect(`/${locale}/login?callbackUrl=/${locale}/admin`);
-  if (session.user.role !== "ADMIN") notFound();
+  if (!(await isPlatformOperator(session.user.id))) notFound();
 
   const tNav = await getTranslations("admin");
   const tFeePlans = await getTranslations("feePlans");
@@ -26,13 +27,29 @@ export default async function AdminLayout({
       <div className="max-w-[1600px] mx-auto px-4 md:px-12 xl:px-20 py-8 md:py-12">
         <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-8">
           <aside className="md:sticky md:top-20 md:self-start">
+            {/* Дверь назад в оболочку §22: панель живёт вне `/app`, и в
+                приложении на телефоне нижней панели здесь уже нет — без этой
+                ссылки из панели некуда вернуться. Надпись — марка, её не
+                переводят. */}
+            <Link
+              href={`/${locale}/app`}
+              prefetch={false}
+              className="mb-3 block text-[13px] text-muted md:hidden"
+            >
+              ← Poolwatt
+            </Link>
             {/* Шапка сбоку — дверь в оглавление панели: с любой очереди
-                должно быть видно, куда вернуться. */}
-            <Link href={`/${locale}/admin`} prefetch={false} className="mb-6 hidden md:block">
+                должно быть видно, куда вернуться. Теперь на всех ширинах: с
+                телефона боковой список скрыт, и это единственный путь назад
+                к разделам. */}
+            <Link href={`/${locale}/admin`} prefetch={false} className="mb-6 block">
               <div className="text-[11px] uppercase tracking-[0.18em] text-muted">ADMIN</div>
               <div className="text-[18px] font-semibold">{session.user.username}</div>
             </Link>
-            <nav className="flex md:flex-col">
+            {/* Одиннадцать ссылок в ряд на телефоне превращались в кашу из
+                обрезанных слов. Телефону хватает оглавления `/admin`: там те
+                же разделы плитками, с числом ожидающих. */}
+            <nav className="hidden md:flex md:flex-col">
               <Link
                 href={`/${locale}/admin/build-requests`}
                 prefetch={false}

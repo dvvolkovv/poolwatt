@@ -1293,7 +1293,8 @@
       "bookings": "Buchungen",
       "support": "Unterstützung",
       "chat": "Team-Chat",
-      "routePlan": "Stationen auf meinem Weg"
+      "routePlan": "Stationen auf meinem Weg",
+      "admin": "Betreiber-Panel"
     },
     "soon": {
       "title": "Noch nicht hier",

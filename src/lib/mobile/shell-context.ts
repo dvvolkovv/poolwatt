@@ -4,6 +4,7 @@
 
 import { CoopMemberStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isPlatformOperator } from "@/lib/admin/access";
 import { roundKwh } from "@/lib/exchange/precision";
 import { readUserStatus, type UserStatus } from "@/lib/exchange/user-status";
 import { readWallets, type WalletView } from "@/lib/exchange/wallet-service";
@@ -16,6 +17,12 @@ export interface ShellContext {
   isCoopMember: boolean;
   /** §47 — сотрудник сети: хаб показывает ему наряды (US-48, US-49). */
   isStaff: boolean;
+  /**
+   * §9 — оператор платформы. Роль читается из базы, а не из куки входа: она
+   * попадает в токен один раз, при входе, и человек, которому роль выдали
+   * позже, не увидел бы панель до следующего входа.
+   */
+  isOperator: boolean;
   wallets: WalletView[];
   /** Every zone added up: the figure §22.2 shows big. */
   totalKwh: number;
@@ -24,8 +31,9 @@ export interface ShellContext {
 }
 
 export async function readShellContext(userId: string): Promise<ShellContext> {
-  const [status, asset, member, staff, wallets] = await Promise.all([
+  const [status, operator, asset, member, staff, wallets] = await Promise.all([
     readUserStatus(userId),
+    isPlatformOperator(userId),
     prisma.asset.findFirst({
       where: { company: { ownerUserId: userId } },
       select: { id: true },
@@ -51,6 +59,7 @@ export async function readShellContext(userId: string): Promise<ShellContext> {
     hasAsset: Boolean(asset),
     isCoopMember: Boolean(member),
     isStaff: Boolean(staff),
+    isOperator: operator,
     wallets,
     totalKwh,
     primary,

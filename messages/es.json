@@ -1293,7 +1293,8 @@
       "bookings": "Reservas",
       "support": "Soporte",
       "chat": "Chat del equipo",
-      "routePlan": "Estaciones en mi camino"
+      "routePlan": "Estaciones en mi camino",
+      "admin": "Panel del operador"
     },
     "soon": {
       "title": "No aquí aún",

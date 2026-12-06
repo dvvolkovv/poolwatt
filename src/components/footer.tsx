@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
+import { isPlatformOperator } from "@/lib/admin/access";
 import { navHref, visibleNav } from "@/lib/site-nav";
 
 export async function Footer() {
@@ -17,7 +18,9 @@ export async function Footer() {
   // `/settings` — все три отдавали 404.
   const groups = visibleNav({
     signedIn: Boolean(session?.user),
-    operator: session?.user?.role === "ADMIN",
+    operator: session?.user
+      ? await isPlatformOperator(session.user.id)
+      : false,
   });
 
   return (

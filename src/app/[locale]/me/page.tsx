@@ -25,6 +25,7 @@ import { readOrderBook } from "@/lib/exchange/order-service";
 import { readWallets } from "@/lib/exchange/wallet-service";
 import { intervalStartFor } from "@/lib/exchange/zone-service";
 import { walletChannel } from "@/lib/exchange/realtime";
+import { isPlatformOperator } from "@/lib/admin/access";
 import { readCabinetContext } from "@/lib/cabinet/context";
 import { accentStyle } from "@/lib/cabinet/accents";
 import { LiveBalanceSummary } from "@/components/exchange/live-balance-summary";
@@ -48,7 +49,7 @@ export default async function MainScreen({
   const tTiles = await getTranslations("cabinetTiles");
 
   const [ctx, wallets] = await Promise.all([
-    readCabinetContext(userId, session.user.role === "ADMIN"),
+    readCabinetContext(userId, await isPlatformOperator(userId)),
     readWallets(userId),
   ]);
 

@@ -2728,7 +2728,8 @@
       "roaming": "Roaming",
       "support": "Podpora",
       "chat": "Tímový chat",
-      "routePlan": "Stanice na mojej ceste"
+      "routePlan": "Stanice na mojej ceste",
+      "admin": "Panel operátora"
     },
     "soon": {
       "title": "Obrazovka ešte nie je",

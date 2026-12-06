@@ -2776,7 +2776,8 @@
       "roaming": "Roaming",
       "support": "Support",
       "chat": "Team chat",
-      "routePlan": "Stations on my way"
+      "routePlan": "Stations on my way",
+      "admin": "Operator panel"
     },
     "soon": {
       "title": "Not here yet",

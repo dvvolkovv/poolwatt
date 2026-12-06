@@ -9,6 +9,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { transfersOpen } from "@/lib/exchange/gates";
+import { isPlatformOperator } from "@/lib/admin/access";
 import { readCabinetContext } from "@/lib/cabinet/context";
 import { GROUP_KEYS, canOpenGroup, type GroupKey } from "@/lib/cabinet/tiles";
 import { accentStyle } from "@/lib/cabinet/accents";
@@ -32,7 +33,7 @@ export default async function GroupBoardPage({ params }: Props) {
 
   const ctx = await readCabinetContext(
     session.user.id,
-    session.user.role === "ADMIN",
+    await isPlatformOperator(session.user.id),
   );
 
   // Доска существует для человека, только если ему открыта её дверь. Проверять

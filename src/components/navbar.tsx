@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccountPill } from "./cabinet/account-pill";
 import { SiteMenu } from "./site-menu";
 import { auth } from "@/lib/auth";
+import { isPlatformOperator } from "@/lib/admin/access";
 import { navHref, primaryItems, visibleNav } from "@/lib/site-nav";
 
 export async function Navbar() {
@@ -13,7 +14,9 @@ export async function Navbar() {
 
   const ctx = {
     signedIn: Boolean(session?.user),
-    operator: session?.user?.role === "ADMIN",
+    operator: session?.user
+      ? await isPlatformOperator(session.user.id)
+      : false,
   };
   // Ряд в шапке — только первая группа; всё остальное живёт в той же панели,
   // что и на телефоне, чтобы два меню не разошлись (`site-nav.ts`).

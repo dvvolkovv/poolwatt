@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { readShellContext } from "@/lib/mobile/shell-context";
-import { moreSections, SECTION_GLYPH, SECTION_HREF } from "@/lib/mobile/tabs";
+import { moreSections, SECTION_GLYPH, sectionHref } from "@/lib/mobile/tabs";
 import { unreadTotal } from "@/lib/work/chat-service";
 import { Screen } from "@/components/mobile/screen";
 import { MobileBoard, MobileTile } from "@/components/mobile/mobile-board";
@@ -42,7 +42,7 @@ export default async function MorePage({
         {sections.map((section) => (
           <MobileTile
             key={section}
-            href={`/${locale}/app${SECTION_HREF[section]}`}
+            href={sectionHref(locale, section)}
             label={tSections(section)}
             glyph={SECTION_GLYPH[section]}
             section={section}

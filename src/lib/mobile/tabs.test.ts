@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { visibleTabs, moreSections } from "./tabs";
+import { visibleTabs, moreSections, sectionHref } from "./tabs";
 
 describe("visibleTabs — §20", () => {
   it("shows a visitor only the map, the main screen and the profile", () => {
@@ -25,13 +25,13 @@ describe("visibleTabs — §20", () => {
 describe("moreSections — §22", () => {
   it("offers a visitor nothing: every section needs an account", () => {
     expect(
-      moreSections({ signedIn: false, hasAsset: false, isCoopMember: false, isStaff: false }),
+      moreSections({ signedIn: false, isOperator: false, hasAsset: false, isCoopMember: false, isStaff: false }),
     ).toEqual([]);
   });
 
   it("offers a plain account bookings, support, the account, the card, contacts and roaming", () => {
     expect(
-      moreSections({ signedIn: true, hasAsset: false, isCoopMember: false, isStaff: false }),
+      moreSections({ signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false, isStaff: false }),
     ).toEqual([
       "routePlan",
       "bookings",
@@ -46,7 +46,7 @@ describe("moreSections — §22", () => {
   // §51.5 — заявку видно, и искать её не должно быть дольше, чем отправить.
   it("puts support before the account and the card, which still wait for the EMI", () => {
     const sections = moreSections({
-      signedIn: true,
+      signedIn: true, isOperator: false,
       hasAsset: false,
       isCoopMember: false,
       isStaff: false,
@@ -55,19 +55,19 @@ describe("moreSections — §22", () => {
   });
 
   it("puts bookings before the account and the card, which still wait for the EMI", () => {
-    const sections = moreSections({ signedIn: true, hasAsset: false, isCoopMember: false, isStaff: false });
+    const sections = moreSections({ signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false, isStaff: false });
     expect(sections.indexOf("bookings")).toBeLessThan(sections.indexOf("account"));
   });
 
   it("puts the station first for a prosumer", () => {
     expect(
-      moreSections({ signedIn: true, hasAsset: true, isCoopMember: false, isStaff: false })[0],
+      moreSections({ signedIn: true, isOperator: false, hasAsset: true, isCoopMember: false, isStaff: false })[0],
     ).toBe("station");
   });
 
   it("keeps both the station and the cooperative for a member who produces", () => {
     const sections = moreSections({
-      signedIn: true,
+      signedIn: true, isOperator: false,
       hasAsset: true,
       isCoopMember: true,
       isStaff: false,
@@ -78,13 +78,13 @@ describe("moreSections — §22", () => {
 
   it("gives a member without a station no station section", () => {
     expect(
-      moreSections({ signedIn: true, hasAsset: false, isCoopMember: true, isStaff: false }),
+      moreSections({ signedIn: true, isOperator: false, hasAsset: false, isCoopMember: true, isStaff: false }),
     ).not.toContain("station");
   });
 });
 
 describe("moreSections — US-49's engineer", () => {
-  const base = { signedIn: true, hasAsset: false, isCoopMember: false };
+  const base = { signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false };
 
   it("offers work orders to staff and to nobody else", () => {
     expect(moreSections({ ...base, isStaff: true })).toContain("work");
@@ -102,13 +102,13 @@ describe("moreSections — US-49's engineer", () => {
 
   it("shows a visitor nothing at all, staff or not", () => {
     expect(
-      moreSections({ signedIn: false, hasAsset: true, isCoopMember: true, isStaff: true }),
+      moreSections({ signedIn: false, isOperator: false, hasAsset: true, isCoopMember: true, isStaff: true }),
     ).toEqual([]);
   });
 });
 
 describe("moreSections — чат команды §48", () => {
-  const base = { signedIn: true, hasAsset: false, isCoopMember: false };
+  const base = { signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false };
 
   it("предлагается сотруднику и никому больше", () => {
     expect(moreSections({ ...base, isStaff: true })).toContain("chat");
@@ -118,5 +118,36 @@ describe("moreSections — чат команды §48", () => {
   it("стоит сразу за нарядами: это та же работа", () => {
     const sections = moreSections({ ...base, isStaff: true });
     expect(sections.indexOf("chat")).toBe(sections.indexOf("work") + 1);
+  });
+});
+
+// §9 — панель оператора в телефоне. До 2026-12-06 в хабе её не было вовсе:
+// шапки сайта с гамбургером в оболочке §22 нет, и владелец, вошедший с
+// телефона, не находил админку ни одной плиткой.
+describe("moreSections — панель оператора §9", () => {
+  const base = { signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false, isStaff: false };
+
+  it("предлагается оператору платформы и никому больше", () => {
+    expect(moreSections({ ...base, isOperator: true })).toContain("admin");
+    expect(moreSections(base)).not.toContain("admin");
+  });
+
+  it("стоит первой: за панелью в телефон и заходят", () => {
+    expect(moreSections({ ...base, isOperator: true })[0]).toBe("admin");
+    expect(moreSections({ ...base, isOperator: true, isStaff: true })[0]).toBe("admin");
+  });
+
+  it("гостю не показывается, кем бы он ни был записан", () => {
+    expect(moreSections({ ...base, signedIn: false, isOperator: true })).toEqual([]);
+  });
+});
+
+describe("sectionHref", () => {
+  it("держит разделы оболочки внутри /app", () => {
+    expect(sectionHref("ru", "bookings")).toBe("/ru/app/bookings");
+  });
+
+  it("ведёт в панель оператора мимо оболочки: её страницы живут не в /app", () => {
+    expect(sectionHref("ru", "admin")).toBe("/ru/admin");
   });
 });

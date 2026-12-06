@@ -23,7 +23,10 @@ export type MobileSection =
   | "contacts"
   | "roaming"
   // §32.1 — станции по пути на введённом запасе хода.
-  | "routePlan";
+  | "routePlan"
+  // §9 — панель оператора. Единственный раздел, который живёт вне оболочки:
+  // его страницы — это админка сайта, а не экраны §22.
+  | "admin";
 
 export interface ShellCapabilities {
   signedIn: boolean;
@@ -31,6 +34,8 @@ export interface ShellCapabilities {
   isCoopMember: boolean;
   /** §47 — сотрудник сети с правом видеть наряды. Его экран — US-49. */
   isStaff: boolean;
+  /** §9 — оператор платформы (роль ADMIN). Хаб ведёт его в панель. */
+  isOperator: boolean;
 }
 
 /** A visitor gets §20's "карта зарядных станций, цены, регистрация". */
@@ -56,6 +61,10 @@ export const TAB_HREF: Record<MobileTab, string> = {
 export function moreSections(caps: ShellCapabilities): MobileSection[] {
   if (!caps.signedIn) return [];
   const sections: MobileSection[] = [];
+  // Панель оператора — впереди даже нарядов: в телефон с ней и заходят, а
+  // другой двери в админку из оболочки §22 нет (шапку сайта с гамбургером
+  // здесь глотает ChromeGate).
+  if (caps.isOperator) sections.push("admin");
   // Наряды впереди всего: для инженера это работа, а не настройка. Чат
   // команды §48 — сразу за ними, по той же причине.
   if (caps.isStaff) sections.push("work", "chat");
@@ -83,7 +92,23 @@ export const SECTION_HREF: Record<MobileSection, string> = {
   contacts: "/contacts",
   roaming: "/roaming",
   routePlan: "/route",
+  admin: "/admin",
 };
+
+/**
+ * Разделы, чьи страницы лежат вне оболочки: адрес считается от локали, а не
+ * от `/app`. Панель оператора — один такой: переносить §9 в телефонные
+ * экраны незачем, её страницы и так доска плиток.
+ */
+const OUTSIDE_SHELL: ReadonlySet<MobileSection> = new Set(["admin"]);
+
+/** Адрес плитки раздела — с оболочкой или мимо неё. */
+export function sectionHref(locale: string, section: MobileSection): string {
+  const path = SECTION_HREF[section];
+  return OUTSIDE_SHELL.has(section)
+    ? `/${locale}${path}`
+    : `/${locale}/app${path}`;
+}
 
 /**
  * Знак на плитке раздела. Не переводится: это рисунок, а не слово.
@@ -102,4 +127,5 @@ export const SECTION_GLYPH: Record<MobileSection, string> = {
   contacts: "\u21C4",
   roaming: "\u2708",
   routePlan: "\u{1F9ED}",
+  admin: "\u{1F6E1}",
 };
