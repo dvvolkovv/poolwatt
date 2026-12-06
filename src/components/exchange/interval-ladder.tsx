@@ -16,19 +16,24 @@ export type IntervalLadderLabels = {
 
 export function IntervalLadder({
   rows,
+  basePath,
   zoneCode,
   intervalMinutes,
   selected,
   currentInterval,
-  locale,
   labels,
 }: {
   rows: IntervalLadderRow[];
+  /**
+   * Адрес терминала, который рисует лестницу, с языком: на мониторе
+   * `/ru/exchange`, в телефоне `/ru/app/exchange`. Без него клетка уводила
+   * из оболочки §22 на сайт — вместе с нижней панелью.
+   */
+  basePath: string;
   zoneCode: string;
   intervalMinutes: number;
   selected: Date;
   currentInterval: Date;
-  locale: string;
   labels: IntervalLadderLabels;
 }) {
   return (
@@ -41,7 +46,7 @@ export function IntervalLadder({
           return (
             <li key={row.intervalStart.toISOString()} className="shrink-0">
               <Link
-                href={`/${locale}/exchange?zone=${zoneCode}&interval=${row.intervalStart.toISOString()}`}
+                href={`${basePath}?zone=${zoneCode}&interval=${row.intervalStart.toISOString()}`}
                 prefetch={false}
                 aria-current={isSelected ? "true" : undefined}
                 data-testid={`interval-${row.intervalStart.toISOString()}`}

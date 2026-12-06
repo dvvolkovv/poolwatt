@@ -2777,7 +2777,8 @@
       "support": "Support",
       "chat": "Team chat",
       "routePlan": "Stations on my way",
-      "admin": "Operator panel"
+      "admin": "Operator panel",
+      "exchange": "Exchange"
     },
     "soon": {
       "title": "Not here yet",
@@ -3169,6 +3170,9 @@
       "detour": "{km} km aside",
       "none": "No Poolwatt station along this way yet.",
       "open": "Open the card"
+    },
+    "exchange": {
+      "noZone": "No trading zone has been set up yet."
     }
   },
   "route": {

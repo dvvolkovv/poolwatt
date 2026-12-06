@@ -1,0 +1,194 @@
+// §6, §9 в телефоне — биржа как её встречает человек с телефона: плитка в
+// хабе, книга заявок зоны, своя заявка на интервал вперёд и её отзыв.
+// Просьба владельца 2026-12-06: «добавь раздел „Биржа“ в мобильное
+// приложение»; до этого торговать можно было только в браузере.
+
+import { test, expect } from "@playwright/test";
+import { signInWithPassword } from "./login";
+import { overflow } from "./overflow";
+import { PrismaClient, Prisma } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+const prisma = new PrismaClient();
+
+const USER = { username: "e2e_mobile_exchange", password: "Pass1234" };
+const ZONE_CODE = "E2EMOBEXCH";
+const INTERVAL_MINUTES = 60;
+
+let userId: string;
+let zoneId: string;
+let walletId: string;
+
+test.describe.configure({ mode: "serial" });
+
+async function wipe() {
+  await prisma.trade.deleteMany({ where: { zone: { code: ZONE_CODE } } });
+  await prisma.order.deleteMany({ where: { zone: { code: ZONE_CODE } } });
+  await prisma.energyToken.deleteMany({ where: { zone: { code: ZONE_CODE } } });
+  await prisma.wallet.deleteMany({ where: { zone: { code: ZONE_CODE } } });
+  await prisma.gridZone.deleteMany({ where: { code: ZONE_CODE } });
+}
+
+/** Интервал через две клетки от текущего — всегда в будущем. */
+function futureInterval(): Date {
+  const ms = INTERVAL_MINUTES * 60 * 1000;
+  return new Date(Math.floor(Date.now() / ms) * ms + 2 * ms);
+}
+
+test.beforeAll(async () => {
+  await wipe();
+
+  const user = await prisma.user.upsert({
+    where: { username: USER.username },
+    update: { passwordHash: await bcrypt.hash(USER.password, 10) },
+    create: { username: USER.username, passwordHash: await bcrypt.hash(USER.password, 10) },
+  });
+  userId = user.id;
+
+  const zone = await prisma.gridZone.create({
+    data: {
+      code: ZONE_CODE,
+      country: "SK",
+      name: "E2E mobile exchange zone",
+      currency: "EUR",
+      intervalMinutes: INTERVAL_MINUTES,
+      corridorPct: new Prisma.Decimal(40),
+      spotPrice: new Prisma.Decimal(0.2),
+      spotPriceAt: new Date(),
+    },
+  });
+  zoneId = zone.id;
+
+  const wallet = await prisma.wallet.create({
+    data: {
+      ownerUserId: userId,
+      zoneId,
+      currency: "EUR",
+      kwhBalance: new Prisma.Decimal(0),
+      fiatBalance: new Prisma.Decimal(100),
+    },
+  });
+  walletId = wallet.id;
+});
+
+test.afterAll(async () => {
+  await wipe();
+  await prisma.user.deleteMany({ where: { username: { startsWith: USER.username } } });
+  await prisma.$disconnect();
+});
+
+test("хаб ведёт на биржу, и нижняя панель с неё не исчезает", async ({ page }) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/more");
+
+  const tile = page.locator("[data-section=exchange]");
+  await expect(tile).toBeVisible();
+  await tile.click();
+
+  await expect(page).toHaveURL(/\/ru\/app\/exchange$/);
+  await expect(page.getByTestId("exchange-figures")).toBeVisible();
+  // Экран живёт внутри оболочки §22: пять вкладок на месте, а шапки сайта с
+  // гамбургером нет — её глотает ChromeGate.
+  await expect(page.locator("[data-tab]")).toHaveCount(5);
+  await expect(page.getByTestId("site-menu-button")).toHaveCount(0);
+});
+
+test("книга заявок зоны видна, и её уровни — настоящие", async ({ page }) => {
+  // Чужая заявка в книге: своя сторона должна показать уровень и объём.
+  const other = await prisma.user.upsert({
+    where: { username: `${USER.username}_maker` },
+    update: {},
+    create: { username: `${USER.username}_maker`, passwordHash: "x" },
+  });
+  const otherWallet = await prisma.wallet.create({
+    data: {
+      ownerUserId: other.id,
+      zoneId,
+      currency: "EUR",
+      kwhBalance: new Prisma.Decimal(50),
+      fiatBalance: new Prisma.Decimal(0),
+    },
+  });
+  const ask = await prisma.order.create({
+    data: {
+      walletId: otherWallet.id,
+      zoneId,
+      side: "SELL",
+      type: "LIMIT",
+      intervalStart: futureInterval(),
+      amountKwh: new Prisma.Decimal(7),
+      limitPrice: new Prisma.Decimal(0.2100),
+    },
+  });
+
+  await signInWithPassword(page, USER, "ru");
+  await page.goto(
+    `/ru/app/exchange?zone=${ZONE_CODE}&interval=${futureInterval().toISOString()}`,
+  );
+
+  const asks = page.getByTestId("book-asks");
+  await expect(asks).toContainText("0.2100");
+  await expect(asks).toContainText("7.000");
+
+  await prisma.order.delete({ where: { id: ask.id } });
+  await prisma.wallet.delete({ where: { id: otherWallet.id } });
+  await prisma.user.delete({ where: { id: other.id } });
+});
+
+test("заявка на интервал вперёд выставляется с телефона и отзывается", async ({ page }) => {
+  const target = futureInterval();
+
+  await signInWithPassword(page, USER, "ru");
+  await page.goto(`/ru/app/exchange?zone=${ZONE_CODE}`);
+
+  // Клетка лестницы — та же, что на мониторе, но ведёт внутрь оболочки.
+  const cell = page.getByTestId(`interval-${target.toISOString()}`);
+  await expect(cell).toBeVisible();
+  await cell.click();
+  await expect(page).toHaveURL(/\/ru\/app\/exchange\?/);
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("interval"))
+    .toBe(target.toISOString());
+
+  await page.getByPlaceholder("100.000").fill("10");
+  await page.getByPlaceholder("0.2000").fill("0.2000");
+  await page.locator('form button[type="submit"]').first().click();
+
+  // Заявка видна в своём списке на том же экране — ждём её там, а не в базе:
+  // человек тоже узнаёт о ней из списка.
+  const mine = page.getByTestId("my-orders");
+  await expect(mine).toContainText("10.000");
+
+  // Деньги держатся под лежащей заявкой (§12 «резерв средств»).
+  const order = await prisma.order.findFirstOrThrow({
+    where: { walletId, status: "NEW" },
+    orderBy: { createdAt: "desc" },
+  });
+  expect(order.intervalStart?.toISOString()).toBe(target.toISOString());
+  expect(Number(order.reservedFiat)).toBeGreaterThan(0);
+
+  const held = await prisma.wallet.findUniqueOrThrow({ where: { id: walletId } });
+  expect(Number(held.reservedFiat)).toBe(Number(order.reservedFiat));
+
+  // Отзыв до начала поставки освобождает резерв.
+  page.once("dialog", (d) => d.accept());
+  await mine.getByRole("button").first().click();
+  await expect(mine).toContainText("CANCELLED");
+
+  const freed = await prisma.wallet.findUniqueOrThrow({ where: { id: walletId } });
+  expect(Number(freed.reservedFiat)).toBe(0);
+});
+
+// Правило владельца для телефона: ничто не ездит ни вправо, ни влево. У
+// биржи это легко нарушить — книга заявок, лестница интервалов и форма
+// заявки пришли с монитора.
+for (const width of [360, 412]) {
+  test(`на экране ${width} с биржи ничто не вылезает за край`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await signInWithPassword(page, USER, "ru");
+    await page.goto(`/ru/app/exchange?zone=${ZONE_CODE}`);
+    await expect(page.getByTestId("exchange-figures")).toBeVisible();
+    const { out, who } = await overflow(page);
+    expect(out, `за край вылезает ${who}`).toBeLessThanOrEqual(1);
+  });
+}

@@ -1294,7 +1294,8 @@
       "support": "Unterstützung",
       "chat": "Team-Chat",
       "routePlan": "Stationen auf meinem Weg",
-      "admin": "Betreiber-Panel"
+      "admin": "Betreiber-Panel",
+      "exchange": "Börse"
     },
     "soon": {
       "title": "Noch nicht hier",
@@ -1726,6 +1727,9 @@
       "detour": "{km} km Umweg",
       "none": "Noch keine Poolwatt-Station auf diesem Weg.",
       "open": "Karte öffnen"
+    },
+    "exchange": {
+      "noZone": "Es ist noch keine Handelszone eingerichtet."
     }
   },
   "dispatch": {

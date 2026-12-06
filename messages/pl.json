@@ -1294,7 +1294,8 @@
       "support": "Wsparcie",
       "chat": "Czat zespołu",
       "routePlan": "Stacje po drodze",
-      "admin": "Panel operatora"
+      "admin": "Panel operatora",
+      "exchange": "Giełda"
     },
     "soon": {
       "title": "Jeszcze nie tutaj",
@@ -1726,6 +1727,9 @@
       "detour": "{km} km na bok",
       "none": "Brak stacji Poolwatt wzdłuż tej trasy.",
       "open": "Otwórz kartę"
+    },
+    "exchange": {
+      "noZone": "Nie ma jeszcze żadnej strefy obrotu."
     }
   },
   "admin": {

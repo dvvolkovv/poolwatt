@@ -29,10 +29,11 @@ describe("moreSections — §22", () => {
     ).toEqual([]);
   });
 
-  it("offers a plain account bookings, support, the account, the card, contacts and roaming", () => {
+  it("offers a plain account the exchange, bookings, support, the account, the card, contacts and roaming", () => {
     expect(
       moreSections({ signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false, isStaff: false }),
     ).toEqual([
+      "exchange",
       "routePlan",
       "bookings",
       "support",
@@ -149,5 +150,36 @@ describe("sectionHref", () => {
 
   it("ведёт в панель оператора мимо оболочки: её страницы живут не в /app", () => {
     expect(sectionHref("ru", "admin")).toBe("/ru/admin");
+  });
+});
+
+// §6, §9 — биржа в телефоне. Владелец 2026-12-06: «добавь раздел „Биржа“ в
+// мобильное приложение». До этого торговать можно было только в браузере: в
+// оболочке §22 заявку не выставить и книгу заявок не посмотреть.
+describe("moreSections — биржа §6", () => {
+  const base = { signedIn: true, isOperator: false, hasAsset: false, isCoopMember: false, isStaff: false };
+
+  it("предлагается каждому, кто вошёл: покупать кВт·ч вправе любой счёт", () => {
+    expect(moreSections(base)).toContain("exchange");
+  });
+
+  it("гостю не предлагается", () => {
+    expect(moreSections({ ...base, signedIn: false })).toEqual([]);
+  });
+
+  it("стоит впереди брони и маршрута: это деньги, а не поездка", () => {
+    const sections = moreSections(base);
+    expect(sections.indexOf("exchange")).toBeLessThan(sections.indexOf("routePlan"));
+    expect(sections.indexOf("exchange")).toBeLessThan(sections.indexOf("bookings"));
+  });
+
+  it("у просьюмера идёт за своей станцией и кооперативом", () => {
+    const sections = moreSections({ ...base, hasAsset: true, isCoopMember: true });
+    expect(sections.indexOf("station")).toBeLessThan(sections.indexOf("exchange"));
+    expect(sections.indexOf("coop")).toBeLessThan(sections.indexOf("exchange"));
+  });
+
+  it("живёт внутри оболочки: нижняя панель с экрана биржи не исчезает", () => {
+    expect(sectionHref("ru", "exchange")).toBe("/ru/app/exchange");
   });
 });

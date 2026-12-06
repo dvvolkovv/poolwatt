@@ -2731,7 +2731,8 @@
       "support": "Pagalba",
       "chat": "Komandos pokalbis",
       "routePlan": "Stotys mano kelyje",
-      "admin": "Operatoriaus skydelis"
+      "admin": "Operatoriaus skydelis",
+      "exchange": "Birža"
     },
     "soon": {
       "title": "Dar nėra",
@@ -3123,6 +3124,9 @@
       "detour": "{km} km šalia",
       "none": "Šiuo keliu dar nėra Poolwatt stoties.",
       "open": "Atidaryti žemėlapį"
+    },
+    "exchange": {
+      "noZone": "Kol kas nėra nė vienos prekybos zonos."
     }
   },
   "route": {

@@ -6,18 +6,24 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { num, numOrNull } from "@/lib/exchange/decimal";
 import { readIntervalLadder, readOrderBook } from "@/lib/exchange/order-service";
-import { intervalStartFor, upcomingIntervals } from "@/lib/exchange/zone-service";
+import { intervalStartFor } from "@/lib/exchange/zone-service";
+import {
+  formatInterval,
+  ladderIntervals,
+  pickInterval,
+  pickZone,
+} from "@/lib/exchange/terminal-view";
 import { readWallets } from "@/lib/exchange/wallet-service";
 import { OrderTicket } from "@/components/exchange/order-ticket";
 import { IntervalLadder } from "@/components/exchange/interval-ladder";
-import { CancelOrderButton } from "@/components/exchange/cancel-order-button";
+import { BookSide } from "@/components/exchange/book-side";
+import { MyOrders, type MyOrderRow } from "@/components/exchange/my-orders";
 
 export const dynamic = "force-dynamic";
-
-const OPEN_STATUSES = ["NEW", "PARTIALLY_FILLED"] as const;
 
 /** How many delivery intervals the day-ahead strip offers (§6). */
 const LADDER_LENGTH = 12;
@@ -37,16 +43,12 @@ export default async function ExchangePage({
 
   const zones = await prisma.gridZone.findMany({ orderBy: { code: "asc" } });
   if (zones.length === 0) notFound();
-  const zone = zones.find((z) => z.code === zoneCode?.toUpperCase()) ?? zones[0];
+  const zone = pickZone(zones, zoneCode)!;
 
   // Default to the interval that is open for trading right now.
   const now = new Date();
   const currentInterval = intervalStartFor(now, zone.intervalMinutes);
-  const parsed = interval ? new Date(interval) : null;
-  const intervalStart =
-    parsed && !Number.isNaN(parsed.getTime())
-      ? intervalStartFor(parsed, zone.intervalMinutes)
-      : currentInterval;
+  const intervalStart = pickInterval(zone.intervalMinutes, interval, now);
 
   const book = await readOrderBook(zone.id, intervalStart);
 
@@ -56,11 +58,11 @@ export default async function ExchangePage({
   // US-06 — the intervals still on offer, starting with the one running now.
   // A selected interval further out stays on the strip, so a link bookmarked
   // for tomorrow still shows where it sits.
-  const ladderIntervals = upcomingIntervals(now, zone.intervalMinutes, LADDER_LENGTH);
-  if (!ladderIntervals.some((d) => d.getTime() === intervalStart.getTime())) {
-    ladderIntervals.push(intervalStart);
-  }
-  const ladder = await readIntervalLadder(zone.id, ladderIntervals, userId);
+  const ladder = await readIntervalLadder(
+    zone.id,
+    ladderIntervals(now, zone.intervalMinutes, LADDER_LENGTH, intervalStart),
+    userId,
+  );
 
   const [wallets, myOrders, recentTrades] = await Promise.all([
     userId ? readWallets(userId) : Promise.resolve([]),
@@ -131,11 +133,11 @@ export default async function ExchangePage({
 
         <IntervalLadder
           rows={ladder}
+          basePath={`/${locale}/exchange`}
           zoneCode={zone.code}
           intervalMinutes={zone.intervalMinutes}
           selected={intervalStart}
           currentInterval={currentInterval}
-          locale={locale}
           labels={{
             title: t("ladder.title"),
             now: t("ladder.now"),
@@ -243,72 +245,21 @@ export default async function ExchangePage({
 
             {userId && (
               <div className="mt-8">
-                <h2 className="text-[13px] uppercase tracking-[0.14em] text-muted mb-3">
-                  {t("myOrders.title")}
-                </h2>
-                {myOrders.length === 0 ? (
-                  <p className="text-sm text-muted">{t("myOrders.empty")}</p>
-                ) : (
-                  <ul className="text-sm divide-y divide-hairline">
-                    {myOrders.map((o) => {
-                      const open = (OPEN_STATUSES as readonly string[]).includes(o.status);
-                      // US-06 — withdrawal only before the interval starts.
-                      const delivering =
-                        o.intervalStart != null && o.intervalStart.getTime() <= now.getTime();
-                      return (
-                        <li key={o.id} className="py-2.5 flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={o.side === "BUY" ? "text-up" : "text-down"}
-                              >
-                                {o.side}
-                              </span>
-                              <span className="num">{num(o.amountKwh).toFixed(3)} kWh</span>
-                              {o.limitPrice && (
-                                <span className="num text-muted">
-                                  @ {num(o.limitPrice).toFixed(4)}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[12px] text-muted">
-                              {o.status}
-                              {num(o.filledKwh) > 0 && (
-                                <span className="num">
-                                  {" "}
-                                  · {num(o.filledKwh).toFixed(3)} {t("myOrders.filled")}
-                                </span>
-                              )}
-                              {o.rejectReason && <> · {o.rejectReason}</>}
-                            </div>
-                            <div className="text-[12px] text-muted">
-                              <span className="num">
-                                {o.intervalStart
-                                  ? formatInterval(o.intervalStart, zone.intervalMinutes)
-                                  : t("myOrders.spot")}
-                              </span>
-                              {num(o.reservedFiat) > 0 && (
-                                <span className="num">
-                                  {" "}
-                                  · {t("myOrders.reserved")} {num(o.reservedFiat).toFixed(2)}{" "}
-                                  {zone.currency}
-                                </span>
-                              )}
-                            </div>
-                            {open && delivering && (
-                              <div className="text-[12px] text-muted">
-                                {t("myOrders.delivering")}
-                              </div>
-                            )}
-                          </div>
-                          {open && !delivering && (
-                            <CancelOrderButton orderId={o.id} label={t("myOrders.cancel")} />
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                <MyOrders
+                  rows={myOrders.map(toOrderRow)}
+                  currency={zone.currency}
+                  intervalMinutes={zone.intervalMinutes}
+                  now={now}
+                  labels={{
+                    title: t("myOrders.title"),
+                    empty: t("myOrders.empty"),
+                    cancel: t("myOrders.cancel"),
+                    filled: t("myOrders.filled"),
+                    spot: t("myOrders.spot"),
+                    reserved: t("myOrders.reserved"),
+                    delivering: t("myOrders.delivering"),
+                  }}
+                />
               </div>
             )}
           </aside>
@@ -327,61 +278,31 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function BookSide({
-  title,
-  rows,
-  max,
-  tone,
-  currency,
-  emptyLabel,
-}: {
-  title: string;
-  rows: { price: number; amountKwh: number; orders: number }[];
-  max: number;
-  tone: "up" | "down";
-  currency: string;
-  emptyLabel: string;
-}) {
-  return (
-    <div>
-      <div className="text-[12px] uppercase tracking-[0.14em] text-muted mb-2">{title}</div>
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted">{emptyLabel}</p>
-      ) : (
-        <ul className="text-sm">
-          {rows.map((r) => (
-            <li key={r.price} className="relative border-b border-hairline">
-              {/* Depth bar: width is the level's share of the deepest level. */}
-              <div
-                aria-hidden
-                className={`absolute inset-y-0 right-0 ${
-                  tone === "up" ? "bg-up/10" : "bg-down/10"
-                }`}
-                style={{ width: `${Math.max(4, (r.amountKwh / max) * 100)}%` }}
-              />
-              <div className="relative flex justify-between py-1.5 px-1">
-                <span className={`num ${tone === "up" ? "text-up" : "text-down"}`}>
-                  {r.price.toFixed(4)}
-                </span>
-                <span className="num">{r.amountKwh.toFixed(3)}</span>
-                <span className="num text-muted text-[12px]">{r.orders}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="text-[11px] text-muted mt-1.5">
-        {currency}/kWh · kWh · #
-      </div>
-    </div>
-  );
-}
-
 function fmtPrice(value: number | null, currency: string): string {
   return value == null ? "—" : `${value.toFixed(4)} ${currency}`;
 }
 
-function formatInterval(start: Date, minutes: number): string {
-  const end = new Date(start.getTime() + minutes * 60 * 1000);
-  return `${start.toISOString().slice(11, 16)}–${end.toISOString().slice(11, 16)}Z`;
+/** Заявка из базы в том виде, в каком её читает общий список. */
+function toOrderRow(o: {
+  id: string;
+  side: string;
+  status: string;
+  amountKwh: Prisma.Decimal;
+  limitPrice: Prisma.Decimal | null;
+  filledKwh: Prisma.Decimal;
+  reservedFiat: Prisma.Decimal;
+  rejectReason: string | null;
+  intervalStart: Date | null;
+}): MyOrderRow {
+  return {
+    id: o.id,
+    side: o.side as "BUY" | "SELL",
+    status: o.status,
+    amountKwh: num(o.amountKwh),
+    limitPrice: numOrNull(o.limitPrice),
+    filledKwh: num(o.filledKwh),
+    reservedFiat: num(o.reservedFiat),
+    rejectReason: o.rejectReason,
+    intervalStart: o.intervalStart,
+  };
 }

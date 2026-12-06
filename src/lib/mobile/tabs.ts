@@ -24,6 +24,8 @@ export type MobileSection =
   | "roaming"
   // §32.1 — станции по пути на введённом запасе хода.
   | "routePlan"
+  // §6, §9 — терминал биржи: книга заявок зоны и своя заявка.
+  | "exchange"
   // §9 — панель оператора. Единственный раздел, который живёт вне оболочки:
   // его страницы — это админка сайта, а не экраны §22.
   | "admin";
@@ -70,13 +72,15 @@ export function moreSections(caps: ShellCapabilities): MobileSection[] {
   if (caps.isStaff) sections.push("work", "chat");
   if (caps.hasAsset) sections.push("station");
   if (caps.isCoopMember) sections.push("coop");
+  // Биржа — первой из общих разделов: это деньги и кВт·ч, и просьюмер
+  // приходит сюда продавать то, что показала его станция.
   // Брони идут до счёта и карты: ими пользуются сегодня, а счёт и карта
   // ждут EMI.
   // Поддержка идёт сразу за бронями: §51 обещает, что заявку видно, и
   // искать её не должно быть дольше, чем отправить.
   // «По маршруту» стоит рядом с бронями: водитель приходит сюда перед
   // дорогой, а бронирует найденное тут же (§32).
-  sections.push("routePlan", "bookings", "support", "account", "card", "contacts", "roaming");
+  sections.push("exchange", "routePlan", "bookings", "support", "account", "card", "contacts", "roaming");
   return sections;
 }
 
@@ -92,6 +96,7 @@ export const SECTION_HREF: Record<MobileSection, string> = {
   contacts: "/contacts",
   roaming: "/roaming",
   routePlan: "/route",
+  exchange: "/exchange",
   admin: "/admin",
 };
 
@@ -127,5 +132,6 @@ export const SECTION_GLYPH: Record<MobileSection, string> = {
   contacts: "\u21C4",
   roaming: "\u2708",
   routePlan: "\u{1F9ED}",
+  exchange: "\u21C5",
   admin: "\u{1F6E1}",
 };

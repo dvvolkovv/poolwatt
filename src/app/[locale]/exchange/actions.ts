@@ -64,6 +64,8 @@ export async function submitOrder(input: unknown): Promise<OrderActionResult> {
       idempotencyKey: parsed.data.idempotencyKey,
     });
     revalidatePath("/[locale]/exchange", "page");
+    // Биржа живёт и в телефоне (`/app/exchange`) — тот же терминал.
+    revalidatePath("/[locale]/app/exchange", "page");
     return {
       ok: true,
       orderId: result.orderId,
@@ -85,6 +87,8 @@ export async function withdrawOrder(orderId: string): Promise<{ ok: boolean; for
   try {
     await cancelOrder(orderId, session.user.id);
     revalidatePath("/[locale]/exchange", "page");
+    // Биржа живёт и в телефоне (`/app/exchange`) — тот же терминал.
+    revalidatePath("/[locale]/app/exchange", "page");
     return { ok: true };
   } catch (err) {
     return { ok: false, formError: err instanceof Error ? err.message : "Cancel failed." };

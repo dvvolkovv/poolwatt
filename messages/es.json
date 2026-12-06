@@ -1294,7 +1294,8 @@
       "support": "Soporte",
       "chat": "Chat del equipo",
       "routePlan": "Estaciones en mi camino",
-      "admin": "Panel del operador"
+      "admin": "Panel del operador",
+      "exchange": "Intercambio"
     },
     "soon": {
       "title": "No aquí aún",
@@ -1726,6 +1727,9 @@
       "detour": "{km} km a un lado",
       "none": "Aún no hay estación Poolwatt en este camino.",
       "open": "Abrir el mapa"
+    },
+    "exchange": {
+      "noZone": "Todavía no hay ninguna zona de negociación."
     }
   },
   "admin": {

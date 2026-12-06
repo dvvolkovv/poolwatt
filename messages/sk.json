@@ -2729,7 +2729,8 @@
       "support": "Podpora",
       "chat": "Tímový chat",
       "routePlan": "Stanice na mojej ceste",
-      "admin": "Panel operátora"
+      "admin": "Panel operátora",
+      "exchange": "Burza"
     },
     "soon": {
       "title": "Obrazovka ešte nie je",
@@ -3121,6 +3122,9 @@
       "detour": "{km} km bokom",
       "none": "Žiadna Poolwatt stanica po tejto ceste zatiaľ nie je.",
       "open": "Otvor kartu"
+    },
+    "exchange": {
+      "noZone": "Zatiaľ nie je nastavená žiadna obchodná zóna."
     }
   },
   "route": {
