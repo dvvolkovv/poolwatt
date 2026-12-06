@@ -88,25 +88,51 @@ export function BuySheet({
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-2" data-testid="quick-buy">
-        {zoneQuotes.map((q) => (
-          <button
-            key={q.amountKwh}
-            type="button"
-            disabled={pending || q.estimate == null}
-            onClick={() => buy(q.amountKwh, null)}
-            data-testid={`quick-buy-${q.amountKwh}`}
-            className="rounded-lg border border-hairline bg-card px-2 py-4 disabled:opacity-40"
-          >
-            <span className="num block text-[17px] font-semibold">{q.amountKwh}</span>
-            <span className="block text-[11px] text-muted">kWh</span>
-            <span className="num mt-1 block text-[11px] text-muted-strong">
-              {q.estimate == null
-                ? labels.noLiquidity
-                : `≈ ${q.estimate.toFixed(2)} ${zone?.currency ?? ""}`}
-            </span>
-          </button>
-        ))}
+      {/* Макет 2026-12-06: самая мелкая сумма, которую можно купить, —
+          единственное янтарное пятно на экране; то, чего нет в продаже,
+          остаётся плиткой пунктиром и говорит об этом словами (§16.7). */}
+      <div className="grid grid-cols-3 gap-2.5" data-testid="quick-buy">
+        {zoneQuotes.map((q) => {
+          const closed = q.estimate == null;
+          const main =
+            !closed &&
+            q.amountKwh ===
+              Math.min(
+                ...zoneQuotes.filter((o) => o.estimate != null).map((o) => o.amountKwh),
+              );
+          return (
+            <button
+              key={q.amountKwh}
+              type="button"
+              disabled={pending || closed}
+              onClick={() => buy(q.amountKwh, null)}
+              data-testid={`quick-buy-${q.amountKwh}`}
+              className={`min-w-0 rounded-2xl border px-2 py-3.5 disabled:opacity-60 ${
+                main
+                  ? "border-accent bg-accent text-accent-foreground"
+                  : closed
+                    ? "border-dashed border-hairline bg-card"
+                    : "border-hairline bg-card"
+              }`}
+            >
+              <span className="num block text-[17px] font-semibold">{q.amountKwh}</span>
+              <span
+                className={`block text-[11px] ${main ? "opacity-70" : "text-muted"}`}
+              >
+                kWh
+              </span>
+              <span
+                className={`num mt-1 block text-[11px] ${
+                  main ? "opacity-80" : "text-muted-strong"
+                }`}
+              >
+                {closed
+                  ? labels.noLiquidity
+                  : `≈ ${q.estimate!.toFixed(2)} ${zone?.currency ?? ""}`}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <button
