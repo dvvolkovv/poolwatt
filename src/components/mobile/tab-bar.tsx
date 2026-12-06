@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { TAB_HREF, type MobileTab } from "@/lib/mobile/tabs";
 
-/** One glyph per tab. Text fonts only — no icon dependency for a bar of five. */
+/**
+ * Знак на вкладке. Только текстовые символы: цветного шрифта emoji на сервере
+ * нет, и макет 2026-12-06 держит то же правило.
+ */
 const GLYPH: Record<MobileTab, string> = {
   home: "⌂",
-  wallet: "⚡",
   charge: "⌁",
-  more: "⊞",
-  profile: "☻",
+  exchange: "⇅",
 };
 
 export function TabBar({ tabs, locale }: { tabs: MobileTab[]; locale: string }) {
@@ -36,11 +37,20 @@ export function TabBar({ tabs, locale }: { tabs: MobileTab[]; locale: string }) 
                 href={href}
                 aria-current={active ? "page" : undefined}
                 data-tab={tab}
-                className={`flex flex-col items-center gap-1 py-2.5 text-[10px]
-                            uppercase tracking-[0.12em] transition-colors
+                className={`relative flex flex-col items-center gap-1 py-2.5
+                            text-[9.5px] uppercase tracking-[0.13em]
+                            transition-colors
                             ${active ? "text-accent" : "text-muted"}`}
               >
-                <span aria-hidden className="text-[20px] leading-none">
+                {/* Янтарная черта над знаком — единственный признак того, где
+                    человек стоит: подчёркиваний и шевронов макет не держит. */}
+                {active && (
+                  <span
+                    aria-hidden
+                    className="absolute top-0 h-0.5 w-6 rounded-sm bg-accent"
+                  />
+                )}
+                <span aria-hidden className="text-[23px] leading-none">
                   {GLYPH[tab]}
                 </span>
                 {t(tab)}
