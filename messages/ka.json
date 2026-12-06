@@ -1406,7 +1406,9 @@
       "nearbyNow": "ახლოს ახლა",
       "scanHint": "კონექტორზე",
       "manualShort": "კოდის შეყვანა",
-      "manualDigits": "6 სიმბოლო"
+      "manualDigits": "6 სიმბოლო",
+      "untilLimit": "მდე ლიმიტამდე",
+      "limit": "ლიმიტი"
     },
     "map": {
       "title": "რუკა",

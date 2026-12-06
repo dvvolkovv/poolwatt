@@ -1406,7 +1406,9 @@
       "nearbyNow": "Şu anda yanınızda",
       "scanHint": "bağlantıda",
       "manualShort": "Bir kod girin",
-      "manualDigits": "6 karakter"
+      "manualDigits": "6 karakter",
+      "untilLimit": "limite kadar",
+      "limit": "limit"
     },
     "map": {
       "title": "Harita",

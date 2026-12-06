@@ -1406,7 +1406,9 @@
       "nearbyNow": "קרוב אליך עכשיו",
       "scanHint": "על המחבר",
       "manualShort": "הקלד קוד",
-      "manualDigits": "6 תווים"
+      "manualDigits": "6 תווים",
+      "untilLimit": "עד הגבול",
+      "limit": "גבול"
     },
     "map": {
       "title": "מפה",

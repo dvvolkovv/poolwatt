@@ -1406,7 +1406,9 @@
       "nearbyNow": "اوس ستاسو سره نږدې",
       "scanHint": "په کنیکټر کې",
       "manualShort": "کوډ ولیکئ",
-      "manualDigits": "6 کرکټرونه"
+      "manualDigits": "6 کرکټرونه",
+      "untilLimit": "تر حد",
+      "limit": "حد"
     },
     "map": {
       "title": "نقشه",

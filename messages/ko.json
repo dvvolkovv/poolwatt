@@ -1406,7 +1406,9 @@
       "nearbyNow": "지금 근처",
       "scanHint": "커넥터에",
       "manualShort": "코드 입력",
-      "manualDigits": "6자"
+      "manualDigits": "6자",
+      "untilLimit": "한도까지",
+      "limit": "한도"
     },
     "map": {
       "title": "지도",
@@ -2562,7 +2564,8 @@
     },
     "extend": "연장",
     "giftFee": "무료 (선물)",
-    "giftFeeNote": "{network}가 이 예약을 부담합니다: 선물이 수수료를 지불합니다. 예약 연장은 유료이며, 보증금은 여전히 유지됩니다."
+    "giftFeeNote": "{network}가 이 예약을 부담합니다: 선물이 수수료를 지불합니다. 예약 연장은 유료이며, 보증금은 여전히 유지됩니다.",
+    "when": "도착까지"
   },
   "receipt": {
     "eyebrow": "영수증",
@@ -2674,7 +2677,8 @@
     "claimRejected": "거부됨",
     "claimsTitle": "반환된 문서",
     "claimsEmpty": "지원팀에 반환된 것이 없습니다.",
-    "corrections": "수정사항"
+    "corrections": "수정사항",
+    "fiscalYearStart": "회계연도 시작 월"
   },
   "marketing": {
     "eyebrow": "파트너 마케팅",

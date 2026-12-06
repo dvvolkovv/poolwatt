@@ -1406,7 +1406,9 @@
       "nearbyNow": "Gần bạn bây giờ",
       "scanHint": "trên kết nối",
       "manualShort": "Nhập mã",
-      "manualDigits": "6 ký tự"
+      "manualDigits": "6 ký tự",
+      "untilLimit": "đến giới hạn",
+      "limit": "giới hạn"
     },
     "map": {
       "title": "Bản đồ",

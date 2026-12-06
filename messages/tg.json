@@ -1406,7 +1406,9 @@
       "nearbyNow": "Рядом ҳозир",
       "scanHint": "на разъёме",
       "manualShort": "Ввести код",
-      "manualDigits": "6 знаков"
+      "manualDigits": "6 знаков",
+      "untilLimit": "то лимити",
+      "limit": "лимит"
     },
     "map": {
       "title": "Карта",

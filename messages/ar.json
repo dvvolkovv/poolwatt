@@ -1406,7 +1406,9 @@
       "nearbyNow": "قريب منك الآن",
       "scanHint": "على الموصل",
       "manualShort": "أدخل رمز",
-      "manualDigits": "6 أحرف"
+      "manualDigits": "6 أحرف",
+      "untilLimit": "إلى الحد",
+      "limit": "الحد"
     },
     "map": {
       "title": "الخريطة",

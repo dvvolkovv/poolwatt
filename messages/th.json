@@ -1406,7 +1406,9 @@
       "nearbyNow": "ใกล้คุณตอนนี้",
       "scanHint": "บนตัวเชื่อม",
       "manualShort": "พิมพ์รหัส",
-      "manualDigits": "6 ตัวอักษร"
+      "manualDigits": "6 ตัวอักษร",
+      "untilLimit": "ถึงขีดจำกัด",
+      "limit": "ขีดจำกัด"
     },
     "map": {
       "title": "แผนที่",

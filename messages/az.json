@@ -1406,7 +1406,9 @@
       "nearbyNow": "İndi yanınızda",
       "scanHint": "birleşdiricidə",
       "manualShort": "Kod daxil edin",
-      "manualDigits": "6 simvol"
+      "manualDigits": "6 simvol",
+      "untilLimit": "məhdudiyyətə qədər",
+      "limit": "məhdudiyyət"
     },
     "map": {
       "title": "Xəritə",

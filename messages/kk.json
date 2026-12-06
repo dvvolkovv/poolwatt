@@ -1406,7 +1406,9 @@
       "nearbyNow": "Қазір сіздің жанында",
       "scanHint": "разъёмда",
       "manualShort": "Кодты енгізіңіз",
-      "manualDigits": "6 таңба"
+      "manualDigits": "6 таңба",
+      "untilLimit": "шекке дейін",
+      "limit": "лимит"
     },
     "map": {
       "title": "Карта",

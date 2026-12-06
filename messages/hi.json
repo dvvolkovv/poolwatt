@@ -1406,7 +1406,9 @@
       "nearbyNow": "आपके पास अब",
       "scanHint": "कनेक्टर पर",
       "manualShort": "कोड टाइप करें",
-      "manualDigits": "6 अक्षर"
+      "manualDigits": "6 अक्षर",
+      "untilLimit": "सीमा तक",
+      "limit": "सीमा"
     },
     "map": {
       "title": "मानचित्र",

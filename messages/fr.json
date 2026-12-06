@@ -1406,7 +1406,9 @@
       "nearbyNow": "Près de vous maintenant",
       "scanHint": "sur le connecteur",
       "manualShort": "Tapez un code",
-      "manualDigits": "6 caractères"
+      "manualDigits": "6 caractères",
+      "untilLimit": "jusqu'à la limite",
+      "limit": "limite"
     },
     "map": {
       "title": "Carte",

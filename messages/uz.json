@@ -1406,7 +1406,9 @@
       "nearbyNow": "Hozir yaqin",
       "scanHint": "ulovda",
       "manualShort": "Kod kiriting",
-      "manualDigits": "6 belgidan"
+      "manualDigits": "6 belgidan",
+      "untilLimit": "chegaragacha",
+      "limit": "chegara"
     },
     "map": {
       "title": "Xarita",

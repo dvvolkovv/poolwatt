@@ -1406,7 +1406,9 @@
       "nearbyNow": "附近",
       "scanHint": "在连接器上",
       "manualShort": "输入代码",
-      "manualDigits": "6个字符"
+      "manualDigits": "6个字符",
+      "untilLimit": "到达上限",
+      "limit": "上限"
     },
     "map": {
       "title": "地图",

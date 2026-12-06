@@ -1406,7 +1406,9 @@
       "nearbyNow": "In Ihrer Nähe",
       "scanHint": "am Anschluss",
       "manualShort": "Code eingeben",
-      "manualDigits": "6 Zeichen"
+      "manualDigits": "6 Zeichen",
+      "untilLimit": "bis zur Grenze",
+      "limit": "Grenze"
     },
     "map": {
       "title": "Karte",

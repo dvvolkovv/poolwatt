@@ -1406,7 +1406,9 @@
       "nearbyNow": "Поряд зараз",
       "scanHint": "на роз'ємі",
       "manualShort": "Ввести код",
-      "manualDigits": "6 знаків"
+      "manualDigits": "6 знаків",
+      "untilLimit": "до ліміту",
+      "limit": "ліміт"
     },
     "map": {
       "title": "Карта",

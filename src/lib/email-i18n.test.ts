@@ -1,18 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { COMPLETE_LOCALES, SUPPORTED_LOCALES } from "./locales";
+import { SUPPORTED_LOCALES } from "./locales";
 import { emailLink, emailText, escapeHtml, toLocale } from "./email-i18n";
 
-
-// Есть ли у языка раздел писем `emails.notify` — читается с диска, потому что
-// список неполных языков меняется с каждым прогоном переводчика.
-function hasNotifySection(locale: string): boolean {
-  const own = JSON.parse(
-    readFileSync(join(process.cwd(), "messages", `${locale}.json`), "utf8"),
-  ) as { emails?: { notify?: unknown } };
-  return own.emails?.notify != null;
-}
 
 const AUTH_KEYS = [
   "greeting", "ignore",
@@ -47,17 +36,20 @@ describe("email texts", () => {
     for (const key of leaves(en)) expect(vars(get(own, key)), key).toEqual(vars(get(en, key)));
   });
 
-  it("falls back to English per key for partial locales", async () => {
-    // Язык, у которого раздела писем нет вовсе: такие ещё добираются, и
-    // именно на них проверяется подмена по ключу. Брать здесь язык из
-    // COMPLETE_LOCALES нельзя — у него переведено всё, и падение теста
-    // означало бы обратное тому, что он проверяет.
-    const partial = SUPPORTED_LOCALES.find(
-      (l) => !COMPLETE_LOCALES.includes(l) && !hasNotifySection(l),
-    )!;
-    expect(partial, "каждый язык полон — тест больше нечем проверять").toBeTruthy();
-    const t = await emailText(partial);
-    expect(t.text("notify.interest.cta")).toBe("Review and accept");
+  // До 2026-12-06 здесь проверялась подмена по ключу на языке, у которого
+  // раздела писем не было вовсе. Таких языков больше нет: прогон переводчика
+  // под перестройку телефона дособрал все тридцать словарей. Сам механизм
+  // подмены по-прежнему проверяют случаи `mergeMessages` в
+  // `src/lib/messages.test.ts`; здесь осталось то, что стало правдой — ни
+  // одно письмо ни на одном языке не уходит с ключом вместо слов.
+  it.each(SUPPORTED_LOCALES)("%s sends words, not keys", async (locale) => {
+    const t = await emailText(locale);
+    for (const key of ["notify.interest.cta", "verify.cta", "reset.cta"]) {
+      const text = t.text(key);
+      expect(text, `${key} (${locale})`).toBeTruthy();
+      expect(text, `${key} (${locale})`).not.toContain(key);
+      expect(text, `${key} (${locale})`).not.toMatch(/[{}]/);
+    }
   });
 
   it("treats unknown locales as English", () => {

@@ -1406,7 +1406,9 @@
       "nearbyNow": "Aproape de tine acum",
       "scanHint": "pe conector",
       "manualShort": "Introdu un cod",
-      "manualDigits": "6 caractere"
+      "manualDigits": "6 caractere",
+      "untilLimit": "până la limită",
+      "limit": "limită"
     },
     "map": {
       "title": "Hartă",

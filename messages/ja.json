@@ -1406,7 +1406,9 @@
       "nearbyNow": "今近くに",
       "scanHint": "コネクタに",
       "manualShort": "コードを入力",
-      "manualDigits": "6文字"
+      "manualDigits": "6文字",
+      "untilLimit": "制限まで",
+      "limit": "制限"
     },
     "map": {
       "title": "地図",

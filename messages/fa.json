@@ -1406,7 +1406,9 @@
       "nearbyNow": "در نزدیکی شما اکنون",
       "scanHint": "روی کانکتور",
       "manualShort": "کدی وارد کنید",
-      "manualDigits": "6 کاراکتر"
+      "manualDigits": "6 کاراکتر",
+      "untilLimit": "تا حد",
+      "limit": "حد"
     },
     "map": {
       "title": "نقشه",

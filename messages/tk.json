@@ -1409,7 +1409,9 @@
       "nearbyNow": "Şu wagt ýakyn",
       "scanHint": "birikdirijide",
       "manualShort": "Kodu ýazyň",
-      "manualDigits": "6 simwoly"
+      "manualDigits": "6 simwoly",
+      "untilLimit": "çäklendirmä çenli",
+      "limit": "çäklendirme"
     },
     "map": {
       "title": "Karta",
