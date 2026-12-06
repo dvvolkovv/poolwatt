@@ -2657,7 +2657,8 @@
       "wallet": "Peňaženka",
       "charge": "Nabíjanie",
       "more": "Moje",
-      "profile": "Profil"
+      "profile": "Profil",
+      "exchange": "Burza"
     },
     "status": {
       "GUEST": "Hosť",
@@ -2676,7 +2677,19 @@
       "guestTitle": "Nabíjanie kdekoľvek",
       "guestBody": "Pozrite si stanice a ceny okolo seba. Zaregistrujte sa a plaťte kilowatthodinami.",
       "signUp": "Registrácia",
-      "signIn": "Prihlásenie"
+      "signIn": "Prihlásenie",
+      "markets": "Trhy",
+      "marketsHint": "spot po zónach",
+      "updatedAt": "aktualizované {time}",
+      "greenShare": "{pct} % zelených",
+      "buyAheadZone": "zóna {zone}",
+      "giftsAndReceipts": "Darčeky a doklady",
+      "gifts": "Darčeky",
+      "giftsActive": "{count} aktívnych",
+      "giftsNone": "zatiaľ žiadne",
+      "receipts": "Doklady",
+      "receiptsLast": "posledný {date}",
+      "receiptsNone": "zatiaľ žiadne"
     },
     "wallet": {
       "balance": "Zostatok",
@@ -2783,7 +2796,12 @@
       "signIn": "Prihláste sa, aby ste mohli nabíjať",
       "qrTitle": "QR kódy konektorov",
       "qrHint": "Vytlačte a nalepte na konektor",
-      "print": "Tlač"
+      "print": "Tlač",
+      "find": "Nájsť",
+      "nearbyNow": "V okolí teraz",
+      "scanHint": "na konektore",
+      "manualShort": "Zadať kód",
+      "manualDigits": "6 znakov"
     },
     "map": {
       "title": "Mapa",
@@ -3125,7 +3143,68 @@
       "open": "Otvor kartu"
     },
     "exchange": {
-      "noZone": "Zatiaľ nie je nastavená žiadna obchodná zóna."
+      "noZone": "Zatiaľ nie je nastavená žiadna obchodná zóna.",
+      "myStation": "Moja stanica",
+      "myStationHint": "predáva sama",
+      "perDay": "kWh za 24 h",
+      "companies": "Firmy na burze",
+      "soon": "už skoro",
+      "producers": "Výrobcovia",
+      "networks": "Nabíjacie siete",
+      "networksSoon": "listing sa pripravuje",
+      "signInToTrade": "Prihláste sa a podajte objednávku"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Účet",
+      "documents": "Dokumenty a kontroly",
+      "money": "Peniaze",
+      "business": "Môj podnik",
+      "work": "Práca",
+      "support": "Podpora a odhlásenie"
+    },
+    "dest": {
+      "admin": "Panel operátora",
+      "work": "Pracovné príkazy",
+      "chat": "Tímový chat",
+      "map": "Mapa staníc",
+      "routePlan": "Po mojej trase",
+      "bookings": "Moje rezervácie",
+      "favorites": "Obľúbené",
+      "roaming": "Roaming",
+      "complaint": "Nahlásiť bod",
+      "profileLogin": "Profil a prihlásenie",
+      "security": "Bezpečnosť",
+      "language": "Jazyk a vzhľad",
+      "tokens": "Prístupové tokeny",
+      "identity": "Moja identita",
+      "company": "Firma a KYB",
+      "crypto": "Krypto peňaženka",
+      "account": "Účet IBAN",
+      "card": "Karta",
+      "transfers": "Prevody",
+      "receipts": "Doklady",
+      "producer": "Stať sa výrobcom",
+      "network": "Nabíjacia sieť",
+      "contractor": "Dodávateľ",
+      "construction": "Výstavba",
+      "coop": "Kooperatíva",
+      "station": "Moja stanica",
+      "support": "Moje žiadosti",
+      "signOut": "Odhlásiť sa"
+    },
+    "destClosed": {
+      "identity": "čaká na poskytovateľa",
+      "crypto": "čaká na výber siete",
+      "account": "čaká na EMI",
+      "card": "čaká na processing",
+      "transfers": "čaká na právne stanovisko"
+    },
+    "complaint": {
+      "title": "Nahlásiť bod",
+      "pick": "Vyberte bod, kde ste nabíjali",
+      "empty": "Zatiaľ žiadne nabíjanie — vyberte bod na mape.",
+      "onMap": "Vybrať na mape"
     }
   },
   "route": {

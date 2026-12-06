@@ -57,7 +57,7 @@ export default async function MobileStation({
   });
   if (assets.length === 0) {
     return (
-      <Screen title={t("title")} back={`/${locale}/app/more`}>
+      <Screen title={t("title")} back={`/${locale}/app/profile`}>
         <p className="mt-4 text-[15px]" data-testid="station-none">
           {t("none")}
         </p>
@@ -168,7 +168,7 @@ export default async function MobileStation({
   );
 
   return (
-    <Screen title={t("title")} back={`/${locale}/app/more`}>
+    <Screen title={t("title")} back={`/${locale}/app/profile`}>
       {assets.length > 1 && (
         <nav className="mt-2 flex flex-wrap gap-1.5" data-testid="station-assets">
           {assets.map((a) => (

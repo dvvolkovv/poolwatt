@@ -29,7 +29,7 @@ export default async function MobileWorkOrders({
   const orders = await readEngineerOrders(session.user.id);
 
   return (
-    <Screen title={t("title")} back={`/${locale}/app/more`}>
+    <Screen title={t("title")} back={`/${locale}/app/profile`}>
       {orders.length === 0 ? (
         <p className="mt-4 text-[14px] text-muted">{t("empty")}</p>
       ) : (

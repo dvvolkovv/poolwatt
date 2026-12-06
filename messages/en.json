@@ -2705,7 +2705,8 @@
       "wallet": "Wallet",
       "charge": "Charge",
       "more": "More",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchange": "Exchange"
     },
     "status": {
       "GUEST": "Guest",
@@ -2724,7 +2725,19 @@
       "guestTitle": "Charge anywhere",
       "guestBody": "See the stations and prices around you. Sign up to pay with kWh.",
       "signUp": "Sign up",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "markets": "Markets",
+      "marketsHint": "spot by zone",
+      "updatedAt": "updated {time}",
+      "greenShare": "{pct} % green",
+      "buyAheadZone": "zone {zone}",
+      "giftsAndReceipts": "Gifts and receipts",
+      "gifts": "Gifts",
+      "giftsActive": "{count} active",
+      "giftsNone": "none yet",
+      "receipts": "Receipts",
+      "receiptsLast": "last {date}",
+      "receiptsNone": "none yet"
     },
     "wallet": {
       "balance": "Balance",
@@ -2831,7 +2844,12 @@
       "signIn": "Sign in to start charging",
       "qrTitle": "Connector QR codes",
       "qrHint": "Print and stick on the connector",
-      "print": "Print"
+      "print": "Print",
+      "find": "Find",
+      "nearbyNow": "Near you now",
+      "scanHint": "on the connector",
+      "manualShort": "Type a code",
+      "manualDigits": "6 characters"
     },
     "map": {
       "title": "Map",
@@ -3173,7 +3191,68 @@
       "open": "Open the card"
     },
     "exchange": {
-      "noZone": "No trading zone has been set up yet."
+      "noZone": "No trading zone has been set up yet.",
+      "myStation": "My station",
+      "myStationHint": "sells on its own",
+      "perDay": "kWh in 24 h",
+      "companies": "Companies on the exchange",
+      "soon": "soon",
+      "producers": "Producers",
+      "networks": "Charging networks",
+      "networksSoon": "listing in preparation",
+      "signInToTrade": "Sign in to place an order"
+    },
+    "groups": {
+      "panel": "Panel",
+      "account": "Account",
+      "documents": "Documents and checks",
+      "money": "Money",
+      "business": "My business",
+      "work": "Work",
+      "support": "Support and sign-out"
+    },
+    "dest": {
+      "admin": "Operator panel",
+      "work": "Work orders",
+      "chat": "Team chat",
+      "map": "Station map",
+      "routePlan": "Along my route",
+      "bookings": "My bookings",
+      "favorites": "Favorites",
+      "roaming": "Roaming",
+      "complaint": "Report a point",
+      "profileLogin": "Profile and sign-in",
+      "security": "Security",
+      "language": "Language and look",
+      "tokens": "Access tokens",
+      "identity": "My identity",
+      "company": "Company and KYB",
+      "crypto": "Crypto wallet",
+      "account": "IBAN account",
+      "card": "Card",
+      "transfers": "Transfers",
+      "receipts": "Receipts",
+      "producer": "Become a producer",
+      "network": "Charging network",
+      "contractor": "Contractor",
+      "construction": "Construction",
+      "coop": "Cooperative",
+      "station": "My station",
+      "support": "My tickets",
+      "signOut": "Sign out"
+    },
+    "destClosed": {
+      "identity": "waiting for a provider",
+      "crypto": "waiting for a network",
+      "account": "waiting for the EMI",
+      "card": "waiting for processing",
+      "transfers": "waiting for a legal opinion"
+    },
+    "complaint": {
+      "title": "Report a point",
+      "pick": "Pick the point you charged at",
+      "empty": "No charges yet — pick a point on the map.",
+      "onMap": "Pick on the map"
     }
   },
   "route": {

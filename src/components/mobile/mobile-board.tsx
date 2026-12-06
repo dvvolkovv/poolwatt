@@ -32,6 +32,7 @@ export function MobileTile({
   label,
   glyph,
   value,
+  note,
   badge,
   section,
   testId,
@@ -41,6 +42,12 @@ export function MobileTile({
   glyph: string;
   /** Одна цифра под знаком, если за плиткой есть настоящее число. */
   value?: string | null;
+  /**
+   * Строчка словами под названием: «2 активных», «последний 5 дек». Не цифра
+   * и не таблица, поэтому мелким и приглушённым — так её держит макет
+   * 2026-12-06.
+   */
+  note?: string | null;
   /** Счётчик непрочитанного и прочее, что должно быть видно без нажатия. */
   badge?: number | null;
   /** Ключ раздела: по нему e2e находит плитку, как находил ссылку. */
@@ -72,6 +79,9 @@ export function MobileTile({
         <span className="text-[13px] font-semibold leading-tight text-muted-strong">
           {label}
         </span>
+        {note && (
+          <span className="text-[11px] leading-tight text-muted">{note}</span>
+        )}
       </span>
       {badge != null && badge > 0 && (
         <span

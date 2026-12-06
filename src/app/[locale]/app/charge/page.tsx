@@ -13,10 +13,17 @@ import {
   readLastTick,
 } from "@/lib/exchange/charge-session";
 import { walletChannel } from "@/lib/exchange/realtime";
-import { Screen } from "@/components/mobile/screen";
+import { readShellContext } from "@/lib/mobile/shell-context";
+import { chargeTiles, DEST_GLYPH, destHref } from "@/lib/mobile/boards";
+import { accentStyle, DEFAULT_TILE_ACCENT } from "@/lib/cabinet/accents";
+import { AppHeader } from "@/components/mobile/app-header";
+import { TabScreen, SectionLabel } from "@/components/mobile/screen";
 import { ChargeLive } from "@/components/mobile/charge-live";
 import { ChargeEntry } from "@/components/mobile/charge-entry";
-import { ACTION_TILE_CLASS } from "@/components/mobile/mobile-board";
+import {
+  ACTION_TILE_CLASS,
+  MobileTile,
+} from "@/components/mobile/mobile-board";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +37,11 @@ export default async function ChargeScreen({
   const t = await getTranslations("app.charge");
   const tMap = await getTranslations("app.map");
   const tRoute = await getTranslations("route");
+  const tDest = await getTranslations("app.dest");
 
   const session = await auth();
   const userId = session?.user?.id ?? null;
+  const ctx = userId ? await readShellContext(userId) : null;
   const active = userId ? await readActiveSession(userId) : null;
   const tick = active ? await readLastTick(active.id) : null;
   const finished = userId && !active ? await readJustFinishedSession(userId) : null;
@@ -47,6 +56,9 @@ export default async function ChargeScreen({
 
   const entryLabels = {
     scan: t("scan"),
+    scanHint: t("scanHint"),
+    manualShort: t("manualShort"),
+    manualDigits: t("manualDigits"),
     scanning: t("scanning"),
     manual: t("manual"),
     manualHint: t("manualHint"),
@@ -99,8 +111,64 @@ export default async function ChargeScreen({
 
   const switchLabels = { list: tMap("viewList"), map: tMap("viewMap") };
 
+  // §27, §32, §34 — доска «найти»: карта, маршрут, брони, избранное, роуминг
+  // и жалоба. Цифры под плитками — те же, что в кабинете на мониторе.
+  const tiles = chargeTiles(
+    ctx ?? {
+      signedIn: false,
+      hasAsset: false,
+      isCoopMember: false,
+      isStaff: false,
+      isOperator: false,
+    },
+  );
+  const tileValue = (key: string): string | null => {
+    if (!ctx) return null;
+    if (key === "bookings")
+      return ctx.counts.bookings > 0 ? String(ctx.counts.bookings) : null;
+    if (key === "favorites")
+      return ctx.counts.favorites > 0 ? String(ctx.counts.favorites) : null;
+    return null;
+  };
+
+  const board = (
+    <div
+      style={accentStyle(DEFAULT_TILE_ACCENT)}
+      className="grid grid-cols-2 gap-2.5"
+      data-testid="charge-board"
+    >
+      {tiles.map((tile) => {
+        const href = destHref(locale, tile.key);
+        if (!href) return null;
+        return (
+          <MobileTile
+            key={tile.key}
+            href={href}
+            label={tDest(tile.key)}
+            glyph={DEST_GLYPH[tile.key]}
+            value={tileValue(tile.key)}
+            section={tile.key}
+            testId={`tile-${tile.key}`}
+          />
+        );
+      })}
+    </div>
+  );
+
   return (
-    <Screen title={t("title")}>
+    <TabScreen
+      header={
+        <AppHeader
+          locale={locale}
+          username={session?.user?.username ?? null}
+          status={ctx?.status ?? "GUEST"}
+          unread={
+            ctx ? ctx.counts.unreadChat + ctx.counts.workOrders : 0
+          }
+        />
+      }
+      title={t("title")}
+    >
       {active && userId ? (
         <ChargeLive
           locale={locale}
@@ -175,6 +243,9 @@ export default async function ChargeScreen({
             listLabels={listLabels}
             routeLabels={routeLabels}
             switchLabels={switchLabels}
+            board={board}
+            boardLabel={<SectionLabel>{t("find")}</SectionLabel>}
+            nearbyLabel={<SectionLabel>{t("nearbyNow")}</SectionLabel>}
           />
           {!userId && (
             <Link
@@ -186,6 +257,6 @@ export default async function ChargeScreen({
           )}
         </>
       )}
-    </Screen>
+    </TabScreen>
   );
 }

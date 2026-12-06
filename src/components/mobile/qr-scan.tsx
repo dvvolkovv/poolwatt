@@ -20,6 +20,14 @@ export type QrScanLabels = {
   submit: string;
   denied: string;
   notOurs: string;
+  /**
+   * Подписи плиточного вида (макет 2026-12-06): «на разъёме», «Ввести код»,
+   * «6 знаков». Необязательны — экран перевода зовёт тот же сканер, и плитки
+   * ему не нужны.
+   */
+  scanHint?: string;
+  manualShort?: string;
+  manualDigits?: string;
 };
 
 /**
@@ -40,6 +48,12 @@ export function QrScan<T>({
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState("");
+  // Поле кода открывается плиткой: макет держит на экране два равных действия,
+  // а не кнопку с полем под ней.
+  const [manualOpen, setManualOpen] = useState(false);
+  // Плиточный вид включают подписи, которые его требуют: экран перевода зовёт
+  // тот же сканер и ждёт от него кнопку с полем под ней, а не две плитки.
+  const asTiles = Boolean(labels.manualShort || labels.scanHint);
 
   // Обработчик держим в ref: иначе новый рендер родителя снимает камеру и
   // поднимает её заново, а это секунда черноты на каждый кадр состояния.
@@ -142,6 +156,56 @@ export function QrScan<T>({
             {labels.scanning}
           </span>
         </div>
+      ) : asTiles ? (
+        // Две плитки во всю ширину: сканер и код руками. Макет 2026-12-06
+        // держит правило «никаких кнопок в виде ссылок, только плитки», и
+        // главное действие экрана — единственное янтарное пятно.
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setScanning(true);
+            }}
+            className="flex min-h-[108px] min-w-0 flex-col items-center justify-center
+                       gap-1.5 rounded-2xl border border-accent bg-accent px-3 py-3
+                       text-center text-accent-foreground"
+            data-testid="qr-start"
+          >
+            <span aria-hidden className="text-[26px] leading-none">
+              ▦
+            </span>
+            <span className="text-[14px] font-semibold leading-tight">
+              {labels.scan}
+            </span>
+            {labels.scanHint && (
+              <span className="text-[11px] leading-tight opacity-70">
+                {labels.scanHint}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setManualOpen((v) => !v)}
+            aria-expanded={manualOpen}
+            className="flex min-h-[108px] min-w-0 flex-col items-center justify-center
+                       gap-1.5 rounded-2xl border border-hairline bg-card px-3 py-3
+                       text-center"
+            data-testid="qr-manual-open"
+          >
+            <span aria-hidden className="text-[26px] leading-none text-accent">
+              ⌨
+            </span>
+            <span className="text-[14px] font-semibold leading-tight text-muted-strong">
+              {labels.manualShort ?? labels.manual}
+            </span>
+            {labels.manualDigits && (
+              <span className="text-[11px] leading-tight text-muted">
+                {labels.manualDigits}
+              </span>
+            )}
+          </button>
+        </div>
       ) : (
         <button
           type="button"
@@ -156,7 +220,11 @@ export function QrScan<T>({
         </button>
       )}
 
-      <div className="mt-5">
+      <div
+        className={
+          !asTiles || manualOpen || scanning ? "mt-5" : "hidden"
+        }
+      >
         <label
           className="text-[12px] uppercase tracking-[0.16em] text-muted"
           htmlFor="qr-manual"

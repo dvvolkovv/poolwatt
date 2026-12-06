@@ -1,10 +1,15 @@
-// M1 — the shell as a person meets it on a phone: the right number of tabs,
-// no desktop chrome, an offline screen that admits its figure may be stale.
+// Оболочка §22 так, как её встречает человек с телефона: три вкладки внизу,
+// профиль за кругом в шапке, никакой шапки сайта, и экран без связи, который
+// честно говорит, что цифра может быть старой.
+//
+// Макет, принятый владельцем 2026-12-06: внизу три вкладки (главная, зарядка,
+// биржа), профиль — круг слева в шапке, кошелёк сложен в главный экран.
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { overflow } from "./overflow";
 
 const prisma = new PrismaClient();
 const USER = { username: "e2e_mobile_shell", password: "Pass1234" };
@@ -30,36 +35,70 @@ test("a guest sees three tabs and no site header", async ({ page }) => {
   await page.goto("/ru/app");
   await expect(page.locator("[data-tab]")).toHaveCount(3);
   await expect(page.locator("[data-tab=wallet]")).toHaveCount(0);
-  await expect(page.getByRole("banner")).toHaveCount(0);
+  await expect(page.locator("[data-tab=more]")).toHaveCount(0);
+  // Шапку сайта с гамбургером глотает ChromeGate: у телефона своя шапка —
+  // круг профиля и знак §20, — и в ней гамбургера нет.
+  await expect(page.getByTestId("site-menu-button")).toHaveCount(0);
+  await expect(page.getByTestId("app-avatar")).toBeVisible();
 });
 
-test("a signed-in person gets five tabs and a badge, and nothing repeated", async ({
+test("a signed-in person gets the same three tabs and the balance on the home screen", async ({
   page,
 }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app");
-  await expect(page.locator("[data-tab]")).toHaveCount(5);
+  await expect(page.locator("[data-tab]")).toHaveCount(3);
+  await expect(page.locator("[data-tab=exchange]")).toBeVisible();
   await expect(page.getByTestId("status-badge")).toBeVisible();
   await expect(page.getByTestId("kwh-balance")).toBeVisible();
-  // 2026-12-02 — четыре быстрые кнопки убраны: ни одна не вела туда, куда
-  // нельзя попасть нижней панелью или плиткой хаба.
   await expect(page.locator("[data-action]")).toHaveCount(0);
 });
 
-test("the wallet tab leads to the wallet screen", async ({ page }) => {
+test("the circle in the header opens the profile", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app");
-  await page.locator("[data-tab=wallet]").click();
-  await expect(page).toHaveURL(/\/ru\/app\/wallet$/);
+  await page.getByTestId("app-avatar").click();
+  await expect(page).toHaveURL(/\/ru\/app\/profile$/);
+  await expect(page.getByTestId("profile-username")).toBeVisible();
 });
 
-test("the hub lists the sections a consumer may open, as tiles", async ({ page }) => {
+test("the profile board lists the account group and the way out", async ({ page }) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/profile");
+  await expect(page.locator("[data-group=account]")).toBeVisible();
+  await expect(page.getByTestId("tile-profileLogin")).toBeVisible();
+  await expect(page.getByTestId("tile-signOut")).toBeVisible();
+  // Станции у этой записи нет — вместо пульта продаж стоит дверь в листинг.
+  await expect(page.getByTestId("tile-station")).toHaveCount(0);
+  await expect(page.getByTestId("tile-producer")).toBeVisible();
+  // Панель оператора — только оператору платформы.
+  await expect(page.getByTestId("tile-admin")).toHaveCount(0);
+});
+
+test("a closed possibility stays a tile and says what it waits for", async ({ page }) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/profile");
+  const iban = page.getByTestId("tile-account");
+  await expect(iban).toBeVisible();
+  await expect(iban).toHaveAttribute("aria-disabled", "true");
+  await expect(iban).toContainText("ждёт EMI");
+});
+
+test("the old hub address still leads somewhere: to the profile", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app/more");
-  await expect(page.getByTestId("mobile-board")).toBeVisible();
-  await expect(page.locator("[data-section=account]")).toBeVisible();
-  await expect(page.locator("[data-section=account][data-tile]")).toBeVisible();
-  await expect(page.locator("[data-section=station]")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/ru\/app\/profile$/);
+});
+
+test("nothing on the profile board hangs over the edge of a phone", async ({ page }) => {
+  await signInWithPassword(page, USER, "ru");
+  for (const width of [360, 412]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("/ru/app/profile");
+    await expect(page.locator("[data-group=account]")).toBeVisible();
+    const worst = await overflow(page);
+    expect(worst.out, `${width}px: ${worst.who}`).toBeLessThanOrEqual(1);
+  }
 });
 
 test("the offline screen says its figure may be stale", async ({ page }) => {

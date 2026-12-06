@@ -57,7 +57,7 @@ export default async function MobileBookings({
   );
 
   return (
-    <Screen title={t("mine")} back={`/${locale}/app/more`}>
+    <Screen title={t("mine")} back={`/${locale}/app/charge`}>
       {bookings.length === 0 ? (
         <p className="mt-4 text-[14px] text-muted">{t("none")}</p>
       ) : (

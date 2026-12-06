@@ -66,7 +66,7 @@ export default async function MobileCoop({
 
   if (memberships.length === 0) {
     return (
-      <Screen title={t("eyebrow")} back={`/${locale}/app/more`}>
+      <Screen title={t("eyebrow")} back={`/${locale}/app/profile`}>
         <p className="mt-4 text-[15px]" data-testid="coop-none">
           {t("noMemberships")}
         </p>
@@ -93,7 +93,7 @@ export default async function MobileCoop({
     `/${locale}/app/coop?coop=${next.coop ?? chosen}&period=${next.period ?? period}`;
 
   return (
-    <Screen title={t("eyebrow")} back={`/${locale}/app/more`}>
+    <Screen title={t("eyebrow")} back={`/${locale}/app/profile`}>
       {memberships.length > 1 && (
         <nav className="mt-2 flex flex-wrap gap-1.5" data-testid="coop-list">
           {memberships.map((m) => (

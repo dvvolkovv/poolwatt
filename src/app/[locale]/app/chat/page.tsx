@@ -62,7 +62,7 @@ export default async function MobileChat({
   const rooms = await listMyRooms(session.user.id);
 
   return (
-    <Screen title={t("title")} back={`/${locale}/app/more`}>
+    <Screen title={t("title")} back={`/${locale}/app/profile`}>
       {rooms.length === 0 ? (
         <p className="mt-4 text-[13px] text-muted" data-testid="chat-no-rooms">
           {t("noRooms")}

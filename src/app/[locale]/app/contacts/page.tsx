@@ -74,7 +74,7 @@ export default async function ContactsScreen({
   const open = transfersOpen();
 
   return (
-    <Screen title={t("title")} back={`/${locale}/app/more`}>
+    <Screen title={t("title")} back={`/${locale}/app/profile`}>
       <ReceiveQr
         username={me.username}
         labels={{ myQr: t("myQr"), myQrHint: t("myQrHint") }}

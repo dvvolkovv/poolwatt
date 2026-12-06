@@ -27,7 +27,7 @@ export default async function MobileTickets({
   const rows = await listMyTickets(session.user.id);
 
   return (
-    <Screen title={t("mine")} back={`/${locale}/app/more`}>
+    <Screen title={t("mine")} back={`/${locale}/app/profile`}>
       {rows.length === 0 ? (
         <p className="mt-4 text-[13px] text-muted">{t("noneOfMine")}</p>
       ) : (

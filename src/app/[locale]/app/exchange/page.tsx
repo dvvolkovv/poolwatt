@@ -11,7 +11,7 @@
 // Разметка своя: одна колонка, книга под заявкой, лестница интервалов
 // прокруткой вбок.
 
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -26,7 +26,15 @@ import {
   pickZone,
 } from "@/lib/exchange/terminal-view";
 import { readWallets } from "@/lib/exchange/wallet-service";
-import { Screen } from "@/components/mobile/screen";
+import { readStationOverview } from "@/lib/exchange/station-service";
+import { readShellContext } from "@/lib/mobile/shell-context";
+import { roundPrice } from "@/lib/exchange/precision";
+import { accentStyle, DEFAULT_TILE_ACCENT } from "@/lib/cabinet/accents";
+import { AppHeader } from "@/components/mobile/app-header";
+import { TabScreen, SectionLabel, Screen } from "@/components/mobile/screen";
+import { ZoneStrip } from "@/components/mobile/zone-strip";
+import { ClosedTile } from "@/components/cabinet/tile";
+import { ACTION_TILE_CLASS } from "@/components/mobile/mobile-board";
 import { IntervalLadder } from "@/components/exchange/interval-ladder";
 import { OrderTicket } from "@/components/exchange/order-ticket";
 import { BookSide } from "@/components/exchange/book-side";
@@ -51,20 +59,21 @@ export default async function MobileExchange({
   const { zone: zoneCode, interval } = await searchParams;
   setRequestLocale(locale);
 
+  // Гостя экран не выгоняет: §20 обещает ему цены, а книга заявок зоны —
+  // это и есть цена. Нет только своей заявки и своих заявок: для них нужен
+  // счёт, и на их месте стоит плитка входа.
   const session = await auth();
-  if (!session?.user) {
-    redirect(`/${locale}/login?callbackUrl=/${locale}/app/exchange`);
-  }
-  const userId = session.user.id;
+  const userId = session?.user?.id ?? null;
 
   const t = await getTranslations("exchange");
   const tx = await getTranslations("app.exchange");
+  const tHome = await getTranslations("app.home");
 
   const zones = await prisma.gridZone.findMany({ orderBy: { code: "asc" } });
   const zone = pickZone(zones, zoneCode);
   if (!zone) {
     return (
-      <Screen title={t("eyebrow")} back={`/${locale}/app/more`}>
+      <Screen title={t("eyebrow")} back={`/${locale}/app`}>
         <p className="mt-4 text-[15px]" data-testid="exchange-nozone">
           {tx("noZone")}
         </p>
@@ -79,25 +88,43 @@ export default async function MobileExchange({
 
   const book = await readOrderBook(zone.id, intervalStart);
 
-  const [ladder, wallets, myOrders, trades] = await Promise.all([
+  const [ladder, wallets, myOrders, trades, producerCount] = await Promise.all([
     readIntervalLadder(
       zone.id,
       ladderIntervals(now, zone.intervalMinutes, LADDER_LENGTH, intervalStart),
       userId,
     ),
-    readWallets(userId),
-    prisma.order.findMany({
-      where: { zoneId: zone.id, wallet: { ownerUserId: userId } },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    }),
+    userId ? readWallets(userId) : Promise.resolve([]),
+    userId
+      ? prisma.order.findMany({
+          where: { zoneId: zone.id, wallet: { ownerUserId: userId } },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+        })
+      : Promise.resolve([]),
     prisma.trade.findMany({
       where: { zoneId: zone.id },
       orderBy: { executedAt: "desc" },
       take: TRADES_SHOWN,
       select: { id: true, amountKwh: true, price: true, executedAt: true },
     }),
+    // §30.1 — сколько производителей уже прошли листинг. Цифра настоящая, а
+    // плитка пока немая: своего экрана у листинга компаний на телефоне нет.
+    prisma.producer.count(),
   ]);
+
+  const ctx = userId ? await readShellContext(userId) : null;
+
+  // §22.6, §30 — «моя станция» одной строкой: что она, сколько даёт и по
+  // какому правилу продаёт. Экран станции — за плиткой в профиле.
+  const myAsset = ctx?.hasAsset
+    ? await prisma.asset.findFirst({
+        where: { company: { ownerUserId: userId! } },
+        orderBy: { name: "asc" },
+        select: { id: true },
+      })
+    : null;
+  const station = myAsset ? await readStationOverview(myAsset.id, now) : null;
 
   const wallet = wallets.find((w) => w.zoneId === zone.id) ?? null;
   const maxAsk = Math.max(1, ...book.asks.map((a) => a.amountKwh));
@@ -105,27 +132,65 @@ export default async function MobileExchange({
   const spot = numOrNull(zone.spotPrice);
 
   return (
-    <Screen title={t("eyebrow")} back={`/${locale}/app/more`}>
-      {/* Зона — там, где лежат кВт·ч человека; на весь экран их обычно одна,
-          поэтому выбор рисуется только когда зон действительно несколько. */}
-      {zones.length > 1 && (
-        <nav className="mt-2 flex gap-2 overflow-x-auto pb-1" data-testid="exchange-zones">
-          {zones.map((z) => (
-            <a
-              key={z.id}
-              href={`${basePath}?zone=${z.code}`}
-              data-zone={z.code}
-              aria-current={z.id === zone.id ? "true" : undefined}
-              className={`shrink-0 rounded-lg border px-3 py-2 text-[13px] ${
-                z.id === zone.id
-                  ? "border-accent text-accent"
-                  : "border-hairline text-muted"
-              }`}
-            >
-              {z.code}
-            </a>
-          ))}
-        </nav>
+    <TabScreen
+      header={
+        <AppHeader
+          locale={locale}
+          username={session?.user?.username ?? null}
+          status={ctx?.status ?? "GUEST"}
+          unread={ctx ? ctx.counts.unreadChat + ctx.counts.workOrders : 0}
+        />
+      }
+      title={t("eyebrow")}
+    >
+      {/* Полоса зон с ценами: выбор зоны и рынок в одном. Клетка ведёт на тот
+          же экран с другой зоной в адресе, поэтому ссылка на зону работает. */}
+      <div className="mt-3" data-testid="exchange-zones">
+        <ZoneStrip
+          zones={zones.map((z) => ({
+            code: z.code,
+            name: z.name,
+            currency: z.currency,
+            spot: z.spotPrice == null ? null : roundPrice(num(z.spotPrice)),
+            updated: z.spotPriceAt
+              ? tHome("updatedAt", {
+                  time: z.spotPriceAt.toISOString().slice(11, 16),
+                })
+              : null,
+          }))}
+          locale={locale}
+          activeCode={zone.code}
+        />
+      </div>
+
+      {station && (
+        <>
+          <SectionLabel aside={tx("myStationHint")}>
+            {tx("myStation")}
+          </SectionLabel>
+          <Link
+            href={`/${locale}/app/station?asset=${station.assetId}`}
+            prefetch={false}
+            data-testid="exchange-my-station"
+            className="flex items-center gap-3 rounded-2xl border border-hairline
+                       bg-card px-4 py-3"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px]">
+                {station.name}
+                <span className="num ml-2 text-[12px] text-muted">
+                  {station.capacityKw.toFixed(1)} kW
+                </span>
+              </span>
+            </span>
+            <span className="shrink-0 text-right">
+              <span className="num block text-[14px] text-green">
+                +{station.todayKwh.toFixed(3)}
+              </span>
+              <span className="block text-[11px] text-muted">{tx("perDay")}</span>
+            </span>
+          </Link>
+        </>
       )}
 
       <section className="mt-4 grid grid-cols-2 gap-3" data-testid="exchange-figures">
@@ -156,7 +221,8 @@ export default async function MobileExchange({
         />
       </div>
 
-      <OrderTicket
+      {userId ? (
+        <OrderTicket
         zoneId={zone.id}
         zoneCode={zone.code}
         currency={zone.currency}
@@ -182,10 +248,20 @@ export default async function MobileExchange({
           submit: t("ticket.submit"),
           corridorHint: t("ticket.corridorHint"),
           filled: t("ticket.filled"),
-          rejected: t("ticket.rejected"),
-        }}
-      />
+            rejected: t("ticket.rejected"),
+          }}
+        />
+      ) : (
+        <Link
+          href={`/${locale}/login?callbackUrl=/${locale}/app/exchange`}
+          className={`${ACTION_TILE_CLASS} mt-6 w-full`}
+          data-testid="exchange-signin"
+        >
+          {tx("signInToTrade")}
+        </Link>
+      )}
 
+      {userId && (
       <section className="mt-8">
         <MyOrders
           rows={myOrders.map(toOrderRow)}
@@ -203,6 +279,7 @@ export default async function MobileExchange({
           }}
         />
       </section>
+      )}
 
       <section className="mt-8">
         <h2 className="mb-3 text-[13px] uppercase tracking-[0.14em] text-muted">
@@ -250,7 +327,29 @@ export default async function MobileExchange({
           </ul>
         )}
       </section>
-    </Screen>
+
+      {/* §30.1, §47 — листинг компаний. Производителей уже видно на сайте, а
+          зарядных сетей на бирже ещё нет: обе плитки немые и говорят об этом
+          прямо, вместо того чтобы обещать экран, которого нет. */}
+      <SectionLabel aside={tx("soon")}>{tx("companies")}</SectionLabel>
+      <div
+        style={accentStyle(DEFAULT_TILE_ACCENT)}
+        className="grid grid-cols-2 gap-2.5"
+      >
+        <ClosedTile
+          label={tx("producers")}
+          glyph="✦"
+          hint={String(producerCount)}
+          testId="tile-producers"
+        />
+        <ClosedTile
+          label={tx("networks")}
+          glyph="⌁"
+          hint={tx("networksSoon")}
+          testId="tile-networks"
+        />
+      </div>
+    </TabScreen>
   );
 }
 

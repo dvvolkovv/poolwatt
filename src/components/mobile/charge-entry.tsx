@@ -24,12 +24,19 @@ export function ChargeEntry({
   listLabels,
   routeLabels,
   switchLabels,
+  /** Доска «найти» — рисуется страницей и встаёт между сканером и списком. */
+  board,
+  boardLabel,
+  nearbyLabel,
 }: {
   locale: string;
   labels: QrScanLabels;
   listLabels: StationListLabels;
   routeLabels: RouteLabels;
   switchLabels: { list: string; map: string };
+  board?: React.ReactNode;
+  boardLabel?: React.ReactNode;
+  nearbyLabel?: React.ReactNode;
 }) {
   const router = useRouter();
 
@@ -39,8 +46,22 @@ export function ChargeEntry({
     router.push(`/${locale}/app/charge/start?${query}`);
   }
 
+  // Порядок экрана по макету 2026-12-06: сканер первым — он главное действие
+  // того, кто уже стоит у станции; потом доска «найти»; потом что рядом.
+  //
+  // До 2026-12-06 первым шёл список: владелец просил в 2026-12-02, чтобы
+  // «зарядиться» сразу показывало станции. Список и теперь на экране без
+  // всякого нажатия, просто ниже двух плиток.
   return (
     <div>
+      <QrScan labels={labels} onCode={open} />
+      {board && (
+        <>
+          {boardLabel}
+          {board}
+        </>
+      )}
+      {nearbyLabel}
       <ViewSwitch
         current="list"
         listHref={`/${locale}/app/charge`}
@@ -48,9 +69,6 @@ export function ChargeEntry({
         labels={switchLabels}
       />
       <StationList locale={locale} labels={listLabels} routeLabels={routeLabels} />
-      <div className="mt-8">
-        <QrScan labels={labels} onCode={open} />
-      </div>
     </div>
   );
 }
