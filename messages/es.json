@@ -3199,7 +3199,8 @@
       "listing": "Listado de empresas",
       "chargerOperator": "Red de carga",
       "install": "Instalar en un teléfono",
-      "listings": "Cola de listados"
+      "listings": "Cola de listados",
+      "adminPanel": "Panel de operador"
     }
   },
   "install": {
@@ -3257,7 +3258,8 @@
       "transfer": "Transferir",
       "topUp": "Recargar",
       "twoFactor": "Inicio de sesión de dos factores",
-      "apiTokens": "Tokens de acceso"
+      "apiTokens": "Tokens de acceso",
+      "adminOverview": "Resumen del panel"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3323,5 +3325,53 @@
       "WORK_ORDER": "Orden de trabajo"
     },
     "offline": "Sin señal: el mensaje no se envió, inténtalo de nuevo"
+  },
+  "adminOverview": {
+    "title": "Panel de operador",
+    "intro": "Todo lo que la plataforma decide por sí misma: colas de solicitudes, zonas, planes de tarifas y conciliación. El número en una tarjeta es lo que está esperando una decisión en este momento.",
+    "waiting": "esperando",
+    "empty": "nada esperando",
+    "section": {
+      "listings": {
+        "title": "Solicitudes de listado",
+        "hint": "Empresas que piden permiso para comerciar: documentos, revisión, decisión."
+      },
+      "buildRequests": {
+        "title": "Solicitudes de construcción",
+        "hint": "Personas que quieren paneles, un powerbank o un cargador, y los contratistas para ellos."
+      },
+      "contractors": {
+        "title": "Contratistas",
+        "hint": "Empresas de instalación: verificación de documentos, aprobación, rechazo."
+      },
+      "points": {
+        "title": "Puntos",
+        "hint": "Tarjetas de puntos de aceptación y cargadores: revisión antes de que lleguen al mapa."
+      },
+      "receiptClaims": {
+        "title": "Reclamaciones de recibos",
+        "hint": "Recibos que el contador del socio devolvió al soporte como incorrectos."
+      },
+      "zones": {
+        "title": "Zonas",
+        "hint": "Zonas de red y el precio spot por kilovatio-hora en cada una."
+      },
+      "roaming": {
+        "title": "Corredores de roaming",
+        "hint": "Con quién intercambiamos cargadores y a qué precio."
+      },
+      "feePlans": {
+        "title": "Planes de tarifas",
+        "hint": "Comisiones de la plataforma y quién está en qué plan."
+      },
+      "reconciliation": {
+        "title": "Conciliación",
+        "hint": "El dinero y los kilovatios-hora del día: lo que tiene que coincidir."
+      },
+      "marketing": {
+        "title": "Contenido",
+        "hint": "Noticias, páginas y material del sitio."
+      }
+    }
   }
 }

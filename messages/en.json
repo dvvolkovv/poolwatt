@@ -1081,6 +1081,54 @@
     "navMarketing": "Partner content",
     "navReceiptClaims": "Returned receipts"
   },
+  "adminOverview": {
+    "title": "Operator panel",
+    "intro": "Everything the platform decides itself: application queues, zones, fee plans and reconciliation. The number on a card is what is waiting for a decision right now.",
+    "waiting": "waiting",
+    "empty": "nothing waiting",
+    "section": {
+      "listings": {
+        "title": "Listing applications",
+        "hint": "Companies asking to be allowed to trade: documents, screening, decision."
+      },
+      "buildRequests": {
+        "title": "Build requests",
+        "hint": "People who want panels, a powerbank or a charger, and the contractors for them."
+      },
+      "contractors": {
+        "title": "Contractors",
+        "hint": "Installation companies: document check, approval, refusal."
+      },
+      "points": {
+        "title": "Points",
+        "hint": "Acceptance point and charger cards — review before they reach the map."
+      },
+      "receiptClaims": {
+        "title": "Receipt claims",
+        "hint": "Receipts a partner's accountant returned to support as wrong."
+      },
+      "zones": {
+        "title": "Zones",
+        "hint": "Grid zones and the spot price per kilowatt-hour in each."
+      },
+      "roaming": {
+        "title": "Roaming corridors",
+        "hint": "Who we swap chargers with, and at what price."
+      },
+      "feePlans": {
+        "title": "Fee plans",
+        "hint": "Platform fees and who is on which plan."
+      },
+      "reconciliation": {
+        "title": "Reconciliation",
+        "hint": "The day's money and kilowatt-hours: what has to add up."
+      },
+      "marketing": {
+        "title": "Content",
+        "hint": "News, pages and site material."
+      }
+    }
+  },
   "claim": {
     "title": "Claim {name}",
     "instructions": "Enter a corporate email on the company's domain. We'll send a 6-digit verification code to confirm ownership.",
@@ -3197,7 +3245,8 @@
       "listing": "Company listing",
       "chargerOperator": "Charging network",
       "install": "Install on a phone",
-      "listings": "Listing queue"
+      "listings": "Listing queue",
+      "adminPanel": "Operator panel"
     }
   },
   "install": {
@@ -3240,6 +3289,7 @@
       "settings": "Account settings",
       "interface": "Interface",
       "signOut": "Sign out",
+      "adminOverview": "Panel overview",
       "adminListings": "Listing queue",
       "adminBuildRequests": "Building requests",
       "adminContractors": "Contractors",

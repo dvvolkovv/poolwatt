@@ -77,10 +77,13 @@ export const SITE_NAV: NavGroup[] = [
   },
   {
     key: "operator",
-    // У раздела `/admin` нет своей страницы-оглавления: оператор приходит
-    // туда за решением по листингу (US-02), поэтому ссылка ведёт на очередь
-    // заявок, а не на адрес, которого нет.
-    items: [{ key: "listings", href: "/admin/listings", audience: "operator" }],
+    // С 2026-12-06 у `/admin` есть своя страница-оглавление (§9): до неё
+    // этого адреса не было вовсе, и ссылка вела прямо в очередь заявок,
+    // потому что вести было больше некуда.
+    items: [
+      { key: "adminPanel", href: "/admin", audience: "operator" },
+      { key: "listings", href: "/admin/listings", audience: "operator" },
+    ],
   },
 ];
 

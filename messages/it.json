@@ -3199,7 +3199,8 @@
       "listing": "Elenco aziende",
       "chargerOperator": "Rete di ricarica",
       "install": "Installa su un telefono",
-      "listings": "Coda di registrazione"
+      "listings": "Coda di registrazione",
+      "adminPanel": "Pannello operatore"
     }
   },
   "install": {
@@ -3257,7 +3258,8 @@
       "transfer": "Trasferisci",
       "topUp": "Ricarica",
       "twoFactor": "Accesso a due fattori",
-      "apiTokens": "Token di accesso"
+      "apiTokens": "Token di accesso",
+      "adminOverview": "Panoramica del pannello"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3323,5 +3325,53 @@
       "WORK_ORDER": "Ordine di lavoro"
     },
     "offline": "Nessun segnale — il messaggio non è stato inviato, riprova"
+  },
+  "adminOverview": {
+    "title": "Pannello operatore",
+    "intro": "Tutto ciò che la piattaforma decide da sola: code delle domande, zone, piani tariffari e riconciliazione. Il numero su una scheda è ciò che sta aspettando una decisione in questo momento.",
+    "waiting": "in attesa",
+    "empty": "niente in attesa",
+    "section": {
+      "listings": {
+        "title": "Domande di listing",
+        "hint": "Aziende che chiedono di essere autorizzate a commerciare: documenti, screening, decisione."
+      },
+      "buildRequests": {
+        "title": "Domande di costruzione",
+        "hint": "Persone che vogliono pannelli, un powerbank o un caricatore, e i contraenti per essi."
+      },
+      "contractors": {
+        "title": "Contraenti",
+        "hint": "Aziende di installazione: controllo documenti, approvazione, rifiuto."
+      },
+      "points": {
+        "title": "Punti",
+        "hint": "Schede dei punti di accettazione e dei caricabatterie — revisione prima che raggiungano la mappa."
+      },
+      "receiptClaims": {
+        "title": "Reclami sui ricevuti",
+        "hint": "Ricevute restituite dal contabile di un partner al supporto come errate."
+      },
+      "zones": {
+        "title": "Zone",
+        "hint": "Zone di rete e il prezzo spot per chilowattora in ciascuna."
+      },
+      "roaming": {
+        "title": "Corridoi di roaming",
+        "hint": "Con chi scambiamo i caricabatterie e a quale prezzo."
+      },
+      "feePlans": {
+        "title": "Piani tariffari",
+        "hint": "Commissioni della piattaforma e chi è su quale piano."
+      },
+      "reconciliation": {
+        "title": "Riconciliazione",
+        "hint": "I soldi e i chilowattora del giorno: cosa deve sommarsi."
+      },
+      "marketing": {
+        "title": "Contenuti",
+        "hint": "Notizie, pagine e materiali del sito."
+      }
+    }
   }
 }

@@ -3199,7 +3199,8 @@
       "listing": "Unternehmenslisting",
       "chargerOperator": "Ladenetzwerk",
       "install": "Auf dem Telefon installieren",
-      "listings": "Listing-Warteschlange"
+      "listings": "Listing-Warteschlange",
+      "adminPanel": "Betriebspanel"
     }
   },
   "install": {
@@ -3257,7 +3258,8 @@
       "transfer": "Überweisen",
       "topUp": "Aufladen",
       "twoFactor": "Zwei-Faktor-Anmeldung",
-      "apiTokens": "Zugriffs-Token"
+      "apiTokens": "Zugriffs-Token",
+      "adminOverview": "Übersicht des Panels"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3323,5 +3325,53 @@
       "WORK_ORDER": "Auftrag"
     },
     "offline": "Keine Verbindung — die Nachricht ging nicht raus, bitte erneut"
+  },
+  "adminOverview": {
+    "title": "Betriebspanel",
+    "intro": "Alles, was die Plattform selbst entscheidet: Antragswarteschlangen, Zonen, Gebührenpläne und Abrechnung. Die Zahl auf der Karte ist das, was gerade auf eine Entscheidung wartet.",
+    "waiting": "wartet",
+    "empty": "nichts wartet",
+    "section": {
+      "listings": {
+        "title": "Listing-Anträge",
+        "hint": "Unternehmen, die um Erlaubnis zum Handel bitten: Dokumente, Prüfung, Entscheidung."
+      },
+      "buildRequests": {
+        "title": "Bauanträge",
+        "hint": "Personen, die Panels, eine Powerbank oder ein Ladegerät möchten, und die Auftragnehmer dafür."
+      },
+      "contractors": {
+        "title": "Auftragnehmer",
+        "hint": "Installationsunternehmen: Dokumentenprüfung, Genehmigung, Ablehnung."
+      },
+      "points": {
+        "title": "Punkte",
+        "hint": "Abnahmepunkte und Ladegerätekarten — Überprüfung, bevor sie auf die Karte gelangen."
+      },
+      "receiptClaims": {
+        "title": "Quittungsansprüche",
+        "hint": "Quittungen, die der Buchhalter des Partners als falsch an den Support zurückgegeben hat."
+      },
+      "zones": {
+        "title": "Zonen",
+        "hint": "Netzzonen und der Spotpreis pro Kilowattstunde in jeder."
+      },
+      "roaming": {
+        "title": "Roaming-Korridore",
+        "hint": "Mit wem wir Ladegeräte tauschen und zu welchem Preis."
+      },
+      "feePlans": {
+        "title": "Gebührenpläne",
+        "hint": "Plattformgebühren und wer auf welchem Plan ist."
+      },
+      "reconciliation": {
+        "title": "Abrechnung",
+        "hint": "Das Geld und die Kilowattstunden des Tages: was sich summieren muss."
+      },
+      "marketing": {
+        "title": "Inhalt",
+        "hint": "Nachrichten, Seiten und Material der Website."
+      }
+    }
   }
 }

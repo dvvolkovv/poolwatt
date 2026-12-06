@@ -3199,7 +3199,8 @@
       "listing": "Liste des entreprises",
       "chargerOperator": "Réseau de recharge",
       "install": "Installer sur un téléphone",
-      "listings": "File d'attente des annonces"
+      "listings": "File d'attente des annonces",
+      "adminPanel": "Panneau d'opérateur"
     }
   },
   "install": {
@@ -3257,7 +3258,8 @@
       "transfer": "Transférer",
       "topUp": "Recharger",
       "twoFactor": "Authentification à deux facteurs",
-      "apiTokens": "Jetons d'accès"
+      "apiTokens": "Jetons d'accès",
+      "adminOverview": "Aperçu du panneau"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3323,5 +3325,53 @@
       "WORK_ORDER": "Ordre de travail"
     },
     "offline": "Pas de signal — le message n'a pas été envoyé, réessayez"
+  },
+  "adminOverview": {
+    "title": "Panneau d'opérateur",
+    "intro": "Tout ce que la plateforme décide elle-même : files d'attente des demandes, zones, plans tarifaires et rapprochement. Le nombre sur une carte est ce qui attend une décision en ce moment.",
+    "waiting": "en attente",
+    "empty": "rien en attente",
+    "section": {
+      "listings": {
+        "title": "Demandes de listing",
+        "hint": "Entreprises demandant à être autorisées à trader : documents, vérification, décision."
+      },
+      "buildRequests": {
+        "title": "Demandes de construction",
+        "hint": "Personnes qui veulent des panneaux, une batterie ou un chargeur, et les entrepreneurs pour cela."
+      },
+      "contractors": {
+        "title": "Entrepreneurs",
+        "hint": "Entreprises d'installation : vérification des documents, approbation, refus."
+      },
+      "points": {
+        "title": "Points",
+        "hint": "Cartes des points d'acceptation et des chargeurs — révision avant qu'ils n'atteignent la carte."
+      },
+      "receiptClaims": {
+        "title": "Réclamations de reçus",
+        "hint": "Reçus qu'un comptable partenaire a renvoyés au support comme erronés."
+      },
+      "zones": {
+        "title": "Zones",
+        "hint": "Zones de réseau et prix spot par kilowatt-heure dans chacune."
+      },
+      "roaming": {
+        "title": "Corridors de roaming",
+        "hint": "Avec qui nous échangeons des chargeurs, et à quel prix."
+      },
+      "feePlans": {
+        "title": "Plans tarifaires",
+        "hint": "Frais de la plateforme et qui est sur quel plan."
+      },
+      "reconciliation": {
+        "title": "Rapprochement",
+        "hint": "L'argent et les kilowatt-heures de la journée : ce qui doit correspondre."
+      },
+      "marketing": {
+        "title": "Contenu",
+        "hint": "Actualités, pages et matériel du site."
+      }
+    }
   }
 }

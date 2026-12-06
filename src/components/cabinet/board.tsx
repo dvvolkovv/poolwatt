@@ -42,6 +42,7 @@ export const TILE_GLYPH: Record<string, string> = {
   twoFactor: "🔑",
   apiTokens: "🎟",
   signOut: "⎋",
+  adminOverview: "🗂",
   adminListings: "📄",
   adminBuildRequests: "🔧",
   adminContractors: "🏢",

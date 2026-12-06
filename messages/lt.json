@@ -3199,7 +3199,8 @@
       "listing": "Įmonių sąrašas",
       "chargerOperator": "Įkrovimo tinklas",
       "install": "Įdiegti telefone",
-      "listings": "Prašymų eilė"
+      "listings": "Prašymų eilė",
+      "adminPanel": "Operatoriaus pultas"
     }
   },
   "install": {
@@ -3257,7 +3258,8 @@
       "transfer": "Perkelti",
       "topUp": "Papildyti",
       "twoFactor": "Dvišalis prisijungimas",
-      "apiTokens": "Prieigos žetonai"
+      "apiTokens": "Prieigos žetonai",
+      "adminOverview": "Pulto apžvalga"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3323,5 +3325,53 @@
       "WORK_ORDER": "Užsakymas"
     },
     "offline": "Nėra signalo — žinutė nebuvo išsiųsta, bandykite dar kartą"
+  },
+  "adminOverview": {
+    "title": "Operatoriaus pultas",
+    "intro": "Viskas, ką platforma nusprendžia pati: paraiškų eilės, zonos, mokesčių planai ir suderinimas. Skaičius kortelėje yra tai, kas laukia sprendimo šiuo metu.",
+    "waiting": "laukiama",
+    "empty": "nieko nelaukiama",
+    "section": {
+      "listings": {
+        "title": "Paraškų sąrašas",
+        "hint": "Įmonės, prašančios leisti prekiauti: dokumentai, patikra, sprendimas."
+      },
+      "buildRequests": {
+        "title": "Statybos paraiškos",
+        "hint": "Žmonės, kurie nori įrengti saulės kolektorius, energijos banką ar įkroviklį, ir rangovai jiems."
+      },
+      "contractors": {
+        "title": "Rangovai",
+        "hint": "Montavimo įmonės: dokumentų patikra, patvirtinimas, atsisakymas."
+      },
+      "points": {
+        "title": "Punktai",
+        "hint": "Priėmimo punktų ir įkroviklių kortelės — peržiūra prieš pasiekiant žemėlapį."
+      },
+      "receiptClaims": {
+        "title": "Pretenzijos dėl čekių",
+        "hint": "Čekiai, kuriuos partnerio buhalteris grąžino į palaikymą kaip klaidingus."
+      },
+      "zones": {
+        "title": "Zonos",
+        "hint": "Tinklo zonos ir vietinė kWh kaina kiekvienoje."
+      },
+      "roaming": {
+        "title": "Roaming koridoriai",
+        "hint": "Su kuo keičiamės įkrovikliais ir kokia kaina."
+      },
+      "feePlans": {
+        "title": "Mokesčių planai",
+        "hint": "Platformos mokesčiai ir kas yra kuriame plane."
+      },
+      "reconciliation": {
+        "title": "Suderinimas",
+        "hint": "Dienos pinigai ir kilovatvalandės: kas turi sutapti."
+      },
+      "marketing": {
+        "title": "Turinys",
+        "hint": "Naujienos, puslapiai ir svetainės medžiaga."
+      }
+    }
   }
 }

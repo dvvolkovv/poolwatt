@@ -3199,7 +3199,8 @@
       "listing": "Lista firm",
       "chargerOperator": "Sieć ładowania",
       "install": "Zainstaluj na telefonie",
-      "listings": "Kolejka zgłoszeń"
+      "listings": "Kolejka zgłoszeń",
+      "adminPanel": "Panel operatora"
     }
   },
   "install": {
@@ -3257,7 +3258,8 @@
       "transfer": "Przelej",
       "topUp": "Doładuj",
       "twoFactor": "Logowanie dwuetapowe",
-      "apiTokens": "Tokeny dostępu"
+      "apiTokens": "Tokeny dostępu",
+      "adminOverview": "Przegląd panelu"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3323,5 +3325,53 @@
       "WORK_ORDER": "Zlecenie"
     },
     "offline": "Brak sieci — wiadomość nie wyszła, spróbuj ponownie"
+  },
+  "adminOverview": {
+    "title": "Panel operatora",
+    "intro": "Wszystko, co platforma decyduje sama: kolejki aplikacji, strefy, plany opłat i rozliczenia. Liczba na karcie to to, co czeka na decyzję w tej chwili.",
+    "waiting": "czeka",
+    "empty": "nic nie czeka",
+    "section": {
+      "listings": {
+        "title": "Aplikacje na listę",
+        "hint": "Firmy proszące o pozwolenie na handel: dokumenty, weryfikacja, decyzja."
+      },
+      "buildRequests": {
+        "title": "Aplikacje budowlane",
+        "hint": "Ludzie, którzy chcą panele, powerbank lub ładowarkę, oraz wykonawcy dla nich."
+      },
+      "contractors": {
+        "title": "Wykonawcy",
+        "hint": "Firmy montażowe: weryfikacja dokumentów, zatwierdzenie, odmowa."
+      },
+      "points": {
+        "title": "Punkty",
+        "hint": "Karty punktów przyjęcia i ładowarek — przegląd przed dodaniem do mapy."
+      },
+      "receiptClaims": {
+        "title": "Reklamacje dotyczące paragonów",
+        "hint": "Paragony, które księgowy partnera zwrócił do wsparcia jako błędne."
+      },
+      "zones": {
+        "title": "Strefy",
+        "hint": "Strefy sieciowe i cena spotowa za kilowatogodzinę w każdej z nich."
+      },
+      "roaming": {
+        "title": "Korytarze roamingowe",
+        "hint": "Z kim wymieniamy ładowarki i po jakiej cenie."
+      },
+      "feePlans": {
+        "title": "Plany opłat",
+        "hint": "Opłaty platformy i kto jest na jakim planie."
+      },
+      "reconciliation": {
+        "title": "Rozliczenie",
+        "hint": "Pieniądze i kilowatogodziny za dzień: co musi się zgadzać."
+      },
+      "marketing": {
+        "title": "Treść",
+        "hint": "Aktualności, strony i materiały na stronie."
+      }
+    }
   }
 }

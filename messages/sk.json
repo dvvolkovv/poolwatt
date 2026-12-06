@@ -3197,7 +3197,8 @@
       "listing": "Listing firmy",
       "chargerOperator": "Sieť nabíjačiek",
       "install": "Nainštalovať do telefónu",
-      "listings": "Front žiadostí"
+      "listings": "Front žiadostí",
+      "adminPanel": "Panel operátora"
     }
   },
   "install": {
@@ -3255,7 +3256,8 @@
       "transfer": "Previesť",
       "topUp": "Doplniť",
       "twoFactor": "Dvojfaktorové prihlásenie",
-      "apiTokens": "Prístupové tokeny"
+      "apiTokens": "Prístupové tokeny",
+      "adminOverview": "Prehľad panela"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3321,5 +3323,53 @@
       "WORK_ORDER": "Pracovný príkaz"
     },
     "offline": "Bez signálu — správa sa neodoslala, skúste znova"
+  },
+  "adminOverview": {
+    "title": "Panel operátora",
+    "intro": "Všetko, čo platforma rozhoduje sama: čakacie zoznamy, zóny, poplatkové plány a vyrovnanie. Číslo na karte je to, čo čaká na rozhodnutie práve teraz.",
+    "waiting": "čaká",
+    "empty": "nič nečaká",
+    "section": {
+      "listings": {
+        "title": "Žiadosti o zaradenie",
+        "hint": "Spoločnosti žiadajúce o povolenie obchodovať: dokumenty, preverenie, rozhodnutie."
+      },
+      "buildRequests": {
+        "title": "Žiadosti o výstavbu",
+        "hint": "Ľudia, ktorí chcú panely, powerbank alebo nabíjačku, a dodávatelia pre nich."
+      },
+      "contractors": {
+        "title": "Dodávatelia",
+        "hint": "Montážne firmy: kontrola dokumentov, schválenie, zamietnutie."
+      },
+      "points": {
+        "title": "Body",
+        "hint": "Karty prijímacích bodov a nabíjačiek — kontrola pred zverejnením na mape."
+      },
+      "receiptClaims": {
+        "title": "Reklamácie k účtom",
+        "hint": "Účty, ktoré účtovník partnera vrátil podpore ako nesprávne."
+      },
+      "zones": {
+        "title": "Zóny",
+        "hint": "Energetické zóny a spotová cena za kilowatt-hodinu v každej."
+      },
+      "roaming": {
+        "title": "Roamingové koridory",
+        "hint": "S kým si vymieňame nabíjačky a za akú cenu."
+      },
+      "feePlans": {
+        "title": "Poplatkové plány",
+        "hint": "Poplatky platformy a kto je na akom pláne."
+      },
+      "reconciliation": {
+        "title": "Vyrovnanie",
+        "hint": "Peniaze a kilowatt-hodiny za deň: čo sa musí zhodovať."
+      },
+      "marketing": {
+        "title": "Obsah",
+        "hint": "Novinky, stránky a materiály webu."
+      }
+    }
   }
 }

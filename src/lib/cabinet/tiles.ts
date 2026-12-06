@@ -130,6 +130,9 @@ export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
   ],
 
   operator: [
+    // Первой — страница-оглавление §9: она показывает, где стоит работа,
+    // и с неё видно всю панель сразу.
+    { key: "adminOverview", target: page("/admin") },
     { key: "adminListings", target: page("/admin/listings") },
     { key: "adminBuildRequests", target: page("/admin/build-requests") },
     { key: "adminContractors", target: page("/admin/contractors") },
