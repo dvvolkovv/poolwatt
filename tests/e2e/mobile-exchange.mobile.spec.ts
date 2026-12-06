@@ -194,3 +194,42 @@ for (const width of [360, 412]) {
     expect(out, `за край вылезает ${who}`).toBeLessThanOrEqual(1);
   });
 }
+
+// §20 обещает гостю «карта зарядных станций, цены». Цена кВт·ч — это книга
+// заявок зоны, и до 2026-12-06 гостя с экрана биржи просто выгоняли на вход.
+test("гость видит цены и книгу, но заявку подать не может", async ({ page }) => {
+  await page.goto("/ru/app/exchange");
+
+  await expect(page).toHaveURL(/\/ru\/app\/exchange$/);
+  await expect(page.getByTestId("exchange-zones")).toBeVisible();
+  await expect(page.getByTestId("exchange-figures")).toBeVisible();
+  await expect(page.getByTestId("book-asks")).toBeVisible();
+  // Своей заявки у гостя нет — на её месте дверь во вход.
+  await expect(page.getByTestId("exchange-signin")).toBeVisible();
+  await expect(page.locator('form button[type="submit"]')).toHaveCount(0);
+  await expect(page.getByTestId("my-orders")).toHaveCount(0);
+});
+
+test("клетка полосы зон уводит на ту же биржу с другой зоной", async ({ page }) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/exchange");
+
+  const cell = page.locator(`[data-zone=${ZONE_CODE}]`).first();
+  await expect(cell).toBeVisible();
+  await cell.click();
+  await expect(page).toHaveURL(new RegExp(`zone=${ZONE_CODE}`));
+  await expect(page.getByTestId("exchange-figures")).toBeVisible();
+});
+
+// Правило макета: закрытая возможность остаётся плиткой и говорит, чего ждёт.
+test("листинг компаний стоит немыми плитками, а не обещанием экрана", async ({
+  page,
+}) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/exchange");
+
+  const networks = page.getByTestId("tile-networks");
+  await expect(networks).toBeVisible();
+  await expect(networks).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByTestId("tile-producers")).toBeVisible();
+});

@@ -11,6 +11,7 @@ import { signInWithPassword } from "./login";
 import { PrismaClient, Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { overflow } from "./overflow";
 
 const prisma = new PrismaClient();
 
@@ -320,4 +321,56 @@ test("from the code to the receipt: the meter moves the figure on the screen", a
     where: { id: connectorId },
   });
   expect(connector.status).toBe("FREE");
+});
+
+// Макет, принятый владельцем 2026-12-06, экран 2: сначала две плитки —
+// сканер и код руками, — за ними доска «найти», и только потом список того,
+// что рядом. До этого искать было нечем: карта жила переключателем над
+// списком, а брони, избранное и роуминг — в хабе «Моё», то есть на другом
+// экране.
+test("доска «найти» стоит на вкладке зарядки и ведёт туда, где ищут", async ({
+  page,
+}) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/charge");
+
+  await expect(page.getByTestId("qr-start")).toBeVisible();
+  await expect(page.getByTestId("charge-board")).toBeVisible();
+  for (const key of [
+    "map",
+    "routePlan",
+    "bookings",
+    "favorites",
+    "roaming",
+    "complaint",
+  ]) {
+    await expect(page.locator(`[data-section=${key}]`), key).toBeVisible();
+  }
+
+  await page.locator("[data-section=complaint]").click();
+  await expect(page).toHaveURL(/\/ru\/app\/complaint$/);
+  // Жалоба без пункта — жалоба ни на что, поэтому экран сначала спрашивает,
+  // где человек заряжался, и всегда оставляет дорогу на карту.
+  await expect(page.getByTestId("complaint-on-map")).toBeVisible();
+});
+
+test("гостю доска предлагает карту и маршрут, но не брони", async ({ page }) => {
+  await page.goto("/ru/app/charge");
+  await expect(page.locator("[data-section=map]")).toBeVisible();
+  await expect(page.locator("[data-section=routePlan]")).toBeVisible();
+  await expect(page.locator("[data-section=bookings]")).toHaveCount(0);
+  await expect(page.locator("[data-section=favorites]")).toHaveCount(0);
+});
+
+test("на экранах 360 и 412 с вкладки зарядки ничто не вылезает за край", async ({
+  page,
+}) => {
+  await signInWithPassword(page, USER, "ru");
+  for (const width of [360, 412]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("/ru/app/charge");
+    await expect(page.getByTestId("charge-board")).toBeVisible();
+    const worst = await overflow(page);
+    expect(worst.out, `${width}px: ${worst.who}`).toBeLessThanOrEqual(1);
+  }
 });
