@@ -153,9 +153,9 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-test("the hub offers an engineer their work orders", async ({ page }) => {
+test("the profile board offers an engineer their work orders", async ({ page }) => {
   await signInWithPassword(page, ENGINEER);
-  await page.goto("/en/app/more");
+  await page.goto("/en/app/profile");
   await expect(page.locator('[data-section="work"]')).toBeVisible();
   await page.locator('[data-section="work"]').click();
   await expect(page.getByText("E2E: replace the control board")).toBeVisible();

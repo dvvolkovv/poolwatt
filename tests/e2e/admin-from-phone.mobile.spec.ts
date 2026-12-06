@@ -32,18 +32,19 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-test("обычной учётной записи плитки панели в хабе не показывают", async ({ page }) => {
+test("обычной учётной записи плитки панели в профиле не показывают", async ({ page }) => {
   await prisma.user.update({
     where: { username: USER.username },
     data: { role: "USER" },
   });
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/more");
-  await expect(page.getByTestId("mobile-board")).toBeVisible();
+  await page.goto("/ru/app/profile");
+  await expect(page.locator("[data-group=account]")).toBeVisible();
+  await expect(page.locator("[data-group=panel]")).toHaveCount(0);
   await expect(page.locator("[data-section=admin]")).toHaveCount(0);
 });
 
-test("оператор платформы открывает панель плиткой из хаба", async ({ page }) => {
+test("оператор платформы открывает панель плиткой из профиля", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   // Роль выдана уже после входа: куке о ней ничего не известно.
   await prisma.user.update({
@@ -51,7 +52,7 @@ test("оператор платформы открывает панель пли
     data: { role: "ADMIN" },
   });
 
-  await page.goto("/ru/app/more");
+  await page.goto("/ru/app/profile");
   const tile = page.locator("[data-section=admin]");
   await expect(tile).toBeVisible();
   await tile.click();

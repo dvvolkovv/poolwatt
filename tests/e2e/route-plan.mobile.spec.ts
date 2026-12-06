@@ -91,9 +91,9 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-test("хаб ведёт на экран маршрута", async ({ page }) => {
+test("доска «найти» ведёт на экран маршрута", async ({ page }) => {
   await signInWithPassword(page, DRIVER);
-  await page.goto("/en/app/more");
+  await page.goto("/en/app/charge");
   await page.locator('[data-section="routePlan"]').click();
   await expect(page).toHaveURL(/\/app\/route/);
   await expect(page.getByTestId("route-planner")).toBeVisible();

@@ -223,7 +223,7 @@ test("the phone shows what the network gave back, and the refund in the wallet",
   await expect(given).toContainText("3.000");
 
   // §22.3 — возврат отдельным видом в ленте, и баланс уже с ним.
-  await page.goto("/en/app/wallet?kind=refund");
+  await page.goto("/en/app?kind=refund");
   await expect(page.locator('[data-testid="history-list"]')).toContainText("Refund");
   await expect(page.locator('[data-testid="history-list"]')).toContainText("2.50");
 

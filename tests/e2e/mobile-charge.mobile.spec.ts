@@ -239,6 +239,9 @@ test("a stranger's QR is refused instead of opening an empty quote", async ({ pa
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app/charge");
 
+  // Поле кода открывается плиткой «Ввести код»: макет 2026-12-06 держит на
+  // экране два равных действия, а не кнопку сканера с полем под ней.
+  await page.getByTestId("qr-manual-open").click();
   await page.getByTestId("qr-manual").fill("OCPI:FR*ABC*E1234");
   await page.getByTestId("qr-manual-submit").click();
   await expect(page.getByTestId("qr-error")).toContainText("не код Poolwatt");
@@ -258,6 +261,7 @@ test("the code leads to the §16.6 breakdown before anything is agreed", async (
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app/charge");
 
+  await page.getByTestId("qr-manual-open").click();
   await page.getByTestId("qr-manual").fill(`PW1:${pointId}:${connectorId}`);
   await page.getByTestId("qr-manual-submit").click();
 

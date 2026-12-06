@@ -77,19 +77,21 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-test("хаб ведёт на биржу, и нижняя панель с неё не исчезает", async ({ page }) => {
+// С 2026-12-06 биржа — вкладка нижней панели, а не плитка хаба: макет
+// оставил внизу три места, и торговля одно из них.
+test("вкладка ведёт на биржу, и нижняя панель с неё не исчезает", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/more");
+  await page.goto("/ru/app");
 
-  const tile = page.locator("[data-section=exchange]");
-  await expect(tile).toBeVisible();
-  await tile.click();
+  const tab = page.locator("[data-tab=exchange]");
+  await expect(tab).toBeVisible();
+  await tab.click();
 
   await expect(page).toHaveURL(/\/ru\/app\/exchange$/);
   await expect(page.getByTestId("exchange-figures")).toBeVisible();
-  // Экран живёт внутри оболочки §22: пять вкладок на месте, а шапки сайта с
+  // Экран живёт внутри оболочки §22: три вкладки на месте, а шапки сайта с
   // гамбургером нет — её глотает ChromeGate.
-  await expect(page.locator("[data-tab]")).toHaveCount(5);
+  await expect(page.locator("[data-tab]")).toHaveCount(3);
   await expect(page.getByTestId("site-menu-button")).toHaveCount(0);
 });
 

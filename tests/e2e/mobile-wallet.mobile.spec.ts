@@ -207,7 +207,7 @@ test.afterAll(async () => {
 
 test("the wallet screen shows both balances and says whether it is live", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/wallet");
+  await page.goto("/ru/app");
   await expect(page.getByTestId("kwh-balance")).toBeVisible();
   await expect(page.getByTestId("fiat-balance")).toContainText("100.00 EUR");
   await expect(page.getByTestId(`zone-kwh-${ZONE_CODE}`)).toHaveText("0.000 kWh");
@@ -219,7 +219,7 @@ test("the wallet screen shows both balances and says whether it is live", async 
 
 test("one click buys 10 kWh ahead and the balance moves", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/wallet");
+  await page.goto("/ru/app");
 
   // Цена посчитана по живой книге до нажатия (US-07).
   const quick = page.getByTestId("quick-buy-10");
@@ -239,7 +239,7 @@ test("one click buys 10 kWh ahead and the balance moves", async ({ page }) => {
   expect(Number(trade.amountKwh)).toBe(10);
 
   // Покупка попала в ленту, и её чек открывается оттуда.
-  await page.goto("/ru/app/wallet?kind=buy");
+  await page.goto("/ru/app?kind=buy");
   const row = page.locator("[data-kind=BUY]").first();
   await expect(row).toContainText("+10.000 kWh");
   await page.locator(`[data-receipt="${trade.receipt!.id}"]`).first().click();
@@ -248,7 +248,7 @@ test("one click buys 10 kWh ahead and the balance moves", async ({ page }) => {
 
 test("a charge in the history opens its receipt", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/wallet?kind=charge");
+  await page.goto("/ru/app?kind=charge");
   await page.locator(`[data-receipt="${myReceiptId}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/ru/app/wallet/receipts/${myReceiptId}$`));
   await expect(page.getByTestId("mobile-receipt")).toBeVisible();
@@ -256,7 +256,7 @@ test("a charge in the history opens its receipt", async ({ page }) => {
 
 test("the filter narrows the history to one kind", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/wallet?kind=charge");
+  await page.goto("/ru/app?kind=charge");
   await expect(page.locator("[data-chip=charge][aria-current=true]")).toBeVisible();
   await expect(page.locator("[data-kind=CHARGE]").first()).toBeVisible();
   await expect(page.locator("[data-kind=BUY]")).toHaveCount(0);
@@ -264,7 +264,7 @@ test("the filter narrows the history to one kind", async ({ page }) => {
 
 test("rubbish in the filter shows everything instead of breaking", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
-  await page.goto("/ru/app/wallet?kind=../etc/passwd");
+  await page.goto("/ru/app?kind=../etc/passwd");
   await expect(page.locator("[data-chip=all][aria-current=true]")).toBeVisible();
   await expect(page.locator("[data-kind=CHARGE]").first()).toBeVisible();
 });

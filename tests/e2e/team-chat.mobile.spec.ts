@@ -127,7 +127,7 @@ test.afterAll(async () => {
 
 test("the hub offers the team chat and lists the rooms", async ({ page }) => {
   await signInWithPassword(page, ENGINEER);
-  await page.goto("/en/app/more");
+  await page.goto("/en/app/profile");
   await expect(page.locator('[data-section="chat"]')).toBeVisible();
   await page.locator('[data-section="chat"]').click();
 

@@ -109,7 +109,7 @@ test.afterAll(async () => {
 
 test("the hub of §22 has a Support section leading to my tickets", async ({ page }) => {
   await signInWithPassword(page, DRIVER);
-  await page.goto("/en/app/more");
+  await page.goto("/en/app/profile");
   const link = page.locator('[data-section="support"]');
   await expect(link).toBeVisible();
   await link.click();
