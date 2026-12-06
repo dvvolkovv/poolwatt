@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poolwatt — макет телефона, 3 вкладки</title>
+<style>
+  :root{
+    --bg:#0c1014; --bg-tint:#0e131a; --card:#131923; --card-alt:#1c2533;
+    --hairline:#1f2a37; --fg:#f5f7fa; --muted:#93a0b1; --muted-strong:#c3ccd9;
+    --accent:#f5b400; --accent-fg:#0a0e12; --green:#10b981; --blue:#22d3ee;
+    --up:#4ade80; --down:#f87171; --info:#38bdf8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#07090c;color:var(--fg);
+    font:400 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+    font-feature-settings:"ss01" 1,"cv11" 1}
+  .num{font-family:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,monospace;
+    font-variant-numeric:tabular-nums}
+  .page{max-width:1700px;margin:0 auto;padding:18px 12px 60px}
+  .lede{max-width:700px;margin:0 auto 22px;padding:0 4px}
+  .lede h1{font-size:21px;letter-spacing:-.02em;margin:0 0 6px}
+  .lede p{margin:0;color:var(--muted);font-size:13.5px}
+  .rail{display:flex;gap:22px;overflow-x:auto;padding:4px 4px 14px;
+    scroll-snap-type:x mandatory}
+  .slot{scroll-snap-align:center;flex:0 0 auto}
+  .cap{display:flex;align-items:baseline;gap:8px;margin:0 0 8px 4px}
+  .cap b{font-size:14px;letter-spacing:.02em}
+  .cap span{font-size:11.5px;color:var(--muted)}
+
+  /* ── phone ───────────────────────────────────────────── */
+  .phone{width:362px;max-width:calc(100vw - 32px);background:var(--bg);
+    border:1px solid #273243;border-radius:34px;overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 6px #0f141b}
+  .notch{height:26px;display:flex;align-items:center;justify-content:center}
+  .notch i{display:block;width:84px;height:5px;border-radius:9px;background:#1a2230}
+  .vp{padding:0 14px 0}
+
+  /* ── header ─────────────────────────────────────────── */
+  .hdr{display:flex;align-items:center;gap:10px;height:52px}
+  .ava{width:40px;height:40px;border-radius:50%;flex:0 0 40px;
+    background:linear-gradient(145deg,#1d2634,#141b26);
+    border:1px solid #2a3647;display:grid;place-items:center;
+    font-size:17px;font-weight:600;color:var(--accent-strong,#ffd45e);position:relative}
+  .ava.dot::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;
+    border-radius:50%;background:var(--down);border:2px solid var(--bg)}
+  .chip{font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(245,180,0,.38);
+    border-radius:4px;padding:3px 7px}
+  .chip.ok{color:var(--green);border-color:rgba(16,185,129,.4)}
+  .back{color:var(--muted);font-size:21px;margin-left:-2px;padding-right:2px}
+  .h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+
+  /* ── balance ────────────────────────────────────────── */
+  .bal{padding:16px 2px 4px}
+  .bal .big{font-size:40px;line-height:1;letter-spacing:-.02em}
+  .bal .unit{font-size:13px;color:var(--muted);margin-left:7px;letter-spacing:.04em}
+  .bal .fiat{font-size:17px;color:var(--muted-strong);margin-top:7px}
+  .bal .sub{font-size:11.5px;color:var(--muted);margin-top:9px}
+  .live{display:inline-flex;align-items:center;gap:5px;font-size:10px;
+    text-transform:uppercase;letter-spacing:.16em;color:var(--green);
+    vertical-align:middle;margin-left:10px}
+  .live i{width:6px;height:6px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 8px var(--green)}
+
+  /* ── section label ──────────────────────────────────── */
+  .lab{display:flex;align-items:center;justify-content:space-between;
+    margin:20px 2px 9px;font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted)}
+  .lab em{font-style:normal;color:var(--muted-strong);letter-spacing:.04em;
+    text-transform:none;font-size:12px}
+
+  /* ── tiles ──────────────────────────────────────────── */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  .tile{background:var(--card);border:1px solid var(--hairline);border-radius:16px;
+    min-height:86px;padding:12px 10px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:5px;text-align:center}
+  .tile .g{font-size:21px;line-height:1}
+  .tile .n{font-size:12.5px;color:var(--fg);letter-spacing:-.01em}
+  .tile .v{font-size:11px;color:var(--muted)}
+  .tile .v.num{font-size:12.5px;color:var(--accent)}
+  .tile.accent{background:linear-gradient(160deg,#f5b400,#e09a00);
+    border-color:#f5b400;color:var(--accent-fg);
+    box-shadow:0 10px 36px -14px rgba(245,180,0,.55)}
+  .tile.accent .n,.tile.accent .v{color:#2a1f00}
+  .tile.dim{opacity:.62;border-style:dashed}
+  .tile.dim .v{color:var(--muted)}
+  .tile .bdg{position:absolute;top:8px;right:9px;min-width:19px;height:19px;
+    border-radius:10px;background:var(--down);color:#fff;font-size:11px;
+    display:grid;place-items:center;padding:0 5px}
+  .tile{position:relative;transition:transform .12s ease,background .12s ease}
+  .tile:active{transform:scale(.97);background:var(--card-alt)}
+  .tile.wide{grid-column:span 2;min-height:74px;flex-direction:row;gap:12px;
+    justify-content:flex-start;text-align:left;padding:12px 14px}
+  .tile.wide .col{display:flex;flex-direction:column;gap:3px}
+  .tile.wide .right{margin-left:auto;text-align:right}
+
+  /* ── zone strip ─────────────────────────────────────── */
+  .strip{display:flex;gap:9px;overflow-x:auto;padding-bottom:3px}
+  .zone{flex:0 0 118px;background:var(--card);border:1px solid var(--hairline);
+    border-radius:14px;padding:11px 12px}
+  .zone.on{border-color:rgba(245,180,0,.5);background:#161d28}
+  .zone .z{font-size:12px;letter-spacing:.06em;color:var(--muted-strong)}
+  .zone .p{font-size:15px;margin-top:6px}
+  .zone .d{font-size:10.5px;margin-top:3px}
+  .d.up{color:var(--up)} .d.dn{color:var(--down)}
+
+  /* ── rows / history ─────────────────────────────────── */
+  .filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+  .f{flex:0 0 auto;font-size:12px;padding:7px 13px;border-radius:11px;
+    background:var(--card);border:1px solid var(--hairline);color:var(--muted)}
+  .f.on{background:var(--card-alt);border-color:rgba(245,180,0,.45);color:var(--fg)}
+  .row{background:var(--card);border:1px solid var(--hairline);border-radius:14px;
+    padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:8px}
+  .row .ic{width:34px;height:34px;border-radius:11px;background:var(--card-alt);
+    display:grid;place-items:center;font-size:15px;flex:0 0 34px}
+  .row .t{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row>div:nth-child(2){min-width:0}
+  .row .s{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .row .a{margin-left:auto;text-align:right;flex:0 0 auto}
+  .row .a .m{font-size:14px}
+  .row .a .r{font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .minus{color:var(--down)} .plus{color:var(--up)}
+
+  /* ── session ────────────────────────────────────────── */
+  .ses{background:linear-gradient(165deg,#13202b,#101722);
+    border:1px solid rgba(34,211,238,.25);border-radius:22px;padding:18px 16px;
+    text-align:center;margin-top:6px}
+  .ses .st{font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--blue)}
+  .ses .kwh{font-size:46px;line-height:1.05;margin-top:9px;letter-spacing:-.02em}
+  .ses .kwh small{font-size:15px;color:var(--muted);margin-left:6px}
+  .ses .meta{font-size:12px;color:var(--muted);margin-top:8px}
+  .gauge{height:8px;border-radius:5px;background:#1b2432;margin:15px 0 6px;overflow:hidden}
+  .gauge i{display:block;height:100%;width:62%;
+    background:linear-gradient(90deg,var(--blue),var(--green))}
+  .gauge+.meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+
+  /* ── book ───────────────────────────────────────────── */
+  .book{border:1px solid var(--hairline);border-radius:14px;overflow:hidden}
+  .book .hd{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:10px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    padding:9px 12px;background:var(--bg-tint)}
+  .book .r{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12.5px;
+    padding:8px 12px;border-top:1px solid var(--hairline)}
+  .book .r span:nth-child(2),.book .r span:nth-child(3){text-align:right}
+  .mid{padding:10px 12px;border-top:1px solid var(--hairline);
+    background:#101722;display:flex;justify-content:space-between;font-size:12px}
+  .lad{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px}
+  .lad .c{flex:0 0 92px;background:var(--card);border:1px solid var(--hairline);
+    border-radius:13px;padding:10px;text-align:center}
+  .lad .c .h{font-size:11px;color:var(--muted)}
+  .lad .c .p{font-size:14px;margin-top:5px}
+  .seg{display:flex;background:var(--card);border:1px solid var(--hairline);
+    border-radius:13px;padding:3px;margin-top:4px}
+  .seg div{flex:1;text-align:center;font-size:12.5px;padding:8px 0;border-radius:10px;
+    color:var(--muted)}
+  .seg div.on{background:var(--card-alt);color:var(--fg)}
+  .inp{background:var(--card);border:1px solid var(--hairline);border-radius:13px;
+    padding:11px 13px;display:flex;justify-content:space-between;align-items:center;
+    margin-top:9px;font-size:13.5px}
+  .inp span:last-child{color:var(--muted);font-size:12px}
+
+  /* ── tab bar ────────────────────────────────────────── */
+  .bar{margin-top:20px;border-top:1px solid var(--hairline);
+    background:rgba(12,16,20,.96);display:flex;padding:7px 0 16px}
+  .bar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+    text-decoration:none;color:var(--muted);font-size:9.5px;
+    letter-spacing:.13em;text-transform:uppercase;position:relative}
+  .bar a .g{font-size:23px;line-height:1}
+  .bar a.on{color:var(--accent)}
+  .bar a.on::before{content:"";position:absolute;top:-7px;width:26px;height:2px;
+    border-radius:2px;background:var(--accent)}
+  .scrollhint{text-align:center;font-size:10.5px;color:#4d5a6b;padding:10px 0 2px;
+    letter-spacing:.08em}
+  .note{max-width:700px;margin:26px auto 0;padding:0 6px;color:var(--muted);font-size:13px}
+  .note b{color:var(--fg)}
+  .note ul{padding-left:18px} .note li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="lede">
+    <h1>Poolwatt — телефон на трёх вкладках</h1>
+    <p>Главная, Зарядка, Биржа внизу; профиль — кругом в шапке слева. Пять
+      экранов ниже: прокрутите вбок. Цвета, размеры и шрифты — те же, что
+      в приложении.</p>
+  </div>
+
+  <div class="rail">
+
+    <!-- ══════════ 1. ГЛАВНАЯ ══════════ -->
+    <div class="slot">
+      <div class="cap"><b>1 · Главная</b><span>кошелёк переехал сюда</span></div>
+      <div class="phone"><div class="notch"><i></i></div><div class="vp">
+
+        <div class="hdr">
+          <div class="ava">B</div>
+          <div class="chip ok">проверен</div>
+        </div>
+
+        <div class="bal">
+          <div><span class="big num">128,400</span><span class="unit">кВт·ч</span>
+            <span class="live"><i></i>живое</span></div>
+          <div class="fiat num">34,10 EUR</div>
+          <div class="sub">доступно <b class="num">126,400</b> · в резерве
+            <b class="num">2,000</b></div>
+        </div>
+
+        <div class="lab"><span>купить впрок</span><em>зона SK ▾</em></div>
+        <div class="grid3">
+          <div class="tile accent"><div class="n">10 кВт·ч</div>
+            <div class="v num">2,41 EUR</div></div>
+          <div class="tile"><div class="n">50 кВт·ч</div>
+            <div class="v num">12,05 EUR</div></div>
+          <div class="tile dim"><div class="n">100 кВт·ч</div>
+            <div class="v">нет в продаже</div></div>
+        </div>
+
+        <div class="lab"><span>рынки</span><em>спот по зонам</em></div>
+        <div class="strip">
+          <div class="zone on"><div class="z">SK · Словакия</div>
+            <div class="p num">0,2410</div><div class="d up">+1,8 % · 41 % зелёных</div></div>
+          <div class="zone"><div class="z">LT · Литва</div>
+            <div class="p num">0,2174</div><div class="d dn">−0,9 % · 58 % зелёных</div></div>
+          <div class="zone"><div class="z">UA · Украина</div>
+            <div class="p num">0,1930</div><div class="d up">+3,4 % · 22 % зелёных</div></div>
+        </div>
+
+        <div class="lab"><span>подарки и чеки</span></div>
+        <div class="grid">
+          <div class="tile"><div class="g">❖</div><div class="n">Подарки</div>
+            <div class="v num">2 активных</div></div>
+          <div class="tile"><div class="g">▤</div><div class="n">Чеки</div>
+            <div class="v">последний вчера</div></div>
+        </div>
+
+        <div class="lab"><span>история операций</span></div>
+        <div class="filters">
+          <div class="f on">все</div><div class="f">покупки</div>
+          <div class="f">зарядки</div><div class="f">переводы</div>
+          <div class="f">подарки</div>
+        </div>
+        <div style="margin-top:9px">
+          <div class="row"><div class="ic">⌁</div>
+            <div><div class="t">Зарядка «Айнпарк»</div>
+              <div class="s">вчера 18:40 · AC 22 кВт</div></div>
+            <div class="a"><div class="m num minus">−12,400</div>
+              <div class="r">чек PW-…4181</div></div></div>
+          <div class="row"><div class="ic">⇅</div>
+            <div><div class="t">Покупка на бирже</div>
+              <div class="s">4 дек · зона SK · 0,2385 EUR</div></div>
+            <div class="a"><div class="m num plus">+50,000</div>
+              <div class="r">11,93 EUR</div></div></div>
+          <div class="row"><div class="ic">🎁</div>
+            <div><div class="t">Подарок «ГринПауэр»</div>
+              <div class="s">2 дек · до 31 дек · сеть партнёра</div></div>
+            <div class="a"><div class="m num plus">+20,000</div>
+              <div class="r">не в балансе</div></div></div>
+        </div>
+        <div class="scrollhint">⌄ дальше история</div>
+
+        <div class="bar">
+          <a class="on"><span class="g">⌂</span>Главная</a>
+          <a><span class="g">⌁</span>Зарядка</a>
+          <a><span class="g">⇅</span>Биржа</a>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ══════════ 2. ЗАРЯДКА ══════════ -->
+    <div class="slot">
+      <div class="cap"><b>2 · Зарядка</b><span>нет сеанса</span></div>
+      <div class="phone"><div class="notch"><i></i></div><div class="vp">
+
+        <div class="hdr">
+          <div class="ava">B</div><div class="chip ok">проверен</div>
+        </div>
+        <div class="h1" style="margin:4px 2px 2px">Зарядка</div>
+        <div style="font-size:12.5px;color:var(--muted);margin:0 2px 14px">
+          Ближайший пункт — «Айнпарк», 420 м, 3 из 4 разъёмов свободны</div>
+
+        <div class="grid">
+          <div class="tile accent" style="min-height:108px">
+            <div class="g" style="font-size:26px">▦</div>
+            <div class="n" style="font-size:14px">Сканировать QR</div>
+            <div class="v">на разъёме</div></div>
+          <div class="tile" style="min-height:108px">
+            <div class="g" style="font-size:26px">⌨</div>
+            <div class="n" style="font-size:14px">Ввести код</div>
+            <div class="v">6 знаков</div></div>
+        </div>
+
+        <div class="lab"><span>найти</span></div>
+        <div class="grid">
+          <div class="tile"><div class="g">◍</div><div class="n">Карта станций</div>
+            <div class="v num">1 284 пункта</div></div>
+          <div class="tile"><div class="g">∿</div><div class="n">По маршруту</div>
+            <div class="v">запас хода</div></div>
+          <div class="tile"><div class="g">⊞</div><div class="n">Мои брони</div>
+            <div class="v num">1 на сегодня</div><div class="bdg">1</div></div>
+          <div class="tile"><div class="g">★</div><div class="n">Избранное</div>
+            <div class="v num">7 пунктов</div></div>
+          <div class="tile"><div class="g">⇄</div><div class="n">Роуминг</div>
+            <div class="v">3 коридора</div></div>
+          <div class="tile"><div class="g">⚠</div><div class="n">Жалоба<br>на пункт</div></div>
+        </div>
+
+        <div class="lab"><span>рядом сейчас</span></div>
+        <div class="row"><div class="ic">⌁</div>
+          <div><div class="t">Айнпарк · Братислава</div>
+            <div class="s">420 м · AC 22 кВт · 3/4 свободно</div></div>
+          <div class="a"><div class="m num">0,249</div>
+            <div class="r">EUR/кВт·ч</div></div></div>
+        <div class="row"><div class="ic">⌁</div>
+          <div><div class="t">OMV Петржалка</div>
+            <div class="s">1,8 км · DC 150 кВт · 1/2 свободно</div></div>
+          <div class="a"><div class="m num">0,412</div>
+            <div class="r">EUR/кВт·ч</div></div></div>
+
+        <div class="bar">
+          <a><span class="g">⌂</span>Главная</a>
+          <a class="on"><span class="g">⌁</span>Зарядка</a>
+          <a><span class="g">⇅</span>Биржа</a>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ══════════ 3. ЖИВОЙ СЕАНС ══════════ -->
+    <div class="slot">
+      <div class="cap"><b>3 · Зарядка идёт</b><span>одна цифра на экран</span></div>
+      <div class="phone"><div class="notch"><i></i></div><div class="vp">
+
+        <div class="hdr"><div class="ava">B</div><div class="chip ok">проверен</div></div>
+
+        <div class="ses">
+          <div class="st">идёт зарядка · айнпарк · разъём 2</div>
+          <div class="kwh num">12,400<small>кВт·ч</small></div>
+          <div class="meta">22,4 кВт · 18 минут · до лимита 7,6 кВт·ч</div>
+          <div class="gauge"><i></i></div>
+          <div class="meta"><span>лимит 20 кВт·ч</span><span class="num">62 %</span></div>
+        </div>
+
+        <div class="grid" style="margin-top:12px">
+          <div class="tile wide">
+            <div class="col"><div class="n">Списано</div>
+              <div class="v">из подарка «ГринПауэр» 8,0 · из баланса 4,4</div></div>
+            <div class="col right"><div class="n num">12,400</div>
+              <div class="v">кВт·ч</div></div></div>
+        </div>
+
+        <div class="grid" style="margin-top:9px">
+          <div class="tile" style="border-color:rgba(248,113,113,.4)">
+            <div class="g">✕</div><div class="n">Остановить</div></div>
+          <div class="tile"><div class="g">+</div><div class="n">Поднять лимит</div>
+            <div class="v">+10 кВт·ч</div></div>
+        </div>
+
+        <div class="lab"><span>после зарядки</span></div>
+        <div class="grid">
+          <div class="tile"><div class="g">▤</div><div class="n">Чек придёт</div>
+            <div class="v">почта и кабинет</div></div>
+          <div class="tile"><div class="g">★</div><div class="n">В избранное</div></div>
+        </div>
+
+        <div class="bar">
+          <a><span class="g">⌂</span>Главная</a>
+          <a class="on"><span class="g">⌁</span>Зарядка</a>
+          <a><span class="g">⇅</span>Биржа</a>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ══════════ 4. БИРЖА ══════════ -->
+    <div class="slot">
+      <div class="cap"><b>4 · Биржа</b><span>терминал в одну колонку</span></div>
+      <div class="phone"><div class="notch"><i></i></div><div class="vp">
+
+        <div class="hdr"><div class="ava">B</div><div class="chip ok">проверен</div></div>
+        <div class="h1" style="margin:4px 2px 10px">Биржа</div>
+
+        <div class="strip">
+          <div class="zone on"><div class="z">SK</div><div class="p num">0,2410</div>
+            <div class="d up">+1,8 %</div></div>
+          <div class="zone"><div class="z">LT</div><div class="p num">0,2174</div>
+            <div class="d dn">−0,9 %</div></div>
+          <div class="zone"><div class="z">UA</div><div class="p num">0,1930</div>
+            <div class="d up">+3,4 %</div></div>
+        </div>
+
+        <div class="lab"><span>моя станция</span><em>продаёт сама</em></div>
+        <div class="tile wide"><div class="col">
+            <div class="n">Крыша Петржалка · 9,8 кВт</div>
+            <div class="v">правило: продавать всё сверх 20 % заряда</div></div>
+          <div class="col right"><div class="n num" style="color:var(--green)">+41,200</div>
+            <div class="v">кВт·ч за сутки</div></div></div>
+
+        <div class="lab"><span>интервалы поставки</span></div>
+        <div class="lad">
+          <div class="c"><div class="h">сейчас</div><div class="p num">0,2410</div></div>
+          <div class="c"><div class="h">15:00</div><div class="p num">0,2365</div></div>
+          <div class="c"><div class="h">15:15</div><div class="p num">0,2402</div></div>
+          <div class="c"><div class="h">15:30</div><div class="p num">0,2488</div></div>
+        </div>
+
+        <div class="lab"><span>моя заявка</span></div>
+        <div class="seg"><div class="on">Купить</div><div>Продать</div></div>
+        <div class="inp"><span class="num">25,000 кВт·ч</span><span>объём</span></div>
+        <div class="inp"><span class="num">0,2410 EUR</span><span>по рынку</span></div>
+        <div class="grid" style="margin-top:9px">
+          <div class="tile accent" style="min-height:62px">
+            <div class="n" style="font-size:14px">Купить за 6,03 EUR</div></div>
+          <div class="tile" style="min-height:62px"><div class="n">Мои заявки</div>
+            <div class="v num">2 стоят</div></div>
+        </div>
+
+        <div class="lab"><span>книга заявок · SK, сейчас</span></div>
+        <div class="book">
+          <div class="hd"><span>цена</span><span>кВт·ч</span><span>итог</span></div>
+          <div class="r"><span class="num" style="color:var(--down)">0,2455</span>
+            <span class="num">18,0</span><span class="num">4,42</span></div>
+          <div class="r"><span class="num" style="color:var(--down)">0,2430</span>
+            <span class="num">42,5</span><span class="num">10,33</span></div>
+          <div class="mid"><span>спред <b class="num">0,0020</b></span>
+            <span class="num">0,2410 EUR/кВт·ч</span></div>
+          <div class="r"><span class="num" style="color:var(--up)">0,2410</span>
+            <span class="num">30,0</span><span class="num">7,23</span></div>
+          <div class="r"><span class="num" style="color:var(--up)">0,2388</span>
+            <span class="num">75,0</span><span class="num">17,91</span></div>
+        </div>
+
+        <div class="lab"><span>компании на бирже</span><em>скоро</em></div>
+        <div class="grid">
+          <div class="tile dim"><div class="g">✦</div><div class="n">Производители</div>
+            <div class="v num">37</div></div>
+          <div class="tile dim"><div class="g">⌁</div><div class="n">Зарядные сети</div>
+            <div class="v">листинг готовится</div></div>
+        </div>
+
+        <div class="bar">
+          <a><span class="g">⌂</span>Главная</a>
+          <a><span class="g">⌁</span>Зарядка</a>
+          <a class="on"><span class="g">⇅</span>Биржа</a>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ══════════ 5. ПРОФИЛЬ ══════════ -->
+    <div class="slot">
+      <div class="cap"><b>5 · Профиль</b><span>открывается кругом в шапке</span></div>
+      <div class="phone"><div class="notch"><i></i></div><div class="vp">
+
+        <div class="hdr">
+          <span class="back">‹</span>
+          <div class="ava dot">B</div>
+          <div><div style="font-size:14.5px">Александр</div>
+            <div style="font-size:11.5px;color:var(--muted)">@binarix</div></div>
+          <div class="chip ok" style="margin-left:auto">проверен</div>
+        </div>
+
+        <div class="lab"><span>учётная запись</span></div>
+        <div class="grid">
+          <div class="tile"><div class="g">◉</div><div class="n">Профиль и вход</div>
+            <div class="v">ник, почта, пароль</div></div>
+          <div class="tile"><div class="g">⬢</div><div class="n">Безопасность</div>
+            <div class="v">второй фактор включён</div></div>
+          <div class="tile"><div class="g">⊙</div><div class="n">Язык и вид</div>
+            <div class="v">русский</div></div>
+          <div class="tile"><div class="g">⌬</div><div class="n">Токены доступа</div>
+            <div class="v num">1 активный</div></div>
+        </div>
+
+        <div class="lab"><span>документы и проверки</span></div>
+        <div class="grid">
+          <div class="tile dim"><div class="g">▣</div><div class="n">Моя личность</div>
+            <div class="v">ждёт провайдера</div></div>
+          <div class="tile"><div class="g">▦</div><div class="n">Компания и KYB</div>
+            <div class="v" style="color:var(--info)">на проверке</div></div>
+        </div>
+
+        <div class="lab"><span>деньги</span></div>
+        <div class="grid">
+          <div class="tile dim"><div class="g">⬡</div><div class="n">Крипто-кошелёк</div>
+            <div class="v">ждёт выбора сети</div></div>
+          <div class="tile dim"><div class="g">⛁</div><div class="n">Счёт IBAN</div>
+            <div class="v">ждёт EMI</div></div>
+          <div class="tile dim"><div class="g">⊡</div><div class="n">Карта</div>
+            <div class="v">ждёт процессинга</div></div>
+          <div class="tile"><div class="g">▤</div><div class="n">Чеки и доставка</div>
+            <div class="v">почта и кабинет</div></div>
+        </div>
+
+        <div class="lab"><span>моё предприятие</span></div>
+        <div class="grid">
+          <div class="tile"><div class="g">✦</div><div class="n">Стать<br>производителем</div>
+            <div class="v">компания и объект</div></div>
+          <div class="tile"><div class="g">⌁</div><div class="n">Зарядная сеть</div>
+            <div class="v">заявить права</div></div>
+          <div class="tile"><div class="g">⚙</div><div class="n">Подрядчик</div>
+            <div class="v">монтаж и сервис</div></div>
+          <div class="tile"><div class="g">⊞</div><div class="n">Строительство</div>
+            <div class="v num">1 заявка</div></div>
+          <div class="tile"><div class="g">◎</div><div class="n">Кооператив</div>
+            <div class="v num">12 паёв</div></div>
+          <div class="tile"><div class="g">∿</div><div class="n">Моя станция</div>
+            <div class="v">пульт продаж</div></div>
+        </div>
+
+        <div class="lab"><span>работа</span><em>сотрудник сети</em></div>
+        <div class="grid">
+          <div class="tile"><div class="g">⊠</div><div class="n">Наряды</div>
+            <div class="v num">3 на мне</div><div class="bdg">3</div></div>
+          <div class="tile"><div class="g">✉</div><div class="n">Чат команды</div>
+            <div class="v num">7 новых</div><div class="bdg">7</div></div>
+        </div>
+
+        <div class="lab"><span>поддержка и выход</span></div>
+        <div class="grid">
+          <div class="tile"><div class="g">☎</div><div class="n">Мои обращения</div>
+            <div class="v num">1 открыто</div></div>
+          <div class="tile"><div class="g">⇥</div><div class="n">Выйти</div></div>
+        </div>
+
+        <div class="bar">
+          <a class="on"><span class="g">⌂</span>Главная</a>
+          <a><span class="g">⌁</span>Зарядка</a>
+          <a><span class="g">⇅</span>Биржа</a>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="note">
+    <p><b>Правила, которые видно на макете.</b></p>
+    <ul>
+      <li>Ни одной ссылки-кнопки: только плитки, содержимое по центру, нажатие
+        сжимает плитку. Шевронов и подчёркиваний нет.</li>
+      <li>Закрытая возможность не исчезает и не притворяется кнопкой: плитка
+        остаётся пунктирной и подписывает, чего ждёт — «ждёт выбора сети»,
+        «ждёт EMI», «ждёт провайдера».</li>
+      <li>Все цифры табличные: при обновлении баланса ничего не прыгает.</li>
+      <li>Янтарный — только там, где главное действие экрана. Зелёный —
+        приход и зелёная энергия, красный — расход, голубой — живой сеанс.</li>
+      <li>Ник из правого верхнего угла убран. Круг слева — вход в профиль,
+        красная точка на нём означает непрочитанное в нарядах или чате.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
