@@ -217,6 +217,43 @@ test("the wallet screen shows both balances and says whether it is live", async 
   });
 });
 
+// Макет, принятый владельцем 2026-12-06, экран 1: кошелёк и есть главный
+// экран, и на нём по порядку — баланс, покупка впрок, рынки, подарки с чеками
+// и история. Вкладки «Кошелёк» больше нет, её адрес ведёт сюда.
+test("главный экран держит всё, что было кошельком, в одном порядке", async ({
+  page,
+}) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app");
+
+  await expect(page.getByTestId("kwh-balance")).toBeVisible();
+  await expect(page.getByTestId("quick-buy-10")).toBeVisible();
+  await expect(page.getByTestId("avg-price")).toBeVisible();
+  // Полоса рынков: цена зоны видна и ведёт на биржу этой зоны.
+  await expect(page.getByTestId("zone-strip")).toBeVisible();
+  await expect(page.getByTestId("tile-gifts")).toBeVisible();
+  await expect(page.getByTestId("tile-receipts")).toBeVisible();
+  await expect(page.locator("[data-chip=all]")).toBeVisible();
+});
+
+test("старый адрес кошелька ведёт на главный экран вместе с фильтром", async ({
+  page,
+}) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app/wallet?kind=buy");
+  await expect(page).toHaveURL(/\/ru\/app\?kind=buy$/);
+  await expect(page.locator("[data-chip=buy][aria-current=true]")).toBeVisible();
+});
+
+test("подарки §43 живут отдельным экраном, а не строкой баланса", async ({ page }) => {
+  await signInWithPassword(page, USER, "ru");
+  await page.goto("/ru/app");
+  await page.getByTestId("tile-gifts").click();
+  await expect(page).toHaveURL(/\/ru\/app\/gifts$/);
+  // §42 — код с наклейки вводится руками, и поле для него здесь.
+  await expect(page.getByTestId("promo-code-form")).toBeVisible();
+});
+
 test("one click buys 10 kWh ahead and the balance moves", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app");
