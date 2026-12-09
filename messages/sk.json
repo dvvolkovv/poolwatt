@@ -189,6 +189,7 @@
       "register": "Registrovať sa",
       "forgotPassword": "Zabudli ste heslo?",
       "wrongCredentials": "Nesprávne prezývka alebo heslo",
+      "locked": "Priveľa pokusov. Skúste to znova za {minutes} minút.",
       "codeTitle": "Ešte jeden krok",
       "codeSubtitle": "Zadajte šesťciferný kód z vašej autentifikačnej aplikácie.",
       "codeLabel": "Kód",

@@ -196,7 +196,8 @@
       "codeHint": "Pametėte telefoną? Įveskite vieną iš atkūrimo kodų.",
       "codeWrong": "Tas kodas nesutampa. Išbandykite kitą, kurį rodo programėlė.",
       "signingInAs": "Prisijungiate kaip {username}",
-      "back": "Naudokite kitą paskyrą"
+      "back": "Naudokite kitą paskyrą",
+      "locked": "Per daug bandymų. Bandykite vėl po {minutes} minučių."
     },
     "talerId": {
       "signIn": "Prisijungti su Taler ID",

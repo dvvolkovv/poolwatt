@@ -196,7 +196,8 @@
       "codeHint": "Mất điện thoại? Nhập một trong các mã phục hồi của bạn.",
       "codeWrong": "Mã đó không khớp. Hãy thử mã tiếp theo mà ứng dụng hiển thị.",
       "signingInAs": "Đăng nhập với {username}",
-      "back": "Sử dụng tài khoản khác"
+      "back": "Sử dụng tài khoản khác",
+      "locked": "Quá nhiều lần thử. Vui lòng thử lại sau {minutes} phút."
     },
     "talerId": {
       "signIn": "Đăng nhập với Taler ID",

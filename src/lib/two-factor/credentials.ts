@@ -11,7 +11,26 @@ import { verifyPassword } from "@/lib/password";
 import { loginSchema } from "@/lib/validation";
 import { verifySecondFactor } from "./two-factor";
 
-export type CredentialsRefusal = "invalid" | "two_factor_required" | "two_factor_invalid";
+export type CredentialsRefusal =
+  | "invalid"
+  | "two_factor_required"
+  | "two_factor_invalid"
+  | "locked";
+
+/**
+ * §47 — замок на двери пароля.
+ *
+ * Десять попыток подряд, потом пятнадцать минут тишины. Счёт живёт у
+ * человека, а не у метода, потому что через эту функцию ходят и браузер, и
+ * `POST /v1/auth/login`: счёт в методе защищал бы одну дорогу и не защищал
+ * другую.
+ *
+ * Ограничения по адресу звонящего здесь нет сознательно: за nginx все адреса
+ * — это адрес nginx, пока он не настроен передавать настоящий, а защита, в
+ * которую верят напрасно, хуже отсутствующей.
+ */
+export const MAX_FAILED_LOGINS = 10;
+export const LOCK_MINUTES = 15;
 
 export type CredentialsOutcome =
   | {
@@ -19,6 +38,29 @@ export type CredentialsOutcome =
       user: { id: string; username: string; role: "USER" | "ADMIN"; hasEmail: boolean; name: string };
     }
   | { ok: false; reason: CredentialsRefusal };
+
+/** Сколько секунд осталось сидеть под замком, или 0, если он снят. */
+export async function lockSecondsLeft(username: string): Promise<number> {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { lockedUntil: true },
+  });
+  const left = (user?.lockedUntil?.getTime() ?? 0) - Date.now();
+  return left > 0 ? Math.ceil(left / 1000) : 0;
+}
+
+async function countFailure(userId: string, failedLogins: number): Promise<void> {
+  const next = failedLogins + 1;
+  await prisma.user.update({
+    where: { id: userId },
+    data:
+      next >= MAX_FAILED_LOGINS
+        ? // Счётчик обнуляется вместе с запиранием: после отсидки у человека
+          // снова полный набор попыток, а не одна.
+          { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) }
+        : { failedLogins: next },
+  });
+}
 
 export async function verifyCredentials(raw: unknown): Promise<CredentialsOutcome> {
   const parsed = loginSchema.safeParse(raw);
@@ -31,7 +73,15 @@ export async function verifyCredentials(raw: unknown): Promise<CredentialsOutcom
   const user = await prisma.user.findUnique({ where: { username } });
   // Нет хеша — аккаунт входит только через Taler ID.
   if (!user?.passwordHash) return { ok: false, reason: "invalid" };
+
+  // Под замком ответ один и тот же, верен пароль или нет: иначе замок сам
+  // подсказывал бы, что пароль угадан.
+  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+    return { ok: false, reason: "locked" };
+  }
+
   if (!(await verifyPassword(password, user.passwordHash))) {
+    await countFailure(user.id, user.failedLogins);
     return { ok: false, reason: "invalid" };
   }
 
@@ -40,10 +90,22 @@ export async function verifyCredentials(raw: unknown): Promise<CredentialsOutcom
     select: { confirmedAt: true },
   });
   if (factor?.confirmedAt) {
+    // «Введите код» попыткой не считается: пароль верен, человек просто ещё
+    // не открыл приложение.
     if (code === "") return { ok: false, reason: "two_factor_required" };
     if (!(await verifySecondFactor(user.id, code))) {
+      // А вот неверный код считается: шесть цифр подбираются за вечер.
+      await countFailure(user.id, user.failedLogins);
       return { ok: false, reason: "two_factor_invalid" };
     }
+  }
+
+  // Удачный вход снимает всё: и счёт, и истёкший замок.
+  if (user.failedLogins !== 0 || user.lockedUntil) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { failedLogins: 0, lockedUntil: null },
+    });
   }
 
   return {

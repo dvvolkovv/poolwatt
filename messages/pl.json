@@ -196,7 +196,8 @@
       "codeHint": "Zgubiłeś telefon? Wprowadź jeden z kodów odzyskiwania.",
       "codeWrong": "Ten kod się nie zgadza. Spróbuj następnego, który pokazuje aplikacja.",
       "signingInAs": "Logowanie jako {username}",
-      "back": "Użyj innego konta"
+      "back": "Użyj innego konta",
+      "locked": "Za dużo prób. Spróbuj ponownie za {minutes} minut."
     },
     "talerId": {
       "signIn": "Zaloguj się z Taler ID",

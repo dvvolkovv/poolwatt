@@ -196,7 +196,8 @@
       "codeHint": "Handy verloren? Geben Sie stattdessen einen Ihrer Wiederherstellungscodes ein.",
       "codeWrong": "Dieser Code stimmt nicht überein. Versuchen Sie den nächsten, den die App anzeigt.",
       "signingInAs": "Anmelden als {username}",
-      "back": "Anderes Konto verwenden"
+      "back": "Anderes Konto verwenden",
+      "locked": "Zu viele Versuche. Versuchen Sie es in {minutes} Minuten erneut."
     },
     "talerId": {
       "signIn": "Mit Taler ID anmelden",

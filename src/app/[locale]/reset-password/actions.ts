@@ -1,8 +1,7 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { hashPassword } from "@/lib/password";
 import { resetPasswordSchema } from "@/lib/validation";
+import { ResetError, resetPasswordByToken } from "@/lib/password-reset";
 
 export type ResetState = {
   fieldErrors?: { newPassword?: string };
@@ -27,24 +26,14 @@ export async function resetPasswordAction(
     return { fieldErrors: f };
   }
 
-  const rec = await prisma.passwordResetToken.findUnique({
-    where: { token: parsed.data.token },
-  });
-  if (!rec || rec.usedAt || rec.expiresAt.getTime() < Date.now()) {
-    return { formError: "Ссылка устарела. Запросите новую." };
+  try {
+    // Правило и запись живут в сервисе: его же зовёт
+    // `POST /v1/auth/password-reset/confirm`.
+    await resetPasswordByToken(parsed.data.token, parsed.data.newPassword);
+  } catch (err) {
+    if (err instanceof ResetError) return { formError: err.message };
+    throw err;
   }
-
-  const newHash = await hashPassword(parsed.data.newPassword);
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: rec.userId },
-      data: { passwordHash: newHash },
-    }),
-    prisma.passwordResetToken.update({
-      where: { token: parsed.data.token },
-      data: { usedAt: new Date() },
-    }),
-  ]);
 
   return { ok: true };
 }

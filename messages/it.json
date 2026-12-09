@@ -196,7 +196,8 @@
       "codeHint": "Hai perso il telefono? Inserisci uno dei tuoi codici di recupero.",
       "codeWrong": "Quel codice non corrisponde. Prova il prossimo che l'app mostra.",
       "signingInAs": "Accesso come {username}",
-      "back": "Usa un altro account"
+      "back": "Usa un altro account",
+      "locked": "Troppi tentativi. Riprova tra {minutes} minuti."
     },
     "talerId": {
       "signIn": "Accedi con Taler ID",

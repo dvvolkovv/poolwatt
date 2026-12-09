@@ -196,7 +196,8 @@
       "codeHint": "丢失手机？请输入您的恢复代码之一。",
       "codeWrong": "该代码不匹配。尝试应用程序显示的下一个。",
       "signingInAs": "以 {username} 登录",
-      "back": "使用其他帐户"
+      "back": "使用其他帐户",
+      "locked": "尝试次数过多。请在 {minutes} 分钟后再试。"
     },
     "talerId": {
       "signIn": "使用 Taler ID 登录",

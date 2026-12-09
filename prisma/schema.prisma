@@ -23,6 +23,10 @@ model User {
   image             String?
   phone             String? // E.164, optional
   role              Role      @default(USER)
+  /// §47 — замок на двери пароля. Через `verifyCredentials` ходят и браузер,
+  /// и `POST /v1/auth/login`, поэтому счётчик живёт у человека, а не у метода.
+  failedLogins      Int       @default(0)
+  lockedUntil       DateTime?
   preferredLocale   String    @default("en")
   preferredCurrency String    @default("USD")
   preferredTheme    String    @default("system")

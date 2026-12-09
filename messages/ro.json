@@ -196,7 +196,8 @@
       "codeHint": "Ți-ai pierdut telefonul? Introdu unul dintre codurile tale de recuperare.",
       "codeWrong": "Acest cod nu se potrivește. Încearcă următorul pe care îl arată aplicația.",
       "signingInAs": "Te conectezi ca {username}",
-      "back": "Folosește un alt cont"
+      "back": "Folosește un alt cont",
+      "locked": "Prea multe încercări. Încercați din nou în {minutes} minute."
     },
     "talerId": {
       "signIn": "Conectează-te cu Taler ID",

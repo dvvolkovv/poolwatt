@@ -4,6 +4,7 @@ import { AuthError } from "next-auth";
 import { getTranslations } from "next-intl/server";
 import { signIn } from "@/lib/auth";
 import { toLocale } from "@/lib/email-i18n";
+import { LOCK_MINUTES } from "@/lib/two-factor/credentials";
 import { loginSchema } from "@/lib/validation";
 
 export type LoginFormState = {
@@ -61,6 +62,11 @@ export async function loginAction(
       if (reason === "two_factor_required") return { needCode: true };
       if (reason === "two_factor_invalid") {
         return { needCode: true, formError: t("codeWrong") };
+      }
+      // §47 — дверь заперта. Говорим именно это: «неверный пароль» здесь был
+      // бы ложью, из-за которой человек ищет ошибку в пароле.
+      if (reason === "locked") {
+        return { formError: t("locked", { minutes: LOCK_MINUTES }) };
       }
       return { formError: t("wrongCredentials") };
     }

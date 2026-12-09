@@ -189,6 +189,7 @@
       "register": "Register",
       "forgotPassword": "Forgot password?",
       "wrongCredentials": "Wrong nickname or password",
+      "locked": "Too many attempts. Try again in {minutes} minutes.",
       "codeTitle": "One more step",
       "codeSubtitle": "Enter the six-digit code from your authenticator app.",
       "codeLabel": "Code",

@@ -196,7 +196,8 @@
       "codeHint": "Telefoningizni yo'qotdingizmi? O'rniga tiklash kodlaringizdan birini kiriting.",
       "codeWrong": "Bu kod mos kelmaydi. Dastur ko'rsatgan keyingisini sinab ko'ring.",
       "signingInAs": "{username} sifatida kirish",
-      "back": "Boshqa hisobdan foydalaning"
+      "back": "Boshqa hisobdan foydalaning",
+      "locked": "Juda ko'p urinishlar. Iltimos, {minutes} daqiqadan keyin qayta urinib ko'ring."
     },
     "talerId": {
       "signIn": "Taler ID bilan kirish",

@@ -196,7 +196,8 @@
       "codeHint": "Telefonuňyzy ýitirdiňizmi? Onuň ýerine bir täze dikeldiş koduňyzy giriziň.",
       "codeWrong": "Bu kod laýyk gelmeýär. Programmada görkezilýän beýlekini synap görüň.",
       "signingInAs": "{username} hökmünde girýärsiňiz",
-      "back": "Başga bir hasap ulanyň"
+      "back": "Başga bir hasap ulanyň",
+      "locked": "Çok köp synanyş. Ýene-de {minutes} minutdan soň synanyşyň."
     },
     "talerId": {
       "signIn": "Taler ID bilen gir",

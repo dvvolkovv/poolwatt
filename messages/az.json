@@ -196,7 +196,8 @@
       "codeHint": "Telefonunuzu itirdiniz? Bunun əvəzinə bərpa kodlarınızdan birini daxil edin.",
       "codeWrong": "Bu kod uyğun gəlmir. Tətbiqin göstərdiyi növbəti kodu sınayın.",
       "signingInAs": "{username} kimi daxil olursunuz",
-      "back": "Başqa bir hesabdan istifadə edin"
+      "back": "Başqa bir hesabdan istifadə edin",
+      "locked": "Çox sayda cəhd. {minutes} dəqiqədən sonra yenidən cəhd edin."
     },
     "talerId": {
       "signIn": "Taler ID ilə daxil olun",

@@ -196,7 +196,8 @@
       "codeHint": "Telefonunuzu mu kaybettiniz? Bunun yerine kurtarma kodlarınızdan birini girin.",
       "codeWrong": "Bu kod eşleşmiyor. Uygulamanın gösterdiği bir sonraki kodu deneyin.",
       "signingInAs": "{username} olarak giriş yapılıyor",
-      "back": "Farklı bir hesap kullan"
+      "back": "Farklı bir hesap kullan",
+      "locked": "Çok fazla deneme. {minutes} dakika sonra tekrar deneyin."
     },
     "talerId": {
       "signIn": "Taler ID ile giriş yap",
