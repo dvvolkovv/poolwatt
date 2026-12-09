@@ -1,13 +1,14 @@
 // POST /v1/pipeline/{leadId}/documents — §48's documents on a lead.
 
 import type { NextRequest } from "next/server";
-import { fail, ok, sessionUser, unauthorized } from "@/lib/exchange/api";
+import { fail, ok, staffUser } from "@/lib/exchange/api";
 import { LeadError, attachLeadDocument } from "@/lib/crm/lead-service";
 import { LeadDocError } from "@/lib/crm/lead-docs";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ leadId: string }> }) {
-  const user = await sessionUser();
-  if (!user) return unauthorized();
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
   const { leadId } = await params;
 
   let form: FormData;

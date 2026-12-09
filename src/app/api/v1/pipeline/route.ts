@@ -2,7 +2,7 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { fail, ok, parseBody, sessionUser, unauthorized } from "@/lib/exchange/api";
+import { fail, ok, parseBody, staffUser } from "@/lib/exchange/api";
 import { LEAD_STAGES, LeadError, createLead, readBoard } from "@/lib/crm/lead-service";
 
 const createSchema = z.object({
@@ -18,8 +18,10 @@ const createSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const user = await sessionUser();
-  if (!user) return unauthorized();
+  // §47 — воронка это работа в сети: право `staff` и фактор, как у нарядов.
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
 
   const operatorId = req.nextUrl.searchParams.get("operatorId");
   if (!operatorId) return fail("operatorId is required", 400);
@@ -52,8 +54,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = await sessionUser();
-  if (!user) return unauthorized();
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
 
   const parsed = await parseBody(req, createSchema);
   if ("response" in parsed) return parsed.response;

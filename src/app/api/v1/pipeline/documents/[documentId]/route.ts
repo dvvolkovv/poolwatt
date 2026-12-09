@@ -3,7 +3,7 @@
 // A lease or a grid agreement belongs to the network that is negotiating it:
 // somebody else's document does not exist here.
 
-import { fail, notFound, ok, sessionUser, unauthorized } from "@/lib/exchange/api";
+import { fail, notFound, ok, sessionUser, staffUser } from "@/lib/exchange/api";
 import { LeadError, detachLeadDocument, fetchLeadDocument } from "@/lib/crm/lead-service";
 
 export async function GET(
@@ -36,8 +36,9 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ documentId: string }> },
 ) {
-  const user = await sessionUser();
-  if (!user) return unauthorized();
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
   const { documentId } = await params;
 
   try {
