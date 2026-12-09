@@ -1,9 +1,19 @@
 "use server";
 
+// Отклик подрядчика на заявку — ТЗ §50, US-52.
+//
+// Правила живут в `src/lib/build/match-service.ts`: их же зовёт
+// `POST /v1/build-requests/{id}/claims`. Здесь остались только разбор формы
+// и обновление страниц.
+
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { expressInterestInputSchema } from "@/lib/build-request-claim-schema";
+import {
+  MatchError,
+  expressContractorInterest,
+  withdrawContractorClaim,
+} from "@/lib/build/match-service";
 
 export type ActionResult = {
   ok: boolean;
@@ -27,67 +37,24 @@ export async function expressInterest(input: {
       fieldErrors: { message: parsed.error.issues[0]?.message ?? "invalid" },
     };
   }
-  const message = parsed.data.message ?? null;
 
-  const contractor = await prisma.contractor.findUnique({
-    where: { id: input.contractorId },
-    select: {
-      id: true,
-      status: true,
-      displayName: true,
-      members: {
-        where: { userId: session.user.id, role: "OWNER" },
-        select: { userId: true },
-      },
-    },
-  });
-  if (!contractor || contractor.members.length === 0) {
-    return { ok: false, formError: "Contractor not found" };
-  }
-  if (contractor.status !== "APPROVED") {
-    return { ok: false, formError: "Your contractor profile must be APPROVED before you can express interest" };
-  }
-
-  const br = await prisma.buildRequest.findUnique({
-    where: { id: input.buildRequestId },
-    select: { id: true, status: true, userId: true },
-  });
-  if (!br) return { ok: false, formError: "Build request not found" };
-  if (br.status !== "OPEN") return { ok: false, formError: "This build request is no longer open" };
-
+  let claimId: string;
   try {
-    const created = await prisma.buildRequestClaim.create({
-      data: {
-        buildRequestId: br.id,
-        contractorId: contractor.id,
-        status: "PENDING",
-        message,
-      },
-      select: { id: true },
+    const claim = await expressContractorInterest({
+      buildRequestId: input.buildRequestId,
+      contractorId: input.contractorId,
+      userId: session.user.id,
+      message: parsed.data.message ?? null,
     });
-
-    try {
-      const { sendInterestExpressedToOwner } = await import("@/lib/resend-match");
-      await sendInterestExpressedToOwner({
-        claimId: created.id,
-        buildRequestId: br.id,
-        contractorName: contractor.displayName,
-        ownerUserId: br.userId,
-      });
-    } catch (err) {
-      console.error("[matching] interest-expressed notification failed:", err);
-    }
-
-    revalidatePath(`/[locale]/me/contractor/${contractor.id}/requests`, "page");
-    revalidatePath(`/[locale]/me/build-requests/${br.id}`, "page");
-    return { ok: true, claimId: created.id };
+    claimId = claim.id;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("Unique constraint") || msg.includes("P2002")) {
-      return { ok: false, formError: "You have already expressed interest in this request" };
-    }
+    if (err instanceof MatchError) return { ok: false, formError: err.message };
     throw err;
   }
+
+  revalidatePath(`/[locale]/me/contractor/${input.contractorId}/requests`, "page");
+  revalidatePath(`/[locale]/me/build-requests/${input.buildRequestId}`, "page");
+  return { ok: true, claimId };
 }
 
 export async function withdrawClaim(input: {
@@ -97,31 +64,20 @@ export async function withdrawClaim(input: {
   const session = await auth();
   if (!session?.user) return { ok: false, formError: "Not authenticated" };
 
-  const member = await prisma.contractorMember.findUnique({
-    where: { contractorId_userId: { contractorId: input.contractorId, userId: session.user.id } },
-    select: { role: true },
-  });
-  if (!member || member.role !== "OWNER") {
-    return { ok: false, formError: "Contractor not found" };
+  let buildRequestId: string;
+  try {
+    const claim = await withdrawContractorClaim({
+      claimId: input.claimId,
+      contractorId: input.contractorId,
+      userId: session.user.id,
+    });
+    buildRequestId = claim.buildRequestId;
+  } catch (err) {
+    if (err instanceof MatchError) return { ok: false, formError: err.message };
+    throw err;
   }
-
-  const claim = await prisma.buildRequestClaim.findUnique({
-    where: { id: input.claimId },
-    select: { id: true, contractorId: true, status: true, buildRequestId: true },
-  });
-  if (!claim || claim.contractorId !== input.contractorId) {
-    return { ok: false, formError: "Claim not found" };
-  }
-  if (claim.status !== "PENDING") {
-    return { ok: false, formError: "Claim can no longer be withdrawn" };
-  }
-
-  await prisma.buildRequestClaim.update({
-    where: { id: claim.id },
-    data: { status: "WITHDRAWN", respondedAt: new Date() },
-  });
 
   revalidatePath(`/[locale]/me/contractor/${input.contractorId}/requests`, "page");
-  revalidatePath(`/[locale]/me/build-requests/${claim.buildRequestId}`, "page");
-  return { ok: true, claimId: claim.id };
+  revalidatePath(`/[locale]/me/build-requests/${buildRequestId}`, "page");
+  return { ok: true, claimId: input.claimId };
 }
