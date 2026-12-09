@@ -61,7 +61,7 @@ alone.
 - Modify: `src/lib/api-tokens/token-service.ts` (the `staff` clause in `mintToken`)
 - Test: `src/lib/api-tokens/token-service.test.ts`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 it("владелец сети получает право staff, даже если он не сотрудник", async () => {
@@ -86,7 +86,7 @@ it("посторонний право staff не получает", async () => 
 `enableTwoFactor` is a local helper in that test file already (check it; if it
 is inline, reuse whatever the existing `staff` cases use).
 
-- [ ] **Step 2: Run it and watch it fail**
+- [x] **Step 2: Run it and watch it fail**
 
 ```bash
 cd ~/poolwatt && NODE_ENV=test DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.local | tr -d '"' | sed 's|/poolwatt?|/poolwatt_test?|')" npx vitest run src/lib/api-tokens/token-service.test.ts
@@ -94,7 +94,7 @@ cd ~/poolwatt && NODE_ENV=test DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env
 
 Expected: the first case fails with `you are not staff of any network`.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 In `mintToken`, replace the staff eligibility count with:
 
@@ -114,8 +114,8 @@ In `mintToken`, replace the staff eligibility count with:
   }
 ```
 
-- [ ] **Step 4: Run the file again — green.**
-- [ ] **Step 5: Commit** `feat(api): владелец сети берёт токен с правом staff`
+- [x] **Step 4: Run the file again — green.**
+- [x] **Step 5: Commit** `feat(api): владелец сети берёт токен с правом staff`
 
 ---
 
@@ -130,7 +130,7 @@ The §47 visibility rule («сотрудник видит только свои 
 оператор платформы — все») lives inline in the points page today. Two callers
 means one home.
 
-- [ ] **Step 1: Write the failing test** — three cases:
+- [x] **Step 1: Write the failing test** — three cases:
 
 ```ts
 it("владелец видит все пункты сети", …)            // both points come back
@@ -142,9 +142,9 @@ Fixtures: one network claimed by `owner`, two published points, an `Employee`
 with a region/point scope that names one of them, plus a stranger user.
 Copy the fixture shape from `src/lib/points/point-visibility.test.ts`.
 
-- [ ] **Step 2: Run it and watch it fail** (module not found).
+- [x] **Step 2: Run it and watch it fail** (module not found).
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 ```ts
 // Кто и что видит в кабинете сети — ТЗ §28 (карточка сети), §29 (пункты),
@@ -188,13 +188,13 @@ export interface PointRow {
 owner-or-ADMIN sees all, otherwise `visiblePointIds(operatorId, userId)`; an
 empty scope is `null`.
 
-- [ ] **Step 4: Run the test — green.**
-- [ ] **Step 5: Point the page at the reader.** Replace the operator/scope/
+- [x] **Step 4: Run the test — green.**
+- [x] **Step 5: Point the page at the reader.** Replace the operator/scope/
       `findMany` block in `points/page.tsx` with `readNetworkPoints`, keeping
       `notFound()` on `null`. The page renders `point._count.connectors`
       today — it becomes `point.connectors`.
-- [ ] **Step 6: Build to prove the page still compiles**: `npm run build`.
-- [ ] **Step 7: Commit** `refactor(points): один ответ на «какие пункты мне видно»`
+- [x] **Step 6: Build to prove the page still compiles**: `npm run build`.
+- [x] **Step 7: Commit** `refactor(points): один ответ на «какие пункты мне видно»`
 
 ---
 
@@ -205,7 +205,7 @@ empty scope is `null`.
 - Create: `src/app/api/v1/charger-operators/[id]/route.ts`
 - Create: `src/app/api/v1/charger-operators/[id]/claim/route.ts`
 
-- [ ] **Step 1: `GET /v1/charger-operators/me`**
+- [x] **Step 1: `GET /v1/charger-operators/me`**
 
 ```ts
 export async function GET() {
@@ -216,20 +216,21 @@ export async function GET() {
 }
 ```
 
-- [ ] **Step 2: `PATCH /v1/charger-operators/{id}`** — карточка §28 и цена §54
-      в одном методе над одним ресурсом. Body: all fields optional;
-      `pricePerKwh` + `currency` nullable (null clears the published tariff).
-      Rules kept from the action: a price without a currency is `422`;
-      the price goes through `setNetworkPrice` (§54 writes the version), the
-      card through `prisma.chargerOperator.update`. Ownership: the services
-      check it for the price, and the card path checks `claimedById` itself and
-      answers `403`. Reply: `{ ok: true, network: NetworkRow }`.
+- [x] **Step 2: `PATCH /v1/charger-operators/{id}`** — карточка §28 только.
+      Body: all fields optional, empty string means "not given" and stores
+      `null`. Ownership checked against `claimedById`: `403` otherwise, `404`
+      when there is no such network. Reply `{ ok: true, network: NetworkRow }`.
+      **Правка по ходу дела:** цену сюда решено не брать. §54 требует, чтобы
+      смена цены оставляла версию, и у неё уже есть метод —
+      `PUT /v1/partners/{id}/pricing`. Второе место, где можно забыть версию,
+      было бы ошибкой, а не удобством. Методов в плане стало 12 вместо 13 и
+      20 handler-ов вместе с GET-ами.
 
-- [ ] **Step 3: `DELETE /v1/charger-operators/{id}/claim`** — `claimedById:
+- [x] **Step 3: `DELETE /v1/charger-operators/{id}/claim`** — `claimedById:
       null, claimedAt: null` for the owner only; `403` otherwise.
 
-- [ ] **Step 4: e2e** `tests/e2e/network-api.spec.ts` — see Task 7.
-- [ ] **Step 5: Commit** `feat(api): сеть зарядок в /v1 — карточка, цена, отвязка`
+- [x] **Step 4: e2e** `tests/e2e/network-api.spec.ts` — see Task 7.
+- [x] **Step 5: Commit** `feat(api): сеть зарядок в /v1 — карточка, цена, отвязка`
 
 ---
 
@@ -239,14 +240,14 @@ export async function GET() {
 - Create: `src/app/api/v1/charger-operators/[id]/api-keys/route.ts` (GET, POST)
 - Create: `src/app/api/v1/charger-operators/[id]/api-keys/[keyId]/route.ts` (DELETE)
 
-- [ ] **Step 1:** GET lists `{ id, label, createdAt, lastUsedAt, revokedAt }` —
+- [x] **Step 1:** GET lists `{ id, label, createdAt, lastUsedAt, revokedAt }` —
       never the secret, it exists nowhere but the one POST reply.
-- [ ] **Step 2:** POST mints with `generateToken()` and returns
+- [x] **Step 2:** POST mints with `generateToken()` and returns
       `{ key: { id, label }, secret }` with `201`. No `Idempotency-Key`: a
       repeat mints a second key, and that is harmless — it moves nothing and
       the owner can revoke it. Say so in the file comment.
-- [ ] **Step 3:** DELETE revokes, idempotent (already revoked → `200`).
-- [ ] **Step 4: Commit** `feat(api): ключи сети в /v1`
+- [x] **Step 3:** DELETE revokes, idempotent (already revoked → `200`).
+- [x] **Step 4: Commit** `feat(api): ключи сети в /v1`
 
 ---
 
@@ -259,26 +260,26 @@ export async function GET() {
 - Create: `src/app/api/v1/points/[id]/submit/route.ts` (POST)
 - Create: `src/app/api/v1/points/[id]/reservation-policy/route.ts` (PUT)
 
-- [ ] **Step 1: GET the network's points** — `readNetworkPoints`, `null` → 404.
-- [ ] **Step 2: POST /v1/points** — body `{ operatorId, type, name }` →
+- [x] **Step 1: GET the network's points** — `readNetworkPoints`, `null` → 404.
+- [x] **Step 2: POST /v1/points** — body `{ operatorId, type, name }` →
       `createDraftPoint`, `201`, `{ point: PointRow }`. `PointError` → 400/403
       by message, like `point-templates` does with `TemplateError`.
-- [ ] **Step 3: GET /v1/points/{id}** — the point as its owner sees it, draft
+- [x] **Step 3: GET /v1/points/{id}** — the point as its owner sees it, draft
       included: the whole wizard state, connectors and tariffs, so a
       non-browser client can draw the wizard. Reuse `pointDetail` from
       `src/lib/points/point-detail.ts` if it already returns the draft;
       otherwise serialize here and keep it to the fields the wizard writes.
-- [ ] **Step 4: PATCH /v1/points/{id}** — body `{ step, payload }`, the same
+- [x] **Step 4: PATCH /v1/points/{id}** — body `{ step, payload }`, the same
       zod shape as the action's `stepSchema` minus `pointId` (it is the path).
       Lift that schema into `src/lib/points/point-step-schema.ts` and have
       **both** the action and the route import it — two copies of a
       forty-field schema would drift within a week.
-- [ ] **Step 5: POST /v1/points/{id}/submit** — `missingRequiredFields` first
+- [x] **Step 5: POST /v1/points/{id}/submit** — `missingRequiredFields` first
       (`422` with the list), then `submitPointForReview` and
       `sendPointSubmittedToAdmin`.
-- [ ] **Step 6: PUT /v1/points/{id}/reservation-policy** — the policy schema
+- [x] **Step 6: PUT /v1/points/{id}/reservation-policy** — the policy schema
       from `policy-actions.ts`, `savePolicy`, reply with the saved policy view.
-- [ ] **Step 7: Commit** `feat(api): пункты сети в /v1 — мастер §29 и условия брони §33`
+- [x] **Step 7: Commit** `feat(api): пункты сети в /v1 — мастер §29 и условия брони §33`
 
 ---
 
@@ -289,11 +290,11 @@ export async function GET() {
 - Create: `src/app/api/v1/point-templates/[id]/route.ts` (DELETE)
 - Create: `src/app/api/v1/point-templates/[id]/apply/route.ts` (POST)
 
-- [ ] **Step 1: GET /v1/point-templates?operatorId=…** → `readTemplates`.
-- [ ] **Step 2: POST /v1/point-templates/{id}/apply** — body
+- [x] **Step 1: GET /v1/point-templates?operatorId=…** → `readTemplates`.
+- [x] **Step 2: POST /v1/point-templates/{id}/apply** — body
       `{ pointIds: string[] | null }`, reply `{ applied: number }`.
-- [ ] **Step 3: DELETE /v1/point-templates/{id}** → `deleteTemplate`.
-- [ ] **Step 4: Commit** `feat(api): шаблоны пунктов в /v1`
+- [x] **Step 3: DELETE /v1/point-templates/{id}** → `deleteTemplate`.
+- [x] **Step 4: Commit** `feat(api): шаблоны пунктов в /v1`
 
 ---
 
@@ -303,12 +304,13 @@ export async function GET() {
 - Create: `src/app/api/v1/charger-operators/[id]/subpartners/[subId]/route.ts` (PUT)
 - Create: `tests/e2e/network-api.spec.ts`
 
-- [ ] **Step 1: PUT …/subpartners/{subId}** — body `{ chargeFeePct, active,
+- [x] **Step 1: PUT …/subpartners/{subId}**, плюс `GET …/subpartners`
+      (франшиза с двух сторон — головная сеть и чей франчайзи сама сеть) — body `{ chargeFeePct, active,
       note }` → `saveSubpartnerAgreement({ headId, subId, …, actorId })`,
       `SubpartnerError` → 400/403/404 by message.
-- [ ] **Step 2: Write the e2e.** Fixtures: owner with a confirmed second
+- [x] **Step 2: Write the e2e.** Fixtures: owner with a confirmed second
       factor, a claimed network, a `staff` token and a `read` token. Cases:
-  - a `read`-only token gets `401` from `PATCH /v1/charger-operators/{id}`;
+  - a `read`-only token gets `401` from `GET /v1/charger-operators/me`;
   - an owner **without** a second factor gets `403` — the §47 gate. (Mint the
     token while the factor is on, then delete the `UserTwoFactor` row: that is
     the only way to hold a staff token and no factor, and it is exactly what a
@@ -318,22 +320,24 @@ export async function GET() {
     and say in a comment why: §47 is about staff, and the owner is not staff.
     Use the §47 403 case on an employee token instead.
   - `GET /v1/charger-operators/me` lists the network;
-  - `PATCH` writes the card and the price, and the price lands versioned
-    (`NetworkPriceVersion` row count grows);
+  - `PATCH` writes the card, and an empty string clears a field;
   - `POST /v1/points` → `PATCH` address + equipment → `POST submit` moves the
     point to `SUBMITTED`;
   - `PUT …/reservation-policy` writes the §33 policy;
   - `POST /v1/point-templates` then `GET` then `…/apply` then `DELETE`;
-  - `PUT …/subpartners/{subId}` writes the agreement;
+  - `PUT …/subpartners/{subId}` writes the agreement and leaves a §54 version;
+  - `POST …/api-keys` shows the secret once, the key pushes a price, `GET`
+    never returns the secret, and the revoked key is refused at once;
+  - `DELETE …/claim` closes the cabinet;
   - a stranger's `staff` token gets `403` on another network's `PATCH`.
-- [ ] **Step 3: Run the suite on the live build.**
+- [x] **Step 3: Run the suite on the live build.**
 
 ```bash
 cd ~/poolwatt && npm run build && pm2 restart poolwatt-web
 npx playwright test tests/e2e/network-api.spec.ts
 ```
 
-- [ ] **Step 4: Commit** `test(e2e): кабинет сети целиком через /v1`
+- [x] **Step 4: Commit** `test(e2e): кабинет сети целиком через /v1`
 
 ---
 
@@ -343,16 +347,16 @@ npx playwright test tests/e2e/network-api.spec.ts
 - Modify: `docs/integration/api-catalogue.md` (§1.4/1.5 tables + 1.18 list)
 - Modify: `inbox/TZ-STATUS.md` (Блок O, O-7 progress + Журнал)
 
-- [ ] **Step 1:** add the thirteen methods to the catalogue tables and strike
+- [x] **Step 1:** add the thirteen methods to the catalogue tables and strike
       «кабинет сети зарядок целиком» from 1.18, leaving what is still only an
       action (штат, кампании, маркетинг, бухгалтерия, воронка).
-- [ ] **Step 2:** update the method count in 1.18's opening sentence.
-- [ ] **Step 3:** tracker: O-7 progress line + a Журнал entry dated 2026-12-09.
-- [ ] **Step 4:** full suite before the report:
+- [x] **Step 2:** update the method count in 1.18's opening sentence.
+- [x] **Step 3:** tracker: O-7 progress line + a Журнал entry dated 2026-12-09.
+- [x] **Step 4:** full suite before the report:
 
 ```bash
 cd ~/poolwatt && NODE_ENV=test DATABASE_URL="…poolwatt_test…" npx vitest run
 npm run test:e2e
 ```
 
-- [ ] **Step 5: Commit** `docs(api): каталог знает кабинет сети`
+- [x] **Step 5: Commit** `docs(api): каталог знает кабинет сети`
