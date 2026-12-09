@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NewPointForm } from "@/components/points/new-point-form";
-import { visiblePointIds } from "@/lib/staff/staff-service";
+import { readNetworkPoints } from "@/lib/cabinet/network-view";
 
 export const dynamic = "force-dynamic";
 
@@ -31,19 +31,17 @@ export default async function PointsPage({
   if (!operator) notFound();
 
   // US-47 — an employee sees only the points they were given; the owner and
-  // the platform operator see everything.
+  // the platform operator see everything. The rule lives in one place because
+  // `GET /v1/charger-operators/{id}/points` has to answer the same question.
   const isOwner =
     operator.claimedById === session.user.id || session.user.role === "ADMIN";
-  const scope = isOwner ? null : await visiblePointIds(id, session.user.id);
-  if (!isOwner && Array.isArray(scope) && scope.length === 0) notFound();
+  const points = await readNetworkPoints(id, {
+    id: session.user.id,
+    role: session.user.role,
+  });
+  if (!points) notFound();
 
   const t = await getTranslations("points");
-
-  const points = await prisma.acceptancePoint.findMany({
-    where: { operatorId: id, ...(scope ? { id: { in: scope } } : {}) },
-    orderBy: { createdAt: "desc" },
-    include: { _count: { select: { connectors: true } } },
-  });
 
   return (
     <div>
@@ -98,7 +96,7 @@ export default async function PointsPage({
                 </Link>
                 <span className="text-[12px] text-muted">
                   {t(`kind.${p.type}`)} · {t(`status.${p.status}`)} ·{" "}
-                  <span className="num">{p._count.connectors}</span> {t("connectors")}
+                  <span className="num">{p.connectors}</span> {t("connectors")}
                 </span>
               </li>
             ))}
