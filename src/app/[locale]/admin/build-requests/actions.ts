@@ -1,21 +1,19 @@
 "use server";
 
+// Решение оператора платформы по заявке о строительстве — ТЗ §50.
+//
+// Правило живёт в `src/lib/build/request-review.ts`: его же зовёт
+// `PATCH /v1/admin/build-requests/{id}`.
+
 import { revalidatePath } from "next/cache";
 import type { BuildRequestStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { BuildReviewError, reviewBuildRequest } from "@/lib/build/request-review";
 
 export type AdminActionResult = {
   ok: boolean;
   fieldErrors?: Record<string, string>;
   formError?: string;
-};
-
-const VALID_TRANSITIONS: Record<BuildRequestStatus, BuildRequestStatus[]> = {
-  OPEN: ["MATCHED", "CANCELLED"],
-  MATCHED: ["FULFILLED", "CANCELLED"],
-  FULFILLED: [],
-  CANCELLED: [],
 };
 
 export async function adminSetBuildRequestStatus(
@@ -28,39 +26,16 @@ export async function adminSetBuildRequestStatus(
     return { ok: false, formError: "Admin only" };
   }
 
-  const existing = await prisma.buildRequest.findUnique({
-    where: { id },
-    select: { id: true, status: true, userId: true },
-  });
-  if (!existing) return { ok: false, formError: "Request not found" };
-
-  const allowed = VALID_TRANSITIONS[existing.status];
-  if (!allowed.includes(status)) {
-    return { ok: false, formError: `Invalid transition ${existing.status} → ${status}` };
-  }
-
-  const noteRequired = status === "MATCHED" || status === "CANCELLED";
-  const noteValue = adminNote?.trim();
-  if (noteRequired && !noteValue) {
-    return { ok: false, fieldErrors: { adminNote: "Required for this transition" } };
-  }
-
-  const updated = await prisma.buildRequest.update({
-    where: { id },
-    data: {
-      status,
-      adminNote: noteValue ?? null,
-      statusChangedAt: new Date(),
-      statusChangedById: session.user.id,
-    },
-    select: { id: true, status: true, userId: true },
-  });
-
   try {
-    const { sendBuildRequestStatusChangedToOwner } = await import("@/lib/resend-build-request");
-    await sendBuildRequestStatusChangedToOwner(updated.id, updated.status, updated.userId);
+    await reviewBuildRequest(id, session.user.id, { status, note: adminNote ?? null });
   } catch (err) {
-    console.error("[build-request] owner notification failed:", err);
+    if (err instanceof BuildReviewError) {
+      const match = /^([a-zA-Z0-9]+): (.+)$/.exec(err.message);
+      return match
+        ? { ok: false, fieldErrors: { [match[1]]: match[2] } }
+        : { ok: false, formError: err.message };
+    }
+    throw err;
   }
 
   revalidatePath("/[locale]/admin/build-requests", "page");

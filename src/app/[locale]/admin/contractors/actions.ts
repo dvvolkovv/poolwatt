@@ -1,22 +1,19 @@
 "use server";
 
+// Решение оператора платформы по подрядчику — ТЗ §50, §9.
+//
+// Правило живёт в `src/lib/contractors/contractor-review.ts`: его же зовёт
+// `PATCH /v1/admin/contractors/{id}`.
+
 import { revalidatePath } from "next/cache";
 import type { ContractorStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { ContractorReviewError, reviewContractor } from "@/lib/contractors/contractor-review";
 
 export type AdminActionResult = {
   ok: boolean;
   fieldErrors?: Record<string, string>;
   formError?: string;
-};
-
-// V2a only — V2c will add APPROVED↔SUSPENDED edges.
-const VALID_TRANSITIONS: Record<ContractorStatus, ContractorStatus[]> = {
-  PENDING: ["APPROVED", "REJECTED"],
-  APPROVED: [],
-  REJECTED: [],
-  SUSPENDED: [],
 };
 
 export async function adminSetContractorStatus(
@@ -29,44 +26,17 @@ export async function adminSetContractorStatus(
     return { ok: false, formError: "Admin only" };
   }
 
-  const existing = await prisma.contractor.findUnique({
-    where: { id },
-    select: { id: true, status: true },
-  });
-  if (!existing) return { ok: false, formError: "Contractor not found" };
-
-  const allowed = VALID_TRANSITIONS[existing.status];
-  if (!allowed.includes(status)) {
-    return { ok: false, formError: `Invalid transition ${existing.status} → ${status}` };
-  }
-
-  const note = adminNote?.trim();
-  if (!note) {
-    return { ok: false, fieldErrors: { adminNote: "Required for this transition" } };
-  }
-
-  const ownerMember = await prisma.contractorMember.findFirst({
-    where: { contractorId: id, role: "OWNER" },
-    select: { userId: true },
-  });
-
-  await prisma.contractor.update({
-    where: { id },
-    data: {
-      status,
-      adminNote: note,
-      reviewedAt: new Date(),
-      reviewedById: session.user.id,
-    },
-  });
-
-  if (ownerMember) {
-    try {
-      const { sendContractorStatusChangedToOwner } = await import("@/lib/resend-contractor");
-      await sendContractorStatusChangedToOwner(id, status, ownerMember.userId);
-    } catch (err) {
-      console.error("[contractor] owner notification failed:", err);
+  try {
+    await reviewContractor(id, session.user.id, { status, note: adminNote });
+  } catch (err) {
+    if (err instanceof ContractorReviewError) {
+      // «поле: текст» — подпись под полем формы, остальное — общая ошибка.
+      const match = /^([a-zA-Z0-9]+): (.+)$/.exec(err.message);
+      return match
+        ? { ok: false, fieldErrors: { [match[1]]: match[2] } }
+        : { ok: false, formError: err.message };
     }
+    throw err;
   }
 
   revalidatePath("/[locale]/admin/contractors", "page");

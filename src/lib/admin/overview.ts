@@ -21,7 +21,8 @@ export type QueueKey =
   | "buildRequests"
   | "contractors"
   | "points"
-  | "receiptClaims";
+  | "receiptClaims"
+  | "content";
 
 export interface AdminSection {
   /** Ключ строк интерфейса: `adminOverview.section.<key>`. */
@@ -66,7 +67,9 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { key: "roaming", href: "/admin/roaming", icon: "✈" },
   { key: "feePlans", href: "/admin/fee-plans", icon: "💶" },
   { key: "reconciliation", href: "/admin/reconciliation", icon: "🧮" },
-  { key: "marketing", href: "/admin/marketing", icon: "📣" },
+  // §41 — материалы партнёров тоже ждут решения человека, и до 2026-12-09
+  // их число на карточке не печаталось: раздел был просто дверью.
+  { key: "marketing", href: "/admin/marketing", icon: "📣", queue: "content" },
 ];
 
 export type AdminQueueCounts = Record<QueueKey, number>;
@@ -82,13 +85,14 @@ export function sectionHref(locale: string, section: AdminSection): string {
  * решения» сами, остальным ссылка несёт отбор.
  */
 export async function readAdminQueues(): Promise<AdminQueueCounts> {
-  const [listings, buildRequests, contractors, points, receiptClaims] =
+  const [listings, buildRequests, contractors, points, receiptClaims, content] =
     await Promise.all([
       prisma.listingApplication.count({ where: { status: "SUBMITTED" } }),
       prisma.buildRequest.count({ where: { status: "OPEN" } }),
       prisma.contractor.count({ where: { status: "PENDING" } }),
       prisma.acceptancePoint.count({ where: { status: "REVIEW" } }),
       prisma.receiptClaim.count({ where: { status: "OPEN" } }),
+      prisma.marketingContent.count({ where: { status: "REVIEW" } }),
     ]);
-  return { listings, buildRequests, contractors, points, receiptClaims };
+  return { listings, buildRequests, contractors, points, receiptClaims, content };
 }
