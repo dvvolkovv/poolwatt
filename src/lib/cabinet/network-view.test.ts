@@ -6,7 +6,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { readMyNetworks, readNetworkPoints } from "./network-view";
+import { maySeePoint, readMyNetworks, readNetworkPoints } from "./network-view";
 
 const PREFIX = "test_netview_";
 const SLUG = `${PREFIX}net`;
@@ -121,5 +121,25 @@ describe("readNetworkPoints", () => {
 
   it("несуществующая сеть — это null, а не пустой список", async () => {
     expect(await readNetworkPoints("no-such-network", { id: ownerId, role: "USER" })).toBeNull();
+  });
+});
+
+describe("maySeePoint", () => {
+  it("владельцу видно любой пункт его сети", async () => {
+    expect(
+      await maySeePoint(operatorId, openPointId, { id: ownerId, role: "USER" }, ownerId),
+    ).toBe(true);
+  });
+
+  it("сотруднику видно только отданный пункт (§47)", async () => {
+    const user = { id: staffId, role: "USER" as const };
+    expect(await maySeePoint(operatorId, scopedPointId, user, ownerId)).toBe(true);
+    expect(await maySeePoint(operatorId, openPointId, user, ownerId)).toBe(false);
+  });
+
+  it("постороннему не видно ничего", async () => {
+    expect(
+      await maySeePoint(operatorId, openPointId, { id: strangerId, role: "USER" }, ownerId),
+    ).toBe(false);
   });
 });

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { num, numOrNull } from "@/lib/exchange/decimal";
 import { missingRequiredFields } from "@/lib/points/point-service";
 import { PointWizard, type WizardLabels } from "@/components/points/point-wizard";
-import { visiblePointIds } from "@/lib/staff/staff-service";
+import { maySeePoint } from "@/lib/cabinet/network-view";
 import { readPolicy } from "@/lib/reservations/reservation-service";
 import { PolicyForm } from "@/components/reservations/policy-form";
 
@@ -40,11 +40,15 @@ export default async function PointWizardPage({
   if (!point || point.operatorId !== id) notFound();
   const isOwner =
     point.operator.claimedById === session.user.id || session.user.role === "ADMIN";
-  if (!isOwner) {
-    // US-47 — a point outside the employee's scope simply is not there.
-    const scope = await visiblePointIds(id, session.user.id);
-    if (scope !== null && !scope.includes(pointId)) notFound();
-  }
+  // US-47 — a point outside the employee's scope simply is not there. The rule
+  // lives in one place because `GET /v1/points/{id}` asks the same question.
+  const maySee = await maySeePoint(
+    id,
+    pointId,
+    { id: session.user.id, role: session.user.role },
+    point.operator.claimedById,
+  );
+  if (!maySee) notFound();
 
   const t = await getTranslations("points");
   const tPolicy = await getTranslations("booking.policy");

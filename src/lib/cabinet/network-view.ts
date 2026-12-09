@@ -94,6 +94,24 @@ export async function readMyNetwork(
   return row ? networkView(row) : null;
 }
 
+/**
+ * Видно ли этому человеку этот пункт этой сети (§47).
+ *
+ * Тот же вопрос, что у `readNetworkPoints`, только про один пункт: страница
+ * мастера и `GET /v1/points/{id}` должны отвечать на него одинаково.
+ */
+export async function maySeePoint(
+  operatorId: string,
+  pointId: string,
+  user: { id: string; role: "USER" | "ADMIN" },
+  claimedById: string | null,
+): Promise<boolean> {
+  if (claimedById === user.id || user.role === "ADMIN") return true;
+  // `null` — сотруднику отдана вся сеть; пустой список — ни одного пункта.
+  const scope = await visiblePointIds(operatorId, user.id);
+  return scope === null ? true : scope.includes(pointId);
+}
+
 export interface PointRow {
   id: string;
   name: string;
