@@ -7,12 +7,13 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { domainError, fail, ok, parseRawBody, sessionUser, unauthorized } from "@/lib/exchange/api";
+import { cabinetError, domainError, fail, ok, parseRawBody, staffUser } from "@/lib/exchange/api";
 import {
   ContentError,
   attachAsset,
   createContent,
   deleteContent,
+  readNetworkContent,
   submitForReview,
 } from "@/lib/marketing/content-service";
 
@@ -37,9 +38,62 @@ const fieldsSchema = z.object({
 /** A gallery takes ten; one extra file is refused by the service itself. */
 const MAX_FILES = 11;
 
+/**
+ * Материалы сети — ТЗ §41, O-7.
+ *
+ * Список того, что сеть подала: со статусом модерации, замечанием оператора
+ * и расписанием. До этого прогона он был только внутри нашей страницы, и
+ * сеть со своей системой не знала, что с её баннером.
+ */
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+
+  const { id: operatorId } = await params;
+  try {
+    const rows = await readNetworkContent(operatorId, actor.user.id);
+    return ok({
+      content: rows.map((c) => ({
+        id: c.id,
+        type: c.type,
+        title: c.title,
+        body: c.body,
+        linkUrl: c.linkUrl,
+        status: c.status,
+        reviewNote: c.reviewNote,
+        placements: c.placements,
+        audience: c.audience,
+        pointIds: c.pointIds,
+        zoneId: c.zoneId,
+        radiusKm: c.radiusKm,
+        startsAt: c.startsAt?.toISOString() ?? null,
+        endsAt: c.endsAt?.toISOString() ?? null,
+        weekdays: c.weekdays,
+        hourFrom: c.hourFrom,
+        hourTo: c.hourTo,
+        submittedAt: c.submittedAt?.toISOString() ?? null,
+        createdAt: c.createdAt.toISOString(),
+        assets: c.assets.map((a) => ({
+          id: a.id,
+          contentType: a.contentType,
+          sizeBytes: a.sizeBytes,
+          durationMs: a.durationMs,
+          position: a.position,
+          url: `/api/v1/marketing/media/${a.id}`,
+        })),
+      })),
+    });
+  } catch (err) {
+    return cabinetError(err);
+  }
+}
+
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await sessionUser();
-  if (!user) return unauthorized();
+  // §41 — материалы сети это работа в сети: право `staff` и фактор §47, как
+  // у нарядов и склада. До 2026-12-09 здесь хватало любой сессии.
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
   const { id: operatorId } = await params;
 
   let form: FormData;

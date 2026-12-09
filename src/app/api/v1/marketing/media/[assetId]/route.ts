@@ -4,8 +4,8 @@
 // content is approved and inside its own schedule, and before that only to
 // the partner previewing it and the operator moderating it.
 
-import { notFound, sessionUser } from "@/lib/exchange/api";
-import { fetchAsset } from "@/lib/marketing/content-service";
+import { cabinetError, notFound, ok, sessionUser, staffUser } from "@/lib/exchange/api";
+import { detachAsset, fetchAsset } from "@/lib/marketing/content-service";
 
 export async function GET(
   _req: Request,
@@ -32,4 +32,26 @@ export async function GET(
       "x-content-type-options": "nosniff",
     },
   });
+}
+
+/**
+ * DELETE — снять файл с материала (§41, O-7).
+ *
+ * Снятый файл забирает с собой и решение модерации: материал возвращается в
+ * черновик, потому что одобряли его с этой картинкой. Это делает сервис.
+ */
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ assetId: string }> },
+) {
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+
+  const { assetId } = await params;
+  try {
+    await detachAsset(assetId, actor.user.id);
+  } catch (err) {
+    return cabinetError(err);
+  }
+  return ok({ removed: assetId });
 }
