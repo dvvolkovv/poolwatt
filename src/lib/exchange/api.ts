@@ -11,6 +11,7 @@ import type { NextRequest } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import { auth } from "@/lib/auth";
 import { isUserToken, verifyUserToken, type Scope } from "@/lib/api-tokens/token-service";
+import { staffNeedsEnrolment } from "@/lib/two-factor/staff-gate";
 import { FeatureClosedError } from "./gates";
 import {
   IdempotencyConflictError,
@@ -77,6 +78,25 @@ export async function sessionUser(
     role: session.user.role,
     scopes: null,
   };
+}
+
+/**
+ * §15 + §47 — работающий в сети: право `staff` и включённый второй фактор.
+ *
+ * Два условия всегда идут вместе, потому что иначе §47 обходился бы запросом
+ * к `/v1`, минуя страницу, которая просит фактор включить. Возвращает либо
+ * человека, либо готовый отказ — чтобы в методе это была одна строка, а не
+ * пять, которые можно забыть.
+ */
+export async function staffUser(): Promise<
+  { user: SessionUser } | { response: NextResponse }
+> {
+  const user = await sessionUser({ scope: "staff" });
+  if (!user) return { response: unauthorized() };
+  if (await staffNeedsEnrolment(user.id)) {
+    return { response: fail("second factor required (ТЗ §47)", 403) };
+  }
+  return { user };
 }
 
 /** §15 — the operator-only endpoints (listing decisions, zone parameters). */
