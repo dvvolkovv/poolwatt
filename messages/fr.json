@@ -1096,7 +1096,8 @@
         "trade": "Échange : commandes et achats à l'avance",
         "book": "Réservation : réserver un connecteur",
         "coop": "Coopérative : voter sur les affaires de la coopérative",
-        "staff": "Personnel : ordres de travail, entrepôt, chat d'équipe"
+        "staff": "Personnel : ordres de travail, entrepôt, chat d'équipe",
+        "account": "Compte : mot de passe, adresse e-mail, suppression du compte"
       }
     }
   },

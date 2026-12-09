@@ -1263,7 +1263,8 @@
         "trade": "Obchodovanie: objednávky a nákup vopred",
         "book": "Rezervácia: rezervovať konektor",
         "coop": "Družstvo: hlasovať o veciach družstva",
-        "staff": "Personál: pracovné príkazy, sklad, tímový chat"
+        "staff": "Personál: pracovné príkazy, sklad, tímový chat",
+        "account": "Účet: heslo, e-mailová adresa, zmazanie účtu"
       }
     }
   },

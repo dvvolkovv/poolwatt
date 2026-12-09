@@ -1311,6 +1311,7 @@
         "trade": "Trading: orders and buying ahead",
         "book": "Booking: reserve a connector",
         "coop": "Cooperative: vote on cooperative matters",
+        "account": "Account: password, email address, deleting the account",
         "staff": "Staff: work orders, warehouse, team chat"
       }
     }

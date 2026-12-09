@@ -16,8 +16,15 @@ import { hasTwoFactor } from "@/lib/two-factor/two-factor";
 
 export class TokenError extends Error {}
 
-/** Права: токену для экрана машины нечего делать в деньгах. */
-export const SCOPES = ["read", "charge", "trade", "book", "coop", "staff"] as const;
+/**
+ * Права: токену для экрана машины нечего делать в деньгах.
+ *
+ * `account` — настройки аккаунта: пароль, адрес почты, удаление. Оно стоит
+ * отдельным правом и не входит в набор по умолчанию (`["read"]` у
+ * `POST /v1/auth/login`), потому что иначе утёкший токен для чтения означал
+ * бы захват аккаунта: сменил пароль — и человек больше не хозяин.
+ */
+export const SCOPES = ["read", "charge", "trade", "book", "coop", "account", "staff"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export const MAX_TOKENS_PER_USER = 20;

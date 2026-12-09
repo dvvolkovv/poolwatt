@@ -1096,7 +1096,8 @@
         "trade": "Savdo: buyurtmalar va oldindan sotib olish",
         "book": "Bronlash: ulanishni zaxiralash",
         "staff": "Xodimlar: ish buyurtmalari, ombor, jamoa chat",
-        "coop": "Kooperativ: kooperativ masalalari bo'yicha ovoz berish"
+        "coop": "Kooperativ: kooperativ masalalari bo'yicha ovoz berish",
+        "account": "Hisob: parol, elektron pochta manzili, hisobni o'chirish"
       }
     }
   },

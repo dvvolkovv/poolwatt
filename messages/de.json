@@ -1096,7 +1096,8 @@
         "trade": "Handel: Aufträge und Vorauskäufe",
         "book": "Buchung: einen Anschluss reservieren",
         "coop": "Genossenschaft: über Angelegenheiten der Genossenschaft abstimmen",
-        "staff": "Personal: Arbeitsaufträge, Lager, Team-Chat"
+        "staff": "Personal: Arbeitsaufträge, Lager, Team-Chat",
+        "account": "Konto: Passwort, E-Mail-Adresse, Konto löschen"
       }
     }
   },

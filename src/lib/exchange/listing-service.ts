@@ -224,6 +224,46 @@ export async function fetchDocument(
   return { status: "ok", bytes: file.bytes, mime: file.mime, name: entry.name };
 }
 
+export type ApplicationAccess =
+  | { status: "ok"; applicationId: string; companyId: string; documents: ListingDocument[] }
+  | { status: "forbidden" }
+  | { status: "not-found" };
+
+/**
+ * Заявка, которую этому человеку можно править: заявитель или оператор.
+ *
+ * Тот же ответ, что у `fetchDocument`: «нет такой» и «не ваша» различаются,
+ * потому что идентификатор заявки человек видит только у своей, а оператору
+ * нужно понимать разницу при разборе.
+ */
+export async function openApplicationFor(
+  args: { applicationId: string; user: { id: string; role: "USER" | "ADMIN" } },
+  db: Db = prisma,
+): Promise<ApplicationAccess> {
+  const application = await db.listingApplication.findUnique({
+    where: { id: args.applicationId },
+    select: {
+      id: true,
+      companyId: true,
+      documents: true,
+      company: { select: { ownerUserId: true } },
+    },
+  });
+  if (!application) return { status: "not-found" };
+
+  const isOwner =
+    application.company.ownerUserId !== null &&
+    application.company.ownerUserId === args.user.id;
+  if (!isOwner && args.user.role !== "ADMIN") return { status: "forbidden" };
+
+  return {
+    status: "ok",
+    applicationId: application.id,
+    companyId: application.companyId,
+    documents: documentsOf(application),
+  };
+}
+
 /**
  * POST /v1/listing-applications — §14 draft → submitted.
  *

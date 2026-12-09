@@ -1096,7 +1096,8 @@
         "trade": "Ticaret: siparişler ve önceden satın alma",
         "book": "Rezervasyon: bir bağlantıyı rezerve et",
         "coop": "Kooperatif: kooperatif konularında oy ver",
-        "staff": "Personel: iş emirleri, depo, ekip sohbeti"
+        "staff": "Personel: iş emirleri, depo, ekip sohbeti",
+        "account": "Hesap: şifre, e-posta adresi, hesabı silme"
       }
     }
   },

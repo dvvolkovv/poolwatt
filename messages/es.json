@@ -1096,7 +1096,8 @@
         "trade": "Comercio: pedidos y compra anticipada",
         "book": "Reserva: reservar un conector",
         "coop": "Cooperativa: votar sobre asuntos de la cooperativa",
-        "staff": "Personal: órdenes de trabajo, almacén, chat del equipo"
+        "staff": "Personal: órdenes de trabajo, almacén, chat del equipo",
+        "account": "Cuenta: contraseña, dirección de correo electrónico, eliminación de la cuenta"
       }
     }
   },

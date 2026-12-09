@@ -529,3 +529,162 @@ export async function readIncomeForPeriod(
     currency: member.coop.zone.currency,
   };
 }
+
+// ─── Председатель: созыв собрания и паи (ТЗ §10, §21, O-7) ────────────────
+//
+// Правила не было вовсе: `openVote`, `closeVote` и `setMemberShares`
+// существовали без охраны, потому что их не звал ни один экран — голосование
+// заводили в базе руками. Как только у них появились методы `/v1`, понадобился
+// ответ на «кто», и он здесь: владелец компании кооператива (§2 «кооператив —
+// это юридическое лицо») и оператор платформы. Чужой кооператив и
+// несуществующий отвечают одинаково, иначе по ответу можно было бы
+// перечислять кооперативы.
+
+export interface CoopChairView {
+  coopId: string;
+  coopName: string;
+  companyId: string;
+  companyName: string;
+  currency: string;
+}
+
+export async function assertCoopChair(
+  coopId: string,
+  userId: string,
+  db: Db = prisma,
+): Promise<CoopChairView> {
+  const coop = await db.cooperative.findUnique({
+    where: { id: coopId },
+    include: {
+      company: { select: { id: true, legalName: true, ownerUserId: true } },
+      zone: { select: { currency: true } },
+    },
+  });
+  if (!coop) throw new Error("Cooperative not found");
+
+  if (coop.company.ownerUserId !== userId) {
+    const actor = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (actor?.role !== "ADMIN") throw new Error("Cooperative not found");
+  }
+
+  return {
+    coopId: coop.id,
+    coopName: coop.name,
+    companyId: coop.company.id,
+    companyName: coop.company.legalName,
+    currency: coop.zone.currency,
+  };
+}
+
+export interface CoopBoardMember {
+  memberId: string;
+  userId: string;
+  username: string;
+  name: string | null;
+  status: string;
+  shares: number;
+  sharePercent: number | null;
+  kycVerifiedAt: Date | null;
+  joinedAt: Date;
+}
+
+export interface CoopBoard extends CoopChairView {
+  totalShares: number;
+  members: CoopBoardMember[];
+}
+
+/** §21 — реестр паёв, каким его видит председатель. */
+export async function readCoopBoard(
+  coopId: string,
+  userId: string,
+  db: Db = prisma,
+): Promise<CoopBoard> {
+  const chair = await assertCoopChair(coopId, userId, db);
+  const members = await db.coopMember.findMany({
+    where: { coopId },
+    orderBy: [{ shares: "desc" }, { joinedAt: "asc" }],
+    include: { user: { select: { id: true, username: true, name: true } } },
+  });
+
+  // Доля считается от паёв активных членов — так же, как её считает выплата
+  // §16.10. Иначе председатель видел бы одну долю, а в выплате вышла бы другая.
+  const totalShares = members
+    .filter((m) => m.status === "ACTIVE")
+    .reduce((sum, m) => sum + m.shares, 0);
+
+  return {
+    ...chair,
+    totalShares,
+    members: members.map((m) => ({
+      memberId: m.id,
+      userId: m.user.id,
+      username: m.user.username,
+      name: m.user.name,
+      status: m.status,
+      shares: m.shares,
+      sharePercent: m.status === "ACTIVE" ? sharePercent(m.shares, totalShares) : null,
+      kycVerifiedAt: m.kycVerifiedAt,
+      joinedAt: m.joinedAt,
+    })),
+  };
+}
+
+/**
+ * §21 — председатель правит паи члена.
+ *
+ * `memberId` сверяется с кооперативом: без этого председателю кооператива A
+ * хватило бы чужого `memberId`, чтобы переписать паи в кооперативе B.
+ */
+export async function updateMemberShares(
+  input: { coopId: string; userId: string; memberId: string; shares: number },
+  db: Db = prisma,
+) {
+  await assertCoopChair(input.coopId, input.userId, db);
+  const member = await db.coopMember.findUnique({
+    where: { id: input.memberId },
+    select: { coopId: true },
+  });
+  if (!member || member.coopId !== input.coopId) throw new Error("Member not found");
+
+  return setMemberShares(
+    { memberId: input.memberId, shares: input.shares, actorUserId: input.userId },
+    db,
+  );
+}
+
+/** §21 — созыв собрания: вопрос, варианты и день, когда голосование закроется. */
+export async function openMeeting(
+  input: { coopId: string; userId: string; question: string; options: string[]; closesAt: Date },
+  db: Db = prisma,
+) {
+  await assertCoopChair(input.coopId, input.userId, db);
+  if (input.closesAt.getTime() <= Date.now()) {
+    throw new Error("A vote must close in the future");
+  }
+  return openVote(
+    {
+      coopId: input.coopId,
+      question: input.question,
+      options: input.options,
+      closesAt: input.closesAt,
+      actorUserId: input.userId,
+    },
+    db,
+  );
+}
+
+/** §21 — председатель закрывает голосование и публикует итог. */
+export async function closeMeeting(
+  input: { coopId: string; userId: string; voteId: string },
+  db: Db = prisma,
+): Promise<VoteOutcome> {
+  await assertCoopChair(input.coopId, input.userId, db);
+  const vote = await db.coopVote.findUnique({
+    where: { id: input.voteId },
+    select: { coopId: true, status: true },
+  });
+  if (!vote || vote.coopId !== input.coopId) throw new Error("Vote not found");
+  if (vote.status === "CLOSED") throw new Error("Vote is already closed");
+
+  return closeVote({ voteId: input.voteId, actorUserId: input.userId }, db);
+}

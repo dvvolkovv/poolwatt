@@ -2,7 +2,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { domainError, forbidden, ok, parseBody, sessionUser, unauthorized } from "@/lib/exchange/api";
-import { MAX_DOCUMENT_BYTES, submitApplication } from "@/lib/exchange/listing-service";
+import { MAX_DOCUMENT_BYTES, documentsOf, submitApplication } from "@/lib/exchange/listing-service";
 import { sendListingSubmittedToAdmin } from "@/lib/resend-listing";
 import { prisma } from "@/lib/prisma";
 
@@ -17,8 +17,12 @@ const bodySchema = z.object({
         mime: z.enum(["application/pdf", "image/jpeg", "image/png"]),
       }),
     )
-    .min(1)
-    .max(30),
+    .max(30)
+    // Документы необязательны: кабинет и нативный клиент сначала кладут
+    // файлы в черновик (`POST /v1/listing-applications/{id}/documents`), и
+    // подача берёт то, что в нём лежит. Ссылки остаются вторым путём для
+    // того, у кого документы уже выложены.
+    .optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -43,7 +47,7 @@ export async function POST(req: NextRequest) {
       legalName: company.legalName,
       country: company.country,
       type: company.type,
-      documents: parsed.data.documents.length,
+      documents: documentsOf(application).length,
     });
     return ok(
       {

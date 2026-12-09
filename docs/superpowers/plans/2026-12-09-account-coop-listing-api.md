@@ -35,20 +35,20 @@
       одним файлом + юнит-тесты (`settings-service.test.ts`).
 - [x] 2. `src/app/[locale]/me/settings/actions.ts` зовёт сервис; старые тесты
       действий остаются зелёными без правок смысла.
-- [ ] 3. Право `account` в `token-service.ts`.
-- [ ] 4. Методы аккаунта: `GET/PATCH /v1/me/profile`, `PUT /v1/me/password`,
+- [x] 3. Право `account` в `token-service.ts`.
+- [x] 4. Методы аккаунта: `GET/PATCH /v1/me/profile`, `PUT /v1/me/password`,
       `PUT /v1/me/email`, `PATCH /v1/me/preferences`,
       `PATCH /v1/me/receipt-delivery`, `DELETE /v1/me/talerid`, `DELETE /v1/me`.
-- [ ] 5. `coop-service.ts`: `assertCoopChair`, `readCoopBoard`, `openMeeting`,
+- [x] 5. `coop-service.ts`: `assertCoopChair`, `readCoopBoard`, `openMeeting`,
       `closeMeeting`, `updateMemberShares` + юнит-тесты.
-- [ ] 6. Методы кооператива: `GET /v1/coop/{id}/members`,
+- [x] 6. Методы кооператива: `GET /v1/coop/{id}/members`,
       `PUT /v1/coop/{id}/members/{memberId}/shares`,
       `POST /v1/coop/{id}/votes`, `POST /v1/coop/{id}/votes/{voteId}/close`.
-- [ ] 7. Документы листинга §4: `POST /v1/companies/{id}/listing-application`
+- [x] 7. Документы листинга §4: `POST /v1/companies/{id}/listing-application`
       (черновик), `GET/POST /v1/listing-applications/{id}/documents`
       (multipart), `DELETE /v1/listing-applications/{id}/documents/{docId}`;
       `documents` в `POST /v1/listing-applications` становится необязательным.
-- [ ] 8. e2e: `account-api.spec.ts`, `coop-chair-api.spec.ts`,
+- [x] 8. e2e: `account-api.spec.ts`, `coop-chair-api.spec.ts`,
       `listing-docs-api.spec.ts`.
 - [ ] 9. Каталог API: разделы 0 (права), 1.6, 1.7, 1.9, 1.18.
 - [ ] 10. Полный прогон юнит-тестов и e2e, сборка, перезапуск, коммиты.

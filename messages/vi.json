@@ -1096,7 +1096,8 @@
         "trade": "Giao dịch: đơn hàng và đặt trước",
         "book": "Đặt chỗ: đặt một đầu nối",
         "coop": "Hợp tác xã: bỏ phiếu về các vấn đề hợp tác",
-        "staff": "Nhân viên: đơn hàng, kho, trò chuyện nhóm"
+        "staff": "Nhân viên: đơn hàng, kho, trò chuyện nhóm",
+        "account": "Tài khoản: mật khẩu, địa chỉ email, xóa tài khoản"
       }
     }
   },

@@ -1096,7 +1096,8 @@
         "trade": "Ticaret: siparişler ve ön sipariş",
         "book": "Rezervasyon: bir konektörü rezerve et",
         "coop": "Kooperativ: kooperativ məsələlərdə səs verin",
-        "staff": "Ştat: iş sifarişləri, anbar, komanda söhbəti"
+        "staff": "Ştat: iş sifarişləri, anbar, komanda söhbəti",
+        "account": "Hesab: şifrə, e-poçt ünvanı, hesabı silmək"
       }
     }
   },

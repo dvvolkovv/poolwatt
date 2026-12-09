@@ -2,8 +2,8 @@
 //
 // KYB papers are not public files: they are streamed from disk only to the
 // company that filed them and to the reviewing operator.
-import { forbidden, notFound, sessionUser, unauthorized } from "@/lib/exchange/api";
-import { fetchDocument } from "@/lib/exchange/listing-service";
+import { fail, forbidden, notFound, ok, sessionUser, unauthorized } from "@/lib/exchange/api";
+import { ListingError, fetchDocument, openApplicationFor, removeDocument } from "@/lib/exchange/listing-service";
 
 export async function GET(
   _req: Request,
@@ -29,4 +29,38 @@ export async function GET(
       "x-content-type-options": "nosniff",
     },
   });
+}
+
+/**
+ * DELETE — §4, US-01: заявитель забирает файл из черновика обратно.
+ *
+ * Только из черновика: `removeDocument` отказывает, когда заявка уже у
+ * оператора, иначе из поданной заявки можно было бы вынуть документ, по
+ * которому её уже смотрят.
+ */
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string; docId: string }> },
+) {
+  const user = await sessionUser();
+  if (!user) return unauthorized();
+
+  const { id, docId } = await params;
+  const access = await openApplicationFor({ applicationId: id, user });
+  if (access.status === "not-found") return notFound("Application not found");
+  if (access.status === "forbidden") return forbidden();
+  if (!access.documents.some((d) => d.docId === docId)) return notFound("Document not found");
+
+  try {
+    const { documents } = await removeDocument({
+      applicationId: id,
+      docId,
+      actorUserId: user.id,
+    });
+    return ok({ documents });
+  } catch (err) {
+    // Заявка уже у оператора — это состояние, а не право: 409.
+    if (err instanceof ListingError) return fail(err.message, 409);
+    throw err;
+  }
 }

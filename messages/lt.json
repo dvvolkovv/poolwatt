@@ -1263,7 +1263,8 @@
         "trade": "Prekyba: užsakymai ir pirkimas iš anksto",
         "book": "Rezervavimas: rezervuoti jungtį",
         "coop": "Kooperatyvas: balsuoti kooperatyvo klausimais",
-        "staff": "Personalas: darbo užsakymai, sandėlis, komandos pokalbis"
+        "staff": "Personalas: darbo užsakymai, sandėlis, komandos pokalbis",
+        "account": "Paskyra: slaptažodis, el. pašto adresas, paskyros naikinimas"
       }
     }
   },

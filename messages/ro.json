@@ -1096,7 +1096,8 @@
         "trade": "Comerț: comenzi și precomandă",
         "book": "Rezervare: rezervă un conector",
         "staff": "Personal: comenzi de lucru, depozit, chat de echipă",
-        "coop": "Cooperativă: votați pe problemele cooperativei"
+        "coop": "Cooperativă: votați pe problemele cooperativei",
+        "account": "Cont: parolă, adresă de email, ștergerea contului"
       }
     }
   },
