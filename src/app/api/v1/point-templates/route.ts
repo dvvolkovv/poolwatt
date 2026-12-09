@@ -7,7 +7,7 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { fail, ok, parseBody, staffUser } from "@/lib/exchange/api";
+import { fail, ok, parseBody, staffUser, cabinetError } from "@/lib/exchange/api";
 import {
   TemplateError,
   applyTemplate,
@@ -65,9 +65,7 @@ export async function GET(req: NextRequest) {
       })),
     });
   } catch (err) {
-    if (err instanceof TemplateError) {
-      return fail(err.message, /somebody else|No such/.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof TemplateError) return cabinetError(err);
     throw err;
   }
 }
@@ -93,9 +91,7 @@ export async function POST(req: NextRequest) {
       201,
     );
   } catch (err) {
-    if (err instanceof TemplateError) {
-      return fail(err.message, /somebody else|No such/.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof TemplateError) return cabinetError(err);
     throw err;
   }
 }

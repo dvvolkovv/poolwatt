@@ -4,8 +4,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { ensureBuiltInRoles } from "@/lib/staff/staff-service";
+import { readStaff } from "@/lib/staff/staff-view";
 import { StaffTable } from "@/components/staff/staff-table";
 import { CrewEditor } from "@/components/work/crew-editor";
 import { readCrews } from "@/lib/work/crew-service";
@@ -25,31 +24,16 @@ export default async function StaffPage({
     redirect(`/${locale}/login?callbackUrl=/${locale}/me/charger-operator/${id}/staff`);
   }
 
-  const operator = await prisma.chargerOperator.findUnique({
-    where: { id },
-    select: { id: true, displayName: true, claimedById: true },
-  });
-  if (!operator) notFound();
-  // §47 — only the owner hands out roles.
-  if (operator.claimedById !== session.user.id && session.user.role !== "ADMIN") notFound();
+  // §47 — состав сети отдаёт только владелец; правило живёт в `readStaff`,
+  // им же отвечает `GET /v1/charger-operators/{id}/employees`.
+  const view = await readStaff(id, { id: session.user.id, role: session.user.role });
+  if (!view) notFound();
+  const { operator, employees, roles, points } = view;
 
   const t = await getTranslations("staff");
   const tc = await getTranslations("crews");
 
-  const roles = await ensureBuiltInRoles(id);
-  const [employees, points, crews] = await Promise.all([
-    prisma.employee.findMany({
-      where: { operatorId: id },
-      orderBy: { createdAt: "asc" },
-      include: { role: true, user: { select: { username: true } } },
-    }),
-    prisma.acceptancePoint.findMany({
-      where: { operatorId: id },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true },
-    }),
-    readCrews(id, session.user.id),
-  ]);
+  const crews = await readCrews(id, session.user.id);
 
   return (
     <div>
@@ -69,14 +53,8 @@ export default async function StaffPage({
 
       <StaffTable
         operatorId={id}
-        employees={employees.map((e) => ({
-          id: e.id,
-          username: e.user.username,
-          roleName: e.role.name,
-          permissions: e.role.permissions,
-          pointIds: e.pointIds,
-        }))}
-        roles={roles.map((r) => ({ name: r.name, permissions: r.permissions }))}
+        employees={employees}
+        roles={roles}
         points={points}
         labels={{
           invite: t("invite"),
@@ -100,8 +78,8 @@ export default async function StaffPage({
         crews={crews ?? []}
         engineers={employees
           // §48 подбирает только тех, кому роль §47 разрешает работать наряд.
-          .filter((e) => e.role.permissions.includes("workorders.write"))
-          .map((e) => ({ id: e.id, username: e.user.username, regions: e.regions }))}
+          .filter((e) => e.permissions.includes("workorders.write"))
+          .map((e) => ({ id: e.id, username: e.username, regions: e.regions }))}
         labels={{
           title: tc("title"),
           help: tc("help"),

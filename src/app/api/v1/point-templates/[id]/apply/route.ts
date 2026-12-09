@@ -7,7 +7,7 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { fail, ok, parseBody, staffUser } from "@/lib/exchange/api";
+import { ok, parseBody, staffUser, cabinetError } from "@/lib/exchange/api";
 import { TemplateError, applyTemplate } from "@/lib/points/point-template";
 
 const bodySchema = z.object({
@@ -30,9 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     });
     return ok({ applied: result.applied, pointIds: result.pointIds });
   } catch (err) {
-    if (err instanceof TemplateError) {
-      return fail(err.message, /somebody else|No such/.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof TemplateError) return cabinetError(err);
     throw err;
   }
 }

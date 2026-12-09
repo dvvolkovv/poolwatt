@@ -4,7 +4,7 @@
 // заполнении, а не власть, под которой живут тарифы.
 
 import type { NextRequest } from "next/server";
-import { fail, ok, staffUser } from "@/lib/exchange/api";
+import { ok, staffUser, cabinetError } from "@/lib/exchange/api";
 import { TemplateError, deleteTemplate } from "@/lib/points/point-template";
 
 export async function DELETE(
@@ -19,9 +19,7 @@ export async function DELETE(
     await deleteTemplate(id, actor.user.id);
     return ok({ deleted: true });
   } catch (err) {
-    if (err instanceof TemplateError) {
-      return fail(err.message, /somebody else|No such/.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof TemplateError) return cabinetError(err);
     throw err;
   }
 }

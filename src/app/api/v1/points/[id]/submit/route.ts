@@ -5,7 +5,7 @@
 // показывает страница мастера, а не вторая его копия.
 
 import type { NextRequest } from "next/server";
-import { fail, ok, staffUser } from "@/lib/exchange/api";
+import { fail, ok, staffUser, cabinetError } from "@/lib/exchange/api";
 import {
   PointError,
   missingRequiredFields,
@@ -38,9 +38,7 @@ export async function POST(
       },
     });
   } catch (err) {
-    if (err instanceof PointError) {
-      return fail(err.message, /not found|Not your network/i.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof PointError) return cabinetError(err);
     throw err;
   }
 }

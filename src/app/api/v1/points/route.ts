@@ -9,7 +9,7 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { fail, ok, parseBody, staffUser } from "@/lib/exchange/api";
+import { ok, parseBody, staffUser, cabinetError } from "@/lib/exchange/api";
 import { PointError, createDraftPoint } from "@/lib/points/point-service";
 import { POINT_TYPES } from "@/lib/points/point-step-schema";
 
@@ -46,11 +46,7 @@ export async function POST(req: NextRequest) {
       201,
     );
   } catch (err) {
-    if (err instanceof PointError) {
-      // Чужая сеть и несуществующая сеть отвечают одинаково: подтверждать
-      // постороннему, что сеть есть, — само по себе ответ.
-      return fail(err.message, /not found|Not your network/i.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof PointError) return cabinetError(err);
     throw err;
   }
 }

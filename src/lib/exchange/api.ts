@@ -174,6 +174,20 @@ export function parseRawBody<T>(raw: string, schema: ZodType<T>): Parsed<T> {
   }
 }
 
+/**
+ * Ошибка кабинета сети — ТЗ §28, §47, O-7.
+ *
+ * Чужая сеть и несуществующая отвечают одинаково: 404. Так решено в самих
+ * сервисах («чужих сетей не существует»), и ответ метода должен совпадать с
+ * ответом страницы. Всё остальное — 400 с текстом сервиса.
+ */
+export function cabinetError(err: unknown): NextResponse {
+  if (err instanceof FeatureClosedError) return fail(err.message, 503);
+  const message = err instanceof Error ? err.message : String(err);
+  const hidden = /not found|not your|no (such|user|role) |somebody else/i.test(message);
+  return fail(message.slice(0, 400), hidden ? 404 : 400);
+}
+
 /** Map a domain error onto an HTTP response without leaking internals. */
 export function domainError(err: unknown): NextResponse {
   if (err instanceof FeatureClosedError) return fail(err.message, 503);

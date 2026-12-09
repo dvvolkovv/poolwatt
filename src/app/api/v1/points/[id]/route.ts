@@ -9,7 +9,7 @@
 // опубликованного пункта возвращает его на проверку, правка цены — нет.
 
 import type { NextRequest } from "next/server";
-import { fail, notFound, ok, parseBody, staffUser } from "@/lib/exchange/api";
+import { notFound, ok, parseBody, staffUser, cabinetError } from "@/lib/exchange/api";
 import { PointError, savePointStep, type StepName } from "@/lib/points/point-service";
 import { stepBodySchema } from "@/lib/points/point-step-schema";
 import { readPointDraft } from "@/lib/cabinet/point-draft";
@@ -34,9 +34,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     await savePointStep(id, actor.user.id, parsed.data.step as StepName, parsed.data.payload);
   } catch (err) {
-    if (err instanceof PointError) {
-      return fail(err.message, /not found|Not your network/i.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof PointError) return cabinetError(err);
     throw err;
   }
 

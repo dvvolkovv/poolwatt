@@ -8,7 +8,7 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { fail, notFound, ok, parseBody, staffUser } from "@/lib/exchange/api";
+import { notFound, ok, parseBody, staffUser, cabinetError } from "@/lib/exchange/api";
 import { prisma } from "@/lib/prisma";
 import {
   ReservationError,
@@ -66,9 +66,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const policy = await savePolicy(id, actor.user.id, parsed.data);
     return ok({ policy });
   } catch (err) {
-    if (err instanceof ReservationError) {
-      return fail(err.message, /not found|Not your network/i.test(err.message) ? 404 : 400);
-    }
+    if (err instanceof ReservationError) return cabinetError(err);
     throw err;
   }
 }
