@@ -5,7 +5,7 @@
 // the points that employee was given.
 
 import type { NextRequest } from "next/server";
-import { sessionUser, unauthorized } from "@/lib/exchange/api";
+import { staffUser } from "@/lib/exchange/api";
 import { accountingAccess, readLedger } from "@/lib/accounting/ledger";
 import { exportLedger } from "@/lib/accounting/export";
 import {
@@ -38,8 +38,11 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const user = await sessionUser();
-  if (!user) return unauthorized();
+  // §47 — книги сети это работа в сети: право `staff` и фактор, как у
+  // нарядов и реквизитов. До 2026-12-09 здесь хватало любой сессии.
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
 
   const { id } = await params;
   const url = new URL(req.url);
