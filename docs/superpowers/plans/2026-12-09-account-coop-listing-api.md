@@ -50,5 +50,5 @@
       `documents` в `POST /v1/listing-applications` становится необязательным.
 - [x] 8. e2e: `account-api.spec.ts`, `coop-chair-api.spec.ts`,
       `listing-docs-api.spec.ts`.
-- [ ] 9. Каталог API: разделы 0 (права), 1.6, 1.7, 1.9, 1.18.
+- [x] 9. Каталог API: разделы 0 (права), 1.6, 1.7, 1.9, 1.18.
 - [ ] 10. Полный прогон юнит-тестов и e2e, сборка, перезапуск, коммиты.
