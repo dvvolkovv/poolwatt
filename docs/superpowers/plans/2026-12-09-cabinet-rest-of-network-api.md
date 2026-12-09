@@ -1,7 +1,7 @@
 # Rest of the network cabinet in `/v1` — implementation plan (O-7, chunk 3)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
-> to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
+> to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax.
 
 **Goal:** the four areas of the charging-network cabinet that chunk 2 left
 behind — staff §47 with crews §48, campaigns §42/§45, marketing content §41,
@@ -60,51 +60,68 @@ the funnel only grows the per-lead half.
 
 ### Task 1 — staff §47 in `/v1`
 
-- [ ] Failing test: `src/lib/staff/staff-view.test.ts` — the staff reader the
+- [x] Failing test: `src/lib/staff/staff-view.test.ts` — the staff reader the
       page uses, extracted, returns null for a stranger's network.
-- [ ] `src/lib/staff/staff-view.ts`: `readStaff(operatorId, userId)` →
+- [x] `src/lib/staff/staff-view.ts`: `readStaff(operatorId, userId)` →
       employees with role, permissions, point scope, regions; plus the roles
       and the point list the editor needs. Page switches to it.
-- [ ] Routes: `GET`/`POST /v1/charger-operators/{id}/employees`,
+- [x] Routes: `GET`/`POST /v1/charger-operators/{id}/employees`,
       `PATCH`/`DELETE /v1/employees/{employeeId}`.
-- [ ] Unit tests for the view; e2e in `tests/e2e/staff-api.spec.ts`.
+- [x] Unit tests for the view; e2e in `tests/e2e/staff-api.spec.ts`.
 
 ### Task 2 — crews §48 in `/v1`
 
-- [ ] Routes: `GET`/`POST /v1/charger-operators/{id}/crews`,
+- [x] Routes: `GET`/`POST /v1/charger-operators/{id}/crews`,
       `PATCH`/`DELETE /v1/crews/{crewId}`,
       `PUT`/`DELETE /v1/crews/{crewId}/members/{employeeId}`.
-- [ ] e2e: a crew is created, gets a region, takes a lead, loses a member.
+- [x] e2e: a crew is created, gets a region, takes a lead, loses a member.
 
 ### Task 3 — campaigns §42/§45 in `/v1`
 
-- [ ] Failing test for the campaign list view (`readCampaigns`), extracted
+- [x] Failing test for the campaign list view (`readCampaigns`), extracted
       from the page if it is inline there.
-- [ ] Routes: `GET`/`POST /v1/campaigns`, `PATCH /v1/campaigns/{id}`.
-- [ ] e2e: a campaign is created as a draft, activated, topped up.
+- [x] Routes: `GET`/`POST /v1/campaigns`, `PATCH /v1/campaigns/{id}`.
+- [x] e2e: a campaign is created as a draft, activated, topped up.
 
 ### Task 4 — marketing content §41 in `/v1`
 
-- [ ] Routes: `GET`/`POST /v1/marketing/content`,
+- [x] Routes: `GET`/`POST /v1/marketing/content`,
       `DELETE /v1/marketing/content/{id}`,
       `PUT /v1/charger-operators/{id}/widget-schedule`.
-- [ ] e2e: content is submitted for moderation and withdrawn.
+- [x] e2e: content is submitted for moderation and withdrawn.
 
 ### Task 5 — accounting §46/§54 in `/v1`
 
-- [ ] Routes: `GET`/`PUT /v1/charger-operators/{id}/accounting`,
+- [x] Routes: `GET`/`PUT /v1/charger-operators/{id}/accounting`,
       `POST /v1/receipt-claims`.
-- [ ] e2e: requisites are saved and read back; a claim is filed.
+- [x] e2e: requisites are saved and read back; a claim is filed.
 
 ### Task 6 — construction funnel §50 in `/v1`
 
-- [ ] Routes: `PATCH`/`DELETE /v1/pipeline/{leadId}`,
+- [x] Routes: `PATCH`/`DELETE /v1/pipeline/{leadId}`,
       `POST /v1/pipeline/{leadId}/notes`.
-- [ ] e2e: a lead moves a stage, takes a note, is lost and reopened.
+- [x] e2e: a lead moves a stage, takes a note, is lost and reopened.
 
 ### Task 7 — catalogue and tracker
 
-- [ ] `docs/integration/api-catalogue.md`: new section 1.20 for staff, crews,
+- [x] `docs/integration/api-catalogue.md`: new section 1.20 for staff, crews,
       campaigns, marketing, accounting and the funnel; 1.18 recount.
-- [ ] `inbox/TZ-STATUS.md`: O-7 progress, journal entry.
-- [ ] Full suite + e2e on the live build before the report.
+- [x] `inbox/TZ-STATUS.md`: O-7 progress, journal entry.
+- [x] Full suite + e2e on the live build before the report.
+
+### Beyond the plan, done in the same run
+
+The owner said "выполняй всё, дальше всё по очереди", so three more areas of
+O-7 went the same way:
+
+- [x] Task 8 — producer cabinet: sale rules §30, meter key revoke, alert
+      clearing US-29, notification thresholds §30, widget panels §30/§31,
+      producer card §12 (`src/lib/producers/producer-card.ts`).
+- [x] Task 9 — build requests §50 and claims from both sides
+      (`src/lib/build/request-service.ts`, `src/lib/build/match-service.ts`).
+- [x] Task 10 — contractor cabinet (`src/lib/contractors/contractor-service.ts`);
+      the field set, written twice with a "keep in sync" note, became one.
+
+Left for the next run: the platform admin area, and sign-in / registration in
+`/v1` — the latter needs a design decision first (a password endpoint is a new
+door: rate limiting, lockout, the §47 second factor as a step).
