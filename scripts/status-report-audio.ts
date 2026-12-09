@@ -8,6 +8,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "fs";
 import { tmpdir } from "os";
 import { basename, join } from "path";
 import { splitForTts, translateToSlovak } from "../bot/tts";
+import { knownChats } from "../bot/chats";
 
 // Status report generator: takes Russian text (from argv[2] file path or stdin)
 // and produces TWO sibling MP3s — RU original + SK translation — per the
@@ -78,13 +79,23 @@ async function synth(openai: OpenAI, text: string, outPath: string) {
 /** Отдать файл владельцу в Телеграм — тем же ботом, что отвечает в чате. */
 async function sendToOwner(paths: string[]) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const ids = (process.env.BOT_ALLOWED_USER_IDS || "")
-    .split(/[,\s]+/)
-    .map((x) => x.trim())
-    .filter(Boolean);
+  // Сначала чаты, в которых с ботом правда говорили, и только потом номера
+  // из белого списка: номер человека — не чат, и если разговор идёт в
+  // группе, Телеграм на номер отвечает «chat not found».
+  const ids = [
+    ...knownChats().map(String),
+    ...(process.env.BOT_ALLOWED_USER_IDS || "")
+      .split(/[,\s]+/)
+      .map((x) => x.trim())
+      .filter(Boolean),
+  ].filter((id, index, all) => all.indexOf(id) === index);
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN not set in .env.local");
-  if (ids.length === 0) throw new Error("BOT_ALLOWED_USER_IDS not set in .env.local");
+  if (ids.length === 0) throw new Error("ни одного чата: бот ещё ни с кем не говорил");
 
+  // Не всякий разрешённый номер — живой чат: кто-то из списка бота не
+  // запускал, и Телеграм отвечает «chat not found». Это не повод не доставить
+  // отчёт остальным; молчим только если не дошло ни до кого.
+  let delivered = 0;
   for (const chatId of ids) {
     for (const path of paths) {
       const form = new FormData();
@@ -100,10 +111,15 @@ async function sendToOwner(paths: string[]) {
         body: form,
       });
       const json = (await res.json()) as { ok: boolean; description?: string };
-      if (!json.ok) throw new Error(`sendAudio ${basename(path)} → ${json.description}`);
+      if (!json.ok) {
+        console.warn(`  ! чат ${chatId}: ${json.description}`);
+        break;
+      }
+      delivered += 1;
       console.log(`  → отправлено ${basename(path)} в чат ${chatId}`);
     }
   }
+  if (delivered === 0) throw new Error("отчёт не доставлен ни в один чат");
 }
 
 async function main() {
@@ -114,10 +130,20 @@ async function main() {
   }
 
   const args = process.argv.slice(2);
-  const send = args.includes("--send");
-  const positional = args.filter((a) => a !== "--send");
+  // `--send-only` отправляет уже готовые файлы, не озвучивая заново: нужно,
+  // когда доставка не удалась, а звук уже оплачен и записан.
+  const sendOnly = args.includes("--send-only");
+  const send = sendOnly || args.includes("--send");
+  const positional = args.filter((a) => !a.startsWith("--"));
   const inputArg = positional[0];
   const baseName = positional[1] || "status-report";
+  if (sendOnly) {
+    console.log("Отправка владельцу уже готовых файлов…");
+    await sendToOwner([`${baseName}.mp3`, `${baseName}-sk.mp3`]);
+    console.log("Done.");
+    return;
+  }
+
   const reportRu = await readInput(inputArg);
   if (!reportRu) {
     console.error("Empty input. Pass a file path or pipe text via stdin.");

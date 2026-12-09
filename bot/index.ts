@@ -9,6 +9,7 @@ import OpenAI from "openai";
 import { loadConfig } from "./config";
 import { dispatch } from "./commands";
 import { isAllowed } from "./auth";
+import { rememberChat } from "./chats";
 import { SessionStore } from "./session";
 import { ClaudeRunner } from "./claudeRunner";
 import { StatusUpdater, truncate } from "./telegramView";
@@ -25,6 +26,17 @@ const runner = new ClaudeRunner({
   timeoutMs: config.claudeTimeoutMs,
 });
 const openai = config.openaiApiKey ? new OpenAI({ apiKey: config.openaiApiKey }) : null;
+
+// Любое сообщение от своего — повод запомнить чат. Файлы отчёта уходят туда,
+// где с ботом говорят: номер человека для этого не годится, разговор может
+// идти в группе, и Телеграм на номер отвечает «chat not found».
+bot.use(async (ctx, next) => {
+  const userId = ctx.from?.id ?? 0;
+  if (ctx.chat && isAllowed(userId, config.allowedUserIds)) {
+    rememberChat(ctx.chat.id, ctx.chat.type);
+  }
+  await next();
+});
 
 bot.on("message:text", async (ctx) => {
   const text = ctx.message.text;

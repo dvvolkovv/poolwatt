@@ -106,7 +106,14 @@ echo "<полный текст отчёта>" | npx tsx scripts/status-report-au
 **`--send` is part of the recipe, not an option.** Without it both MP3s stay
 on the server as files, and a file in `/home/dv/poolwatt/` is not a report:
 the owner listens in Telegram and never opens folders. The flag posts both
-files to every chat in `BOT_ALLOWED_USER_IDS` through `@poolwattbot`.
+files through `@poolwattbot` to the chats the bot has actually talked in
+(`var/telegram-chats.json`, written by a middleware in `bot/index.ts`), and
+only then to the raw ids in `BOT_ALLOWED_USER_IDS`. The order matters: the
+whitelist holds **user** ids, and `sendAudio` to a user who has never opened
+a private chat with the bot answers `chat not found` — on 2026-12-09 all four
+whitelisted ids answered exactly that while the owner was mid-conversation.
+`--send-only` re-sends the two existing MP3s without paying for synthesis
+again. `var/` is gitignored, so the chat list never reaches the public repo.
 
 The audio carries the **whole** report, all three parts word for word — what
 was done, what is left, what comes next, and the question. An MP3 that only
