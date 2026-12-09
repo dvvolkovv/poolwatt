@@ -1,10 +1,5 @@
 import OpenAI from "openai";
 
-// TTS output budget. Telegram caps voice messages at ~50MB, but generating a
-// long take of speech wastes seconds and tokens. ~600 chars ≈ 30s of audio at
-// normal pace — enough for a useful answer, short enough for snappy UX.
-export const TTS_INPUT_CHAR_LIMIT = 600;
-
 // `gpt-4o-mini-tts` принимает 2000 токенов за раз, то есть примерно семь
 // тысяч знаков по-русски. Полный отчёт владельцу бывает длиннее, и обрезать
 // его нельзя: отчёт, у которого отвалился конец, до владельца не дошёл.
@@ -41,9 +36,16 @@ export function splitForTts(text: string, limit = TTS_CHUNK_CHARS): string[] {
         continue;
       }
       // Предложение длиннее куска — такого в отчёте не бывает, но пусть
-      // лучше прочтётся по частям, чем запрос упадёт.
-      flush();
-      for (let i = 0; i < sentence.length; i += limit) out.push(sentence.slice(i, i + limit));
+      // лучше прочтётся по частям, чем запрос упадёт. По словам, а не по
+      // знакам: на стыке знаков слышно обрубленное слово.
+      for (const word of sentence.split(/\s+/)) {
+        if (word.length <= limit) {
+          push(word, " ");
+          continue;
+        }
+        flush();
+        for (let i = 0; i < word.length; i += limit) out.push(word.slice(i, i + limit));
+      }
     }
   }
   flush();
@@ -51,15 +53,23 @@ export function splitForTts(text: string, limit = TTS_CHUNK_CHARS): string[] {
 }
 
 export interface TtsResult {
-  /** OGG/Opus buffer — what Telegram expects for sendVoice. */
-  ogg: Buffer;
-  /** The (possibly truncated) text that was actually synthesized. */
+  /**
+   * OGG/Opus куски в порядке чтения — по одному голосовому сообщению на
+   * кусок. Весь текст целиком: ничего не обрезано.
+   */
+  parts: Buffer[];
+  /** Текст, который озвучен, — он же исходный, слово в слово. */
   spokenText: string;
 }
 
 /**
- * Synthesize speech with OpenAI TTS. Returns an OGG/Opus buffer ready for
- * `bot.api.sendVoice(chat, new InputFile(buffer))`.
+ * Synthesize speech with OpenAI TTS. Returns OGG/Opus buffers ready for
+ * `bot.api.sendVoice(chat, new InputFile(buffer))` — one per chunk.
+ *
+ * Текст не обрезается никогда. До 2026-12-09 здесь стоял предел в 600
+ * знаков, и отчёт владельцу звучал первыми тридцатью секундами: что
+ * осталось сделать и какой задан вопрос, он не слышал вовсе. Длинный текст
+ * читается кусками по границам абзацев и уходит несколькими сообщениями.
  *
  * The model `gpt-4o-mini-tts` is the lowest-latency option as of 2026-Q2;
  * `alloy` voice is neutral and works for both RU and EN content.
@@ -68,19 +78,17 @@ export async function synthesizeVoice(
   text: string,
   openai: OpenAI,
 ): Promise<TtsResult> {
-  const spokenText =
-    text.length <= TTS_INPUT_CHAR_LIMIT
-      ? text
-      : text.slice(0, TTS_INPUT_CHAR_LIMIT) + "…";
-
-  const res = await openai.audio.speech.create({
-    model: "gpt-4o-mini-tts",
-    voice: "alloy",
-    input: spokenText,
-    response_format: "opus",
-  });
-  const ab = await res.arrayBuffer();
-  return { ogg: Buffer.from(ab), spokenText };
+  const parts: Buffer[] = [];
+  for (const chunk of splitForTts(text)) {
+    const res = await openai.audio.speech.create({
+      model: "gpt-4o-mini-tts",
+      voice: "alloy",
+      input: chunk,
+      response_format: "opus",
+    });
+    parts.push(Buffer.from(await res.arrayBuffer()));
+  }
+  return { parts, spokenText: text };
 }
 
 /**
@@ -96,6 +104,15 @@ export async function translateToSlovak(
   const trimmed = textRu.trim();
   if (!trimmed) return "";
 
+  // По кускам, как и чтение: длинную просьбу модель вольна пересказать
+  // короче, и словацкий отчёт выходил бы пересказом русского.
+  const chunks = splitForTts(trimmed);
+  const out: string[] = [];
+  for (const chunk of chunks) out.push(await translateChunk(chunk, openai));
+  return out.filter(Boolean).join("\n\n");
+}
+
+async function translateChunk(textRu: string, openai: OpenAI): Promise<string> {
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.2,
@@ -109,7 +126,7 @@ export async function translateToSlovak(
           '(so "Auth.js" → "Auth bodka js", "foo@bar.com" → "foo zavináč bar bodka com"). ' +
           "Keep numbers as digits. Keep the tone natural and concise.",
       },
-      { role: "user", content: trimmed },
+      { role: "user", content: textRu },
     ],
   });
   return (res.choices[0]?.message?.content ?? "").trim();

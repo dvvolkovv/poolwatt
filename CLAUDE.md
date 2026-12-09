@@ -100,8 +100,13 @@ spoken audio plus the Russian text. Two files always (RU, and the `-sk`
 sibling), made in one run:
 
 ```bash
-echo "<полный текст отчёта>" | npx tsx scripts/status-report-audio.ts -
+echo "<полный текст отчёта>" | npx tsx scripts/status-report-audio.ts - status-report --send
 ```
+
+**`--send` is part of the recipe, not an option.** Without it both MP3s stay
+on the server as files, and a file in `/home/dv/poolwatt/` is not a report:
+the owner listens in Telegram and never opens folders. The flag posts both
+files to every chat in `BOT_ALLOWED_USER_IDS` through `@poolwattbot`.
 
 The audio carries the **whole** report, all three parts word for word — what
 was done, what is left, what comes next, and the question. An MP3 that only
@@ -109,6 +114,23 @@ summarises the work done, or that drops the remaining-work part, does not count
 as a report: the owner listens rather than reads, so anything missing from the
 audio never reached him. And every spoken word is Russian; Claude keeps slipping
 into English, and the owner has had to say so again.
+
+**Never shorten a report because it is going to be spoken.** The owner said on
+2026-12-09 that he was not getting the full volume of information, and the
+cause was in the code, not in the wording: `synthesizeVoice` cut every voice
+reply at 600 characters, so each Telegram report was its first ~30 seconds and
+the owner never heard part 2 or part 3 at all. Since then there is no limit
+anywhere in the audio path — a long text is read in ~3500-character chunks on
+paragraph boundaries and arrives as several voice messages captioned «2 из 3»,
+and the Slovak translation is made chunk by chunk, so the Slovak file is a
+translation and not a summary. Two consequences for every run:
+
+- A full report is expected to be minutes of audio, several voice messages
+  long. That is correct, not a mistake to trim.
+- If audio ever arrives cut off again, look first at `bot/tts.ts` and
+  `bot/index.ts` (`sendVoiceParts`) — a reintroduced character limit, not the
+  report text, is the likely cause. The guard is
+  `bot/__tests__/tts-full-report.test.ts`.
 - If a block is blocked on the owner (a closed gate in `gates.ts`, a missing
   licence, a provider), say so in part 2 and ask in part 3 about the first
   block that is **not** blocked.

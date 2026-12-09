@@ -222,16 +222,18 @@ async function processPrompt(
     // Slovak too — almost always the same OpenAI outage.
     if (opts.speakReply && openai) {
       try {
-        const { ogg, spokenText } = await synthesizeVoice(textForVoice, openai);
-        await ctx.replyWithVoice(new InputFile(ogg, "reply.ogg"));
+        // Весь текст, сколько бы его ни было: длинный отчёт уходит
+        // несколькими голосовыми подряд с подписью «2 из 3», чтобы было
+        // слышно, где конец. Обрезать отчёт нельзя — отчёт без остатка
+        // работ и без вопроса до владельца не дошёл.
+        const { parts, spokenText } = await synthesizeVoice(textForVoice, openai);
+        await sendVoiceParts(ctx, parts, "");
 
         try {
           const sk = await translateToSlovak(spokenText, openai);
           if (sk) {
-            const { ogg: oggSk } = await synthesizeVoice(sk, openai);
-            await ctx.replyWithVoice(new InputFile(oggSk, "reply-sk.ogg"), {
-              caption: "🇸🇰",
-            });
+            const { parts: partsSk } = await synthesizeVoice(sk, openai);
+            await sendVoiceParts(ctx, partsSk, "🇸🇰");
           }
         } catch (err) {
           console.error(
@@ -248,6 +250,20 @@ async function processPrompt(
       "Бот упал: " +
         (err instanceof Error ? err.message : String(err)).slice(0, 200),
     );
+  }
+}
+
+async function sendVoiceParts(
+  ctx: Context,
+  parts: Buffer[],
+  flag: string,
+): Promise<void> {
+  for (const [index, ogg] of parts.entries()) {
+    const name = flag ? "reply-sk" : "reply";
+    const file = new InputFile(ogg, `${name}-${index + 1}.ogg`);
+    const counter = parts.length > 1 ? `${index + 1} из ${parts.length}` : "";
+    const caption = [flag, counter].filter(Boolean).join(" ");
+    await ctx.replyWithVoice(file, caption ? { caption } : undefined);
   }
 }
 
