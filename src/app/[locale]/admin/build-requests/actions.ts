@@ -30,9 +30,9 @@ export async function adminSetBuildRequestStatus(
     await reviewBuildRequest(id, session.user.id, { status, note: adminNote ?? null });
   } catch (err) {
     if (err instanceof BuildReviewError) {
-      const match = /^([a-zA-Z0-9]+): (.+)$/.exec(err.message);
+      const match = /^note: (.+)$/.exec(err.message);
       return match
-        ? { ok: false, fieldErrors: { [match[1]]: match[2] } }
+        ? { ok: false, fieldErrors: { adminNote: match[1] } }
         : { ok: false, formError: err.message };
     }
     throw err;

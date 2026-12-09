@@ -30,10 +30,11 @@ export async function adminSetContractorStatus(
     await reviewContractor(id, session.user.id, { status, note: adminNote });
   } catch (err) {
     if (err instanceof ContractorReviewError) {
-      // «поле: текст» — подпись под полем формы, остальное — общая ошибка.
-      const match = /^([a-zA-Z0-9]+): (.+)$/.exec(err.message);
+      // «note: текст» из сервиса — это подпись под полем формы, а поле в
+      // форме называется `adminNote`.
+      const match = /^note: (.+)$/.exec(err.message);
       return match
-        ? { ok: false, fieldErrors: { [match[1]]: match[2] } }
+        ? { ok: false, fieldErrors: { adminNote: match[1] } }
         : { ok: false, formError: err.message };
     }
     throw err;
