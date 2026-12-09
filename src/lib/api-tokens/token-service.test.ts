@@ -22,6 +22,7 @@ import {
 const PREFIX = "test_apitoken_";
 let driverId: string;
 let staffId: string;
+let ownerId: string;
 let operatorId: string;
 
 beforeAll(async () => {
@@ -31,9 +32,17 @@ beforeAll(async () => {
   staffId = (
     await prisma.user.create({ data: { username: `${PREFIX}staff`, passwordHash: "x" } })
   ).id;
+  ownerId = (
+    await prisma.user.create({ data: { username: `${PREFIX}owner`, passwordHash: "x" } })
+  ).id;
 
   const operator = await prisma.chargerOperator.create({
-    data: { slug: `${PREFIX}net`, displayName: `${PREFIX}net` },
+    data: {
+      slug: `${PREFIX}net`,
+      displayName: `${PREFIX}net`,
+      claimedById: ownerId,
+      claimedAt: new Date(),
+    },
   });
   operatorId = operator.id;
   const role = await prisma.staffRole.create({
@@ -45,9 +54,13 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await prisma.userApiToken.deleteMany({ where: { userId: { in: [driverId, staffId] } } });
-  await prisma.twoFactorRecoveryCode.deleteMany({ where: { userId: staffId } });
-  await prisma.userTwoFactor.deleteMany({ where: { userId: staffId } });
+  await prisma.userApiToken.deleteMany({
+    where: { userId: { in: [driverId, staffId, ownerId] } },
+  });
+  await prisma.twoFactorRecoveryCode.deleteMany({
+    where: { userId: { in: [staffId, ownerId] } },
+  });
+  await prisma.userTwoFactor.deleteMany({ where: { userId: { in: [staffId, ownerId] } } });
 });
 
 afterAll(async () => {
@@ -94,6 +107,15 @@ describe("mintToken", () => {
     await expect(
       mintToken(driverId, { name: "car", scopes: ["staff"] }),
     ).rejects.toThrow(TokenError);
+  });
+
+  it("владелец сети берёт право staff, хотя в штате его нет", async () => {
+    // Кабинет сети §28–§31 — работа в сети, и ключ к нему тот же `staff`.
+    // Владелец при этом не `Employee`: он заявил сеть, а себя в штат не внёс.
+    const { secret } = await beginEnrolment(ownerId, "owner@example.com");
+    await confirmEnrolment(ownerId, codeAt(secret, stepFor(Date.now())));
+    const minted = await mintToken(ownerId, { name: "network", scopes: ["staff"] });
+    expect(minted.scopes).toEqual(["staff"]);
   });
 
   it("больше двадцати токенов на человека не держим", async () => {

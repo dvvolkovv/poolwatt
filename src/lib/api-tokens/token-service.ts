@@ -57,10 +57,15 @@ export async function mintToken(userId: string, args: MintArgs): Promise<MintedT
   }
 
   // §47 — право сотрудника даётся только тому, кто вошёл бы сотрудником:
-  // иначе токен стал бы дорогой в обход второго фактора.
+  // иначе токен стал бы дорогой в обход второго фактора. Работа в сети — это
+  // роль в штате или своя сеть: кабинет §28–§31 открывается тем же правом, а
+  // владелец сети в `Employee` не лежит, он её заявил.
   if (args.scopes.includes("staff")) {
-    const staff = await prisma.employee.count({ where: { userId } });
-    if (staff === 0) throw new TokenError("you are not staff of any network");
+    const [staff, owned] = await Promise.all([
+      prisma.employee.count({ where: { userId } }),
+      prisma.chargerOperator.count({ where: { claimedById: userId } }),
+    ]);
+    if (staff === 0 && owned === 0) throw new TokenError("you are not staff of any network");
     if (!(await hasTwoFactor(userId))) {
       throw new TokenError("turn on two-factor sign-in before minting a staff token");
     }
