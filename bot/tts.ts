@@ -5,6 +5,51 @@ import OpenAI from "openai";
 // normal pace — enough for a useful answer, short enough for snappy UX.
 export const TTS_INPUT_CHAR_LIMIT = 600;
 
+// `gpt-4o-mini-tts` принимает 2000 токенов за раз, то есть примерно семь
+// тысяч знаков по-русски. Полный отчёт владельцу бывает длиннее, и обрезать
+// его нельзя: отчёт, у которого отвалился конец, до владельца не дошёл.
+// Поэтому длинный текст читается кусками и склеивается в один файл.
+export const TTS_CHUNK_CHARS = 3500;
+
+/**
+ * Куски по границам абзацев, а если абзац сам длинный — по границам
+ * предложений. Внутри предложения не режем никогда: на стыке слышен щелчок.
+ */
+export function splitForTts(text: string, limit = TTS_CHUNK_CHARS): string[] {
+  const out: string[] = [];
+  let current = "";
+
+  const flush = () => {
+    if (current.trim()) out.push(current.trim());
+    current = "";
+  };
+  const push = (piece: string, separator: string) => {
+    if (current && current.length + separator.length + piece.length > limit) flush();
+    current = current ? current + separator + piece : piece;
+  };
+
+  for (const paragraph of text.split(/\n{2,}/)) {
+    const block = paragraph.trim();
+    if (!block) continue;
+    if (block.length <= limit) {
+      push(block, "\n\n");
+      continue;
+    }
+    for (const sentence of block.split(/(?<=[.!?…])\s+/)) {
+      if (sentence.length <= limit) {
+        push(sentence, " ");
+        continue;
+      }
+      // Предложение длиннее куска — такого в отчёте не бывает, но пусть
+      // лучше прочтётся по частям, чем запрос упадёт.
+      flush();
+      for (let i = 0; i < sentence.length; i += limit) out.push(sentence.slice(i, i + limit));
+    }
+  }
+  flush();
+  return out.length > 0 ? out : [text];
+}
+
 export interface TtsResult {
   /** OGG/Opus buffer — what Telegram expects for sendVoice. */
   ogg: Buffer;
