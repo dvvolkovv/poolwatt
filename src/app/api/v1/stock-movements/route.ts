@@ -11,15 +11,7 @@
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import {
-  fail,
-  idempotencyKey,
-  idempotent,
-  parseBody,
-  sessionUser,
-  unauthorized,
-} from "@/lib/exchange/api";
-import { staffNeedsEnrolment } from "@/lib/two-factor/staff-gate";
+import { fail, idempotencyKey, idempotent, parseBody, staffUser } from "@/lib/exchange/api";
 import {
   StockError,
   issueToWorkOrder,
@@ -44,13 +36,10 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const user = await sessionUser({ scope: "staff" });
-  if (!user) return unauthorized();
-  // §47 — рабочий метод за вторым фактором: без него страница просит его
-  // включить, и метод должен говорить то же самое, а не пускать мимо.
-  if (await staffNeedsEnrolment(user.id)) {
-    return fail("second factor required (ТЗ §47)", 403);
-  }
+  // §15 + §47 — право `staff` и включённый второй фактор: см. `staffUser`.
+  const actor = await staffUser();
+  if ("response" in actor) return actor.response;
+  const user = actor.user;
 
   const parsed = await parseBody(req, bodySchema);
   if ("response" in parsed) return parsed.response;
