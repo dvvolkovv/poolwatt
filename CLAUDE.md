@@ -68,9 +68,12 @@ Every report to the owner has exactly these three parts, in this order, and
 
 1. **Что сделано из ТЗ.** Which TZ section / story number, and what a person of
    that role can now actually do. Plain words, as if over the phone.
-2. **Что осталось сделать.** What is still open in the tracker after this task,
-   how much of it, and roughly how long. Name what waits for the owner
-   separately from what is ours to do.
+2. **Что осталось сделать — и к чему ты приступаешь.** What is still open in
+   the tracker after this task, how much of it, and roughly how long. Name what
+   waits for the owner separately from what is ours to do, and say out loud
+   which block you are taking next. The owner said on 2026-12-09 that this is
+   the part he listens for most: never compress it to a phrase, never leave the
+   "next" unnamed.
 3. **Вопрос владельцу — обязательный.** Name the next block and ask two things
    in one breath:
    - **можно ли это делать** — a direct request for the go-ahead, and
@@ -90,6 +93,22 @@ Shape of the report:
   rules below require. English is never acceptable, in any part.
 - The question of part 3 goes into the audio too — it is the point of the
   report, not a postscript.
+
+**Every report ships as MP3 — repeated by the owner on 2026-12-09.** Not only
+the Telegram ones: any report in any session, including this conversation, is
+spoken audio plus the Russian text. Two files always (RU, and the `-sk`
+sibling), made in one run:
+
+```bash
+echo "<полный текст отчёта>" | npx tsx scripts/status-report-audio.ts -
+```
+
+The audio carries the **whole** report, all three parts word for word — what
+was done, what is left, what comes next, and the question. An MP3 that only
+summarises the work done, or that drops the remaining-work part, does not count
+as a report: the owner listens rather than reads, so anything missing from the
+audio never reached him. And every spoken word is Russian; Claude keeps slipping
+into English, and the owner has had to say so again.
 - If a block is blocked on the owner (a closed gate in `gates.ts`, a missing
   licence, a provider), say so in part 2 and ask in part 3 about the first
   block that is **not** blocked.
