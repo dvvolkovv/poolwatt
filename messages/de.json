@@ -2993,7 +2993,10 @@
       "ACTIVE": "Mitglied",
       "SUSPENDED": "Ausgesetzt",
       "LEFT": "Verlassen"
-    }
+    },
+    "chairLink": "Seite des Vorsitzenden",
+    "railINTERNAL": "Poolwatt-Wallet",
+    "railCONTRACT": "Smart Contract"
   },
   "templates": {
     "eyebrow": "Vorlagen",
@@ -3462,5 +3465,52 @@
         "hint": "Nachrichten, Seiten und Material der Website."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Vorstand der Genossenschaft",
+    "title": "Seite des Vorsitzenden",
+    "intro": "Anteile, Sitzungen und Auszahlungen. Der Gewinn wird nach Anteilen aufgeteilt; eine Stimme ist ein Mitglied, eine Stimme.",
+    "link": "Seite des Vorsitzenden",
+    "sharesSection": "Anteile",
+    "sharesHelp": "Anteile werden ausgegeben, nicht abgeleitet: Der Anteil eines Mitglieds ändert sich nicht, wenn ein weiteres Mitglied hinzukommt. Eine Änderung wird im Prüfprotokoll festgehalten und überschreibt niemals eine bereits getätigte Auszahlung.",
+    "member": "Mitglied",
+    "shares": "Anteile",
+    "share": "Anteil",
+    "save": "Speichern",
+    "statusLabel": "Status",
+    "totalShares": "Ausgegebene Anteile",
+    "payoutsSection": "Auszahlungen",
+    "payoutsHelp": "Eine Auszahlung besteht aus zwei Schritten: Zuerst wird die Aufteilung eingefroren, dann bewegen sich die Gelder. Heute bewegen sie sich durch Poolwatt-Wallets — von der Kasse der Genossenschaft zu jedem Mitglied. Die Kasse ist das Wallet, in das die Einnahmen aus dem Verkauf von Energie eingehen.",
+    "contractHelp": "Die Zahlung über einen Smart Contract ist aufgebaut und abgeschaltet: Die Kette, die Vertragsadresse und wer die Schlüssel hält, sind noch offene Fragen. Bis sie beantwortet sind, ist der Ausführer das Poolwatt-Wallet, und jede Auszahlungslinie trägt bereits den unveränderlichen Verweis, den ein Vertrag übernehmen wird.",
+    "month": "Monat",
+    "amount": "Betrag",
+    "note": "Hinweis",
+    "preview": "Aufteilung anzeigen",
+    "pay": "Auszahlen",
+    "treasury": "Verfügbar in der Kasse",
+    "shortfall": "fehlt",
+    "willReceive": "Mitglieder erhalten",
+    "payoutDone": "Die Auszahlung wurde durchgeführt: Das Geld ist in den Wallets der Mitglieder.",
+    "noPayouts": "Noch keine Auszahlungen.",
+    "period": "Zeitraum",
+    "rail": "Ausführer",
+    "railINTERNAL": "Poolwatt-Wallet",
+    "railCONTRACT": "Smart Contract",
+    "statusCALCULATED": "berechnet, nicht ausgezahlt",
+    "statusSETTLING": "gesendet, wartet auf die Kette",
+    "statusPARTIAL": "teilweise ausgezahlt",
+    "statusSETTLED": "ausgezahlt",
+    "settle": "Restbetrag auszahlen",
+    "paidOf": "ausgezahlt",
+    "meetingsSection": "Sitzungen",
+    "meetingsHelp": "Ein Mitglied, eine Stimme, egal wie viele Anteile. Die Auszählung erscheint erst, wenn die Abstimmung geschlossen ist.",
+    "question": "Was wird entschieden?",
+    "options": "Eine Option pro Zeile",
+    "closesAt": "Schließt am",
+    "open": "Einberufen",
+    "close": "Schließen und veröffentlichen",
+    "ballots": "Stimmzettel",
+    "noMeetings": "Noch keine Versammlungen.",
+    "winner": "gewählt"
   }
 }

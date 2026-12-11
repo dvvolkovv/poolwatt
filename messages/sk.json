@@ -2433,7 +2433,10 @@
       "ACTIVE": "Člen",
       "SUSPENDED": "Pozastavené",
       "LEFT": "Odišiel"
-    }
+    },
+    "chairLink": "Stránka predsedu",
+    "railINTERNAL": "Peňaženka Poolwatt",
+    "railCONTRACT": "smart kontrakt"
   },
   "templates": {
     "eyebrow": "Šablóny",
@@ -3460,5 +3463,52 @@
         "hint": "Novinky, stránky a materiály webu."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Predsedníctvo družstva",
+    "title": "Stránka predsedu",
+    "intro": "Páky, stretnutia a výplaty. Príjem sa delí podľa páky; hlasovanie je jeden člen, jeden hlas.",
+    "link": "Stránka predsedu",
+    "sharesSection": "Páky",
+    "sharesHelp": "Páky sú vydávané, nie odvodené: podiel člena sa nemení, keď sa pripojí ďalší člen. Zmena sa zapíše do audítorského denníka a nikdy neprepíše už vykonanú výplatu.",
+    "member": "Člen",
+    "shares": "pák",
+    "share": "páka",
+    "save": "Uložiť",
+    "statusLabel": "Stav",
+    "totalShares": "Vydané páky",
+    "payoutsSection": "Výplaty",
+    "payoutsHelp": "Výplata je dva kroky: najprv sa rozdelenie zmrazí, potom sa peniaze presunú. Dnes sa presúvajú cez peňaženky Poolwatt — z pokladne družstva každému členovi. Pokladňa je tá peňaženka, do ktorej prichádza príjem z predanej energie.",
+    "contractHelp": "Platba cez smart kontrakt je postavená a vypnutá: reťazec, adresa kontraktu a kto drží kľúče sú stále otvorené otázky. Kým nebudú zodpovedané, vykonávateľom je peňaženka Poolwatt a každá výplatná položka už nesie nemenný odkaz, ktorý získa kontrakt.",
+    "month": "Mesiac",
+    "amount": "Suma",
+    "note": "Poznámka",
+    "preview": "Zobraziť rozdelenie",
+    "pay": "Vyplatiť",
+    "treasury": "Dostupné v pokladni",
+    "shortfall": "chýba",
+    "willReceive": "Členovia dostanú",
+    "payoutDone": "Výplata bola vykonaná: peniaze sú na peňaženkách členov.",
+    "noPayouts": "Zatiaľ žiadne výplaty.",
+    "period": "Obdobie",
+    "rail": "Vykonávateľ",
+    "railINTERNAL": "Peňaženka Poolwatt",
+    "railCONTRACT": "Smart kontrakt",
+    "statusCALCULATED": "vypočítané, nie vyplatené",
+    "statusSETTLING": "odoslané, čaká na reťazec",
+    "statusPARTIAL": "čiastočne vyplatené",
+    "statusSETTLED": "vyplatené",
+    "settle": "Doplatit zvyšok",
+    "paidOf": "vyplatené",
+    "meetingsSection": "Stretnutia",
+    "meetingsHelp": "Jeden člen, jeden hlas, bez ohľadu na páky. Skóre sa objaví až po uzavretí hlasovania.",
+    "question": "Čo sa rozhoduje?",
+    "options": "Jedna možnosť na riadok",
+    "closesAt": "Uzavrie sa",
+    "open": "Zvolať",
+    "close": "Uzavrieť a zverejniť",
+    "ballots": "hlasovacie lístky",
+    "noMeetings": "Zatiaľ neboli žiadne stretnutia.",
+    "winner": "vybrané"
   }
 }

@@ -2993,7 +2993,10 @@
       "ACTIVE": "会员",
       "SUSPENDED": "已暂停",
       "LEFT": "已离开"
-    }
+    },
+    "chairLink": "主席页面",
+    "railINTERNAL": "Poolwatt 钱包",
+    "railCONTRACT": "智能合约"
   },
   "templates": {
     "eyebrow": "模板",
@@ -3462,5 +3465,52 @@
         "hint": "新闻、页面和网站材料。"
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "合作社董事会",
+    "title": "主席页面",
+    "intro": "股份、会议和支付。收入按股份分配；每位成员一票。",
+    "link": "主席页面",
+    "sharesSection": "股份",
+    "sharesHelp": "股份是发行的，而不是从其他地方得来的：成员的股份在其他成员加入时不会改变。变更记录在审计日志中，并且不会重写已经支付的款项。",
+    "member": "成员",
+    "shares": "股份",
+    "share": "股份",
+    "save": "保存",
+    "statusLabel": "状态",
+    "totalShares": "已发行股份",
+    "payoutsSection": "支付",
+    "payoutsHelp": "支付分为两个步骤：首先冻结分配，然后转移资金。今天资金通过 Poolwatt 钱包转移——从合作社的金库到每个成员。金库是收入来自售电的地方。",
+    "contractHelp": "通过智能合约进行支付是构建和关闭的：链、合约地址和谁持有密钥仍然是未解的问题。在这些问题得到解答之前，执行者是 Poolwatt 钱包，每个支付行已经携带合约将采用的不变引用。",
+    "month": "月份",
+    "amount": "金额",
+    "note": "备注",
+    "preview": "显示分配",
+    "pay": "支付",
+    "treasury": "金库可用",
+    "shortfall": "不足",
+    "willReceive": "成员将收到",
+    "payoutDone": "支付已完成：资金已到账成员的钱包。",
+    "noPayouts": "尚无支付。",
+    "period": "期间",
+    "rail": "执行者",
+    "railINTERNAL": "Poolwatt 钱包",
+    "railCONTRACT": "智能合约",
+    "statusCALCULATED": "已计算，未支付",
+    "statusSETTLING": "已发送，等待链",
+    "statusPARTIAL": "部分支付",
+    "statusSETTLED": "已支付",
+    "settle": "支付剩余款项",
+    "paidOf": "已支付",
+    "meetingsSection": "会议",
+    "meetingsHelp": "一个成员，一个投票，无论股份多少。计数仅在投票结束后出现。",
+    "question": "正在决定什么？",
+    "options": "每行一个选项",
+    "closesAt": "关闭于",
+    "open": "召开",
+    "close": "关闭并发布",
+    "ballots": "选票",
+    "noMeetings": "还没有会议。",
+    "winner": "已选"
   }
 }

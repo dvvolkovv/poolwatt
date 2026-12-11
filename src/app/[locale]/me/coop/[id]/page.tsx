@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import {
+  isCoopChair,
   readIncomeForPeriod,
   readMemberShares,
   readMemberVotes,
@@ -65,9 +66,10 @@ export default async function CoopMemberPage({
     : "month";
   const { from, to } = windowFor(period);
 
-  const [income, votes] = await Promise.all([
+  const [income, votes, chair] = await Promise.all([
     readIncomeForPeriod(id, session.user.id, from, to),
     readMemberVotes(id, session.user.id),
+    isCoopChair(id, session.user.id),
   ]);
 
   const money = (v: number) => `${v.toFixed(2)} ${shares.currency}`;
@@ -83,7 +85,18 @@ export default async function CoopMemberPage({
       </Link>
 
       <div className="mt-4 text-[11px] uppercase tracking-[0.18em] text-muted">{t("eyebrow")}</div>
-      <h1 className="mb-6 text-[28px] font-bold">{shares.coopName}</h1>
+      <h1 className="mb-2 text-[28px] font-bold">{shares.coopName}</h1>
+      {chair && (
+        <Link
+          href={`/${locale}/me/coop/${id}/chair`}
+          prefetch={false}
+          className="mb-6 inline-block text-[13px] text-accent underline"
+          data-testid="coop-chair-link"
+        >
+          {t("chairLink")}
+        </Link>
+      )}
+      {!chair && <div className="mb-6" />}
 
       <section className="mb-10" data-testid="coop-shares">
         <dl className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
@@ -156,7 +169,9 @@ export default async function CoopMemberPage({
                 <span className="text-[12px] text-muted">
                   <span className="num">{p.shares}</span> {t("shares")} ·{" "}
                   <span className="num">{money(p.amount)}</span> ·{" "}
-                  {p.paidAt ? `${t("paid")} ${day(p.paidAt)}` : t("notPaid")}
+                  {p.paidAt
+                    ? `${t("paid")} ${day(p.paidAt)}${p.rail ? ` · ${t(`rail${p.rail}`)}` : ""}`
+                    : t("notPaid")}
                 </span>
               </li>
             ))}

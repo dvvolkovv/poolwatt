@@ -2993,7 +2993,10 @@
       "ACTIVE": "Membru",
       "SUSPENDED": "Suspendat",
       "LEFT": "A plecat"
-    }
+    },
+    "chairLink": "Pagina președintelui",
+    "railINTERNAL": "portofel Poolwatt",
+    "railCONTRACT": "contract inteligent"
   },
   "templates": {
     "eyebrow": "Șabloane",
@@ -3462,5 +3465,52 @@
         "hint": "Știri, pagini și materiale de pe site."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Consiliul cooperativ",
+    "title": "Pagina președintelui",
+    "intro": "Acțiuni, întâlniri și plăți. Venitul este împărțit pe acțiuni; un vot este un membru, un vot.",
+    "link": "Pagina președintelui",
+    "sharesSection": "Acțiuni",
+    "sharesHelp": "Acțiunile sunt emise, nu derivate: cota unui membru nu se schimbă când un alt membru se alătură. O modificare este înregistrată în jurnalul de audit și nu rescrie o plată care a fost deja efectuată.",
+    "member": "Membru",
+    "shares": "acțiuni",
+    "share": "acțiune",
+    "save": "Salvează",
+    "statusLabel": "Stare",
+    "totalShares": "Acțiuni emise",
+    "payoutsSection": "Plăți",
+    "payoutsHelp": "O plată este formată din două etape: împărțirea se îngheață, apoi banii se mișcă. Astăzi se mișcă prin portofelele Poolwatt — din tezaurul cooperativei către fiecare membru. Tezaurul este portofelul în care ajunge venitul din energia vândută.",
+    "contractHelp": "Plata printr-un contract inteligent este construită și oprită: lanțul, adresa contractului și cine deține cheile sunt încă întrebări deschise. Până când acestea sunt răspunse, executorul este portofelul Poolwatt, iar fiecare linie de plată are deja referința imuabilă pe care o va lua contractul.",
+    "month": "Lună",
+    "amount": "Sumă",
+    "note": "Notă",
+    "preview": "Arată împărțirea",
+    "pay": "Plătește",
+    "treasury": "Disponibil în tezaur",
+    "shortfall": "lipsă de",
+    "willReceive": "Membrilor li se va plăti",
+    "payoutDone": "Plata a fost efectuată: banii sunt în portofelele membrilor.",
+    "noPayouts": "Încă nu sunt plăți.",
+    "period": "Perioadă",
+    "rail": "Executor",
+    "railINTERNAL": "portofel Poolwatt",
+    "railCONTRACT": "Contract inteligent",
+    "statusCALCULATED": "calculat, nu plătit",
+    "statusSETTLING": "trimis, așteptând lanțul",
+    "statusPARTIAL": "plătit parțial",
+    "statusSETTLED": "plătit",
+    "settle": "Plătește restul",
+    "paidOf": "plătit",
+    "meetingsSection": "Întâlniri",
+    "meetingsHelp": "Un membru, un vot, indiferent de acțiuni. Scorul apare doar după ce votul se încheie.",
+    "question": "Ce se decide?",
+    "options": "O opțiune pe linie",
+    "closesAt": "Se închide pe",
+    "open": "Convocare",
+    "close": "Închide și publică",
+    "ballots": "buletine de vot",
+    "noMeetings": "Nu au fost întâlniri încă.",
+    "winner": "ales"
   }
 }

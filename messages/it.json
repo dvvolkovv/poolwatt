@@ -2993,7 +2993,10 @@
       "ACTIVE": "Membro",
       "SUSPENDED": "Sospeso",
       "LEFT": "Uscito"
-    }
+    },
+    "chairLink": "Pagina del presidente",
+    "railINTERNAL": "Portafoglio Poolwatt",
+    "railCONTRACT": "smart contract"
   },
   "templates": {
     "eyebrow": "Modelli",
@@ -3462,5 +3465,52 @@
         "hint": "Notizie, pagine e materiali del sito."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Consiglio cooperativo",
+    "title": "Pagina del presidente",
+    "intro": "Azioni, riunioni e pagamenti. Il reddito è suddiviso per azioni; un voto è un membro, un voto.",
+    "link": "Pagina del presidente",
+    "sharesSection": "Azioni",
+    "sharesHelp": "Le azioni sono emesse, non derivate: la quota di un membro non cambia quando un altro membro si unisce. Una modifica viene registrata nel registro di controllo e non riscrive un pagamento già effettuato.",
+    "member": "Membro",
+    "shares": "azioni",
+    "share": "azione",
+    "save": "Salva",
+    "statusLabel": "Stato",
+    "totalShares": "Azioni emesse",
+    "payoutsSection": "Pagamenti",
+    "payoutsHelp": "Un pagamento è composto da due fasi: la suddivisione si congela, poi i soldi si muovono. Oggi si muovono attraverso i portafogli Poolwatt — dal tesoro della cooperativa a ciascun membro. Il tesoro è il portafoglio in cui arriva il reddito dalla vendita di energia.",
+    "contractHelp": "Il pagamento tramite un smart contract è costruito e disattivato: la catena, l'indirizzo del contratto e chi detiene le chiavi sono ancora domande aperte. Finché non riceviamo risposte, l'esecutore è il portafoglio Poolwatt, e ogni riga di pagamento porta già il riferimento immutabile che un contratto prenderà.",
+    "month": "Mese",
+    "amount": "Importo",
+    "note": "Nota",
+    "preview": "Mostra la suddivisione",
+    "pay": "Eseguire pagamento",
+    "treasury": "Disponibile nel tesoro",
+    "shortfall": "mancanza di",
+    "willReceive": "I membri riceveranno",
+    "payoutDone": "Il pagamento è stato effettuato: i soldi sono nei portafogli dei membri.",
+    "noPayouts": "Nessun pagamento ancora.",
+    "period": "Periodo",
+    "rail": "Esecutore",
+    "railINTERNAL": "Portafoglio Poolwatt",
+    "railCONTRACT": "Smart contract",
+    "statusCALCULATED": "calcolato, non pagato",
+    "statusSETTLING": "inviato, in attesa della catena",
+    "statusPARTIAL": "parzialmente pagato",
+    "statusSETTLED": "pagato",
+    "settle": "Paga il resto",
+    "paidOf": "pagato",
+    "meetingsSection": "Riunioni",
+    "meetingsHelp": "Un membro, un voto, qualunque siano le azioni. Il conteggio appare solo una volta chiuso il voto.",
+    "question": "Cosa si sta decidendo?",
+    "options": "Una opzione per riga",
+    "closesAt": "Chiusura il",
+    "open": "Convocare",
+    "close": "Chiudi e pubblica",
+    "ballots": "schede",
+    "noMeetings": "Nessuna riunione ancora.",
+    "winner": "scelto"
   }
 }

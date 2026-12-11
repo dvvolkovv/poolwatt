@@ -2993,7 +2993,10 @@
       "ACTIVE": "Miembro",
       "SUSPENDED": "Suspendido",
       "LEFT": "Salió"
-    }
+    },
+    "chairLink": "Página del presidente",
+    "railINTERNAL": "Billetera Poolwatt",
+    "railCONTRACT": "contrato inteligente"
   },
   "templates": {
     "eyebrow": "Plantillas",
@@ -3462,5 +3465,52 @@
         "hint": "Noticias, páginas y material del sitio."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Junta cooperativa",
+    "title": "Página del presidente",
+    "intro": "Acciones, reuniones y pagos. Los ingresos se dividen por acciones; un voto es un miembro, un voto.",
+    "link": "Página del presidente",
+    "sharesSection": "Acciones",
+    "sharesHelp": "Las acciones se emiten, no se derivan: la participación de un miembro no cambia cuando se une otro miembro. Un cambio se registra en el registro de auditoría y nunca reescribe un pago que ya se ha realizado.",
+    "member": "Miembro",
+    "shares": "acciones",
+    "share": "acción",
+    "save": "Guardar",
+    "statusLabel": "Estado",
+    "totalShares": "Acciones emitidas",
+    "payoutsSection": "Pagos",
+    "payoutsHelp": "Un pago son dos pasos: primero se congela la división, luego se mueven los fondos. Hoy se mueven a través de billeteras Poolwatt — de la tesorería de la cooperativa a cada miembro. La tesorería es la billetera donde llegan los ingresos por energía vendida.",
+    "contractHelp": "El pago a través de un contrato inteligente está construido y apagado: la cadena, la dirección del contrato y quién tiene las claves son aún preguntas abiertas. Hasta que se respondan, el ejecutor es la billetera Poolwatt, y cada línea de pago ya lleva la referencia inmutable que tomará el contrato.",
+    "month": "Mes",
+    "amount": "Cantidad",
+    "note": "Nota",
+    "preview": "Mostrar la división",
+    "pay": "Pagar",
+    "treasury": "Disponible en la tesorería",
+    "shortfall": "falta de",
+    "willReceive": "Los miembros recibirán",
+    "payoutDone": "El pago se ha realizado: el dinero está en las billeteras de los miembros.",
+    "noPayouts": "Aún no hay pagos.",
+    "period": "Período",
+    "rail": "Ejecutor",
+    "railINTERNAL": "Billetera Poolwatt",
+    "railCONTRACT": "Contrato inteligente",
+    "statusCALCULATED": "calculado, no pagado",
+    "statusSETTLING": "enviado, esperando la cadena",
+    "statusPARTIAL": "pagado parcialmente",
+    "statusSETTLED": "pagado",
+    "settle": "Pagar el resto",
+    "paidOf": "pagado",
+    "meetingsSection": "Reuniones",
+    "meetingsHelp": "Un miembro, un voto, sin importar las acciones. El conteo aparece solo una vez que se cierra la votación.",
+    "question": "¿Qué se está decidiendo?",
+    "options": "Una opción por línea",
+    "closesAt": "Cierra el",
+    "open": "Convocar",
+    "close": "Cerrar y publicar",
+    "ballots": "boletas",
+    "noMeetings": "No hay reuniones aún.",
+    "winner": "elegido"
   }
 }

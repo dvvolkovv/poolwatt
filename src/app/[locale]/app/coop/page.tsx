@@ -197,7 +197,9 @@ export default async function MobileCoop({
                     {day(p.periodStart)} — {day(p.periodEnd)}
                   </span>
                   <span className="block text-[11px] text-muted">
-                    {p.paidAt ? t("paid") : t("notPaid")}
+                    {p.paidAt
+                      ? `${t("paid")}${p.rail ? ` · ${t(`rail${p.rail}`)}` : ""}`
+                      : t("notPaid")}
                   </span>
                 </span>
                 <span className="num text-[16px]">

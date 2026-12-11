@@ -12,6 +12,7 @@ import {
   castBallot,
   closeMeeting,
   openMeeting,
+  readChairMeetings,
   readCoopBoard,
   updateMemberShares,
 } from "./coop-service";
@@ -268,5 +269,43 @@ describe("openMeeting / closeMeeting", () => {
     await expect(
       closeMeeting({ coopId, userId: chairId, voteId: vote.id }),
     ).rejects.toThrow("Vote not found");
+  });
+});
+
+describe("собрания, какими их видит председатель", () => {
+  const tomorrow = () => new Date(Date.now() + 24 * 3600_000);
+
+  it("показывает свои голосования и число поданных бюллетеней", async () => {
+    const vote = await openMeeting({
+      coopId,
+      userId: chairId,
+      question: "Где поставить следующий накопитель?",
+      options: ["Село", "Город"],
+      closesAt: tomorrow(),
+    });
+    await castBallot({ voteId: vote.id, userId: memberUserId, option: "Село" });
+
+    const meetings = await readChairMeetings(coopId, chairId);
+    expect(meetings).toHaveLength(1);
+    expect(meetings[0]).toMatchObject({ id: vote.id, status: "OPEN", ballots: 1, result: null });
+  });
+
+  it("итог появляется только у закрытого — §21", async () => {
+    const vote = await openMeeting({
+      coopId,
+      userId: chairId,
+      question: "Закрыть ли год?",
+      options: ["Да", "Нет"],
+      closesAt: tomorrow(),
+    });
+    await castBallot({ voteId: vote.id, userId: memberUserId, option: "Да" });
+    expect((await readChairMeetings(coopId, chairId))[0].result).toBeNull();
+
+    await closeMeeting({ coopId, userId: chairId, voteId: vote.id });
+    expect((await readChairMeetings(coopId, chairId))[0].result?.winner).toBe("Да");
+  });
+
+  it("чужому кооперативу — «не найден»", async () => {
+    await expect(readChairMeetings(coopId, strangerId)).rejects.toThrow("Cooperative not found");
   });
 });

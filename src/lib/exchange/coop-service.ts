@@ -202,6 +202,8 @@ export interface MemberPayoutView {
   amount: number;
   currency: string;
   paidAt: Date | null;
+  /** §21 — чем заплатили: кошелёк Poolwatt или смарт-контракт. */
+  rail: "INTERNAL" | "CONTRACT" | null;
 }
 
 export interface MemberSharesView {
@@ -252,6 +254,7 @@ export async function readMemberShares(
     amount: num(a.amount),
     currency: a.payout.currency,
     paidAt: a.paidAt,
+    rail: (a.rail ?? null) as "INTERNAL" | "CONTRACT" | null,
   }));
 
   return {
@@ -576,6 +579,20 @@ export async function assertCoopChair(
   };
 }
 
+/** §21 — показывать ли члену ссылку на страницу председателя. */
+export async function isCoopChair(
+  coopId: string,
+  userId: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  try {
+    await assertCoopChair(coopId, userId, db);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export interface CoopBoardMember {
   memberId: string;
   userId: string;
@@ -687,4 +704,44 @@ export async function closeMeeting(
   if (vote.status === "CLOSED") throw new Error("Vote is already closed");
 
   return closeVote({ voteId: input.voteId, actorUserId: input.userId }, db);
+}
+
+export interface ChairMeetingView {
+  id: string;
+  question: string;
+  options: string[];
+  status: string;
+  closesAt: Date;
+  closedAt: Date | null;
+  ballots: number;
+  /** §21 — итог только у закрытого: открытое не показывает счёт никому. */
+  result: VoteOutcome | null;
+}
+
+/** §21 — собрания кооператива, какими их видит председатель. */
+export async function readChairMeetings(
+  coopId: string,
+  userId: string,
+  db: Db = prisma,
+): Promise<ChairMeetingView[]> {
+  await assertCoopChair(coopId, userId, db);
+  const votes = await db.coopVote.findMany({
+    where: { coopId },
+    orderBy: [{ status: "asc" }, { closesAt: "desc" }],
+    take: 50,
+    include: { _count: { select: { ballots: true } } },
+  });
+
+  return Promise.all(
+    votes.map(async (vote) => ({
+      id: vote.id,
+      question: vote.question,
+      options: vote.options,
+      status: vote.status,
+      closesAt: vote.closesAt,
+      closedAt: vote.closedAt,
+      ballots: vote._count.ballots,
+      result: vote.status === "CLOSED" ? await readVoteOutcome(vote.id, db) : null,
+    })),
+  );
 }

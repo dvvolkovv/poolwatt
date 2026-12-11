@@ -2993,7 +2993,10 @@
       "ACTIVE": "Członek",
       "SUSPENDED": "Zawieszone",
       "LEFT": "Wyszedł"
-    }
+    },
+    "chairLink": "Strona przewodniczącego",
+    "railINTERNAL": "Portfel Poolwatt",
+    "railCONTRACT": "smart kontrakt"
   },
   "templates": {
     "eyebrow": "Szablony",
@@ -3462,5 +3465,52 @@
         "hint": "Aktualności, strony i materiały na stronie."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Zarząd kooperatywy",
+    "title": "Strona przewodniczącego",
+    "intro": "Prawa, spotkania i wypłaty. Dochód dzieli się według praw; głos to jeden członek, jeden głos.",
+    "link": "Strona przewodniczącego",
+    "sharesSection": "Prawa",
+    "sharesHelp": "Prawa są wydawane, a nie pochodzą z czegoś: udział członka nie zmienia się, gdy dołącza inny członek. Zmiana jest zapisywana w dzienniku audytu i nigdy nie zmienia wypłaty, która już została dokonana.",
+    "member": "Członek",
+    "shares": "praw",
+    "share": "prawo",
+    "save": "Zapisz",
+    "statusLabel": "Status",
+    "totalShares": "Wydane prawa",
+    "payoutsSection": "Wypłaty",
+    "payoutsHelp": "Wypłata to dwa kroki: najpierw rozdział zamraża się, potem pieniądze się przemieszczają. Dziś przemieszczają się przez portfele Poolwatt — z kasy kooperatywy do każdego członka. Kasa to portfel, do którego wpływa dochód ze sprzedanej energii.",
+    "contractHelp": "Wypłata przez smart kontrakt jest zbudowana i wyłączona: łańcuch, adres kontraktu i to, kto trzyma klucze, to wciąż otwarte pytania. Dopóki nie zostaną odpowiedziane, wykonawcą jest portfel Poolwatt, a każda linia wypłaty już ma niezmienny odnośnik, który weźmie kontrakt.",
+    "month": "Miesiąc",
+    "amount": "Kwota",
+    "note": "Notatka",
+    "preview": "Pokaż rozdział",
+    "pay": "Wypłać",
+    "treasury": "Dostępne w kasie",
+    "shortfall": "brakuje",
+    "willReceive": "Członkowie otrzymają",
+    "payoutDone": "Wypłata została dokonana: pieniądze są w portfelach członków.",
+    "noPayouts": "Brak wypłat.",
+    "period": "Okres",
+    "rail": "Wykonawca",
+    "railINTERNAL": "Portfel Poolwatt",
+    "railCONTRACT": "Smart kontrakt",
+    "statusCALCULATED": "obliczone, nie wypłacone",
+    "statusSETTLING": "wysłane, czekamy na łańcuch",
+    "statusPARTIAL": "częściowo wypłacone",
+    "statusSETTLED": "wypłacone",
+    "settle": "Dopłać resztę",
+    "paidOf": "wypłacone",
+    "meetingsSection": "Spotkania",
+    "meetingsHelp": "Jeden członek, jeden głos, niezależnie od praw. Wynik pojawia się dopiero po zamknięciu głosowania.",
+    "question": "Co decydujemy?",
+    "options": "Jedna opcja na linię",
+    "closesAt": "Zamknięcie",
+    "open": "Zwołaj",
+    "close": "Zamknij i opublikuj",
+    "ballots": "kart do głosowania",
+    "noMeetings": "Nie było jeszcze spotkań.",
+    "winner": "wybrane"
   }
 }

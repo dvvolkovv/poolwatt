@@ -2993,7 +2993,10 @@
       "ACTIVE": "会員",
       "SUSPENDED": "一時停止",
       "LEFT": "退会"
-    }
+    },
+    "chairLink": "議長のページ",
+    "railINTERNAL": "Poolwatt ウォレット",
+    "railCONTRACT": "スマートコントラクト"
   },
   "templates": {
     "eyebrow": "テンプレート",
@@ -3462,5 +3465,52 @@
         "hint": "ニュース、ページ、サイトの素材。"
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "協同組合理事会",
+    "title": "議長のページ",
+    "intro": "株式、会議、配当。収入は株式で分配されます; 投票は一人一票です。",
+    "link": "議長のページ",
+    "sharesSection": "株式",
+    "sharesHelp": "株式は発行され、派生するものではありません: メンバーの持分は他のメンバーが参加しても変わりません。変更は監査ログに記録され、既に行われた配当を上書きすることはありません。",
+    "member": "メンバー",
+    "shares": "株式",
+    "share": "株",
+    "save": "保存",
+    "statusLabel": "ステータス",
+    "totalShares": "発行された株式",
+    "payoutsSection": "配当",
+    "payoutsHelp": "配当は二つのステップです: 最初に分配が凍結され、その後お金が移動します。今日では、Poolwatt ウォレットを通じて移動します — 協同組合の財務から各メンバーへ。財務は、販売されたエネルギーからの収入が到着するウォレットです。",
+    "contractHelp": "スマートコントラクトによる支払いは構築され、オフにされています: チェーン、契約アドレス、鍵を持つ者はまだ未解決の問題です。これらの質問に答えが出るまで、実行者は Poolwatt ウォレットであり、各配当行には契約が取得する不変の参照があります。",
+    "month": "月",
+    "amount": "金額",
+    "note": "メモ",
+    "preview": "分配を表示",
+    "pay": "支払う",
+    "treasury": "財務に利用可能",
+    "shortfall": "不足",
+    "willReceive": "メンバーは受け取ります",
+    "payoutDone": "配当が行われました: お金はメンバーのウォレットに入っています。",
+    "noPayouts": "まだ配当はありません。",
+    "period": "期間",
+    "rail": "実行者",
+    "railINTERNAL": "Poolwatt ウォレット",
+    "railCONTRACT": "スマートコントラクト",
+    "statusCALCULATED": "計算済み、未払い",
+    "statusSETTLING": "送信済み、チェーンを待機中",
+    "statusPARTIAL": "部分的に支払われました",
+    "statusSETTLED": "支払われました",
+    "settle": "残りを支払う",
+    "paidOf": "支払われました",
+    "meetingsSection": "会議",
+    "meetingsHelp": "一人一票、株式に関係なく。得票数は投票が終了するまで表示されません。",
+    "question": "何が決まっていますか？",
+    "options": "1行につき1つの選択肢",
+    "closesAt": "締切",
+    "open": "開催",
+    "close": "締切と発表",
+    "ballots": "投票用紙",
+    "noMeetings": "まだ会議はありません。",
+    "winner": "選ばれた"
   }
 }

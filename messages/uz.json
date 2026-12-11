@@ -2993,7 +2993,10 @@
       "ACTIVE": "A'zo",
       "SUSPENDED": "To'xtatilgan",
       "LEFT": "Chiqdi"
-    }
+    },
+    "chairLink": "Rais sahifasi",
+    "railINTERNAL": "Poolwatt hamyon",
+    "railCONTRACT": "aqlli shartnoma"
   },
   "templates": {
     "eyebrow": "Shablonlar",
@@ -3462,5 +3465,52 @@
         "hint": "Yangiliklar, sahifalar va sayt materiallari."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Kooperativ kengashi",
+    "title": "Rais sahifasi",
+    "intro": "Paylar, yig'ilishlar va to'lovlar. Daromad paylar bo'yicha taqsimlanadi; ovoz berish bir a'zo, bir ovoz.",
+    "link": "Rais sahifasi",
+    "sharesSection": "Paylar",
+    "sharesHelp": "Paylar chiqariladi, chiqarilmaydi: a'zoning ulushi boshqa a'zo qo'shilganda o'zgarmaydi. O'zgarish audit jurnaliga yoziladi va allaqachon amalga oshirilgan to'lovni qayta yozmaydi.",
+    "member": "A'zo",
+    "shares": "paylar",
+    "share": "ulush",
+    "save": "Saqlash",
+    "statusLabel": "Holat",
+    "totalShares": "Chiqilgan paylar",
+    "payoutsSection": "To'lovlar",
+    "payoutsHelp": "To'lov ikki bosqichdan iborat: taqsimot muzlatiladi, keyin pul harakatlanadi. Bugun u Poolwatt hamyonlari orqali harakatlanadi — kooperativning xazinasidan har bir a'zoga. Xazina — sotilgan energiyadan kelgan daromad keladigan hamyon.",
+    "contractHelp": "Aqlli shartnoma orqali to'lov quriladi va o'chiriladi: zanjir, shartnoma manzili va kim kalitlarni ushlab turishi hali ochiq savollar. Ular javob berilmaguncha, bajaruvchi Poolwatt hamyoni bo'ladi va har bir to'lov qatori allaqachon shartnoma oladigan o'zgarmas havolani olib yuradi.",
+    "month": "Oy",
+    "amount": "Miqdor",
+    "note": "Eslatma",
+    "preview": "Taqsimotni ko'rsatish",
+    "pay": "To'lash",
+    "treasury": "Xazina ichida mavjud",
+    "shortfall": "yetishmaydi",
+    "willReceive": "A'zolar oladi",
+    "payoutDone": "To'lov amalga oshirildi: pul a'zolarning hamyonlarida.",
+    "noPayouts": "Hali to'lovlar yo'q.",
+    "period": "Davr",
+    "rail": "Bajaruvchi",
+    "railINTERNAL": "Poolwatt hamyon",
+    "railCONTRACT": "Aqlli shartnoma",
+    "statusCALCULATED": "hisoblangan, to'lanmagan",
+    "statusSETTLING": "jo'natilgan, zanjirni kutyapmiz",
+    "statusPARTIAL": "qisman to'langan",
+    "statusSETTLED": "to'langan",
+    "settle": "Qolganini to'lash",
+    "paidOf": "to'langan",
+    "meetingsSection": "Yig'ilishlar",
+    "meetingsHelp": "Bir a'zo — bir ovoz, paylar qancha bo'lishidan qat'i nazar. Hisob faqat ovoz berish tugagandan so'ng paydo bo'ladi.",
+    "question": "Nima hal qilinmoqda?",
+    "options": "Har bir qator uchun bitta variant",
+    "closesAt": "Yopiladi",
+    "open": "Chaqarish",
+    "close": "Yopish va e'lon qilish",
+    "ballots": "saylov varaqalari",
+    "noMeetings": "Hali yig'ilishlar bo'lmadi.",
+    "winner": "tanlangan"
   }
 }

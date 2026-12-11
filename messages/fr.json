@@ -2993,7 +2993,10 @@
       "ACTIVE": "Membre",
       "SUSPENDED": "Suspendu",
       "LEFT": "Parti"
-    }
+    },
+    "chairLink": "Page du président",
+    "railINTERNAL": "Portefeuille Poolwatt",
+    "railCONTRACT": "contrat intelligent"
   },
   "templates": {
     "eyebrow": "Modèles",
@@ -3462,5 +3465,52 @@
         "hint": "Actualités, pages et matériel du site."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Conseil coopératif",
+    "title": "Page du président",
+    "intro": "Parts, réunions et paiements. Les revenus sont répartis par parts ; un vote est un membre, une voix.",
+    "link": "Page du président",
+    "sharesSection": "Parts",
+    "sharesHelp": "Les parts sont émises, pas dérivées : la part d'un membre ne change pas lorsqu'un autre membre rejoint. Un changement est inscrit dans le journal d'audit et ne réécrit jamais un paiement déjà effectué.",
+    "member": "Membre",
+    "shares": "parts",
+    "share": "part",
+    "save": "Enregistrer",
+    "statusLabel": "Statut",
+    "totalShares": "Parts émises",
+    "payoutsSection": "Paiements",
+    "payoutsHelp": "Un paiement se fait en deux étapes : la répartition se fige, puis l'argent se déplace. Aujourd'hui, il se déplace via les portefeuilles Poolwatt — du trésor coopératif à chaque membre. Le trésor est le portefeuille où arrive le revenu de l'énergie vendue.",
+    "contractHelp": "Le paiement via un contrat intelligent est construit et désactivé : la chaîne, l'adresse du contrat et qui détient les clés sont encore des questions ouvertes. Tant qu'elles ne sont pas répondues, l'exécuteur est le portefeuille Poolwatt, et chaque ligne de paiement porte déjà la référence immuable qu'un contrat prendra.",
+    "month": "Mois",
+    "amount": "Montant",
+    "note": "Remarque",
+    "preview": "Afficher la répartition",
+    "pay": "Payer",
+    "treasury": "Disponible dans le trésor",
+    "shortfall": "manque de",
+    "willReceive": "Les membres recevront",
+    "payoutDone": "Le paiement est effectué : l'argent est dans les portefeuilles des membres.",
+    "noPayouts": "Pas encore de paiements.",
+    "period": "Période",
+    "rail": "Exécuteur",
+    "railINTERNAL": "Portefeuille Poolwatt",
+    "railCONTRACT": "Contrat intelligent",
+    "statusCALCULATED": "calculé, non payé",
+    "statusSETTLING": "envoyé, en attente de la chaîne",
+    "statusPARTIAL": "partiellement payé",
+    "statusSETTLED": "payé",
+    "settle": "Payer le reste",
+    "paidOf": "payé",
+    "meetingsSection": "Réunions",
+    "meetingsHelp": "Un membre, une voix, peu importe les parts. Le score n'apparaît qu'une fois le vote clos.",
+    "question": "Que décide-t-on ?",
+    "options": "Une option par ligne",
+    "closesAt": "Se termine le",
+    "open": "Convoquer",
+    "close": "Clore et publier",
+    "ballots": "bulletins",
+    "noMeetings": "Pas encore de réunions.",
+    "winner": "choisi"
   }
 }

@@ -2435,7 +2435,10 @@
       "ACTIVE": "Narys",
       "SUSPENDED": "Sustabdyta",
       "LEFT": "Išėjo"
-    }
+    },
+    "chairLink": "Pirmininko puslapis",
+    "railINTERNAL": "Poolwatt piniginė",
+    "railCONTRACT": "išmanusis kontraktas"
   },
   "templates": {
     "eyebrow": "Šablonai",
@@ -3462,5 +3465,52 @@
         "hint": "Naujienos, puslapiai ir svetainės medžiaga."
       }
     }
+  },
+  "coopChair": {
+    "eyebrow": "Kooperatyvo valdyba",
+    "title": "Pirmininko puslapis",
+    "intro": "Akcijos, susirinkimai ir išmokos. Pajamos dalijamos pagal akcijas; balsavimas - vienas narys, vienas balsas.",
+    "link": "Pirmininko puslapis",
+    "sharesSection": "Akcijos",
+    "sharesHelp": "Akcijos išduodamos, o ne gaunamos: nario dalis nesikeičia, kai prisijungia kitas narys. Pakeitimas įrašomas į audito žurnalą ir niekada neperrašys jau atliktos išmokos.",
+    "member": "Narys",
+    "shares": "akcijos",
+    "share": "akcija",
+    "save": "Išsaugoti",
+    "statusLabel": "Būsena",
+    "totalShares": "Išduotų akcijų",
+    "payoutsSection": "Išmokos",
+    "payoutsHelp": "Išmoka yra du žingsniai: pirmiausia pasiskirstymas užšaldomas, tada pinigai juda. Šiandien jie juda per Poolwatt pinigines - iš kooperatyvo iždo kiekvienam nariui. Iždas yra ta piniginė, į kurią patenka pajamos iš parduotos energijos.",
+    "contractHelp": "Išmokėjimas per išmanųjį kontraktą yra sukurtas ir išjungtas: grandinė, kontrakto adresas ir kas laiko raktus - vis dar atviri klausimai. Kol jie neatsakyti, vykdytojas yra Poolwatt piniginė, o kiekviena išmokos eilutė jau turi nepakitimo nuorodą, kurią paims kontraktas.",
+    "month": "Mėnuo",
+    "amount": "Suma",
+    "note": "Pastaba",
+    "preview": "Rodyti pasiskirstymą",
+    "pay": "Išmokėti",
+    "treasury": "Prieinama ižde",
+    "shortfall": "trūksta",
+    "willReceive": "Nariai gaus",
+    "payoutDone": "Išmoka atlikta: pinigai narių piniginėse.",
+    "noPayouts": "Kol kas nėra išmokų.",
+    "period": "Periodas",
+    "rail": "Vykdytojas",
+    "railINTERNAL": "Poolwatt piniginė",
+    "railCONTRACT": "Išmanusis kontraktas",
+    "statusCALCULATED": "suskaičiuota, neapmokėta",
+    "statusSETTLING": "išsiųsta, laukia grandinės",
+    "statusPARTIAL": "išmokėta iš dalies",
+    "statusSETTLED": "išmokėta",
+    "settle": "Apmokėti likutį",
+    "paidOf": "išmokėta",
+    "meetingsSection": "Susirinkimai",
+    "meetingsHelp": "Vienas narys, vienas balsas, nesvarbu, kiek akcijų turi. Skaičius pasirodo tik uždarius balsavimą.",
+    "question": "Ką sprendžiame?",
+    "options": "Po vieną variantą eilutėje",
+    "closesAt": "Uždarymas",
+    "open": "Sušaukti",
+    "close": "Uždaryti ir paskelbti",
+    "ballots": "balsai",
+    "noMeetings": "Dar nebuvo susirinkimų.",
+    "winner": "išrinkta"
   }
 }
