@@ -2515,6 +2515,21 @@ model AuditLog {
 
 // §24.1 — only a KYC-verified member may use or sell received kWh, so
 // membership carries its own status instead of relying on the Company KYB.
+// §21 — кто на самом деле переводит деньги члену кооператива. INTERNAL —
+// кошелёк Poolwatt, то, что мы умеем сегодня. CONTRACT — смарт-контракт,
+// закрыт гейтом `coopPayoutContractOpen` до ответов о цепочке.
+enum PayoutRail {
+  INTERNAL
+  CONTRACT
+}
+
+enum CoopPayoutStatus {
+  CALCULATED
+  SETTLING
+  PARTIAL
+  SETTLED
+}
+
 enum CoopMemberStatus {
   PENDING
   ACTIVE
@@ -2571,16 +2586,26 @@ model CoopMember {
 // §16.10 — one income period, split pro rata by shares. The split is stored
 // rather than recomputed so a later share change cannot rewrite history.
 model CoopPayout {
-  id           String      @id @default(cuid())
-  coopId       String
-  coop         Cooperative @relation(fields: [coopId], references: [id], onDelete: Cascade)
-  periodStart  DateTime
-  periodEnd    DateTime
-  incomeAmount Decimal     @db.Decimal(18, 2)
-  currency     String      @default("EUR")
-  totalShares  Int
-  note         String?
-  createdAt    DateTime    @default(now())
+  id             String           @id @default(cuid())
+  coopId         String
+  coop           Cooperative      @relation(fields: [coopId], references: [id], onDelete: Cascade)
+  periodStart    DateTime
+  periodEnd      DateTime
+  incomeAmount   Decimal          @db.Decimal(18, 2)
+  currency       String           @default("EUR")
+  totalShares    Int
+  note           String?
+  // §21 — расклад и исполнение это разные шаги: кто сколько получил застывает
+  // сразу, а дошли ли деньги, решает исполнитель (кошелёк или смарт-контракт).
+  rail           PayoutRail       @default(INTERNAL)
+  status         CoopPayoutStatus @default(CALCULATED)
+  settledAt      DateTime?
+  // Хеш транзакции цепочки или наряда у исполнителя-контракта.
+  settlementRef  String?
+  // §15: every POST carries an idempotency key.
+  idempotencyKey String?          @unique
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   allocations CoopPayoutAllocation[]
 
@@ -2589,14 +2614,20 @@ model CoopPayout {
 }
 
 model CoopPayoutAllocation {
-  id       String     @id @default(cuid())
-  payoutId String
-  payout   CoopPayout @relation(fields: [payoutId], references: [id], onDelete: Cascade)
-  memberId String
-  member   CoopMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  shares   Int
-  amount   Decimal    @db.Decimal(18, 2)
-  paidAt   DateTime?
+  id            String      @id @default(cuid())
+  payoutId      String
+  payout        CoopPayout  @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+  memberId      String
+  member        CoopMember  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  shares        Int
+  amount        Decimal     @db.Decimal(18, 2)
+  paidAt        DateTime?
+  // Неизменяемая ссылка наряда: смарт-контракт получает её как bytes32 и по
+  // ней же отказывает второму наряду с тем же содержанием.
+  reference     String?     @unique
+  rail          PayoutRail?
+  settlementRef String?
+  failureReason String?
 
   @@unique([payoutId, memberId])
   @@index([memberId])

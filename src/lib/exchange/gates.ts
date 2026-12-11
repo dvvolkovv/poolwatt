@@ -199,3 +199,33 @@ export function assertCryptoAcquiringOpen(env: Env = process.env): void {
     );
   }
 }
+
+/**
+ * §21 — выплата доли члену кооператива смарт-контрактом. Владелец 2026-12-11:
+ * «построй эту систему, чтобы она была готова, чтобы к ней можно было
+ * подключать смарт-контракты, и через смарт-контракты всё будет
+ * выплачиваться».
+ *
+ * Готовность — это интерфейс исполнителя, неизменяемая ссылка наряда и
+ * состояние «отправлено, ждём подтверждения». Самого контракта нет и выдумать
+ * его нельзя: нужны ответы о цепочке, адресе контракта и о том, кто держит
+ * ключи и платит газ (вопросы раздела 11 спецификации PLWT от 2026-12-04).
+ * Поэтому гейт требует все три ответа сразу — цепочку, адрес и явное «open»,
+ * — а закрытый означает, что выплата идёт кошельком Poolwatt и об исполнителе
+ * говорится честно. Никогда не означает «выплатить нельзя».
+ */
+export function coopPayoutContractOpen(env: Env = process.env): boolean {
+  return (
+    env.COOP_PAYOUT_CONTRACT === "open" &&
+    Boolean(env.PAYOUT_CHAIN_RPC?.trim()) &&
+    Boolean(env.PAYOUT_CONTRACT_ADDRESS?.trim())
+  );
+}
+
+export function assertCoopPayoutContractOpen(env: Env = process.env): void {
+  if (!coopPayoutContractOpen(env)) {
+    throw new FeatureClosedError(
+      "Payouts through a smart contract are not connected yet: the chain, the contract address and the key custody are still open questions",
+    );
+  }
+}

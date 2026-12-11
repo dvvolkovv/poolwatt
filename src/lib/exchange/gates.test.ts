@@ -4,11 +4,13 @@ import {
   assertCampaignFiatFundingOpen,
   assertCardTariffsOpen,
   assertAggregatorOpen,
+  assertCoopPayoutContractOpen,
   assertOcppOpen,
   campaignFiatFundingOpen,
   cardTariffsOpen,
   ibansOpen,
   aggregatorOpen,
+  coopPayoutContractOpen,
   ocppOpen,
   publishableIban,
   transfersOpen,
@@ -100,5 +102,32 @@ describe("aggregator gate — ТЗ §16.7", () => {
 
   it("refuses rather than invents a counterparty outside the book", () => {
     expect(() => assertAggregatorOpen({})).toThrow(FeatureClosedError);
+  });
+});
+
+describe("coop payout contract gate — ТЗ §21, просьба владельца 2026-12-11", () => {
+  const full = {
+    COOP_PAYOUT_CONTRACT: "open",
+    PAYOUT_CHAIN_RPC: "https://rpc.example/l2",
+    PAYOUT_CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000001",
+  };
+
+  it("is shut by default: there is no chain, no contract and no key custody", () => {
+    expect(coopPayoutContractOpen({})).toBe(false);
+  });
+
+  it("stays shut while any of the three answers is missing", () => {
+    for (const missing of Object.keys(full)) {
+      const env = { ...full, [missing]: undefined };
+      expect(coopPayoutContractOpen(env), missing).toBe(false);
+    }
+  });
+
+  it("opens only when the owner has answered all three", () => {
+    expect(coopPayoutContractOpen(full)).toBe(true);
+  });
+
+  it("refuses rather than pretends a contract paid somebody", () => {
+    expect(() => assertCoopPayoutContractOpen({})).toThrow(FeatureClosedError);
   });
 });
