@@ -373,6 +373,28 @@ describe("расклад без исполнения и доисполнение
     expect(await fiatOf(chairId)).toBe(400);
   });
 
+  it("касса опустела между расчётом и доплатой — отказ, а не минус", async () => {
+    await fundTreasury(500);
+    const payout = await createPayout({
+      coopId,
+      userId: chairId,
+      ...PERIOD,
+      amount: 100,
+      settle: false,
+      idempotencyKey: "key-drained",
+    });
+    // Между расчётом и доплатой касса ушла на заявки биржи.
+    await fundTreasury(30);
+
+    await expect(
+      settlePayout({ coopId, userId: chairId, payoutId: payout.id }),
+    ).rejects.toThrow(/70/);
+    expect(await fiatOf(chairId)).toBe(30);
+    expect(await fiatOf(memberAId)).toBe(0);
+    const unchanged = await prisma.coopPayout.findUniqueOrThrow({ where: { id: payout.id } });
+    expect(unchanged.status).toBe("CALCULATED");
+  });
+
   it("два одновременных доисполнения платят один раз", async () => {
     await fundTreasury(500);
     const payout = await createPayout({

@@ -49,6 +49,31 @@ export async function coopTreasuryWallet(coopId: string, db: Db = prisma) {
   return getOrCreateWallet(coop.company.ownerUserId, coop.zoneId, db);
 }
 
+/**
+ * Хватает ли в кассе. Касса уже под `FOR UPDATE`, поэтому цифра не изменится
+ * до конца транзакции.
+ *
+ * Зовётся из обоих путей — и при расчёте, и при доплате позже. Доплата без
+ * этой проверки загоняла кошелёк кассы в минус: между расчётом и доплатой
+ * деньги могли уйти на заявки биржи, а `debitFiat` просто уменьшает число.
+ */
+async function assertTreasuryCovers(
+  tx: Db,
+  treasuryWalletId: string,
+  amount: number,
+  currency: string,
+): Promise<void> {
+  const fresh = await tx.wallet.findUniqueOrThrow({ where: { id: treasuryWalletId } });
+  const available = roundMoney(num(fresh.fiatBalance) - num(fresh.reservedFiat));
+  if (available < amount) {
+    throw new Error(
+      `The cooperative treasury is short ${roundMoney(amount - available).toFixed(
+        2,
+      )} ${currency}: a payout that is announced and not funded is worse than no payout`,
+    );
+  }
+}
+
 export interface PayoutPreviewRow {
   memberId: string;
   userId: string;
@@ -262,15 +287,7 @@ export async function createPayout(input: CreatePayoutInput): Promise<PayoutView
         );
       }
 
-      const fresh = await tx.wallet.findUniqueOrThrow({ where: { id: treasury.id } });
-      const available = roundMoney(num(fresh.fiatBalance) - num(fresh.reservedFiat));
-      if (available < amount) {
-        throw new Error(
-          `The cooperative treasury is short ${roundMoney(amount - available).toFixed(2)} ${
-            chair.currency
-          }: a payout that is announced and not funded is worse than no payout`,
-        );
-      }
+      await assertTreasuryCovers(tx, treasury.id, amount, chair.currency);
 
       const members = await tx.coopMember.findMany({
         where: { coopId: input.coopId, status: "ACTIVE" },
@@ -380,6 +397,17 @@ async function settleInside(
   }));
 
   const rail = payout.rail as PayoutRail;
+  // Расчёт мог пройти вчера, а деньги кассы — уйти сегодня на заявки биржи.
+  // Поэтому доплата спрашивает кассу заново, а не верит проверке расчёта.
+  if (rail === "INTERNAL" && items.length > 0) {
+    await assertTreasuryCovers(
+      tx,
+      treasuryWalletId,
+      roundMoney(items.reduce((sum, i) => sum + i.amount, 0)),
+      payout.currency,
+    );
+  }
+
   const settlements = items.length
     ? await executorFor(rail).settle(
         tx,
