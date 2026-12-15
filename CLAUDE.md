@@ -379,6 +379,28 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   Exposing it to real inverters needs TLS on 8883 and per-asset broker
   credentials — the owner's call, not ours.
 
+- **`next start` listens on `*:3000` by default, and it fabricates
+  `x-forwarded-for`.** Two separate traps, both found on 2026-12-15 while
+  building the PLWT oracle API (`/api/internal/plwt`, reachable from
+  127.0.0.1 only).
+
+  First: the web process used to bind every interface, so a request straight
+  from the internet to :3000 bypassed nginx entirely and arrived **without**
+  any proxy headers — the exact shape a "came from localhost" rule trusts.
+  `start` is now `next start -H 127.0.0.1`; `poolwatt-realtime` already bound
+  to loopback. Check with `ss -ltn | grep 3000` after any change to the start
+  script, and never write a rule that grants rights to a request merely
+  because it looks local.
+
+  Second: Next sets `x-forwarded-for ??= socket.remoteAddress` on every
+  request (`node_modules/next/dist/server/base-server.js`). So "the header is
+  present ⇒ it came through nginx" is false — the header is always present.
+  Distinguish by **value**: the address must be a loopback one. nginx uses
+  `$proxy_add_x_forwarded_for`, which always appends the real client address,
+  so a forged header can never yield a bare loopback value. The one place
+  allowed to read these headers is `src/lib/plwt/oracle-auth.ts`, and
+  `src/lib/plwt/localhost-trust.test.ts` fails if any other file starts.
+
 - **A PM2 process can carry a stale environment forever.** `poolwatt-web`
   was started by hand long ago in a shell that had `NEXTAUTH_SECRET=CHANGE_ME`,
   and Next.js never overrides a variable that already exists in
