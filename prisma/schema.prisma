@@ -360,6 +360,7 @@ model AcceptancePoint {
   policy         ReservationPolicy?
   SiteLead       SiteLead?
   chargeSessions ChargeSession[]
+  plwtSessions   PlwtChargeSession[]
   reviews        PointReview[]
 
   @@index([operatorId, status])
@@ -382,6 +383,7 @@ model PointConnector {
   reservations   Reservation[]
   payments       Payment[]
   chargeSessions ChargeSession[]
+  plwtSessions   PlwtChargeSession[]
   statusLog      ConnectorStatusLog[]
 
   @@index([pointId])
@@ -3696,4 +3698,86 @@ model UserApiToken {
   createdAt  DateTime  @default(now())
 
   @@index([userId])
+}
+
+// Оплата зарядки токеном PLWT удержанием в сети Trientes — поручение команды
+// Trientes от 2026-12-15, §16.6 (авторизация и списание по факту), §46 (чек).
+//
+// Отдельная модель, а не `ChargeSession`, по одной причине: водитель здесь
+// определяется адресом Trientes и учётной записи Poolwatt может не иметь
+// вовсе, а у `ChargeSession` обязательны `userId` и `walletId`. Поэтому
+// здесь нет ни пользователя, ни кошелька, ни денег: только кВт·ч и единицы
+// PLWT, и все они целые — 1 PLWT = 1000 единиц, дробить единицу сеть не умеет.
+enum PlwtSessionStatus {
+  AWAITING_HOLD
+  EXPIRED_UNPAID
+  ACTIVE
+  FINISHING
+  SETTLED
+}
+
+model PlwtChargeSession {
+  id          String          @id @default(cuid())
+  pointId     String
+  point       AcceptancePoint @relation(fields: [pointId], references: [id], onDelete: Cascade)
+  connectorId String
+  connector   PointConnector  @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+
+  // Код уезжает в QR и остаётся у водителя: по нему он потом открывает чек,
+  // не имея учётной записи. 16 случайных знаков, одноразовый.
+  code       String @unique
+  // blake2b-256 от `plwt:1:<код>` — этим числом кошелёк помечает удержание.
+  sessionRef String @unique
+
+  requestedKwh Decimal @db.Decimal(18, 3)
+  plannedKwh   Decimal @default(0) @db.Decimal(18, 3)
+  deliveredKwh Decimal @default(0) @db.Decimal(18, 3)
+
+  status PlwtSessionStatus @default(AWAITING_HOLD)
+
+  createdAt    DateTime  @default(now())
+  payExpiresAt DateTime
+  startedAt    DateTime?
+  lastMeterAt  DateTime?
+  endedAt      DateTime?
+
+  // Удержание в сети Trientes, как его принёс оракул.
+  holdId        String?
+  payer         String?
+  heldUnits     BigInt    @default(0)
+  capturedUnits BigInt    @default(0)
+  refundedUnits BigInt    @default(0)
+  holdExpiresAt DateTime?
+
+  openBlock   BigInt?
+  openTx      String?
+  closeBlock  BigInt?
+  closeTx     String?
+  closeReason String?
+
+  // §4.5 поручения — «не подменять внешний мир»: имитация зарядки говорит о
+  // себе и на странице, и в чеке.
+  simulated       Boolean @default(false)
+  idempotencyKey  String? @unique
+  // §47 — кто из персонала создал сессию; для журнала, не для прав.
+  createdByUserId String?
+
+  ticks PlwtSessionTick[]
+
+  @@index([status, payExpiresAt])
+  @@index([pointId, status])
+  @@index([status, lastMeterAt])
+}
+
+// Ход зарядки — копия `ChargeSessionTick` по той же причине: спор «списали
+// больше, чем я взял» разбирается по показаниям, а не по итогу.
+model PlwtSessionTick {
+  id        String            @id @default(cuid())
+  sessionId String
+  session   PlwtChargeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  at        DateTime          @default(now())
+  kwhTotal  Decimal           @db.Decimal(18, 3)
+  powerKw   Decimal?          @db.Decimal(8, 2)
+
+  @@index([sessionId, at])
 }
