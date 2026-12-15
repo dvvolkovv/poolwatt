@@ -2,10 +2,21 @@
 //
 // Звонящий один: оракул команды Trientes, с отдельного сервера, через
 // ssh-туннель. Для сайта это обычный запрос на 127.0.0.1:3000, и отличить его
-// от запроса из интернета можно ровно одним способом: nginx на каждом
-// проксированном запросе ставит `X-Forwarded-For` (и `X-Real-IP`), а оракул
-// приходит без них. Поэтому эти заголовки здесь — признак «пришло снаружи»,
-// и такой запрос отклоняется раньше, чем смотрят на токен.
+// от запроса из интернета надо раньше, чем смотреть на токен.
+//
+// Поручение формулирует правило так: «запрос с заголовком X-Forwarded-For или
+// X-Real-IP → 403». Буквально это правило не работает, и это выяснилось на
+// живой проверке: `next start` сам дописывает
+// `x-forwarded-for ??= socket.remoteAddress` каждому запросу
+// (`node_modules/next/dist/server/base-server.js`), поэтому «заголовок есть»
+// верно и для оракула, пришедшего на 127.0.0.1 напрямую.
+//
+// Поэтому проверяется не наличие, а значение, и смысл остаётся тот же: адрес
+// в заголовке должен быть петлёй. Подделать это снаружи нельзя: nginx ставит
+// `X-Forwarded-For $proxy_add_x_forwarded_for`, то есть к присланному клиентом
+// значению всегда дописывается его настоящий адрес, и чистой петли из
+// интернета не получается. `X-Real-IP` nginx ставит сам и всегда своим
+// `$remote_addr`, а Next его не трогает вовсе.
 //
 // Сам по себе локальный адрес прав не даёт никаких: второй проверкой идёт
 // служебный токен, и без него 401. Токен сайт не хранит — только его sha256;
@@ -26,19 +37,38 @@ type Env = Record<string, string | undefined>;
 
 export type OracleVerdict = { ok: true } | { ok: false; status: 403 | 401 | 503; error: string };
 
-/** Заголовки, которые на каждом проксированном запросе ставит nginx. */
+/** Заголовки, по которым видно, откуда на самом деле пришёл запрос. */
 const PROXY_HEADERS = ["x-forwarded-for", "x-real-ip"] as const;
 
-export function checkOracleRequest(headers: Headers, env: Env = process.env): OracleVerdict {
-  // `has`, а не значение: пустой заголовок тоже означает, что прокси был.
+/** 127.0.0.0/8, ::1 и их IPv4-в-IPv6 вид. */
+function isLoopback(address: string): boolean {
+  const raw = address.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!raw) return false;
+  if (raw === "::1" || raw === "localhost") return true;
+  const v4 = raw.startsWith("::ffff:") ? raw.slice("::ffff:".length) : raw;
+  return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v4);
+}
+
+/** Пришёл ли запрос с самой машины, а не через nginx из интернета. */
+export function isLocalRequest(headers: Headers): boolean {
   for (const name of PROXY_HEADERS) {
-    if (headers.has(name)) {
-      return {
-        ok: false,
-        status: 403,
-        error: "The oracle API is reachable from 127.0.0.1 only",
-      };
-    }
+    const value = headers.get(name);
+    if (value === null) continue;
+    const addresses = value.split(",").map((a) => a.trim());
+    // Заголовок есть, а адреса в нём нет: его собрали руками. Это не петля.
+    if (addresses.every((a) => a === "")) return false;
+    if (!addresses.every(isLoopback)) return false;
+  }
+  return true;
+}
+
+export function checkOracleRequest(headers: Headers, env: Env = process.env): OracleVerdict {
+  if (!isLocalRequest(headers)) {
+    return {
+      ok: false,
+      status: 403,
+      error: "The oracle API is reachable from 127.0.0.1 only",
+    };
   }
 
   if (!plwtHoldsOpen(env)) {
