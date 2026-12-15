@@ -11,6 +11,8 @@ import { PointWizard, type WizardLabels } from "@/components/points/point-wizard
 import { maySeePoint } from "@/lib/cabinet/network-view";
 import { readPolicy } from "@/lib/reservations/reservation-service";
 import { PolicyForm } from "@/components/reservations/policy-form";
+import { PlwtTerminal, type PlwtTerminalLabels } from "@/components/plwt/plwt-terminal";
+import { plwtTerminalLimits } from "./plwt-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +55,9 @@ export default async function PointWizardPage({
   const t = await getTranslations("points");
   const tPolicy = await getTranslations("booking.policy");
   const tCharge = await getTranslations("app.charge");
+  const tPlwt = await getTranslations("plwt.terminal");
+  // Поручение 2026-12-15, раздел 6 — консоль станции для персонала.
+  const plwt = await plwtTerminalLimits();
   const policy = await readPolicy(pointId);
   const [zones, missing] = await Promise.all([
     prisma.gridZone.findMany({
@@ -196,8 +201,52 @@ export default async function PointWizardPage({
           }}
         />
       )}
+
+      {/* Раздел 6 поручения: блок «Зарядка за PLWT» на консоли станции. */}
+      {point.connectors.length > 0 && (
+        <div className="mt-6">
+          <PlwtTerminal
+            locale={locale}
+            pointId={point.id}
+            connectors={point.connectors.map((c) => ({
+              id: c.id,
+              type: c.type,
+              powerKw: num(c.powerKw),
+            }))}
+            open={plwt.open}
+            minKwh={plwt.minKwh}
+            maxKwh={plwt.maxKwh}
+            labels={plwtLabels(tPlwt)}
+          />
+        </div>
+      )}
     </div>
   );
+}
+
+/**
+ * Строки терминала: next-intl решает на сервере, клиент получает текст.
+ *
+ * Две строки уходят шаблоном, а не готовым текстом: обратный отсчёт и
+ * пределы кВт·ч подставляются в браузере — таймер тикает там, и гонять ради
+ * каждой секунды запрос на сервер незачем.
+ */
+const PLWT_TEMPLATES = ["expiresIn", "minKwhHint"] as const;
+
+function plwtLabels(t: Awaited<ReturnType<typeof getTranslations>>): PlwtTerminalLabels {
+  const keys = [
+    "title", "closed", "closedHint", "connector", "kwh", "create", "creating", "code",
+    "qrHint", "expiresIn", "expired", "stop", "stopping", "simulated", "stateAwaiting",
+    "stateHeld", "stateCharging", "stateFinishing", "stateSettled", "held", "captured",
+    "delivered", "planned", "payer", "receipt", "live", "offline", "newSession",
+    "minKwhHint",
+  ] as const;
+  return Object.fromEntries(
+    keys.map((k) => [
+      k,
+      (PLWT_TEMPLATES as readonly string[]).includes(k) ? (t.raw(k) as string) : t(k),
+    ]),
+  ) as unknown as PlwtTerminalLabels;
 }
 
 /**
