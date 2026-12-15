@@ -39,6 +39,7 @@ describe("channel names — §15", () => {
   it("refuses a channel that is not one of them", () => {
     expect(isKnownChannel("orderbook.SK")).toBe(true);
     expect(isKnownChannel("wallet.usr_1")).toBe(true);
+    expect(isKnownChannel("plwt.ses_1")).toBe(true);
     expect(isKnownChannel("admin.secrets")).toBe(false);
     expect(isKnownChannel("wallet.*")).toBe(false);
     expect(isKnownChannel("wallet.")).toBe(false);
@@ -48,6 +49,8 @@ describe("channel names — §15", () => {
     expect(isPublicChannel("orderbook.SK")).toBe(true);
     expect(isPublicChannel("trades.SK")).toBe(true);
     expect(isPublicChannel("wallet.usr_1")).toBe(false);
+    // Канал терминала — не публичный: его слушает персонал пункта.
+    expect(isPublicChannel("plwt.ses_1")).toBe(false);
     expect(isPublicChannel("telemetry.ast_1")).toBe(false);
   });
 });

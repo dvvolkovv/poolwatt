@@ -17,6 +17,7 @@
 import { Prisma, type PlwtSessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { writeAudit, type Db } from "@/lib/exchange/audit";
+import { notifyPlwtSession } from "./notify";
 import { UNITS_PER_KWH, newSessionCode, sessionRef } from "./session-ref";
 
 type Env = Record<string, string | undefined>;
@@ -312,7 +313,7 @@ export async function acceptHold(args: HoldArgs): Promise<HoldVerdict> {
   const now = args.now ?? new Date();
   const minUnits = BigInt(Math.round(plwtMinKwh(env) * UNITS_PER_KWH));
 
-  return prisma.$transaction(async (tx) => {
+  const verdict: HoldVerdict = await prisma.$transaction(async (tx): Promise<HoldVerdict> => {
     const locked = await tx.$queryRaw<
       { status: PlwtSessionStatus; payExpiresAt: Date; requestedKwh: string; holdId: string | null }[]
     >`SELECT status, "payExpiresAt", "requestedKwh", "holdId"
@@ -357,6 +358,17 @@ export async function acceptHold(args: HoldArgs): Promise<HoldVerdict> {
 
     return { accepted: true, plannedKwh: planned.toFixed(3) };
   });
+
+  // Терминалу — после коммита: экран, которому сказали «удержание получено»
+  // до фиксации, показал бы зарядку, которой не случилось.
+  if (verdict.accepted) await notifyAfter("plwt.hold.accepted", args.sessionId);
+  return verdict;
+}
+
+/** Событие терминалу о сеансе, каким он стал. Молча, если сеанс исчез. */
+async function notifyAfter(type: Parameters<typeof notifyPlwtSession>[0], id: string) {
+  const fresh = await readSession(id).catch(() => null);
+  if (fresh) await notifyPlwtSession(type, fresh);
 }
 
 export interface CapturedArgs {
@@ -399,7 +411,9 @@ export async function recordCaptured(args: CapturedArgs): Promise<PlwtSessionVie
     });
     return updated;
   });
-  return view(row);
+  const result = view(row);
+  await notifyPlwtSession("plwt.captured", result);
+  return result;
 }
 
 /**
@@ -438,7 +452,9 @@ export async function requestStop(args: {
     });
     return updated;
   });
-  return view(row);
+  const result = view(row);
+  await notifyPlwtSession("plwt.stopping", result);
+  return result;
 }
 
 export interface SettleArgs {
@@ -496,7 +512,9 @@ export async function settleSession(args: SettleArgs): Promise<PlwtSessionView> 
     });
     return updated;
   });
-  return view(row);
+  const result = view(row);
+  await notifyPlwtSession("plwt.settled", result);
+  return result;
 }
 
 export interface SimMeterArgs {
@@ -584,7 +602,9 @@ export async function simMeter(args: SimMeterArgs): Promise<PlwtSessionView> {
     }
     return updated;
   });
-  return view(row);
+  const result = view(row);
+  await notifyPlwtSession("plwt.tick", result);
+  return result;
 }
 
 /**

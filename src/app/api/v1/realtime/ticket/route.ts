@@ -13,6 +13,7 @@ import {
   walletChannel,
 } from "@/lib/exchange/realtime";
 import { prisma } from "@/lib/prisma";
+import { maySeePoint } from "@/lib/cabinet/network-view";
 import { readRoomForUser } from "@/lib/work/chat-access";
 import { readTicketForUser } from "@/lib/work/ticket-access";
 
@@ -51,6 +52,32 @@ export async function POST(request: NextRequest) {
         user.role ?? "USER",
       );
       if (room) channels.push(asked);
+    }
+
+    // Поручение 2026-12-15, раздел 6: ход сессии PLWT слышит персонал того
+    // пункта, на котором её создали. Спрашивается тем же вопросом, что и сама
+    // страница пункта (§47), — чужой пункт сотруднику не пункт.
+    if (asked?.startsWith("plwt.")) {
+      const session = await prisma.plwtChargeSession.findUnique({
+        where: { id: asked.slice("plwt.".length) },
+        select: {
+          pointId: true,
+          point: {
+            select: { operatorId: true, operator: { select: { claimedById: true } } },
+          },
+        },
+      });
+      if (
+        session &&
+        (await maySeePoint(
+          session.point.operatorId,
+          session.pointId,
+          { id: user.id, role: user.role ?? "USER" },
+          session.point.operator.claimedById,
+        ))
+      ) {
+        channels.push(asked);
+      }
     }
   }
 

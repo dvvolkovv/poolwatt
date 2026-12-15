@@ -42,9 +42,19 @@ export const ticketChannel = (ticketId: string) => `ticket.${ticketId}`;
  * Кто вправе слушать комнату, решает `readRoomForUser`, а не этот файл.
  */
 
+/**
+ * А это седьмой вид, и шаг за закрытый список §15 делается в третий раз.
+ * Поручение команды Trientes от 2026-12-15, раздел 6.3: терминал станции
+ * показывает ход сессии PLWT вживую — ждём оплату, удержание получено, идёт
+ * зарядка, завершено. Канал привязан к сессии, а не к пункту: терминал
+ * смотрит ту сессию, которую показывает, и просит её по имени, как страница
+ * обращения §51. Кто вправе слушать, решает `maySeePoint` в маршруте билета.
+ */
+export const plwtChannel = (sessionId: string) => `plwt.${sessionId}`;
+
 /** §15 channel names, as a guard against typos in a publisher. */
 export function isKnownChannel(channel: string): boolean {
-  return /^(orderbook|trades|wallet|telemetry|ticket|team)\.[A-Za-z0-9_-]{1,64}$/.test(channel);
+  return /^(orderbook|trades|wallet|telemetry|ticket|team|plwt)\.[A-Za-z0-9_-]{1,64}$/.test(channel);
 }
 
 /** Order books and trades are public: the terminal shows them to anyone. */
