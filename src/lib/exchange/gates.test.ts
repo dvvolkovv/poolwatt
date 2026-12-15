@@ -5,12 +5,14 @@ import {
   assertCardTariffsOpen,
   assertAggregatorOpen,
   assertCoopPayoutContractOpen,
+  assertPlwtHoldsOpen,
   assertOcppOpen,
   campaignFiatFundingOpen,
   cardTariffsOpen,
   ibansOpen,
   aggregatorOpen,
   coopPayoutContractOpen,
+  plwtHoldsOpen,
   ocppOpen,
   publishableIban,
   transfersOpen,
@@ -129,5 +131,36 @@ describe("coop payout contract gate — ТЗ §21, просьба владель
 
   it("refuses rather than pretends a contract paid somebody", () => {
     expect(() => assertCoopPayoutContractOpen({})).toThrow(FeatureClosedError);
+  });
+});
+
+describe("PLWT holds gate — поручение команды Trientes 2026-12-15, раздел 3", () => {
+  const full = {
+    PLWT_HOLDS: "open",
+    PLWT_STATION_ADDRESS: "tr5AbcStationAddressSS58",
+    PLWT_ORACLE_TOKEN_SHA256: "a".repeat(64),
+  };
+
+  it("закрыт по умолчанию: ни адреса станции, ни хеша токена оракула нет", () => {
+    expect(plwtHoldsOpen({})).toBe(false);
+  });
+
+  it("остаётся закрытым, пока нет хотя бы одного из трёх", () => {
+    for (const missing of Object.keys(full)) {
+      expect(plwtHoldsOpen({ ...full, [missing]: undefined }), missing).toBe(false);
+      expect(plwtHoldsOpen({ ...full, [missing]: "   " }), missing).toBe(false);
+    }
+  });
+
+  it("открывается только когда владелец поставил все три", () => {
+    expect(plwtHoldsOpen(full)).toBe(true);
+  });
+
+  it("PLWT_HOLDS признаёт только слово open", () => {
+    expect(plwtHoldsOpen({ ...full, PLWT_HOLDS: "true" })).toBe(false);
+  });
+
+  it("отказывает, а не делает вид, что зарядку оплатили", () => {
+    expect(() => assertPlwtHoldsOpen({})).toThrow(FeatureClosedError);
   });
 });

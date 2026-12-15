@@ -229,3 +229,35 @@ export function assertCoopPayoutContractOpen(env: Env = process.env): void {
     );
   }
 }
+
+/**
+ * Поручение команды Trientes от 2026-12-15: оплата зарядки токеном PLWT
+ * удержанием в сети Trientes. Решения владельца по §11 спецификации от
+ * 2026-12-04: сеть Trientes (не EVM L2), удержание и ваучер — готовые модули
+ * сети, своего контракта нет, 1 PLWT = 1 кВт·ч = 1000 единиц.
+ *
+ * В сеть ходит не сайт, а оракул — служба команды Trientes на отдельном
+ * сервере. Чтобы она могла что-то сообщить, нужны две вещи, которых у нас
+ * нет и которые нельзя выдумать: адрес станции в сети и хеш служебного
+ * токена, который создаёт установщик оракула. Поэтому гейт требует все три
+ * ответа сразу.
+ *
+ * Закрыто означает: терминал станции честно пишет «оплата PLWT ещё не
+ * подключена», а служебный API отвечает 503. Никогда не означает «зарядку
+ * нельзя оплатить»: водопад §16.6 работает без PLWT.
+ */
+export function plwtHoldsOpen(env: Env = process.env): boolean {
+  return (
+    env.PLWT_HOLDS === "open" &&
+    Boolean(env.PLWT_STATION_ADDRESS?.trim()) &&
+    Boolean(env.PLWT_ORACLE_TOKEN_SHA256?.trim())
+  );
+}
+
+export function assertPlwtHoldsOpen(env: Env = process.env): void {
+  if (!plwtHoldsOpen(env)) {
+    throw new FeatureClosedError(
+      "Оплата зарядки в PLWT ещё не подключена: нет адреса станции в сети Trientes и служебного токена оракула",
+    );
+  }
+}
