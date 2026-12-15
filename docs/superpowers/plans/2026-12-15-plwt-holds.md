@@ -34,7 +34,7 @@ NODE_ENV=test DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.local \
 - Create: `src/lib/plwt/session-ref.test.ts`
 - Modify: `package.json` (прямая зависимость `@noble/hashes`)
 
-- [ ] **Step 1: прямая зависимость**
+- [x] **Step 1: прямая зависимость**
 
 ```bash
 cd ~/poolwatt && NODE_ENV=development npm install @noble/hashes
