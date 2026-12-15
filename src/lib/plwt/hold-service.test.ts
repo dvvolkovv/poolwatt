@@ -1,0 +1,499 @@
+// Сеанс PLWT — поручение 2026-12-15, разделы 4 и 5.
+//
+// База настоящая: решения здесь принимаются под блокировкой строки, и мок
+// такой тест не проверит (см. `hold-race.test.ts` рядом).
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { prisma } from "@/lib/prisma";
+import {
+  PAY_WINDOW_MINUTES,
+  PlwtSessionError,
+  acceptHold,
+  createSession,
+  listSessions,
+  oracleView,
+  readSession,
+  recordCaptured,
+  requestStop,
+  settleSession,
+  simMeter,
+} from "./hold-service";
+import { seedPlwtPoint, wipePlwtPoint, type PlwtPointFixture } from "./__fixtures__/plwt-point";
+
+const PREFIX = "test_plwt_";
+
+let fx: PlwtPointFixture;
+
+/** Окружение с открытым гейтом: гейт проверяют маршруты, а не сервис. */
+function env(extra: Record<string, string | undefined> = {}) {
+  return {
+    PLWT_HOLDS: "open",
+    PLWT_STATION_ADDRESS: "tr5Station",
+    PLWT_ORACLE_TOKEN_SHA256: "a".repeat(64),
+    PLWT_MIN_KWH: "2",
+    ...extra,
+  };
+}
+
+async function newSession(requestedKwh = 10, extra: Record<string, string | undefined> = {}) {
+  return createSession({
+    pointId: fx.pointId,
+    connectorId: fx.connectorId,
+    requestedKwh,
+    actorUserId: fx.ownerUserId,
+    env: env(extra),
+  });
+}
+
+beforeAll(async () => {
+  await wipePlwtPoint(PREFIX);
+});
+
+beforeEach(async () => {
+  await wipePlwtPoint(PREFIX);
+  fx = await seedPlwtPoint(PREFIX);
+});
+
+afterAll(async () => {
+  await wipePlwtPoint(PREFIX);
+});
+
+describe("createSession", () => {
+  it("ждёт удержания, плана ещё нет", async () => {
+    const session = await newSession(10);
+    expect(session.status).toBe("AWAITING_HOLD");
+    expect(session.plannedKwh).toBe("0.000");
+    expect(session.requestedKwh).toBe("10.000");
+    expect(session.deliveredKwh).toBe("0.000");
+    expect(session.heldUnits).toBe("0");
+  });
+
+  it("код одноразовый, а sessionRef — его blake2b", async () => {
+    const a = await newSession();
+    const b = await newSession();
+    expect(a.code).toMatch(/^[A-Za-z0-9]{16}$/);
+    expect(a.code).not.toBe(b.code);
+    expect(a.sessionRef).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(a.sessionRef).not.toBe(b.sessionRef);
+  });
+
+  it("срок оплаты — десять минут от создания", async () => {
+    const session = await newSession();
+    const created = new Date(session.createdAt).getTime();
+    const expires = new Date(session.payExpiresAt).getTime();
+    expect(expires - created).toBe(PAY_WINDOW_MINUTES * 60_000);
+  });
+
+  it("меньше минимума и больше пятидесяти — отказ", async () => {
+    await expect(newSession(1.9)).rejects.toThrow(PlwtSessionError);
+    await expect(newSession(50.1)).rejects.toThrow(PlwtSessionError);
+    await expect(newSession(2)).resolves.toBeTruthy();
+    await expect(newSession(50)).resolves.toBeTruthy();
+  });
+
+  it("минимум берётся из окружения", async () => {
+    await expect(newSession(2, { PLWT_MIN_KWH: "5" })).rejects.toThrow(/5/);
+  });
+
+  it("больше трёх знаков в кВт·ч не бывает: единицу сеть не дробит", async () => {
+    await expect(newSession(10.0001)).rejects.toThrow(PlwtSessionError);
+  });
+
+  it("разъём чужого пункта — отказ", async () => {
+    await expect(
+      createSession({
+        pointId: fx.pointId,
+        connectorId: fx.otherConnectorId,
+        requestedKwh: 10,
+        actorUserId: fx.ownerUserId,
+        env: env(),
+      }),
+    ).rejects.toThrow(PlwtSessionError);
+  });
+
+  it("имитация — только на пункте из PLWT_SIM_POINT_ID", async () => {
+    const plain = await newSession();
+    expect(plain.simulated).toBe(false);
+    const sim = await newSession(10, { PLWT_SIM_POINT_ID: fx.pointId });
+    expect(sim.simulated).toBe(true);
+    const foreign = await newSession(10, { PLWT_SIM_POINT_ID: fx.otherPointId });
+    expect(foreign.simulated).toBe(false);
+  });
+
+  it("пишет в журнал", async () => {
+    const session = await newSession();
+    const entries = await prisma.auditLog.findMany({
+      where: { entity: "PlwtChargeSession", entityId: session.id },
+    });
+    expect(entries.map((e) => e.action)).toContain("plwt.session.created");
+  });
+});
+
+describe("listSessions", () => {
+  it("awaiting и live — разные списки", async () => {
+    const waiting = await newSession();
+    const live = await newSession();
+    await acceptHold(hold(live.id, { amountUnits: BigInt(10_000) }));
+
+    const awaiting = await listSessions({ statuses: ["AWAITING_HOLD"] });
+    expect(awaiting.map((s) => s.id)).toContain(waiting.id);
+    expect(awaiting.map((s) => s.id)).not.toContain(live.id);
+
+    const running = await listSessions({ statuses: ["ACTIVE", "FINISHING"] });
+    expect(running.map((s) => s.id)).toContain(live.id);
+    expect(running.map((s) => s.id)).not.toContain(waiting.id);
+  });
+
+  it("кода сессии оракулу не отдаёт: это платёжный реквизит водителя", async () => {
+    const session = await newSession();
+    const [row] = (await listSessions({ statuses: ["AWAITING_HOLD"] })).filter(
+      (s) => s.id === session.id,
+    );
+    // Терминалу код нужен — он рисует его под QR; оракулу нет, он ищет
+    // сессию по `sessionRef`. Поэтому ответ оракулу собирает `oracleView`.
+    expect(row.code).toBe(session.code);
+    expect(JSON.stringify(oracleView(row))).not.toContain(session.code);
+    expect(oracleView(row).sessionRef).toBe(session.sessionRef);
+  });
+
+  it("мощность разъёма — чтобы оракул понимал, сколько ждать", async () => {
+    const session = await newSession();
+    const [row] = (await listSessions({ statuses: ["AWAITING_HOLD"] })).filter(
+      (s) => s.id === session.id,
+    );
+    expect(row.connectorPowerKw).toBe(22);
+  });
+});
+
+function hold(
+  sessionId: string,
+  extra: Partial<Parameters<typeof acceptHold>[0]> = {},
+): Parameters<typeof acceptHold>[0] {
+  return {
+    sessionId,
+    holdId: "hold-1",
+    payer: "tr5PayerAddress",
+    amountUnits: BigInt(20_000),
+    expiresAt: new Date(Date.now() + 60 * 60_000),
+    block: BigInt(7_112_884),
+    txIndex: 3,
+    eventIndex: 1,
+    env: env(),
+    ...extra,
+  };
+}
+
+describe("acceptHold", () => {
+  it("принимает и считает план", async () => {
+    const session = await newSession(10);
+    const verdict = await acceptHold(hold(session.id, { amountUnits: BigInt(7_500) }));
+    expect(verdict).toEqual({ accepted: true, plannedKwh: "7.500" });
+
+    const after = await readSession(session.id);
+    expect(after?.status).toBe("ACTIVE");
+    expect(after?.heldUnits).toBe("7500");
+    expect(after?.payer).toBe("tr5PayerAddress");
+    expect(after?.startedAt).not.toBeNull();
+  });
+
+  it("план не больше запрошенного", async () => {
+    const session = await newSession(10);
+    const verdict = await acceptHold(hold(session.id, { amountUnits: BigInt(40_000) }));
+    expect(verdict).toEqual({ accepted: true, plannedKwh: "10.000" });
+  });
+
+  it("второе удержание на ту же сессию — not-awaiting", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    expect(await acceptHold(hold(session.id, { holdId: "hold-2" }))).toEqual({
+      accepted: false,
+      reason: "not-awaiting",
+    });
+  });
+
+  it("тот же holdId второй раз — тоже not-awaiting, а не двойной приём", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    expect(await acceptHold(hold(session.id))).toEqual({
+      accepted: false,
+      reason: "not-awaiting",
+    });
+  });
+
+  it("после срока оплаты — pay-expired", async () => {
+    const session = await newSession();
+    await prisma.plwtChargeSession.update({
+      where: { id: session.id },
+      data: { payExpiresAt: new Date(Date.now() - 1000) },
+    });
+    expect(await acceptHold(hold(session.id))).toEqual({
+      accepted: false,
+      reason: "pay-expired",
+    });
+  });
+
+  it("меньше минимума — below-min", async () => {
+    const session = await newSession();
+    expect(await acceptHold(hold(session.id, { amountUnits: BigInt(1_999) }))).toEqual({
+      accepted: false,
+      reason: "below-min",
+    });
+    const after = await readSession(session.id);
+    expect(after?.status).toBe("AWAITING_HOLD");
+    expect(after?.holdId).toBeNull();
+  });
+
+  it("несуществующая сессия — not-awaiting, а не падение", async () => {
+    expect(await acceptHold(hold("nope"))).toEqual({
+      accepted: false,
+      reason: "not-awaiting",
+    });
+  });
+
+  it("помнит блок и номер транзакции открытия", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    const after = await readSession(session.id);
+    expect(after?.openBlock).toBe("7112884");
+    expect(after?.openTx).toBe("3-1");
+  });
+});
+
+describe("recordCaptured", () => {
+  it("растёт", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    await recordCaptured({ sessionId: session.id, capturedUnits: BigInt(1_000), block: BigInt(1), tx: "1-0" });
+    expect((await readSession(session.id))?.capturedUnits).toBe("1000");
+    await recordCaptured({ sessionId: session.id, capturedUnits: BigInt(3_000), block: BigInt(2), tx: "2-0" });
+    expect((await readSession(session.id))?.capturedUnits).toBe("3000");
+  });
+
+  it("меньшее — отказ", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    await recordCaptured({ sessionId: session.id, capturedUnits: BigInt(3_000), block: BigInt(1), tx: "1-0" });
+    await expect(
+      recordCaptured({ sessionId: session.id, capturedUnits: BigInt(2_000), block: BigInt(2), tx: "2-0" }),
+    ).rejects.toMatchObject({ code: "captured-not-growing" });
+  });
+
+  it("больше удержанного — отказ: сеть столько не даст", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id, { amountUnits: BigInt(5_000) }));
+    await expect(
+      recordCaptured({ sessionId: session.id, capturedUnits: BigInt(5_001), block: BigInt(1), tx: "1-0" }),
+    ).rejects.toMatchObject({ code: "captured-above-hold" });
+  });
+});
+
+describe("requestStop", () => {
+  it("останавливает и повторяется без вреда", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    const stopped = await requestStop({ sessionId: session.id, reason: "oracle:hold-expiring" });
+    expect(stopped.status).toBe("FINISHING");
+    expect(stopped.closeReason).toBe("oracle:hold-expiring");
+
+    const again = await requestStop({ sessionId: session.id, reason: "button" });
+    expect(again.status).toBe("FINISHING");
+    // Первая причина не переписывается: остановил тот, кто остановил первым.
+    expect(again.closeReason).toBe("oracle:hold-expiring");
+  });
+
+  it("сеанс, который ещё ждёт оплаты, останавливать нечего", async () => {
+    const session = await newSession();
+    await expect(
+      requestStop({ sessionId: session.id, reason: "button" }),
+    ).rejects.toMatchObject({ code: "not-live" });
+  });
+});
+
+describe("simMeter", () => {
+  async function simSession(requestedKwh = 10) {
+    const session = await createSession({
+      pointId: fx.pointId,
+      connectorId: fx.connectorId,
+      requestedKwh,
+      actorUserId: fx.ownerUserId,
+      env: env({ PLWT_SIM_POINT_ID: fx.pointId }),
+    });
+    await acceptHold(hold(session.id, { amountUnits: BigInt(requestedKwh * 1000) }));
+    return session;
+  }
+
+  it("пустой PLWT_SIM_POINT_ID не совпадает с пустым pointId", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    await expect(
+      simMeter({ sessionId: session.id, kwhTotal: 1, powerKw: 10, env: env() }),
+    ).rejects.toMatchObject({ code: "sim-disabled" });
+    await expect(
+      simMeter({ sessionId: session.id, kwhTotal: 1, powerKw: 10, env: env({ PLWT_SIM_POINT_ID: "  " }) }),
+    ).rejects.toMatchObject({ code: "sim-disabled" });
+  });
+
+  it("не-имитация отказывает даже при настроенном пункте", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    await expect(
+      simMeter({
+        sessionId: session.id,
+        kwhTotal: 1,
+        powerKw: 10,
+        env: env({ PLWT_SIM_POINT_ID: fx.pointId }),
+      }),
+    ).rejects.toMatchObject({ code: "not-simulated" });
+  });
+
+  it("показания растут и двигают deliveredKwh", async () => {
+    const session = await simSession();
+    const e = env({ PLWT_SIM_POINT_ID: fx.pointId });
+    await simMeter({ sessionId: session.id, kwhTotal: 1.5, powerKw: 11, env: e });
+    expect((await readSession(session.id))?.deliveredKwh).toBe("1.500");
+    await simMeter({ sessionId: session.id, kwhTotal: 4.25, powerKw: 22, env: e });
+    const after = await readSession(session.id);
+    expect(after?.deliveredKwh).toBe("4.250");
+    expect(after?.lastMeterAt).not.toBeNull();
+  });
+
+  it("то же или меньшее — отказ", async () => {
+    const session = await simSession();
+    const e = env({ PLWT_SIM_POINT_ID: fx.pointId });
+    await simMeter({ sessionId: session.id, kwhTotal: 2, powerKw: 11, env: e });
+    await expect(
+      simMeter({ sessionId: session.id, kwhTotal: 2, powerKw: 11, env: e }),
+    ).rejects.toMatchObject({ code: "meter-not-growing" });
+    await expect(
+      simMeter({ sessionId: session.id, kwhTotal: 1, powerKw: 11, env: e }),
+    ).rejects.toMatchObject({ code: "meter-not-growing" });
+  });
+
+  it("мощность выше разъёма — отказ", async () => {
+    const session = await simSession();
+    await expect(
+      simMeter({
+        sessionId: session.id,
+        kwhTotal: 1,
+        powerKw: 22.5,
+        env: env({ PLWT_SIM_POINT_ID: fx.pointId }),
+      }),
+    ).rejects.toMatchObject({ code: "power-above-connector" });
+  });
+
+  it("план достигнут — срезается планом и сеанс заканчивается", async () => {
+    const session = await simSession(2);
+    const after = await simMeter({
+      sessionId: session.id,
+      kwhTotal: 5,
+      powerKw: 22,
+      env: env({ PLWT_SIM_POINT_ID: fx.pointId }),
+    });
+    expect(after.deliveredKwh).toBe("2.000");
+    expect(after.status).toBe("FINISHING");
+    expect(after.closeReason).toBe("plan-reached");
+  });
+
+  it("остановленный сеанс показаний больше не принимает", async () => {
+    const session = await simSession();
+    await requestStop({ sessionId: session.id, reason: "button" });
+    await expect(
+      simMeter({
+        sessionId: session.id,
+        kwhTotal: 1,
+        powerKw: 11,
+        env: env({ PLWT_SIM_POINT_ID: fx.pointId }),
+      }),
+    ).rejects.toMatchObject({ code: "not-active" });
+  });
+});
+
+describe("settleSession", () => {
+  it("закрывает сеанс итогом сети", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id, { amountUnits: BigInt(10_000) }));
+    await requestStop({ sessionId: session.id, reason: "button" });
+
+    const settled = await settleSession({
+      sessionId: session.id,
+      capturedUnits: BigInt(4_250),
+      refundedUnits: BigInt(5_750),
+      closeBlock: BigInt(7_112_999),
+      closeTx: "11-0",
+      closeReason: "Closed",
+    });
+
+    expect(settled.status).toBe("SETTLED");
+    expect(settled.capturedUnits).toBe("4250");
+    expect(settled.refundedUnits).toBe("5750");
+    expect(settled.closeBlock).toBe("7112999");
+    expect(settled.closeTx).toBe("11-0");
+    expect(settled.closeReason).toBe("Closed");
+    expect(settled.endedAt).not.toBeNull();
+  });
+
+  it("повтор отвечает тем же, а не считает второй раз", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    const args = {
+      sessionId: session.id,
+      capturedUnits: BigInt(1_000),
+      refundedUnits: BigInt(19_000),
+      closeBlock: BigInt(1),
+      closeTx: "1-0",
+      closeReason: "Closed" as const,
+    };
+    await settleSession(args);
+    const again = await settleSession(args);
+    expect(again.status).toBe("SETTLED");
+    expect(again.capturedUnits).toBe("1000");
+  });
+
+  it("списано и возвращено вместе не больше удержанного", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id, { amountUnits: BigInt(10_000) }));
+    await expect(
+      settleSession({
+        sessionId: session.id,
+        capturedUnits: BigInt(6_000),
+        refundedUnits: BigInt(5_000),
+        closeBlock: BigInt(1),
+        closeTx: "1-0",
+        closeReason: "Closed",
+      }),
+    ).rejects.toMatchObject({ code: "settle-above-hold" });
+  });
+
+  it("сеанс без удержания закрывать нечего", async () => {
+    const session = await newSession();
+    await expect(
+      settleSession({
+        sessionId: session.id,
+        capturedUnits: BigInt(0),
+        refundedUnits: BigInt(0),
+        closeBlock: BigInt(1),
+        closeTx: "1-0",
+        closeReason: "Expired",
+      }),
+    ).rejects.toMatchObject({ code: "no-hold" });
+  });
+
+  it("пишет в журнал", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    await settleSession({
+      sessionId: session.id,
+      capturedUnits: BigInt(0),
+      refundedUnits: BigInt(20_000),
+      closeBlock: BigInt(1),
+      closeTx: "1-0",
+      closeReason: "Expired",
+    });
+    const entries = await prisma.auditLog.findMany({
+      where: { entity: "PlwtChargeSession", entityId: session.id },
+    });
+    expect(entries.map((e) => e.action)).toEqual(
+      expect.arrayContaining(["plwt.session.created", "plwt.hold.accepted", "plwt.session.settled"]),
+    );
+  });
+});
