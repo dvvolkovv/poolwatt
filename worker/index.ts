@@ -30,6 +30,7 @@ import {
 import { reconcileRegistry } from "@/lib/exchange/reconciliation-service";
 import { purgeIdempotencyRecords } from "@/lib/exchange/idempotency";
 import { expireStaleSessions } from "@/lib/exchange/charge-session";
+import { expireUnpaidSessions, stallPlwtSessions } from "@/lib/plwt/hold-service";
 import { escalateOverdueTickets, closeResolvedTickets } from "@/lib/work/ticket-sla";
 import { notifyRecoveredTickets } from "@/lib/work/ticket-recovery";
 import { notifyPendingRefunds } from "@/lib/work/refund-mail";
@@ -296,6 +297,23 @@ export async function runAlertSweep(now = new Date()): Promise<void> {
     if (swept > 0) log(`charging: ${swept} session(s) expired with nothing delivered`);
   } catch (err) {
     console.error("[worker] expiring charge sessions failed:", err);
+  }
+
+  // Поручение 2026-12-15, раздел 4 — сеанс PLWT тоже не вечен. Две причины
+  // закрыть его без участия оракула: за десять минут никто не оплатил (денег
+  // не двигалось вовсе) и пятнадцать минут нет показаний. Удержание в сети от
+  // этого не трогается: его закрывает оракул, а после срока — сама сеть.
+  try {
+    const expired = await expireUnpaidSessions(now);
+    if (expired > 0) log(`plwt: ${expired} session(s) nobody paid for`);
+  } catch (err) {
+    console.error("[worker] expiring PLWT sessions failed:", err);
+  }
+  try {
+    const stalled = await stallPlwtSessions(now);
+    if (stalled > 0) log(`plwt: ${stalled} session(s) stopped with no meter reports`);
+  } catch (err) {
+    console.error("[worker] stopping stalled PLWT sessions failed:", err);
   }
 
   // §48 "SLA по приоритету; эскалация" — a ticket nobody answered inside the

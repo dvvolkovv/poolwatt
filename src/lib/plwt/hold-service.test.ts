@@ -10,6 +10,7 @@ import {
   PlwtSessionError,
   acceptHold,
   createSession,
+  expireUnpaidSessions,
   listSessions,
   oracleView,
   readSession,
@@ -17,6 +18,7 @@ import {
   requestStop,
   settleSession,
   simMeter,
+  stallPlwtSessions,
 } from "./hold-service";
 import { seedPlwtPoint, wipePlwtPoint, type PlwtPointFixture } from "./__fixtures__/plwt-point";
 
@@ -495,5 +497,57 @@ describe("settleSession", () => {
     expect(entries.map((e) => e.action)).toEqual(
       expect.arrayContaining(["plwt.session.created", "plwt.hold.accepted", "plwt.session.settled"]),
     );
+  });
+});
+
+describe("воркер", () => {
+  it("закрывает неоплаченные: денег не двигалось", async () => {
+    const paid = await newSession();
+    await acceptHold(hold(paid.id));
+    const unpaid = await newSession();
+    await prisma.plwtChargeSession.update({
+      where: { id: unpaid.id },
+      data: { payExpiresAt: new Date(Date.now() - 1000) },
+    });
+
+    expect(await expireUnpaidSessions()).toBe(1);
+    expect((await readSession(unpaid.id))?.status).toBe("EXPIRED_UNPAID");
+    expect((await readSession(unpaid.id))?.closeReason).toBe("pay-expired");
+    expect((await readSession(paid.id))?.status).toBe("ACTIVE");
+  });
+
+  it("не трогает сессию, у которой срок ещё не вышел", async () => {
+    await newSession();
+    expect(await expireUnpaidSessions()).toBe(0);
+  });
+
+  it("останавливает застывший сеанс: пятнадцать минут без показаний", async () => {
+    const stale = await newSession();
+    await acceptHold(hold(stale.id));
+    await prisma.plwtChargeSession.update({
+      where: { id: stale.id },
+      data: { startedAt: new Date(Date.now() - 16 * 60_000) },
+    });
+    const fresh = await newSession();
+    await acceptHold(hold(fresh.id));
+
+    expect(await stallPlwtSessions()).toBe(1);
+    expect((await readSession(stale.id))?.status).toBe("FINISHING");
+    expect((await readSession(stale.id))?.closeReason).toBe("stalled");
+    expect((await readSession(fresh.id))?.status).toBe("ACTIVE");
+  });
+
+  it("отсчёт идёт от последнего показания, а не от начала", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id));
+    await prisma.plwtChargeSession.update({
+      where: { id: session.id },
+      data: {
+        startedAt: new Date(Date.now() - 60 * 60_000),
+        lastMeterAt: new Date(Date.now() - 60_000),
+      },
+    });
+    expect(await stallPlwtSessions()).toBe(0);
+    expect((await readSession(session.id))?.status).toBe("ACTIVE");
   });
 });
