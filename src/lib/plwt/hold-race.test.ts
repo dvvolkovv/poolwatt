@@ -11,8 +11,6 @@ import { prisma } from "@/lib/prisma";
 import { acceptHold, createSession, readSession, simMeter } from "./hold-service";
 import { seedPlwtPoint, wipePlwtPoint, type PlwtPointFixture } from "./__fixtures__/plwt-point";
 
-// Префикс не должен начинаться с чужого: `wipePlwtPoint` чистит по
-// `startsWith`, и `test_plwt_` соседнего файла стёр бы и эту фикстуру.
 const PREFIX = "test_holdrace_";
 
 let fx: PlwtPointFixture;

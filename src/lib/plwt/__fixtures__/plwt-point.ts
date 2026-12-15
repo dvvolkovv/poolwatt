@@ -18,15 +18,26 @@ export interface PlwtPointFixture {
   otherConnectorId: string;
 }
 
+/** Имена, которые заводит `seedPlwtPoint` — ровно они, и ничьи соседние. */
+const slugs = (prefix: string) => [`${prefix}net`, `${prefix}other`];
+const usernames = (prefix: string) => [`${prefix}owner`, `${prefix}stranger`];
+
+/**
+ * Уборка строго по своим именам, а не по `startsWith`.
+ *
+ * Было по префиксу, и на этом тесты ловили друг друга: `test_plwt_` —
+ * начало `test_plwtapi_`, поэтому уборка одного файла сносила фикстуру
+ * соседнего посреди прогона. Точные имена снимают весь класс этой ошибки.
+ */
 export async function wipePlwtPoint(prefix: string): Promise<void> {
-  const where = { point: { operator: { slug: { startsWith: prefix } } } } as const;
+  const where = { point: { operator: { slug: { in: slugs(prefix) } } } } as const;
   await prisma.plwtSessionTick.deleteMany({ where: { session: where } });
   await prisma.plwtChargeSession.deleteMany({ where });
   await prisma.acceptancePoint.deleteMany({
-    where: { operator: { slug: { startsWith: prefix } } },
+    where: { operator: { slug: { in: slugs(prefix) } } },
   });
-  await prisma.chargerOperator.deleteMany({ where: { slug: { startsWith: prefix } } });
-  await prisma.user.deleteMany({ where: { username: { startsWith: prefix } } });
+  await prisma.chargerOperator.deleteMany({ where: { slug: { in: slugs(prefix) } } });
+  await prisma.user.deleteMany({ where: { username: { in: usernames(prefix) } } });
 }
 
 export async function seedPlwtPoint(prefix: string): Promise<PlwtPointFixture> {
