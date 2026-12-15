@@ -55,6 +55,15 @@ afterAll(async () => {
   setEnv(saved);
 });
 
+/**
+ * Сеансы **этого** пункта, а не все подряд.
+ *
+ * Было `count()` без условия, и тест мигал: соседние файлы идут в ту же базу
+ * параллельно и в этот момент создают свои сеансы. Та же ловушка, на которой
+ * когда-то мигал `snapshot.test.ts`.
+ */
+const sessionsHere = () => prisma.plwtChargeSession.count({ where: { pointId: fx.pointId } });
+
 const create = (over: Record<string, unknown> = {}) =>
   actions.createPlwtSessionAction({
     pointId: fx.pointId,
@@ -67,13 +76,13 @@ describe("createPlwtSessionAction", () => {
   it("без входа — отказ", async () => {
     session.mockResolvedValue(null);
     expect(await create()).toMatchObject({ ok: false, code: "forbidden" });
-    expect(await prisma.plwtChargeSession.count()).toBe(0);
+    expect(await sessionsHere()).toBe(0);
   });
 
   it("чужой пункт — отказ", async () => {
     signedIn(fx.strangerUserId);
     expect(await create()).toMatchObject({ ok: false, code: "forbidden" });
-    expect(await prisma.plwtChargeSession.count()).toBe(0);
+    expect(await sessionsHere()).toBe(0);
   });
 
   it("персонал своего пункта — создаёт, и сразу с QR", async () => {
@@ -99,7 +108,7 @@ describe("createPlwtSessionAction", () => {
     setEnv({ PLWT_HOLDS: undefined });
     try {
       expect(await create()).toMatchObject({ ok: false, code: "closed" });
-      expect(await prisma.plwtChargeSession.count()).toBe(0);
+      expect(await sessionsHere()).toBe(0);
     } finally {
       setEnv({ PLWT_HOLDS: "open" });
     }
