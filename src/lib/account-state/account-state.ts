@@ -12,6 +12,7 @@
 
 import type { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { writeAccessAudit, type AccessActor } from "@/lib/audit/access-audit";
 
 export type AccountState = {
   id: string;
@@ -120,37 +121,81 @@ export async function bumpTokenVersion(
   return updated.tokenVersion;
 }
 
-/** Закрыть учётку. Ни браузер, ни личный токен `/v1` после этого не проходят. */
-export async function blockUser(userId: string, reason: string): Promise<void> {
+/** Поля учётки, которые журнал прав видит «до» и «после». */
+const USER_AUDIT_SELECT = {
+  id: true,
+  username: true,
+  role: true,
+  email: true,
+  blockedAt: true,
+  blockedReason: true,
+} satisfies Prisma.UserSelect;
+
+/**
+ * Закрыть учётку. Ни браузер, ни личный токен `/v1` после этого не проходят.
+ * ред. 7 §3 — строка `user.blocked` с тем, кто закрыл, «до», «после» и адресом.
+ */
+export async function blockUser(userId: string, reason: string, by: AccessActor): Promise<void> {
   await prisma.$transaction(async (tx) => {
-    await tx.user.update({
+    const before = await tx.user.findUnique({ where: { id: userId }, select: USER_AUDIT_SELECT });
+    const after = await tx.user.update({
       where: { id: userId },
       data: { blockedAt: new Date(), blockedReason: reason },
+      select: USER_AUDIT_SELECT,
     });
     await bumpTokenVersion(userId, "account.blocked", tx);
+    await writeAccessAudit(tx, {
+      by,
+      action: "user.blocked",
+      entity: "User",
+      entityId: userId,
+      before,
+      after,
+    });
   });
 }
 
 /** Открыть учётку обратно. Версия поднимается и здесь: прежние токены мертвы. */
-export async function unblockUser(userId: string): Promise<void> {
+export async function unblockUser(userId: string, by: AccessActor): Promise<void> {
   await prisma.$transaction(async (tx) => {
-    await tx.user.update({
+    const before = await tx.user.findUnique({ where: { id: userId }, select: USER_AUDIT_SELECT });
+    const after = await tx.user.update({
       where: { id: userId },
       data: { blockedAt: null, blockedReason: null },
+      select: USER_AUDIT_SELECT,
     });
     await bumpTokenVersion(userId, "account.unblocked", tx);
+    await writeAccessAudit(tx, {
+      by,
+      action: "user.unblocked",
+      entity: "User",
+      entityId: userId,
+      before,
+      after,
+    });
   });
 }
 
 /**
  * Сменить роль. Версия поднимается, потому что права в токене — снимок: без
  * этого понижённый в правах ходил бы администратором до конца срока токена.
+ * ред. 7 §3 — строка `user.role.changed`: кто, «до», «после», адрес. Роль, которая
+ * уже такая, не меняется и строки не пишет.
  */
-export async function setUserRole(userId: string, role: Role): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const current = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
-    if (!current || current.role === role) return;
-    await tx.user.update({ where: { id: userId }, data: { role } });
+export async function setUserRole(userId: string, role: Role, by: AccessActor): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const before = await tx.user.findUnique({ where: { id: userId }, select: USER_AUDIT_SELECT });
+    if (!before || before.role === role) return false;
+    const after = await tx.user.update({ where: { id: userId }, data: { role }, select: USER_AUDIT_SELECT });
     await bumpTokenVersion(userId, "role.changed", tx);
+    await writeAccessAudit(tx, {
+      by,
+      action: "user.role.changed",
+      entity: "User",
+      entityId: userId,
+      before,
+      after,
+    });
+    return true;
   });
 }

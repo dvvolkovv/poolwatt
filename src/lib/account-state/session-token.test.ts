@@ -14,6 +14,9 @@ import {
   type SessionToken,
 } from "./session-token";
 
+/** ред. 7 §3 — у каждой смены прав есть действующее лицо. */
+const BY = { actor: "test", ip: null };
+
 const PREFIX = "sesstok_";
 let userId: string;
 
@@ -59,7 +62,7 @@ describe("сверка сеанса с базой на каждом запрос
 
   it("заблокированный получает отказ на следующем же запросе", async () => {
     const token = await freshToken();
-    await blockUser(userId, "проверка");
+    await blockUser(userId, "проверка", BY);
     expect(await refreshSessionToken(token)).toBeNull();
   });
 
@@ -72,7 +75,7 @@ describe("сверка сеанса с базой на каждом запрос
   it("после понижения роли права берутся из базы, а не из снимка в токене", async () => {
     const token = await freshToken();
     expect(token.role).toBe("ADMIN");
-    await setUserRole(userId, "USER");
+    await setUserRole(userId, "USER", BY);
 
     // Снимок в токене — ADMIN, и именно поэтому его мало: токен старой версии
     // не проходит вовсе, а свежий несёт уже новую роль.
@@ -141,7 +144,7 @@ describe("выписка нового токена при входе", () => {
   });
 
   it("после смены роли вход проходит, и роль в токене — свежая", async () => {
-    await setUserRole(userId, "USER");
+    await setUserRole(userId, "USER", BY);
     const issued = await issueSessionToken(tokenAtSignIn());
     expect(issued).not.toBeNull();
     expect(issued!.role).toBe("USER");
@@ -149,8 +152,8 @@ describe("выписка нового токена при входе", () => {
   });
 
   it("после разблокировки вход проходит", async () => {
-    await blockUser(userId, "проверка");
-    await unblockUser(userId);
+    await blockUser(userId, "проверка", BY);
+    await unblockUser(userId, BY);
     const issued = await issueSessionToken(tokenAtSignIn());
     expect(issued).not.toBeNull();
     expect(issued!.tokenVersion).toBe(2);
@@ -165,7 +168,7 @@ describe("выписка нового токена при входе", () => {
   });
 
   it("заблокированная учётка не входит и новым входом — выписка отказывает", async () => {
-    await blockUser(userId, "проверка");
+    await blockUser(userId, "проверка", BY);
     expect(await issueSessionToken(tokenAtSignIn())).toBeNull();
   });
 

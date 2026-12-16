@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { setNetworkPrice } from "@/lib/pricing/network-price";
 import { generateToken } from "@/lib/charger-operator-tokens";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 export type ActionResult = {
   ok: boolean;
@@ -149,9 +150,20 @@ export async function createChargerOperatorApiKey(
   if (!owner.ok) return { ok: false, formError: owner.result.formError };
 
   const { plaintext, hash } = generateToken();
-  const row = await prisma.chargerOperatorApiKey.create({
-    data: { operatorId: parsed.data.operatorId, label: parsed.data.label, tokenHash: hash },
-    select: { id: true },
+  const row = await prisma.$transaction(async (tx) => {
+    const created = await tx.chargerOperatorApiKey.create({
+      data: { operatorId: parsed.data.operatorId, label: parsed.data.label, tokenHash: hash },
+      select: { id: true, operatorId: true, label: true },
+    });
+    // ред. 7 §3 — выдача ключа сети, без секрета.
+    await writeAccessAudit(tx, {
+      by: { actor: owner.userId },
+      action: "network.key.issued",
+      entity: "ChargerOperatorApiKey",
+      entityId: created.id,
+      after: created,
+    });
+    return created;
   });
   return { ok: true, plaintext, id: row.id };
 }
@@ -168,9 +180,22 @@ export async function revokeChargerOperatorApiKey(input: { keyId: string }): Pro
   if (key.operator.claimedById !== session.user.id) return { ok: false, formError: "Not authorized." };
   if (key.revokedAt) return { ok: true }; // idempotent
 
-  await prisma.chargerOperatorApiKey.update({
-    where: { id: input.keyId },
-    data: { revokedAt: new Date() },
+  const userId = session.user.id;
+  await prisma.$transaction(async (tx) => {
+    const revoked = await tx.chargerOperatorApiKey.update({
+      where: { id: input.keyId },
+      data: { revokedAt: new Date() },
+      select: { id: true, operatorId: true, label: true, revokedAt: true },
+    });
+    // ред. 7 §3 — отзыв ключа сети.
+    await writeAccessAudit(tx, {
+      by: { actor: userId },
+      action: "network.key.revoked",
+      entity: "ChargerOperatorApiKey",
+      entityId: revoked.id,
+      before: { ...revoked, revokedAt: null },
+      after: revoked,
+    });
   });
   return { ok: true };
 }

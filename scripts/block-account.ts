@@ -5,11 +5,16 @@
 // `blockUser`/`unblockUser` — они поднимают версию выданных токенов, и
 // колбэк `jwt` отказывает такому сеансу на следующем же запросе.
 //
+// ред. 7 §2, §3 — подпись «script:block-account@<пользователь ОС>»: строка
+// `user.blocked`/`user.unblocked` в журнале прав и строка журнала действий
+// администраторов.
+//
 //   npx tsx scripts/block-account.ts <ник> "причина"
 //   npx tsx scripts/block-account.ts <ник> --unblock
 
 import { PrismaClient } from "@prisma/client";
 import { blockUser, unblockUser } from "../src/lib/account-state/account-state";
+import { actorLabel, recordAdminAction, scriptActor } from "../src/lib/audit/admin-log";
 
 const prisma = new PrismaClient();
 const username = process.argv[2];
@@ -22,17 +27,39 @@ if (!username || (!unblock && !reason)) {
 }
 
 (async () => {
-  const user = await prisma.user.findUnique({ where: { username }, select: { id: true } });
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true, username: true, blockedAt: true, blockedReason: true },
+  });
   if (!user) {
     console.error(`нет такой учётки: ${username}`);
     process.exitCode = 1;
     return;
   }
+  const actor = scriptActor("block-account");
+  const by = { actor: actorLabel(actor), ip: null };
   if (unblock) {
-    await unblockUser(user.id);
+    await unblockUser(user.id, by);
+    await recordAdminAction({
+      actor,
+      action: "user.unblocked",
+      targetType: "User",
+      targetId: user.id,
+      before: user,
+      after: { ...user, blockedAt: null, blockedReason: null },
+    });
     console.log(`${username}: открыта, прежние токены погашены`);
     return;
   }
-  await blockUser(user.id, reason);
+  await blockUser(user.id, reason, by);
+  await recordAdminAction({
+    actor,
+    action: "user.blocked",
+    targetType: "User",
+    targetId: user.id,
+    before: user,
+    after: { ...user, blockedAt: new Date(), blockedReason: reason },
+    details: { reason },
+  });
   console.log(`${username}: закрыта («${reason}»), выданные токены погашены`);
 })().finally(() => prisma.$disconnect());

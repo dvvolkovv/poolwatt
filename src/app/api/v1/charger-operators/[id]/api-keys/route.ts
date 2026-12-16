@@ -13,6 +13,7 @@ import { z } from "zod";
 import { fail, notFound, ok, parseBody, staffUser } from "@/lib/exchange/api";
 import { prisma } from "@/lib/prisma";
 import { generateToken } from "@/lib/charger-operator-tokens";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 const bodySchema = z.object({
   label: z.string().trim().min(1).max(80),
@@ -67,9 +68,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!owned) return fail("Not your network", 403);
 
   const { plaintext, hash } = generateToken();
-  const row = await prisma.chargerOperatorApiKey.create({
-    data: { operatorId: id, label: parsed.data.label, tokenHash: hash },
-    select: { id: true, label: true, createdAt: true },
+  const row = await prisma.$transaction(async (tx) => {
+    const created = await tx.chargerOperatorApiKey.create({
+      data: { operatorId: id, label: parsed.data.label, tokenHash: hash },
+      select: { id: true, operatorId: true, label: true, createdAt: true },
+    });
+    // ред. 7 §3 — выдача ключа сети: кто, кому, с какого адреса. Без секрета.
+    await writeAccessAudit(tx, {
+      by: { actor: actor.user.id },
+      action: "network.key.issued",
+      entity: "ChargerOperatorApiKey",
+      entityId: created.id,
+      after: created,
+    });
+    return created;
   });
 
   // Секрет показан один раз — дальше его негде взять.

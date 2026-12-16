@@ -13,6 +13,10 @@
  * следы в журналах остаются на месте. На каждую учётку пишется строка в
  * AuditLog, чтобы подмена сама была видна в журнале.
  *
+ * ред. 7 §2, §3 — подмена пароля это смена пароля, и пишется она как все:
+ * `user.password.changed` без значений (путь — `ops.fixture-lockdown`), плюс
+ * строка журнала действий администраторов от «script:lock-e2e-fixture-logins@…».
+ *
  *   npx tsx scripts/lock-e2e-fixture-logins.ts            # показать и не трогать
  *   npx tsx scripts/lock-e2e-fixture-logins.ts --apply    # закрыть вход
  */
@@ -21,6 +25,8 @@ import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { bumpTokenVersion } from "../src/lib/account-state/account-state";
+import { writeAccessAudit } from "../src/lib/audit/access-audit";
+import { actorLabel, recordAdminAction, scriptActor } from "../src/lib/audit/admin-log";
 
 /** Пароль, которым фикстуры пользуются в исходниках. Больше их тут нет. */
 const FIXTURE_PASSWORDS = ["Pass1234"];
@@ -51,28 +57,38 @@ async function main() {
     return;
   }
 
+  const actor = scriptActor("lock-e2e-fixture-logins");
+  const by = { actor: actorLabel(actor), ip: null };
   for (const u of weak) {
     // Сам пароль нигде не сохраняется и никуда не печатается — он не нужен
     // никому: учётка нужна как след, а не как вход.
     const unknowable = randomBytes(48).toString("base64url");
     const hash = await bcrypt.hash(unknowable, 12);
-    await prisma.$transaction([
-      prisma.user.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
         where: { id: u.id },
         data: { passwordHash: hash, failedLogins: 0, lockedUntil: null },
-      }),
-      prisma.auditLog.create({
-        data: {
-          actor: "ops:e2e-fixture-lockdown",
-          entity: "User",
-          entityId: u.id,
-          action: "user.password.randomised",
-          before: { username: u.username, password: "fixture-literal" },
-          after: { username: u.username, password: "random-unrecorded" },
+      });
+      // Без значений: ни старого литерала, ни нового пароля — только путь.
+      await writeAccessAudit(tx, {
+        by,
+        action: "user.password.changed",
+        entity: "User",
+        entityId: u.id,
+        details: { path: "ops.fixture-lockdown" },
+      });
+      await recordAdminAction(
+        {
+          actor,
+          action: "user.password.changed",
+          targetType: "User",
+          targetId: u.id,
+          details: { path: "ops.fixture-lockdown" },
         },
-      }),
-      prisma.session.deleteMany({ where: { userId: u.id } }),
-    ]);
+        tx,
+      );
+      await tx.session.deleteMany({ where: { userId: u.id } });
+    });
     console.log(`закрыт вход: ${u.username}`);
   }
 

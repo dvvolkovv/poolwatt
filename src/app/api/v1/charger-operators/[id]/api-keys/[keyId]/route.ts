@@ -7,6 +7,7 @@
 import type { NextRequest } from "next/server";
 import { fail, notFound, ok, staffUser } from "@/lib/exchange/api";
 import { prisma } from "@/lib/prisma";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 export async function DELETE(
   _req: NextRequest,
@@ -30,7 +31,18 @@ export async function DELETE(
 
   const revokedAt = key.revokedAt ?? new Date();
   if (!key.revokedAt) {
-    await prisma.chargerOperatorApiKey.update({ where: { id: keyId }, data: { revokedAt } });
+    await prisma.$transaction(async (tx) => {
+      await tx.chargerOperatorApiKey.update({ where: { id: keyId }, data: { revokedAt } });
+      // ред. 7 §3 — отзыв ключа сети. Повторный отзыв ничего не меняет и не пишется.
+      await writeAccessAudit(tx, {
+        by: { actor: actor.user.id },
+        action: "network.key.revoked",
+        entity: "ChargerOperatorApiKey",
+        entityId: keyId,
+        before: { id: keyId, operatorId: id, revokedAt: null },
+        after: { id: keyId, operatorId: id, revokedAt },
+      });
+    });
   }
 
   return ok({ key: { id: key.id, revokedAt: revokedAt.toISOString() } });

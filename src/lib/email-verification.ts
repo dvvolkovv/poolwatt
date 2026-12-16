@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { sendVerificationEmail } from "@/lib/resend";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 const TTL_MS = 60 * 60 * 1000;
 // The recipient hasn't agreed to anything yet and registration is open to
@@ -34,4 +35,32 @@ export async function issueEmailVerification(userId: string, email: string, loca
     await prisma.emailVerificationToken.delete({ where: { token } });
     return false;
   }
+}
+
+/**
+ * Ссылка из письма открыта: адрес становится адресом учётки, прочие ссылки
+ * этой учётки гаснут. ред. 7 §3 — смена почты пишется `user.email.changed`:
+ * это адрес, по которому восстанавливают вход. Действующее лицо — учётка:
+ * ссылку открыл тот, кто владеет новым адресом.
+ */
+export async function applyVerifiedEmail(args: {
+  userId: string;
+  email: string;
+  previous: string | null;
+}): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: args.userId },
+      data: { email: args.email, emailVerified: new Date() },
+    });
+    await tx.emailVerificationToken.deleteMany({ where: { userId: args.userId } });
+    await writeAccessAudit(tx, {
+      by: { actor: args.userId },
+      action: "user.email.changed",
+      entity: "User",
+      entityId: args.userId,
+      before: { email: args.previous },
+      after: { email: args.email },
+    });
+  });
 }

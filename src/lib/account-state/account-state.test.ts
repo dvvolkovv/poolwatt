@@ -17,6 +17,9 @@ import {
   unblockUser,
 } from "./account-state";
 
+/** ред. 7 §3 — у каждой смены прав есть действующее лицо. */
+const BY = { actor: "test", ip: null };
+
 const PREFIX = "acctstate_";
 let userId: string;
 
@@ -110,7 +113,7 @@ describe("поводы поднять версию", () => {
 
   it("блокировка поднимает версию и проставляет причину", async () => {
     const before = (await readAccountState(userId))!.tokenVersion;
-    await blockUser(userId, "проверка");
+    await blockUser(userId, "проверка", BY);
     const state = (await readAccountState(userId))!;
     expect(state.blockedAt).not.toBeNull();
     expect(state.blockedReason).toBe("проверка");
@@ -119,7 +122,7 @@ describe("поводы поднять версию", () => {
 
   it("разблокировка снимает отметку и тоже поднимает версию", async () => {
     const before = (await readAccountState(userId))!.tokenVersion;
-    await unblockUser(userId);
+    await unblockUser(userId, BY);
     const state = (await readAccountState(userId))!;
     expect(state.blockedAt).toBeNull();
     expect(state.blockedReason).toBeNull();
@@ -128,12 +131,12 @@ describe("поводы поднять версию", () => {
 
   it("смена роли поднимает версию: права берутся из свежей роли", async () => {
     const before = (await readAccountState(userId))!.tokenVersion;
-    await setUserRole(userId, "ADMIN");
+    await setUserRole(userId, "ADMIN", BY);
     const up = (await readAccountState(userId))!;
     expect(up.role).toBe("ADMIN");
     expect(up.tokenVersion).toBe(before + 1);
 
-    await setUserRole(userId, "USER");
+    await setUserRole(userId, "USER", BY);
     const down = (await readAccountState(userId))!;
     expect(down.role).toBe("USER");
     expect(down.tokenVersion).toBe(before + 2);
@@ -141,7 +144,7 @@ describe("поводы поднять версию", () => {
 
   it("роль, которая и так такая, версию не трогает", async () => {
     const before = (await readAccountState(userId))!.tokenVersion;
-    await setUserRole(userId, "USER");
+    await setUserRole(userId, "USER", BY);
     expect((await readAccountState(userId))!.tokenVersion).toBe(before);
   });
 });

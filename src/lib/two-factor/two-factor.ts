@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { open, seal } from "@/lib/crypto-box";
 import { writeAudit } from "@/lib/exchange/audit";
 import { generateSecret, otpauthUrl, verifyTotp } from "./totp";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 export class TwoFactorError extends Error {}
 
@@ -112,12 +113,15 @@ export async function confirmEnrolment(
     await tx.twoFactorRecoveryCode.createMany({
       data: codes.map((value) => ({ userId, codeHash: hashRecovery(value) })),
     });
-    await writeAudit(tx, {
-      actor: userId,
+    // ред. 7 §3 — с адресом; «до» и «после» по белому списку: секрета в них нет.
+    await writeAccessAudit(tx, {
+      by: { actor: userId },
+      action: "two_factor.enabled",
       entity: "UserTwoFactor",
       entityId: userId,
-      action: "two_factor.enabled",
-      after: { recoveryCodes: RECOVERY_CODE_COUNT },
+      before: { confirmedAt: null },
+      after: { confirmedAt: new Date(now) },
+      details: { recoveryCodes: RECOVERY_CODE_COUNT },
     });
   });
   return { recoveryCodes: codes };
@@ -202,11 +206,11 @@ export async function disableTwoFactor(userId: string): Promise<void> {
     const deleted = await tx.userTwoFactor.deleteMany({ where: { userId } });
     await tx.twoFactorRecoveryCode.deleteMany({ where: { userId } });
     if (deleted.count > 0) {
-      await writeAudit(tx, {
-        actor: userId,
+      await writeAccessAudit(tx, {
+        by: { actor: userId },
+        action: "two_factor.disabled",
         entity: "UserTwoFactor",
         entityId: userId,
-        action: "two_factor.disabled",
       });
     }
   });

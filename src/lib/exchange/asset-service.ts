@@ -11,6 +11,7 @@ import { raiseAlert } from "./asset-alerts";
 import { num } from "./decimal";
 import { probationComplete } from "./minting";
 import { roundKwh } from "./precision";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 const KEY_PREFIX = "pwt_";
 const SIGNING_PREFIX = "pws_";
@@ -140,12 +141,13 @@ export async function issueAssetKey(
       signingSecretIv: sealed?.iv ?? null,
     },
   });
-  await writeAudit(db, {
-    actor: args.actorUserId,
+  await writeAccessAudit(db, {
+    by: { actor: args.actorUserId },
+    action: "asset.key.issued",
     entity: "AssetApiKey",
     entityId: key.id,
-    action: "asset.key.issued",
-    after: { assetId: args.assetId, prefix, signed: signingSecret !== null },
+    after: key,
+    details: { signed: signingSecret !== null },
   });
   return { key, plaintext, signingSecret };
 }
@@ -158,11 +160,13 @@ export async function revokeAssetKey(
     where: { id: args.keyId },
     data: { revokedAt: new Date() },
   });
-  await writeAudit(db, {
-    actor: args.actorUserId,
+  await writeAccessAudit(db, {
+    by: { actor: args.actorUserId },
+    action: "asset.key.revoked",
     entity: "AssetApiKey",
     entityId: key.id,
-    action: "asset.key.revoked",
+    before: { ...key, revokedAt: null },
+    after: key,
   });
   return key;
 }

@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { bumpTokenVersion } from "@/lib/account-state/account-state";
 import { hashPassword } from "@/lib/password";
 import { passwordSchema } from "@/lib/validation";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 export class ResetError extends Error {}
 
@@ -48,6 +49,15 @@ export async function resetPasswordByToken(
     // И сеансы браузера: ссылкой восстановления пользуются ровно тогда, когда
     // доступ может быть у кого-то ещё. Пункт 6 дополнения от 2026-12-16.
     await bumpTokenVersion(record.userId, "password.changed", tx);
+    // ред. 7 §3 — без значений. Действующее лицо — сама учётка: ссылку из
+    // письма открыл тот, у кого есть доступ к её почте.
+    await writeAccessAudit(tx, {
+      by: { actor: record.userId },
+      action: "user.password.changed",
+      entity: "User",
+      entityId: record.userId,
+      details: { path: "email.reset", revokedTokens: revokedTokens.count },
+    });
     return revokedTokens;
   });
 

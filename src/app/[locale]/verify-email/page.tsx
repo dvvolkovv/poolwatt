@@ -1,6 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { applyVerifiedEmail } from "@/lib/email-verification";
 
 export default async function VerifyEmailPage({
   params,
@@ -32,13 +33,7 @@ export default async function VerifyEmailPage({
     } else {
       // Apply: set user.email + user.emailVerified, drop all this user's
       // pending tokens (housekeeping; only one can be valid at a time).
-      await prisma.$transaction([
-        prisma.user.update({
-          where: { id: rec.userId },
-          data: { email: rec.email, emailVerified: new Date() },
-        }),
-        prisma.emailVerificationToken.deleteMany({ where: { userId: rec.userId } }),
-      ]);
+      await applyVerifiedEmail({ userId: rec.userId, email: rec.email, previous: rec.user.email });
       outcome = "ok";
     }
   }

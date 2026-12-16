@@ -11,7 +11,6 @@ import { ConnectorStatus, PointStatus, type EvConnectorType } from "@prisma/clie
 import { createHash, randomBytes } from "node:crypto";
 import { encryptionKeyConfigured, open, seal } from "@/lib/crypto-box";
 import { prisma } from "@/lib/prisma";
-import { writeAudit } from "@/lib/exchange/audit";
 import {
   restCanonicalString,
   verifySignature,
@@ -19,6 +18,7 @@ import {
 import { cancelReservationsForConnector } from "@/lib/reservations/reservation-service";
 import { publishOnFirstReport } from "./point-service";
 import { setConnectorStatus } from "./connector-status";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 export class AvailabilityError extends Error {}
 
@@ -60,12 +60,13 @@ export async function issuePointKey(
       signingSecretIv: sealed?.iv ?? null,
     },
   });
-  await writeAudit(prisma, {
-    actor: userId,
+  await writeAccessAudit(prisma, {
+    by: { actor: userId },
+    action: "point.key.issued",
     entity: "PointApiKey",
     entityId: key.id,
-    action: "point.key.issued",
-    after: { pointId, prefix: key.prefix, signed: signingSecret !== null },
+    after: key,
+    details: { signed: signingSecret !== null },
   });
 
   return { keyId: key.id, pointId, token, signingSecret };
@@ -81,11 +82,13 @@ export async function revokePointKey(keyId: string, userId: string): Promise<voi
     throw new AvailabilityError("Not your network");
   }
   await prisma.pointApiKey.update({ where: { id: keyId }, data: { revokedAt: new Date() } });
-  await writeAudit(prisma, {
-    actor: userId,
+  await writeAccessAudit(prisma, {
+    by: { actor: userId },
+    action: "point.key.revoked",
     entity: "PointApiKey",
     entityId: keyId,
-    action: "point.key.revoked",
+    before: key,
+    after: { ...key, revokedAt: new Date() },
   });
 }
 

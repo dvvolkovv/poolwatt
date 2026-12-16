@@ -25,6 +25,7 @@ import {
   updateNameSchema,
   updatePhoneSchema,
 } from "@/lib/validation";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 /** `field` — имя поля формы, если ошибка про одно поле; иначе ошибка общая. */
 export class SettingsError extends Error {
@@ -190,6 +191,14 @@ export async function changePassword(
     // отзывать его нечем: гасит его поднятая версия. Пункт 6 дополнения от
     // 2026-12-16.
     await bumpTokenVersion(userId, "password.changed", tx);
+    // ред. 7 §3 — смена пароля пишется без значений: ни хеша, ни пароля.
+    await writeAccessAudit(tx, {
+      by: { actor: userId },
+      action: "user.password.changed",
+      entity: "User",
+      entityId: userId,
+      details: { path: "settings.change", revokedTokens: revoked.count },
+    });
     return { revokedTokens: revoked.count };
   });
 }
@@ -211,6 +220,13 @@ export async function setFirstPassword(userId: string, newPassword: string): Pro
     });
     if (count === 0) throw new SettingsError("Пароль уже задан");
     await bumpTokenVersion(userId, "password.changed", tx);
+    await writeAccessAudit(tx, {
+      by: { actor: userId },
+      action: "user.password.changed",
+      entity: "User",
+      entityId: userId,
+      details: { path: "settings.first" },
+    });
   });
 }
 

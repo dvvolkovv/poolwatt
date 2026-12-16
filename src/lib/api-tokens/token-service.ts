@@ -11,8 +11,8 @@
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { writeAudit } from "@/lib/exchange/audit";
 import { hasTwoFactor } from "@/lib/two-factor/two-factor";
+import { writeAccessAudit } from "@/lib/audit/access-audit";
 
 export class TokenError extends Error {}
 
@@ -99,12 +99,13 @@ export async function mintToken(userId: string, args: MintArgs): Promise<MintedT
       expiresAt,
     },
   });
-  await writeAudit(prisma, {
-    actor: userId,
+  // ред. 7 §3 — с адресом; сам токен и его хеш в белый список не входят.
+  await writeAccessAudit(prisma, {
+    by: { actor: userId },
+    action: "api_token.minted",
     entity: "UserApiToken",
     entityId: row.id,
-    action: "api_token.minted",
-    after: { name, scopes: args.scopes, expiresAt },
+    after: row,
   });
 
   return { id: row.id, token: plaintext, name, scopes: row.scopes, expiresAt };
@@ -181,10 +182,12 @@ export async function revokeToken(userId: string, tokenId: string): Promise<void
     data: { revokedAt: new Date() },
   });
   if (count === 0) throw new TokenError("no such live token of yours");
-  await writeAudit(prisma, {
-    actor: userId,
+  await writeAccessAudit(prisma, {
+    by: { actor: userId },
+    action: "api_token.revoked",
     entity: "UserApiToken",
     entityId: tokenId,
-    action: "api_token.revoked",
+    before: { revokedAt: null },
+    after: { revokedAt: new Date() },
   });
 }
