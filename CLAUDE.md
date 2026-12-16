@@ -459,6 +459,43 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   at user scope, so the bot's spawned claude has TDD/debugging/etc.
   skills available.
 
+- **e2e больше не запускается без окружения — и это нарочно.** С 2026-12-16
+  у адреса сборки, базы прогона и пароля фикстур нет значений по умолчанию:
+  `globalSetup` отказывается начинать прогон, пока не названы
+  `E2E_DATABASE_URL`, `PUBLIC_BASE_URL` и `E2E_PASSWORD`. Повод был не
+  теоретический: прогон по умолчанию смотрел на `https://poolwatt.com` и на
+  боевую `DATABASE_URL`, поэтому заводил в боевой базе живых сотрудников с
+  паролем `Pass1234` из публичного репозитория. Сторож на всё дерево —
+  `src/lib/testing/e2e-fixture-hygiene.test.ts`; единственный файл, которому
+  положено знать имена переменных, — `tests/e2e/env.ts`.
+
+  Репетиционная сборка на отдельной базе, как гоняли проверку пункта 6:
+
+  ```bash
+  cd ~/poolwatt
+  TESTDB="$(sed -n 's/^DATABASE_URL=//p' .env.local | tr -d '"' \
+    | sed 's|/poolwatt?|/poolwatt_test?|')"
+  DATABASE_URL="$TESTDB" NEXTAUTH_URL="http://127.0.0.1:3002" \
+    npx next start -H 127.0.0.1 -p 3002 &          # вторая сборка, та же .next
+  E2E_DATABASE_URL="$TESTDB" PUBLIC_BASE_URL="http://127.0.0.1:3002" \
+    E2E_PASSWORD="e2eRun$(openssl rand -hex 6)1" npx playwright test --workers=2
+  ```
+
+  `playwright.config.ts` переводит на `E2E_DATABASE_URL` ещё и
+  `process.env.DATABASE_URL`: тесты зовут службы сайта (`mintToken`,
+  `beginEnrolment`), а те ходят в базу общим клиентом `@/lib/prisma`. Без этой
+  строки фикстура ложится в базу прогона, а её второй фактор — в боевую.
+
+- **Сеанс браузера сверяется с базой на каждом запросе.** С 2026-12-16 колбэк
+  `jwt` зовёт `refreshSessionToken` (`src/lib/account-state/`): учётка читается
+  из базы, `tokenVersion` сверяется с тем, что в токене, роль и ник берутся
+  свежими. Отказ — `null`, и Auth.js чистит куку сеанса. Поэтому блокировка
+  (`scripts/block-account.ts`), смена пароля и смена роли
+  (`scripts/grant-admin.ts`) действуют на следующем же запросе, а не через 30
+  суток. Удалять строки `Session` бессмысленно: при стратегии `jwt` Auth.js в
+  эту таблицу не пишет вовсе. Цена — один запрос в базу на каждый запрос,
+  который зовёт `auth()`; решение владельца.
+
 - **Playwright uses system Chrome, not bundled chromium.** Ubuntu
   26.04 ("resolute") is too new for Playwright 1.60.0's chromium
   binary matrix, so `npx playwright install chromium` fails on the
