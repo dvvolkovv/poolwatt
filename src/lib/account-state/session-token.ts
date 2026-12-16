@@ -1,11 +1,19 @@
-// Сверка сеанса браузера с базой — пункт 6 дополнения от 2026-12-16.
+// Сверка сеанса браузера с базой — пункт 6 дополнения от 2026-12-16,
+// исправленный пунктом 0 ред. 5 (выписка отличается от сверки).
 //
 // Вынесено из `src/lib/auth.ts` отдельным модулем по одной причине: колбэк
 // внутри `NextAuth({…})` из теста не вызвать, а проверять здесь надо именно
 // поведение, а не намерение.
 
 import type { Role } from "@prisma/client";
-import { accountRefusal, readAccountState, tokenVersionOf } from "./account-state";
+import {
+  accountRefusal,
+  issuanceRefusal,
+  readAccountState,
+  tokenVersionOf,
+  type AccountRefusal,
+  type AccountState,
+} from "./account-state";
 
 /** То, что сайт кладёт в JWT. Поля Auth.js (`sub`, `name`) приходят вместе. */
 export type SessionToken = {
@@ -32,9 +40,51 @@ export type SessionToken = {
 export async function refreshSessionToken<T extends SessionToken>(
   token: T,
 ): Promise<T | null> {
+  return decide(token, (state) => accountRefusal(state, tokenVersionOf(token)));
+}
+
+/**
+ * Выписать токен на входе — пункт 0 дополнения (ред. 5).
+ *
+ * Отличие от `refreshSessionToken` одно и оно принципиальное: версию здесь не с
+ * чем сверять. Токен только что родился, поля версии в нём нет, и сверка считала
+ * его нулевым — а у учётки, которой меняли пароль или роль, версия уже не ноль.
+ * Получалось, что успешная проверка пароля кончалась отказом сеанса, то есть
+ * войти было нельзя вовсе. Здесь проверяется только то, что на входе проверяемо,
+ * — учётка есть и не закрыта, — а версия берётся из базы, и следующий запрос
+ * сходится сам собой.
+ */
+export async function issueSessionToken<T extends SessionToken>(
+  token: T,
+): Promise<T | null> {
+  return decide(token, issuanceRefusal);
+}
+
+/**
+ * Общее для входа и для запроса: спросить базу, решить, переписать поля.
+ *
+ * Упавший запрос в базу — отказ, и отказ явный. Пропустить человека по одному
+ * лишь токену значило бы снимать проверку ровно тогда, когда проверить нечем, а
+ * дать исключению улететь в Auth.js — потерять разницу между «базы нет» и
+ * «токен истёк».
+ */
+async function decide<T extends SessionToken>(
+  token: T,
+  refusalOf: (state: AccountState | null) => AccountRefusal | null,
+): Promise<T | null> {
   const userId = token.userId ?? token.sub ?? "";
-  const state = await readAccountState(userId);
-  if (accountRefusal(state, tokenVersionOf(token)) !== null) return null;
+
+  let state: AccountState | null;
+  try {
+    state = await readAccountState(userId);
+  } catch (error) {
+    // В логи, а не молча: иначе недоступная база выглядит как массовый выход
+    // людей из своих сеансов без единого следа о причине.
+    console.error("[session] не удалось свериться с базой — отказ", error);
+    return null;
+  }
+
+  if (refusalOf(state) !== null) return null;
 
   return {
     ...token,

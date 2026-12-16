@@ -23,7 +23,10 @@ import {
 import { TALERID_REFUSAL_CODE } from "@/lib/talerid/errors";
 import { takeLinkIntent } from "@/lib/talerid/link-intent-cookie";
 import { findTalerIdUser, resolveTalerIdUser } from "@/lib/talerid/resolve-user";
-import { refreshSessionToken } from "@/lib/account-state/session-token";
+import {
+  issueSessionToken,
+  refreshSessionToken,
+} from "@/lib/account-state/session-token";
 
 declare module "next-auth" {
   interface Session {
@@ -144,9 +147,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.username = local.username;
         token.role = local.role;
         token.hasEmail = local.email != null;
-        // Свежая версия на выписке: иначе первый же запрос нового сеанса
-        // увидел бы «версия 0 против поднятой» и выбросил человека обратно.
-        return refreshSessionToken(token);
+        // Выписка, а не сверка: версию токен ещё не несёт, и сверять её не с
+        // чем — см. `issueSessionToken`. Сверка начинается со следующего запроса.
+        return issueSessionToken(token);
       }
 
       // authorize() always sets these, so the assertions hold for Credentials.
@@ -154,7 +157,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       token.username = user.username!;
       token.role = user.role!;
       token.hasEmail = user.hasEmail!;
-      return refreshSessionToken(token);
+      // Тоже выписка: пароль уже проверен, остаётся взять версию из базы.
+      return issueSessionToken(token);
     },
     session({ session, token }) {
       session.user.id = token.userId;
