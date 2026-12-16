@@ -387,10 +387,13 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
 запускают задания, которые пришлёт команда Trientes. Писать задания себе самим
 нельзя: это проверяло бы наш же замысел нашими же руками.
 
-Чего не хватает (шаги владельца): `sudo -u pwtask` у dv (в `/etc/sudoers`
-строка `dv ALL=NOPASSWD: ALL` без списка Runas разрешает только `root`),
-отдельная авторизация claude для pwtask и отдельная роль Postgres для
-репетиционной базы задания.
+Чего не хватает (шаги владельца): отдельная авторизация claude для pwtask
+(каталога `~/.claude` у него нет вовсе, `ANTHROPIC_API_KEY` в окружении тоже
+нет — claude запустится и работать откажется) и отдельная роль Postgres для
+репетиционной базы задания (входить в кластер могут только `poolwatt` и
+`postgres`). Право `sudo -u pwtask` владелец уже выдал: `sudo -l` показывает
+`(pwtask) NOPASSWD: ALL`, а `sudo -n -u pwtask /usr/bin/claude --version` из
+пустого окружения отвечает версией.
 
 ## Known gotchas
 
