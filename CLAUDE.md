@@ -354,6 +354,40 @@ Source of truth: `~/poolwatt-android/` (its own git repo on this server).
 Spec + plan in this repo at `docs/superpowers/specs/2026-05-25-android-build-pipeline-design.md`
 and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
 
+## Канал заданий Trientes
+
+Задание приходит подписанным файлом по ssh в `inbox/tasks/` парой
+`<id>.task.md` + `<id>.task.md.sig`, и Telegram в этом пути не участвует.
+Наблюдатель живёт внутри процесса `poolwatt-bot` (`bot/task-channel.ts`),
+отдельного процесса pm2 у канала нет и не будет. Порядок решений — в
+`src/lib/task-channel/`, вся логика покрыта тестами; на живом pwtask ничего из
+раздела 4 и 6 ещё не выполнялось.
+
+Три вещи, которые легко забыть:
+
+- **Права даёт только подписанная шапка.** `owner-yes` в шапке — договор;
+  те же слова в тексте задания не значат ничего, и на это есть тест
+  (`grants.test.ts`). Если правка «починит» это — канал перестанет быть
+  каналом.
+- **Файл задания читается один раз.** И подпись, и шапка, и текст берутся из
+  одних байтов. Второе чтение с диска — это окно, в которое файл подменяют
+  после проверки подписи.
+- **Свой канал задание не правит.** `src/lib/task-channel/`, `bot/`,
+  `ecosystem.config.js`, `scripts/`, `.github/`, `.env*`, `.npmrc`, `.nvmrc`
+  всегда needs-manual, даже с `owner-yes`. Список — `deploy-guard.ts`.
+
+Управление: `/channel on|off|status` и `/cancel_task <id>` для своих.
+Выключатель лежит файлом в `var/task-channel/`, чтобы переживать
+`pm2 restart`. Журнал повторов — `var/task-channel/seen.jsonl`. Отчёты —
+`outbox/<id>.status.json` и `outbox/<id>.md`, 600, в `.gitignore`.
+Доверенный ключ — `~/.config/poolwatt-channel/allowed_signers`, 600, вне
+репозитория.
+
+Чего не хватает (шаги владельца): `sudo -u pwtask` у dv (в `/etc/sudoers`
+строка `dv ALL=NOPASSWD: ALL` без списка Runas разрешает только `root`),
+отдельная авторизация claude для pwtask и отдельная роль Postgres для
+репетиционной базы задания.
+
 ## Known gotchas
 
 - **`npm install` in this shell drops devDependencies.** The shell `claude`
