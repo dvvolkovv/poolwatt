@@ -4,6 +4,8 @@ import { z } from "zod";
 import { domainError, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { decideApplication } from "@/lib/exchange/listing-service";
 import { sendListingDecisionToOwner } from "@/lib/resend-listing";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const bodySchema = z
   .object({
@@ -27,12 +29,27 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if ("response" in parsed) return parsed.response;
 
   try {
+    const before = await prisma.listingApplication.findUnique({ where: { id } });
     const result = await decideApplication({
       applicationId: id,
       reviewerId: operator.id,
       approve: parsed.data.approve,
       comment: parsed.data.comment ?? null,
       screeningNote: parsed.data.screeningNote ?? null,
+    });
+    // То же действие, что решение на странице заявки, — и то же имя в журнале.
+    await recordAdminAction({
+      actor: adminFromRequest(operator.id, req),
+      action: "listing.decided",
+      targetType: "ListingApplication",
+      targetId: id,
+      before,
+      after: result.application,
+      details: {
+        approve: parsed.data.approve,
+        accountId: result.accountId,
+        promotedAssets: result.promotedAssets,
+      },
     });
     await sendListingDecisionToOwner({
       applicationId: id,

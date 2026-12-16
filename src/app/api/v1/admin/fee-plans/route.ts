@@ -12,6 +12,8 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { FeeePlanError, readPartnerPlans, readPlans, savePlan } from "@/lib/pricing/fee-plan-service";
 import { FeatureClosedError } from "@/lib/exchange/gates";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const pct = z.number().min(0).max(100);
 
@@ -50,7 +52,18 @@ export async function POST(req: NextRequest) {
   if ("response" in parsed) return parsed.response;
 
   try {
+    const before = await prisma.platformFeePlan.findUnique({
+      where: { name: parsed.data.name.trim() },
+    });
     const plan = await savePlan(parsed.data);
+    await recordAdminAction({
+      actor: adminFromRequest(operator.id, req),
+      action: "fee-plan.saved",
+      targetType: "PlatformFeePlan",
+      targetId: plan.id,
+      before,
+      after: plan,
+    });
     return ok({ plan: { id: plan.id, name: plan.name, tier: plan.tier } }, 201);
   } catch (err) {
     if (err instanceof FeatureClosedError) return fail(err.message, 503);

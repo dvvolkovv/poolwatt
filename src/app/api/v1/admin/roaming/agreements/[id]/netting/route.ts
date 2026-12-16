@@ -7,6 +7,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { netRoamingPeriod } from "@/lib/exchange/roaming-service";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
 
 const bodySchema = z.object({
   upTo: z.string().datetime(),
@@ -21,20 +22,36 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if ("response" in parsed) return parsed.response;
 
   const { id } = await params;
+  const upTo = new Date(parsed.data.upTo);
+  let result;
   try {
-    const result = await netRoamingPeriod({
+    result = await netRoamingPeriod({
       agreementId: id,
-      upTo: new Date(parsed.data.upTo),
+      upTo,
       reference: parsed.data.reference,
       actorUserId: operator.id,
-    });
-    return ok({
-      closedSessions: result.closedSessions,
-      deliveredKwh: result.deliveredKwh,
-      feeKwh: result.feeKwh,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 400);
   }
+  // Вне try: упавшая запись журнала — это 500, а не «коридор не найден».
+  await recordAdminAction({
+    actor: adminFromRequest(operator.id, req),
+    action: "roaming.netting.run",
+    targetType: "RoamingAgreement",
+    targetId: id,
+    details: {
+      upTo: upTo.toISOString(),
+      reference: parsed.data.reference,
+      closedSessions: result.closedSessions,
+      deliveredKwh: result.deliveredKwh,
+      feeKwh: result.feeKwh,
+    },
+  });
+  return ok({
+    closedSessions: result.closedSessions,
+    deliveredKwh: result.deliveredKwh,
+    feeKwh: result.feeKwh,
+  });
 }

@@ -9,6 +9,8 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { upsertRoamingAgreement } from "@/lib/exchange/roaming-service";
 import { prisma } from "@/lib/prisma";
+import { requireZone } from "@/lib/exchange/zone-service";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
 
 const bodySchema = z.object({
   /** Код зоны, как его видит человек: `SK`, `CZ-W` — сервис найдёт зону. */
@@ -53,9 +55,25 @@ export async function PUT(req: NextRequest) {
   if ("response" in parsed) return parsed.response;
 
   try {
+    // «До» — коридор по той же паре зон, которую найдёт сервис.
+    const [home, visited] = await Promise.all([
+      requireZone(parsed.data.homeZone),
+      requireZone(parsed.data.visitedZone),
+    ]);
+    const before = await prisma.roamingAgreement.findUnique({
+      where: { homeZoneId_visitedZoneId: { homeZoneId: home.id, visitedZoneId: visited.id } },
+    });
     const agreement = await upsertRoamingAgreement({
       ...parsed.data,
       actorUserId: operator.id,
+    });
+    await recordAdminAction({
+      actor: adminFromRequest(operator.id, req),
+      action: "roaming.corridor.saved",
+      targetType: "RoamingAgreement",
+      targetId: agreement.id,
+      before,
+      after: agreement,
     });
     return ok({ corridor: { id: agreement.id, enabled: agreement.enabled } });
   } catch (err) {

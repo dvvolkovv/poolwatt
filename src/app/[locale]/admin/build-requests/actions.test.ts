@@ -50,6 +50,8 @@ describe("adminSetBuildRequestStatus", () => {
     const r = await adminSetBuildRequestStatus(req.id, "MATCHED", "contacted X");
     expect(r.ok).toBe(false);
     expect(r.formError).toMatch(/admin/i);
+    // Отказ — не действие: строки в журнале администраторов нет.
+    expect(await prisma.adminAuditLog.count({ where: { targetId: req.id } })).toBe(0);
   });
 
   it("transitions OPEN → MATCHED with adminNote", async () => {
@@ -63,6 +65,17 @@ describe("adminSetBuildRequestStatus", () => {
     expect(reloaded.status).toBe("MATCHED");
     expect(reloaded.adminNote).toBe("contacted SolarCo");
     expect(reloaded.statusChangedById).toBe(admin.id);
+
+    // ред. 7 §2 — ровно одна строка: кто, что, «до» и «после».
+    const journal = await prisma.adminAuditLog.findMany({ where: { targetId: req.id } });
+    expect(journal).toHaveLength(1);
+    expect(journal[0]).toMatchObject({
+      actorId: admin.id,
+      action: "build-request.status.set",
+      targetType: "BuildRequest",
+      before: expect.objectContaining({ status: "OPEN" }),
+      after: expect.objectContaining({ status: "MATCHED", adminNote: "contacted SolarCo" }),
+    });
   });
 
   it("requires adminNote for MATCHED transition", async () => {
@@ -73,6 +86,7 @@ describe("adminSetBuildRequestStatus", () => {
     const r = await adminSetBuildRequestStatus(req.id, "MATCHED");
     expect(r.ok).toBe(false);
     expect(r.fieldErrors?.adminNote).toBeDefined();
+    expect(await prisma.adminAuditLog.count({ where: { targetId: req.id } })).toBe(0);
   });
 
   it("rejects FULFILLED → OPEN", async () => {

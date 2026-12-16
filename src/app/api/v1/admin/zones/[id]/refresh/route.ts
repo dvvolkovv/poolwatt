@@ -10,12 +10,15 @@
 import type { NextRequest } from "next/server";
 import { fail, forbidden, ok, operatorUser } from "@/lib/exchange/api";
 import { refreshZoneSpot } from "@/lib/exchange/spot-service";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
-export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const operator = await operatorUser();
   if (!operator) return forbidden("Operator role required");
 
   const { id } = await params;
+  const before = await prisma.gridZone.findUnique({ where: { id } });
   let result;
   try {
     result = await refreshZoneSpot(id);
@@ -24,7 +27,19 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     return fail(message.slice(0, 400), /not found|no .* found/i.test(message) ? 404 : 400);
   }
 
-  if (result.status === "refreshed") return ok({ stored: result.stored });
+  if (result.status === "refreshed") {
+    // Только удачное обновление: закрытый или упавший источник ничего не меняет.
+    await recordAdminAction({
+      actor: adminFromRequest(operator.id, req),
+      action: "zone.spot.refreshed",
+      targetType: "GridZone",
+      targetId: id,
+      before,
+      after: await prisma.gridZone.findUnique({ where: { id } }),
+      details: { stored: result.stored },
+    });
+    return ok({ stored: result.stored });
+  }
   if (result.status === "skipped") return fail(result.reason, 503);
   return fail(result.error, 502);
 }

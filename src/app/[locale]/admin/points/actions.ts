@@ -7,6 +7,8 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { decidePoint } from "@/lib/points/point-service";
 import { sendPointDecisionToOwner } from "@/lib/points/point-mail";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
   pointId: z.string().min(1),
@@ -27,12 +29,24 @@ export async function decidePointAction(
   }
 
   try {
+    const before = await prisma.acceptancePoint.findUnique({
+      where: { id: parsed.data.pointId },
+    });
     const point = await decidePoint(
       parsed.data.pointId,
       session.user.id,
       parsed.data.approved,
       parsed.data.note,
     );
+    await recordAdminAction({
+      actor: await adminFromAction(session.user.id),
+      action: "point.decided",
+      targetType: "AcceptancePoint",
+      targetId: point.id,
+      before,
+      after: point,
+      details: { approved: parsed.data.approved },
+    });
     await sendPointDecisionToOwner({
       pointId: point.id,
       name: point.name,

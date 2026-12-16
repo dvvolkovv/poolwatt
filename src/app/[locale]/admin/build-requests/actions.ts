@@ -9,6 +9,8 @@ import { revalidatePath } from "next/cache";
 import type { BuildRequestStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { BuildReviewError, reviewBuildRequest } from "@/lib/build/request-review";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 export type AdminActionResult = {
   ok: boolean;
@@ -26,8 +28,12 @@ export async function adminSetBuildRequestStatus(
     return { ok: false, formError: "Admin only" };
   }
 
+  // «До» читается здесь, а не в сервисе: сервис общий с `/v1/admin`, а
+  // журнал пишет тот, кто знает, откуда пришёл запрос.
+  const before = await prisma.buildRequest.findUnique({ where: { id } });
+  let after: unknown;
   try {
-    await reviewBuildRequest(id, session.user.id, { status, note: adminNote ?? null });
+    after = await reviewBuildRequest(id, session.user.id, { status, note: adminNote ?? null });
   } catch (err) {
     if (err instanceof BuildReviewError) {
       const match = /^note: (.+)$/.exec(err.message);
@@ -37,6 +43,15 @@ export async function adminSetBuildRequestStatus(
     }
     throw err;
   }
+
+  await recordAdminAction({
+    actor: await adminFromAction(session.user.id),
+    action: "build-request.status.set",
+    targetType: "BuildRequest",
+    targetId: id,
+    before,
+    after,
+  });
 
   revalidatePath("/[locale]/admin/build-requests", "page");
   revalidatePath(`/[locale]/admin/build-requests/${id}`, "page");

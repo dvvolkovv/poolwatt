@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { assignPartnerPlan, savePlan } from "@/lib/pricing/fee-plan-service";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 export type ActionResult = { ok: true } | { ok: false; formError: string };
 
@@ -28,12 +30,14 @@ const planSchema = z.object({
   active: z.boolean(),
 });
 
-async function asOperator<T>(run: () => Promise<T>): Promise<ActionResult> {
+// `run` получает id администратора: строку журнала пишет само действие,
+// чтобы сторож `admin-guard.test.ts` видел её в каждой экспортируемой функции.
+async function asOperator<T>(run: (userId: string) => Promise<T>): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, formError: "Not authenticated." };
   if (session.user.role !== "ADMIN") return { ok: false, formError: "Operators only." };
   try {
-    await run();
+    await run(session.user.id);
     revalidatePath("/[locale]/admin/fee-plans", "page");
     return { ok: true };
   } catch (err) {
@@ -46,7 +50,21 @@ export async function savePlanAction(input: unknown): Promise<ActionResult> {
   if (!parsed.success) {
     return { ok: false, formError: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
-  return asOperator(() => savePlan(parsed.data));
+  return asOperator(async (userId) => {
+    // План сохраняется по имени: «до» — строка с тем же именем, если была.
+    const before = await prisma.platformFeePlan.findUnique({
+      where: { name: parsed.data.name.trim() },
+    });
+    const plan = await savePlan(parsed.data);
+    await recordAdminAction({
+      actor: await adminFromAction(userId),
+      action: "fee-plan.saved",
+      targetType: "PlatformFeePlan",
+      targetId: plan.id,
+      before,
+      after: plan,
+    });
+  });
 }
 
 const assignSchema = z
@@ -77,13 +95,26 @@ export async function assignPlanAction(input: unknown): Promise<ActionResult> {
   if (v.overrideChargeFeePct != null) overrides.chargeFeePct = v.overrideChargeFeePct;
   if (v.overrideBookingFeePct != null) overrides.bookingFeePct = v.overrideBookingFeePct;
 
-  return asOperator(() =>
-    assignPartnerPlan({
+  return asOperator(async (userId) => {
+    const before = v.companyId
+      ? await prisma.partnerPlan.findUnique({ where: { companyId: v.companyId } })
+      : await prisma.partnerPlan.findUnique({ where: { operatorId: v.operatorId! } });
+    const assigned = await assignPartnerPlan({
       planId: v.planId,
       companyId: v.companyId ?? undefined,
       operatorId: v.operatorId ?? undefined,
       overrides,
       note: v.note,
-    }),
-  );
+    });
+    await recordAdminAction({
+      actor: await adminFromAction(userId),
+      action: "fee-plan.assigned",
+      targetType: "PartnerPlan",
+      targetId: assigned.id,
+      before,
+      after: assigned,
+      // Ставки поверх плана — JSON в строке, в белый список он не входит.
+      details: overrides,
+    });
+  });
 }

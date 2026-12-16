@@ -9,6 +9,8 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { FeeePlanError, assignPartnerPlan } from "@/lib/pricing/fee-plan-service";
 import { FeatureClosedError } from "@/lib/exchange/gates";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const pct = z.number().min(0).max(100);
 
@@ -38,12 +40,27 @@ export async function PUT(req: NextRequest) {
     if (body.overrideChargeFeePct != null) overrides.chargeFeePct = body.overrideChargeFeePct;
     if (body.overrideBookingFeePct != null) overrides.bookingFeePct = body.overrideBookingFeePct;
 
+    const before = body.companyId
+      ? await prisma.partnerPlan.findUnique({ where: { companyId: body.companyId } })
+      : body.operatorId
+        ? await prisma.partnerPlan.findUnique({ where: { operatorId: body.operatorId } })
+        : null;
     const assigned = await assignPartnerPlan({
       planId: body.planId,
       companyId: body.companyId ?? undefined,
       operatorId: body.operatorId ?? undefined,
       overrides,
       note: body.note,
+    });
+    // Имя действия общее со страницей «Тарифы»: это одно и то же действие.
+    await recordAdminAction({
+      actor: adminFromRequest(operator.id, req),
+      action: "fee-plan.assigned",
+      targetType: "PartnerPlan",
+      targetId: assigned.id,
+      before,
+      after: assigned,
+      details: overrides,
     });
     return ok({ partnerPlan: { id: assigned.id, planId: assigned.planId } });
   } catch (err) {

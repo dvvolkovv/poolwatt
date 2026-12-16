@@ -10,6 +10,8 @@ import { auth } from "@/lib/auth";
 import { ListingError, decideApplication } from "@/lib/exchange/listing-service";
 import { ScreeningError, recordScreening } from "@/lib/exchange/screening";
 import { sendListingDecisionToOwner } from "@/lib/resend-listing";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 export type DecisionResult =
   | { ok: true; status: string; accountId: string | null; promotedAssets: number }
@@ -38,12 +40,29 @@ export async function decideListing(input: unknown): Promise<DecisionResult> {
   }
 
   try {
+    const before = await prisma.listingApplication.findUnique({
+      where: { id: parsed.data.applicationId },
+    });
     const result = await decideApplication({
       applicationId: parsed.data.applicationId,
       reviewerId: session.user.id,
       approve: parsed.data.approve,
       comment: parsed.data.comment ?? null,
       screeningNote: parsed.data.screeningNote ?? null,
+    });
+    // Решение принято — строка журнала до письма: письмо решения не отменяет.
+    await recordAdminAction({
+      actor: await adminFromAction(session.user.id),
+      action: "listing.decided",
+      targetType: "ListingApplication",
+      targetId: parsed.data.applicationId,
+      before,
+      after: result.application,
+      details: {
+        approve: parsed.data.approve,
+        accountId: result.accountId,
+        promotedAssets: result.promotedAssets,
+      },
     });
     // US-02 — the producer must learn the decision and its comment.
     await sendListingDecisionToOwner({
@@ -87,7 +106,7 @@ export async function recordScreeningCheck(input: unknown): Promise<ScreeningRes
   }
 
   try {
-    await recordScreening({
+    const check = await recordScreening({
       companyId: parsed.data.companyId,
       kind: parsed.data.kind,
       result: parsed.data.result,
@@ -95,6 +114,13 @@ export async function recordScreeningCheck(input: unknown): Promise<ScreeningRes
       provider: "manual",
       evidence: parsed.data.evidence,
       checkedById: session.user.id,
+    });
+    await recordAdminAction({
+      actor: await adminFromAction(session.user.id),
+      action: "screening.recorded",
+      targetType: "ScreeningCheck",
+      targetId: check.id,
+      after: check,
     });
     revalidatePath("/[locale]/admin/listings/[id]", "page");
     return { ok: true };

@@ -11,6 +11,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { correctReceipt } from "@/lib/receipts/receipt-correction";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
   changes: z
@@ -33,15 +35,31 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if ("response" in parsed) return parsed.response;
 
   const { id } = await params;
+  const before = await prisma.receiptClaim.findUnique({ where: { id } });
+  let result;
   try {
-    const result = await correctReceipt(operator.id, {
+    result = await correctReceipt(operator.id, {
       claimId: id,
       changes: parsed.data.changes,
       note: parsed.data.note,
     });
-    return ok({ issuedReceiptId: result.issuedReceiptId }, 201);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 409);
   }
+  // Вне try: упавшая запись журнала — это 500, а не «претензия не найдена».
+  await recordAdminAction({
+    actor: adminFromRequest(operator.id, req),
+    action: "receipt.corrected",
+    targetType: "ReceiptClaim",
+    targetId: id,
+    before,
+    after: await prisma.receiptClaim.findUnique({ where: { id } }),
+    details: {
+      correctionId: result.correctionId,
+      issuedReceiptId: result.issuedReceiptId,
+      fields: parsed.data.changes.map((c) => c.field).join(","),
+    },
+  });
+  return ok({ issuedReceiptId: result.issuedReceiptId }, 201);
 }

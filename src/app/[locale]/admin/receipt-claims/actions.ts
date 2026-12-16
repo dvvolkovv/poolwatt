@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { correctReceipt, rejectClaim } from "@/lib/receipts/receipt-correction";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 export type ClaimActionResult =
   | { ok: true; issuedReceiptId?: string }
@@ -49,13 +51,30 @@ export async function correctReceiptAction(input: unknown): Promise<ClaimActionR
   if (!parsed.success) {
     return { ok: false, formError: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
-  const result = await asSupport((userId) =>
-    correctReceipt(userId, {
-      claimId: parsed.data.claimId,
+  const result = await asSupport(async (userId) => {
+    const claimId = parsed.data.claimId;
+    const before = await prisma.receiptClaim.findUnique({ where: { id: claimId } });
+    const corrected = await correctReceipt(userId, {
+      claimId,
       changes: parsed.data.changes,
       note: parsed.data.note,
-    }),
-  );
+    });
+    await recordAdminAction({
+      actor: await adminFromAction(userId),
+      action: "receipt.corrected",
+      targetType: "ReceiptClaim",
+      targetId: claimId,
+      before,
+      after: await prisma.receiptClaim.findUnique({ where: { id: claimId } }),
+      // Сами значения полей чека — в `ReceiptCorrection`; здесь только какие поля.
+      details: {
+        correctionId: corrected.correctionId,
+        issuedReceiptId: corrected.issuedReceiptId,
+        fields: parsed.data.changes.map((c) => c.field).join(","),
+      },
+    });
+    return corrected;
+  });
   if (!result.ok) return result;
   return { ok: true, issuedReceiptId: result.value.issuedReceiptId };
 }
@@ -70,8 +89,18 @@ export async function rejectClaimAction(input: unknown): Promise<ClaimActionResu
   if (!parsed.success) {
     return { ok: false, formError: "Say why, in words the accountant can use." };
   }
-  const result = await asSupport((userId) =>
-    rejectClaim(userId, parsed.data.claimId, parsed.data.reason),
-  );
+  const result = await asSupport(async (userId) => {
+    const claimId = parsed.data.claimId;
+    const before = await prisma.receiptClaim.findUnique({ where: { id: claimId } });
+    await rejectClaim(userId, claimId, parsed.data.reason);
+    await recordAdminAction({
+      actor: await adminFromAction(userId),
+      action: "receipt-claim.rejected",
+      targetType: "ReceiptClaim",
+      targetId: claimId,
+      before,
+      after: await prisma.receiptClaim.findUnique({ where: { id: claimId } }),
+    });
+  });
   return result.ok ? { ok: true } : result;
 }

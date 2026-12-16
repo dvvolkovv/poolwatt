@@ -59,6 +59,8 @@ describe("adminSetContractorStatus", () => {
     const r = await adminSetContractorStatus(c.id, "APPROVED", "ok");
     expect(r.ok).toBe(false);
     expect(r.formError).toMatch(/admin/i);
+    // Отказ — не действие: строки в журнале администраторов нет.
+    expect(await prisma.adminAuditLog.count({ where: { targetId: c.id } })).toBe(0);
   });
 
   it("transitions PENDING → APPROVED with adminNote", async () => {
@@ -72,6 +74,17 @@ describe("adminSetContractorStatus", () => {
     expect(reloaded.status).toBe("APPROVED");
     expect(reloaded.adminNote).toBe("looks good");
     expect(reloaded.reviewedById).toBe(admin.id);
+
+    // ред. 7 §2 — ровно одна строка: кто, что, «до» и «после».
+    const journal = await prisma.adminAuditLog.findMany({ where: { targetId: c.id } });
+    expect(journal).toHaveLength(1);
+    expect(journal[0]).toMatchObject({
+      actorId: admin.id,
+      action: "contractor.status.set",
+      targetType: "Contractor",
+      before: expect.objectContaining({ status: "PENDING" }),
+      after: expect.objectContaining({ status: "APPROVED", adminNote: "looks good" }),
+    });
   });
 
   it("requires adminNote (non-empty after trim)", async () => {
@@ -93,6 +106,7 @@ describe("adminSetContractorStatus", () => {
     const r = await adminSetContractorStatus(c.id, "REJECTED", "changed mind");
     expect(r.ok).toBe(false);
     expect(r.formError).toMatch(/transition/i);
+    expect(await prisma.adminAuditLog.count({ where: { targetId: c.id } })).toBe(0);
   });
 
   it("rejects unsupported transition target", async () => {

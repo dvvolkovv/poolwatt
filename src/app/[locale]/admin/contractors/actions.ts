@@ -9,6 +9,8 @@ import { revalidatePath } from "next/cache";
 import type { ContractorStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { ContractorReviewError, reviewContractor } from "@/lib/contractors/contractor-review";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 export type AdminActionResult = {
   ok: boolean;
@@ -26,8 +28,10 @@ export async function adminSetContractorStatus(
     return { ok: false, formError: "Admin only" };
   }
 
+  const before = await prisma.contractor.findUnique({ where: { id } });
+  let after: unknown;
   try {
-    await reviewContractor(id, session.user.id, { status, note: adminNote });
+    after = await reviewContractor(id, session.user.id, { status, note: adminNote });
   } catch (err) {
     if (err instanceof ContractorReviewError) {
       // «note: текст» из сервиса — это подпись под полем формы, а поле в
@@ -39,6 +43,15 @@ export async function adminSetContractorStatus(
     }
     throw err;
   }
+
+  await recordAdminAction({
+    actor: await adminFromAction(session.user.id),
+    action: "contractor.status.set",
+    targetType: "Contractor",
+    targetId: id,
+    before,
+    after,
+  });
 
   revalidatePath("/[locale]/admin/contractors", "page");
   revalidatePath(`/[locale]/admin/contractors/${id}`, "page");

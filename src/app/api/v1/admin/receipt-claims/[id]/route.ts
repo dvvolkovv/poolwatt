@@ -7,6 +7,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { rejectClaim } from "@/lib/receipts/receipt-correction";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
   status: z.literal("REJECTED"),
@@ -21,11 +23,20 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if ("response" in parsed) return parsed.response;
 
   const { id } = await params;
+  const before = await prisma.receiptClaim.findUnique({ where: { id } });
   try {
     await rejectClaim(operator.id, id, parsed.data.reason);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 409);
   }
+  await recordAdminAction({
+    actor: adminFromRequest(operator.id, req),
+    action: "receipt-claim.rejected",
+    targetType: "ReceiptClaim",
+    targetId: id,
+    before,
+    after: await prisma.receiptClaim.findUnique({ where: { id } }),
+  });
   return ok({ claim: { id, status: "REJECTED" } });
 }

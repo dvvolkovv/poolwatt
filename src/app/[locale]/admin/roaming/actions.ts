@@ -8,6 +8,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { netRoamingPeriod, upsertRoamingAgreement } from "@/lib/exchange/roaming-service";
+import { requireZone } from "@/lib/exchange/zone-service";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; formError: string };
 
@@ -45,7 +48,23 @@ export async function saveCorridorAction(input: unknown): Promise<ActionResult> 
     return { ok: false, formError: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
   return asOperator(async (userId) => {
-    await upsertRoamingAgreement({ ...parsed.data, actorUserId: userId });
+    // Коридор ищется по паре зон так же, как его ищет сервис, — это и есть «до».
+    const [home, visited] = await Promise.all([
+      requireZone(parsed.data.homeZone),
+      requireZone(parsed.data.visitedZone),
+    ]);
+    const before = await prisma.roamingAgreement.findUnique({
+      where: { homeZoneId_visitedZoneId: { homeZoneId: home.id, visitedZoneId: visited.id } },
+    });
+    const agreement = await upsertRoamingAgreement({ ...parsed.data, actorUserId: userId });
+    await recordAdminAction({
+      actor: await adminFromAction(userId),
+      action: "roaming.corridor.saved",
+      targetType: "RoamingAgreement",
+      targetId: agreement.id,
+      before,
+      after: agreement,
+    });
   });
 }
 
@@ -63,6 +82,20 @@ export async function netPeriodAction(input: unknown): Promise<ActionResult> {
       upTo,
       reference: parsed.data.reference,
       actorUserId: userId,
+    });
+    // Сам коридор не меняется — закрываются претензии по нему; итог в `details`.
+    await recordAdminAction({
+      actor: await adminFromAction(userId),
+      action: "roaming.netting.run",
+      targetType: "RoamingAgreement",
+      targetId: parsed.data.agreementId,
+      details: {
+        upTo: upTo.toISOString(),
+        reference: parsed.data.reference,
+        closedSessions: result.closedSessions,
+        deliveredKwh: result.deliveredKwh,
+        feeKwh: result.feeKwh,
+      },
     });
     return `${result.closedSessions} · ${result.deliveredKwh} kWh`;
   });

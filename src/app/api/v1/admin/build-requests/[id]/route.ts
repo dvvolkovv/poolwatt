@@ -8,6 +8,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { BuildReviewError, reviewBuildRequest } from "@/lib/build/request-review";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
   status: z.enum(["MATCHED", "FULFILLED", "CANCELLED"]),
@@ -23,7 +25,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params;
   try {
+    const before = await prisma.buildRequest.findUnique({ where: { id } });
     const updated = await reviewBuildRequest(id, operator.id, parsed.data);
+    await recordAdminAction({
+      actor: adminFromRequest(operator.id, req),
+      action: "build-request.status.set",
+      targetType: "BuildRequest",
+      targetId: id,
+      before,
+      after: updated,
+    });
     return ok({
       request: { id: updated.id, status: updated.status, adminNote: updated.adminNote },
     });
