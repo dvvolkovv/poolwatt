@@ -14,6 +14,8 @@ import {
   type AccountRefusal,
   type AccountState,
 } from "./account-state";
+import { recordLoginEvent } from "@/lib/audit/login-events";
+import { currentRequestMeta } from "@/lib/audit/request-meta";
 
 /** То, что сайт кладёт в JWT. Поля Auth.js (`sub`, `name`) приходят вместе. */
 export type SessionToken = {
@@ -40,7 +42,26 @@ export type SessionToken = {
 export async function refreshSessionToken<T extends SessionToken>(
   token: T,
 ): Promise<T | null> {
-  return decide(token, (state) => accountRefusal(state, tokenVersionOf(token)));
+  return decide(token, (state) => accountRefusal(state, tokenVersionOf(token)), recordRefusal);
+}
+
+/**
+ * ред. 7 §1 — отказ в сверке сеанса тоже строка журнала входов:
+ * `session-refused-<причина>`. Удачная сверка не пишется — это каждый запрос.
+ * Учётки, которой нет, в журнале нет и по id: пишется ник из токена.
+ */
+async function recordRefusal(
+  token: SessionToken,
+  refusal: AccountRefusal,
+  state: AccountState | null,
+): Promise<void> {
+  await recordLoginEvent({
+    method: "session",
+    outcome: `session-refused-${refusal}`,
+    userId: state?.id ?? null,
+    typedLogin: token.username ?? null,
+    ...(await currentRequestMeta()),
+  });
 }
 
 /**
@@ -71,6 +92,7 @@ export async function issueSessionToken<T extends SessionToken>(
 async function decide<T extends SessionToken>(
   token: T,
   refusalOf: (state: AccountState | null) => AccountRefusal | null,
+  onRefusal?: (token: T, refusal: AccountRefusal, state: AccountState | null) => Promise<void>,
 ): Promise<T | null> {
   const userId = token.userId ?? token.sub ?? "";
 
@@ -84,7 +106,11 @@ async function decide<T extends SessionToken>(
     return null;
   }
 
-  if (refusalOf(state) !== null) return null;
+  const refusal = refusalOf(state);
+  if (refusal !== null) {
+    if (onRefusal) await onRefusal(token, refusal, state);
+    return null;
+  }
 
   return {
     ...token,

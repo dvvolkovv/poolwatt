@@ -4,13 +4,14 @@
 // личный токен, тот же, что кабинет выдаёт кнопкой. Новой формы доступа не
 // появляется: появляется вторая дорога к той, что уже есть.
 //
-// Пароль проверяет `verifyCredentials` — через неё ходит и браузер, поэтому
+// Пароль проверяет `signInWithPassword` (внутри — `checkCredentials`) — через неё ходит и браузер, поэтому
 // и замок на попытки один, и его не обойти, зайдя не с той стороны.
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, ok, parseBody, unauthorized } from "@/lib/exchange/api";
-import { LOCK_MINUTES, lockSecondsLeft, verifyCredentials } from "@/lib/two-factor/credentials";
+import { LOCK_MINUTES, lockSecondsLeft } from "@/lib/two-factor/credentials";
+import { signInWithPassword } from "@/lib/two-factor/sign-in";
 import { SCOPES, TokenError, mintToken, type Scope } from "@/lib/api-tokens/token-service";
 
 const bodySchema = z.object({
@@ -32,7 +33,11 @@ export async function POST(req: NextRequest) {
   if ("response" in parsed) return parsed.response;
   const { username, password, code, name, scopes, expiresInDays } = parsed.data;
 
-  const outcome = await verifyCredentials({ username, password, code: code ?? "" });
+  // ред. 7 §1 — каждая попытка, удачная и нет, пишет строку журнала входов.
+  const outcome = await signInWithPassword(
+    { username, password, code: code ?? "" },
+    { method: "v1", headers: req.headers },
+  );
 
   if (!outcome.ok) {
     if (outcome.reason === "locked") {

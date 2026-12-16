@@ -44,6 +44,7 @@ import { startTelemetrySubscriber } from "./mqtt";
 import { notifyPendingReceipts } from "@/lib/receipts/receipt-delivery";
 import { purgeConnectorStatusLog } from "@/lib/points/connector-status";
 import { purgeWebAuthnChallenges } from "@/lib/webauthn/device-keys";
+import { purgeLoginEvents } from "@/lib/audit/login-events";
 import { warmHotTiles } from "@/lib/points/tile-warmer";
 
 function log(...args: unknown[]) {
@@ -391,6 +392,15 @@ export async function runWebAuthnChallengePurge(): Promise<void> {
   if (removed > 0) log(`webauthn: purged ${removed} expired challenge(s)`);
 }
 
+// ред. 7 §1 — журнал входов держится 180 дней. Это единственное удаление из
+// журналов на всём сайте: ни админка, ни /api, ни /v1 строк журнала не правят
+// и не удаляют. `AuditLog` и `AdminAuditLog` не убираются вовсе — там след
+// денег и прав, и срок им назначает владелец.
+export async function runLoginEventPurge(): Promise<void> {
+  const removed = await purgeLoginEvents();
+  if (removed > 0) log(`login events: purged ${removed} row(s) older than 180 days`);
+}
+
 async function main() {
   log(`starting. cwd=${process.cwd()}`);
 
@@ -439,7 +449,8 @@ async function main() {
   cron.schedule("40 3 * * *", () => {
     void runIdempotencyPurge()
       .then(() => runConnectorLogPurge())
-      .then(() => runWebAuthnChallengePurge());
+      .then(() => runWebAuthnChallengePurge())
+      .then(() => runLoginEventPurge());
   });
 
   // §4 / US-03 — MQTT intake, when a broker is configured.

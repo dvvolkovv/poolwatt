@@ -13,8 +13,12 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = join(process.cwd(), "src");
 
-/** Единственное место, которому эти заголовки знать положено. */
-const ALLOWED = new Set(["lib/plwt/oracle-auth.ts"]);
+/**
+ * Места, которым эти заголовки знать положено: сторож API оракула — он по ним
+ * решает, — и адрес клиента для журналов ред. 7, который их только переписывает
+ * в строку журнала и прав по ним не даёт (`lib/audit/client-address.ts`).
+ */
+const ALLOWED = new Set(["lib/plwt/oracle-auth.ts", "lib/audit/client-address.ts"]);
 
 const PROXY_HEADER = /x-forwarded-for|x-real-ip|forwarded-?for/i;
 
@@ -35,7 +39,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("локальный адрес не даёт прав", () => {
-  it("заголовки прокси читает только сторож API оракула", () => {
+  it("заголовки прокси читают только сторож API оракула и адрес для журнала", () => {
     const offenders = sourceFiles(ROOT)
       .filter((file) => PROXY_HEADER.test(readFileSync(file, "utf8")))
       .map((file) => relative(ROOT, file).split("\\").join("/"))

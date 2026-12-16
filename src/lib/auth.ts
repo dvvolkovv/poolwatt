@@ -10,10 +10,10 @@
 import NextAuth, { CredentialsSignin, type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
-import {
-  verifyCredentials,
-  type CredentialsRefusal,
-} from "@/lib/two-factor/credentials";
+import type { CredentialsRefusal } from "@/lib/two-factor/credentials";
+import { signInWithPassword } from "@/lib/two-factor/sign-in";
+import { recordLoginEvent } from "@/lib/audit/login-events";
+import { currentRequestMeta } from "@/lib/audit/request-meta";
 import {
   TALERID_PROVIDER_ID,
   talerIdProvider,
@@ -100,8 +100,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // first submit: the form does not know yet whether to ask.
         code: { label: "Code", type: "text" },
       },
-      async authorize(raw) {
-        const outcome = await verifyCredentials(raw);
+      async authorize(raw, request) {
+        // ред. 7 §1 — каждая попытка входа формой пишет строку журнала входов.
+        const outcome = await signInWithPassword(raw, { method: "password", headers: request.headers });
         if (outcome.ok) return outcome.user;
         // A flat null would tell the form only "wrong username or password",
         // and it has to be able to ask for a code instead. CredentialsSignin
@@ -127,6 +128,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         { linkToUserId },
       );
       if (result.ok) return true;
+      // ред. 7 §1 — отказ Taler ID на входе: своей учётки не нашлось и завести
+      // её нельзя. Отказ привязки из настроек — не попытка входа, его не пишем.
+      if (!linkToUserId) {
+        await recordLoginEvent({
+          method: "talerid",
+          outcome: "no-account",
+          userId: null,
+          typedLogin: null,
+          ...(await currentRequestMeta()),
+        });
+      }
       // Returning a path makes Auth.js redirect there instead of signing in.
       return `${linkToUserId ? "/me/settings" : "/login"}?error=${TALERID_REFUSAL_CODE[result.reason]}`;
     },
@@ -149,7 +161,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.hasEmail = local.email != null;
         // Выписка, а не сверка: версию токен ещё не несёт, и сверять её не с
         // чем — см. `issueSessionToken`. Сверка начинается со следующего запроса.
-        return issueSessionToken(token);
+        const issued = await issueSessionToken(token);
+        // ред. 7 §1 — вход через Taler ID: удачный или отказ закрытой учётке.
+        await recordLoginEvent({
+          method: "talerid",
+          outcome: issued ? "ok" : "blocked",
+          userId: local.id,
+          ...(await currentRequestMeta()),
+        });
+        return issued;
       }
 
       // authorize() always sets these, so the assertions hold for Credentials.
