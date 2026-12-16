@@ -3,13 +3,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const BUYER = { username: "e2e_buyahead_buyer", password: "Pass1234" };
-const SELLER = { username: "e2e_buyahead_seller", password: "Pass1234" };
+const BUYER = { username: "e2e_buyahead_buyer", password: FIXTURE_PASSWORD };
+const SELLER = { username: "e2e_buyahead_seller", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2EBUYAHEAD";
 const REG_NUMBER = "E2E-BUYAHEAD-0001";
 
@@ -22,7 +23,7 @@ test.describe.configure({ mode: "serial" });
 
 // Through nginx, not straight at :3000: the balance is meant to move over the
 // §15 channel, and only the public host serves the WebSocket upgrade.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.receipt.deleteMany({ where: { trade: { zone: { code: ZONE_CODE } } } });

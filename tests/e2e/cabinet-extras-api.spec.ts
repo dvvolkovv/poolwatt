@@ -7,10 +7,11 @@
 // сайта.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_extrasapi_";
 const HANDLE = "e2e-extrasapi-house";
@@ -20,7 +21,7 @@ const CODE = "E2EEXTRAS10";
 // Избранное фазы 1 живёт по каталогу `src/lib/producers.ts`, а не по базе:
 // ник объекта — его ключ.
 const MOCK_HANDLE = "jinko-solar-haining";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let userId: string;
 let strangerId: string;
@@ -54,7 +55,7 @@ test.beforeAll(async () => {
   await wipe();
 
   const user = async (name: string) =>
-    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: "x" } })).id;
+    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: NO_PASSWORD_HASH } })).id;
   userId = await user("driver");
   strangerId = await user("stranger");
   token = (await mintToken(userId, { name: "e2e driver", scopes: ["read"] })).token;

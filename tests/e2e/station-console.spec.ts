@@ -4,13 +4,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_station", password: "Pass1234" };
+const USER = { username: "e2e_station", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2ESTATION";
 const REG_NUMBER = "E2E-STATION-0001";
 
@@ -23,7 +24,7 @@ let keyPlaintext: string;
 test.describe.configure({ mode: "serial" });
 
 // Through nginx: the console refreshes off the §15 telemetry channel.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.assetAlert.deleteMany({ where: { asset: { gridZone: { code: ZONE_CODE } } } });
@@ -155,7 +156,7 @@ test("shows an alarm raised by the equipment, and clears it", async ({ page }) =
   // the engineer must hear about it.
   const bad = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - 5 * 3_600_000);
   const posted = await page.request.post(
-    `${process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com"}/api/v1/telemetry/readings`,
+    `${E2E_BASE_URL}/api/v1/telemetry/readings`,
     {
       headers: {
         authorization: `Bearer ${keyPlaintext}`,
@@ -188,7 +189,7 @@ test("shows an alarm raised by the equipment, and clears it", async ({ page }) =
 });
 
 test("keeps the console away from someone else's company", async ({ page }) => {
-  const other = { username: "e2e_station_other", password: "Pass1234" };
+  const other = { username: "e2e_station_other", password: FIXTURE_PASSWORD };
   await prisma.user.upsert({
     where: { username: other.username },
     update: { passwordHash: await bcrypt.hash(other.password, 10) },

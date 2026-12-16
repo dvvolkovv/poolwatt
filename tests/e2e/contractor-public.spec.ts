@@ -1,15 +1,16 @@
 import { test, expect } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+import bcrypt from "bcryptjs";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
+
+const prisma = e2ePrisma();
 const PREFIX = "e2e_pub_ctr_";
 
 test.beforeAll(async () => {
   const owner = await prisma.user.upsert({
     where: { username: `${PREFIX}owner` },
-    update: { passwordHash: await bcrypt.hash("Pass1234", 10) },
-    create: { username: `${PREFIX}owner`, passwordHash: await bcrypt.hash("Pass1234", 10) },
+    update: { passwordHash: await bcrypt.hash(FIXTURE_PASSWORD, 10) },
+    create: { username: `${PREFIX}owner`, passwordHash: await bcrypt.hash(FIXTURE_PASSWORD, 10) },
   });
 
   // wipe any prior leftover

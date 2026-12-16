@@ -8,15 +8,16 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { overflow } from "./overflow";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_mobile_charge", password: "Pass1234" };
-const SELLER = { username: "e2e_mobile_charge_seller", password: "Pass1234" };
+const USER = { username: "e2e_mobile_charge", password: FIXTURE_PASSWORD };
+const SELLER = { username: "e2e_mobile_charge_seller", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2EMOBCHARGE";
 const REG_NUMBER = "E2E-MOBCHARGE-0001";
 const OPERATOR_SLUG = "e2e-mobcharge-net";
@@ -31,7 +32,7 @@ test.describe.configure({ mode: "serial" });
 
 // Через nginx: цифра на экране двигается каналом §15, а апгрейд до WebSocket
 // отдаёт только публичный хост.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.chargeSessionTick.deleteMany({
@@ -84,7 +85,7 @@ async function reportMeter(sessionId: string, kwhTotal: number, powerKw: number)
       .update(canonical, "utf8")
       .digest("hex")}`;
   }
-  const base = process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com";
+  const base = E2E_BASE_URL;
   const response = await fetch(`${base}/api${path}`, {
     method: "POST",
     headers,
@@ -249,7 +250,7 @@ test("a stranger's QR is refused instead of opening an empty quote", async ({ pa
 });
 
 test("a meter report with somebody else's token is refused", async () => {
-  const base = process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com";
+  const base = E2E_BASE_URL;
   const response = await fetch(`${base}/api/v1/charge-sessions/whatever/meter`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer pwp_nonsense" },

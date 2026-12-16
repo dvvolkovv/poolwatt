@@ -7,17 +7,18 @@
 // отмена работают, а токен без права `book` не бронирует ничего.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const DRIVER = { username: "e2e_resapi_driver", password: "Pass1234" };
-const OWNER = { username: "e2e_resapi_owner", password: "Pass1234" };
+const DRIVER = { username: "e2e_resapi_driver", password: FIXTURE_PASSWORD };
+const OWNER = { username: "e2e_resapi_owner", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-resapi-network";
 const ZONE = "E2ERESAPI";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let driverId: string;
 let connectorId: string;
@@ -248,7 +249,7 @@ test("бронь ставится по токену, повтор с тем же
 
 test("чужую бронь по токену не отменить", async () => {
   const stranger = await prisma.user.create({
-    data: { username: `${DRIVER.username}_x`, passwordHash: "x" },
+    data: { username: `${DRIVER.username}_x`, passwordHash: NO_PASSWORD_HASH },
   });
   const strangerToken = (
     await mintToken(stranger.id, { name: "e2e stranger", scopes: ["read", "book"] })

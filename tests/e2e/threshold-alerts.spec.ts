@@ -6,14 +6,15 @@
 // новость, а не письмо каждую минуту.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
 import { evaluateRules } from "../../src/lib/alerts/rule-service";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_threshold", password: "Pass1234" };
+const USER = { username: "e2e_threshold", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2ETHRESH";
 const REG_NUMBER = "E2E-THRESH-0001";
 

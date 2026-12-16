@@ -6,13 +6,14 @@
 // доедешь.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const DRIVER = { username: "e2e_route_driver", password: "Pass1234" };
+const DRIVER = { username: "e2e_route_driver", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-route-network";
 const NEAR = "E2E Route Near";
 const FAR = "E2E Route Far";

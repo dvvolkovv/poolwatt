@@ -6,15 +6,16 @@
 // тот, которым пришли; и удаление требует своего ника.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import { mintToken } from "@/lib/api-tokens/token-service";
 import { hashPassword } from "@/lib/password";
+import { E2E_BASE_URL, FIXTURE_NEW_PASSWORD, FIXTURE_WRONG_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_accountapi_";
 const PASSWORD = "Str0ngPass!2026";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let readToken: string;
 let accountToken: string;
@@ -163,13 +164,13 @@ test("смена пароля гасит все живые токены, вкл�
 
   const wrongCurrent = await ctx.put("/api/v1/me/password", {
     headers,
-    data: { currentPassword: "nope", newPassword: "An0therPass!2026" },
+    data: { currentPassword: FIXTURE_WRONG_PASSWORD, newPassword: FIXTURE_NEW_PASSWORD },
   });
   expect(wrongCurrent.status()).toBe(400);
 
   const changed = await ctx.put("/api/v1/me/password", {
     headers,
-    data: { currentPassword: PASSWORD, newPassword: "An0therPass!2026" },
+    data: { currentPassword: PASSWORD, newPassword: FIXTURE_NEW_PASSWORD },
   });
   expect(changed.status()).toBe(200);
   expect((await changed.json()).revokedTokens).toBeGreaterThanOrEqual(2);
@@ -185,7 +186,7 @@ test("смена пароля гасит все живые токены, вкл�
   const login = await ctx.post("/api/v1/auth/login", {
     data: {
       username: `${PREFIX}rotator`,
-      password: "An0therPass!2026",
+      password: FIXTURE_NEW_PASSWORD,
       scopes: ["read"],
       name: "e2e after rotation",
     },
@@ -203,13 +204,13 @@ test("первый пароль ставится аккаунту Taler ID и н
 
   const set = await ctx.put("/api/v1/me/password", {
     headers,
-    data: { newPassword: "An0therPass!2026" },
+    data: { newPassword: FIXTURE_NEW_PASSWORD },
   });
   expect(set.status()).toBe(200);
 
   const again = await ctx.put("/api/v1/me/password", {
     headers: asAccount(),
-    data: { newPassword: "An0therPass!2026" },
+    data: { newPassword: FIXTURE_NEW_PASSWORD },
   });
   expect(again.status()).toBe(400);
 

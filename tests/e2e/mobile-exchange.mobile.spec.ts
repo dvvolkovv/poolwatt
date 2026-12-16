@@ -6,12 +6,13 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { overflow } from "./overflow";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { FIXTURE_PASSWORD, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_mobile_exchange", password: "Pass1234" };
+const USER = { username: "e2e_mobile_exchange", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2EMOBEXCH";
 const INTERVAL_MINUTES = 60;
 
@@ -100,7 +101,7 @@ test("книга заявок зоны видна, и её уровни — на
   const other = await prisma.user.upsert({
     where: { username: `${USER.username}_maker` },
     update: {},
-    create: { username: `${USER.username}_maker`, passwordHash: "x" },
+    create: { username: `${USER.username}_maker`, passwordHash: NO_PASSWORD_HASH },
   });
   const otherWallet = await prisma.wallet.create({
     data: {

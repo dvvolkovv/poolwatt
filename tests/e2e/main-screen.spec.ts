@@ -5,13 +5,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_main_screen", password: "Pass1234" };
+const USER = { username: "e2e_main_screen", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2EMAIN";
 const REG_NUMBER = "E2E-MAIN-0001";
 
@@ -22,7 +23,7 @@ let keyPlaintext: string;
 test.describe.configure({ mode: "serial" });
 
 // Through nginx: the WebSocket upgrade lives behind /ws on the public host.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.energyToken.deleteMany({ where: { zone: { code: ZONE_CODE } } });

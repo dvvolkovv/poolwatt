@@ -7,17 +7,18 @@
 // бригаду собирают, осталось бы без проверки.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { BUILT_IN_ROLES } from "@/lib/staff/staff-service";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_disp_owner", password: "Pass1234" };
-const ENGINEER = { username: "e2e_disp_engineer", password: "Pass1234", totpSecret: "" };
-const SPARE = { username: "e2e_disp_spare", password: "Pass1234", totpSecret: "" };
+const OWNER = { username: "e2e_disp_owner", password: FIXTURE_PASSWORD };
+const ENGINEER = { username: "e2e_disp_engineer", password: FIXTURE_PASSWORD, totpSecret: "" };
+const SPARE = { username: "e2e_disp_spare", password: FIXTURE_PASSWORD, totpSecret: "" };
 const SLUG = "e2e-disp-network";
 const CITY = "Prešov";
 const CREW_NAME = "E2E night crew";
@@ -29,7 +30,7 @@ let crewId: string;
 let orderId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.crewMember.deleteMany({ where: { crew: { operator: { slug: SLUG } } } });

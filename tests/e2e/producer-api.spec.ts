@@ -11,16 +11,17 @@
 // это не работа в сети зарядок.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_prodapi_";
 const ZONE = "E2EPRODAPI";
 const HANDLE = "e2e-prodapi-house";
 const COMPANY = "E2E producer API s.r.o.";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let ownerId: string;
 let strangerId: string;
@@ -51,7 +52,7 @@ test.beforeAll(async () => {
   await wipe();
 
   const user = async (name: string) =>
-    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: "x" } })).id;
+    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: NO_PASSWORD_HASH } })).id;
   ownerId = await user("owner");
   strangerId = await user("stranger");
 

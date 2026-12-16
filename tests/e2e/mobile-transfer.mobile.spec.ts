@@ -7,13 +7,14 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const ME = { username: "e2e_mobtx_me", password: "Pass1234" };
-const FRIEND = { username: "e2e_mobtx_friend", password: "Pass1234" };
+const ME = { username: "e2e_mobtx_me", password: FIXTURE_PASSWORD };
+const FRIEND = { username: "e2e_mobtx_friend", password: FIXTURE_PASSWORD };
 const ZONE = "E2EMOBTX";
 const COOP = "e2e-mobtx-coop";
 
@@ -27,7 +28,7 @@ test.describe.configure({ mode: "serial" });
 
 // Через настоящий домен: WebAuthn привязан к домену, и на localhost ключ,
 // выданный для poolwatt.com, не подойдёт — это и есть смысл привязки.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.tokenTransfer.deleteMany({ where: { zone: { code: ZONE } } });

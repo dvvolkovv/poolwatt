@@ -4,13 +4,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { createHash, createHmac } from "node:crypto";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const PRODUCER = { username: "e2e_asset_producer", password: "Pass1234" };
+const PRODUCER = { username: "e2e_asset_producer", password: FIXTURE_PASSWORD };
 const REG_NUMBER = "E2E-ASSET-0001";
 const ASSET_NAME = "E2E Roof Array";
 

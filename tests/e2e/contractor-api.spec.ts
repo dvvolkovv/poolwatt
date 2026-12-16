@@ -5,14 +5,15 @@
 // не остаются от прошлого ответа.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
-import { mintToken } from "@/lib/api-tokens/token-service";
 
-const prisma = new PrismaClient();
+import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
+
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_contrapi_";
 const NAME = "E2E contractor API co";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let ownerId: string;
 let ownerToken: string;
@@ -48,7 +49,7 @@ async function wipe() {
 test.beforeAll(async () => {
   await wipe();
   const user = async (name: string) =>
-    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: "x" } })).id;
+    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: NO_PASSWORD_HASH } })).id;
   ownerId = await user("owner");
   const strangerId = await user("stranger");
 

@@ -7,9 +7,10 @@
 // проверяемо, и полезно само — так на пункт можно дать ссылку с карты.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { E2E_BASE_URL, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const OPERATOR_SLUG = "e2e-mobnav-net";
 // Своё место на карте, подальше от прочих тестов.
@@ -23,7 +24,7 @@ test.describe.configure({ mode: "serial" });
 
 // Через настоящий домен: карта тянет стиль Carto и `/api/chargers` за
 // nginx, и именно так её видит оболочка приложения.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.acceptancePoint.deleteMany({

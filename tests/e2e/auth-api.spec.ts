@@ -11,16 +11,17 @@
 // говорит, есть ли такой аккаунт; смена пароля гасит выданные токены.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import { hashPassword } from "@/lib/password";
 import { mintToken } from "@/lib/api-tokens/token-service";
 import { enableTwoFactor, currentCode } from "./two-factor";
+import { E2E_BASE_URL, FIXTURE_NEW_PASSWORD, FIXTURE_SHORT_PASSWORD, FIXTURE_WRONG_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_authapi_";
 const PASSWORD = "e2e-password-7";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let plainId: string;
 let factorId: string;
@@ -103,7 +104,7 @@ test("неверный пароль — один ответ на оба случ
   const ctx = await api();
 
   const wrongPass = await ctx.post("/api/v1/auth/login", {
-    data: { username: `${PREFIX}plain`, password: "not-the-password-1" },
+    data: { username: `${PREFIX}plain`, password: FIXTURE_WRONG_PASSWORD },
   });
   expect(wrongPass.status()).toBe(401);
   const nobody = await ctx.post("/api/v1/auth/login", {
@@ -120,7 +121,7 @@ test("«введите код» приходит только после вер�
   const ctx = await api();
 
   const wrongPass = await ctx.post("/api/v1/auth/login", {
-    data: { username: `${PREFIX}factor`, password: "not-the-password-1" },
+    data: { username: `${PREFIX}factor`, password: FIXTURE_WRONG_PASSWORD },
   });
   // Пароль неверен — про код ни слова, иначе ответ подсказывал бы, что
   // пароль угадан.
@@ -156,7 +157,7 @@ test("десять неверных попыток запирают дверь �
 
   for (let i = 0; i < 10; i++) {
     const res = await ctx.post("/api/v1/auth/login", {
-      data: { username: `${PREFIX}lock`, password: `wrong-pass-${i}` },
+      data: { username: `${PREFIX}lock`, password: FIXTURE_WRONG_PASSWORD + i },
     });
     expect(res.status()).toBe(401);
   }
@@ -198,7 +199,7 @@ test("регистрация заводит аккаунт и сразу даё�
     data: {
       username: `${PREFIX}fresh`,
       email: `${PREFIX}fresh@example.com`,
-      password: "fresh-password-9",
+      password: FIXTURE_NEW_PASSWORD,
       tokenName: "e2e fresh",
     },
   });
@@ -217,7 +218,7 @@ test("регистрация заводит аккаунт и сразу даё�
     data: {
       username: `${PREFIX}fresh`,
       email: `${PREFIX}other@example.com`,
-      password: "fresh-password-9",
+      password: FIXTURE_NEW_PASSWORD,
     },
   });
   expect(dupe.status()).toBe(409);
@@ -227,7 +228,7 @@ test("регистрация заводит аккаунт и сразу даё�
     data: {
       username: `${PREFIX}weak`,
       email: `${PREFIX}weak@example.com`,
-      password: "short",
+      password: FIXTURE_SHORT_PASSWORD,
     },
   });
   expect(weak.status()).toBe(422);
@@ -268,7 +269,7 @@ test("смена пароля по ссылке гасит выданные то
   expect(before.status()).toBe(200);
 
   const changed = await ctx.post("/api/v1/auth/password-reset/confirm", {
-    data: { token: link.token, newPassword: "brand-new-pass-3" },
+    data: { token: link.token, newPassword: FIXTURE_NEW_PASSWORD },
   });
   expect(changed.status()).toBe(200);
   expect((await changed.json()).revokedTokens).toBeGreaterThanOrEqual(1);
@@ -281,12 +282,12 @@ test("смена пароля по ссылке гасит выданные то
 
   // Новый пароль работает, а ссылка потрачена.
   const login = await ctx.post("/api/v1/auth/login", {
-    data: { username: `${PREFIX}reset`, password: "brand-new-pass-3" },
+    data: { username: `${PREFIX}reset`, password: FIXTURE_NEW_PASSWORD },
   });
   expect(login.status()).toBe(201);
 
   const again = await ctx.post("/api/v1/auth/password-reset/confirm", {
-    data: { token: link.token, newPassword: "another-pass-4" },
+    data: { token: link.token, newPassword: FIXTURE_WRONG_PASSWORD },
   });
   expect(again.status()).toBe(400);
 

@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_ctr_owner", password: "Pass1234" };
-const ADMIN = { username: "e2e_ctr_admin", password: "Pass1234" };
+const OWNER = { username: "e2e_ctr_owner", password: FIXTURE_PASSWORD };
+const ADMIN = { username: "e2e_ctr_admin", password: FIXTURE_PASSWORD };
 
 test.beforeAll(async () => {
   const ownerHash = await bcrypt.hash(OWNER.password, 10);

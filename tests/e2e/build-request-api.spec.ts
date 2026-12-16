@@ -10,15 +10,16 @@
 // сторон; чужая заявка не существует.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
-import { mintToken } from "@/lib/api-tokens/token-service";
 
-const prisma = new PrismaClient();
+import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
+
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_breqapi_";
 const CONTRACTOR = "E2E build API contractor";
 const HANDLE = "e2e-breqapi-house";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let ownerId: string;
 let builderId: string;
@@ -76,7 +77,7 @@ test.beforeAll(async () => {
       await prisma.user.create({
         data: {
           username: `${PREFIX}${name}`,
-          passwordHash: "x",
+          passwordHash: NO_PASSWORD_HASH,
           ...(withContacts ? { name: "Хозяин дома", phone: "+421900000000" } : {}),
         },
       })

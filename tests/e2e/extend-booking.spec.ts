@@ -3,13 +3,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_ext_owner", password: "Pass1234" };
-const DRIVER = { username: "e2e_ext_driver", password: "Pass1234" };
+const OWNER = { username: "e2e_ext_owner", password: FIXTURE_PASSWORD };
+const DRIVER = { username: "e2e_ext_driver", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-ext-network";
 const ZONE = "E2EEXT";
 const COOP = "e2e-ext-coop";
@@ -24,7 +25,7 @@ let ownerUserId: string;
 let reservationId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.reservation.deleteMany({ where: { point: { operator: { slug: SLUG } } } });

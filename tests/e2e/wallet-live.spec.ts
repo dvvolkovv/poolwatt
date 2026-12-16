@@ -5,13 +5,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_wallet_live", password: "Pass1234" };
+const USER = { username: "e2e_wallet_live", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2ELIVE";
 const REG_NUMBER = "E2E-LIVE-0001";
 
@@ -25,7 +26,7 @@ test.describe.configure({ mode: "serial" });
 // Through nginx, not straight at :3000: the WebSocket upgrade is served by a
 // separate process behind the /ws location, so only the public host exercises
 // the path a real browser takes.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.energyToken.deleteMany({ where: { zone: { code: ZONE_CODE } } });

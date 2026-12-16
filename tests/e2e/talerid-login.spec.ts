@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { APP_PUBLIC_ORIGIN } from "./env";
 
 // Stops at the Taler ID login screen: no account is created or used.
 // Skipped when the target has no TALERID_* credentials.
@@ -31,7 +32,9 @@ for (const [path, label] of [
     // Behind nginx the site's public URL wins over the local address under test.
     const redirectUri = new URL(url.searchParams.get("redirect_uri")!);
     expect(redirectUri.pathname).toBe("/api/auth/callback/talerid");
-    expect([new URL(baseURL!).origin, "https://poolwatt.com"]).toContain(redirectUri.origin);
+    expect(
+      [new URL(baseURL!).origin, APP_PUBLIC_ORIGIN].filter(Boolean),
+    ).toContain(redirectUri.origin);
 
     const response = await request.response();
     expect(response!.status(), "Taler ID accepted the request").toBeLessThan(400);

@@ -1,13 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+import bcrypt from "bcryptjs";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
+
+const prisma = e2ePrisma();
 const PREFIX = "e2e_match_";
 
-const HOMEOWNER = { username: `${PREFIX}homeowner`, password: "Pass1234" };
-const CONTRACTOR_USER = { username: `${PREFIX}ctr_owner`, password: "Pass1234" };
+const HOMEOWNER = { username: `${PREFIX}homeowner`, password: FIXTURE_PASSWORD };
+const CONTRACTOR_USER = { username: `${PREFIX}ctr_owner`, password: FIXTURE_PASSWORD };
 
 let buildRequestId: string;
 let contractorId: string;

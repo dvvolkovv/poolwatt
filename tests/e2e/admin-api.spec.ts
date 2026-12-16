@@ -12,10 +12,11 @@
 // токен не-оператора не открывает ничего.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_adminapi_";
 const SLUG = "e2e-adminapi-network";
@@ -23,7 +24,7 @@ const ZONE_A = "E2EADMA";
 const ZONE_B = "E2EADMB";
 const COMPANY = "E2E admin API s.r.o.";
 const CONTRACTOR = "E2E admin API contractor";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let operatorId: string;
 let ownerId: string;
@@ -77,14 +78,14 @@ test.beforeAll(async () => {
 
   operatorId = (
     await prisma.user.create({
-      data: { username: `${PREFIX}operator`, passwordHash: "x", role: "ADMIN" },
+      data: { username: `${PREFIX}operator`, passwordHash: NO_PASSWORD_HASH, role: "ADMIN" },
     })
   ).id;
   ownerId = (
     await prisma.user.create({
       data: {
         username: `${PREFIX}owner`,
-        passwordHash: "x",
+        passwordHash: NO_PASSWORD_HASH,
         name: "Хозяин дома",
         phone: "+421900000000",
       },

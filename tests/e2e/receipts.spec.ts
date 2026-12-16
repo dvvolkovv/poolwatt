@@ -5,14 +5,16 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_rcpt_owner", password: "Pass1234" };
-const DRIVER = { username: "e2e_rcpt_driver", password: "Pass1234" };
-const ACCOUNTANT = { username: "e2e_rcpt_acct", password: "Pass1234", totpSecret: "" };
+const OWNER = { username: "e2e_rcpt_owner", password: FIXTURE_PASSWORD };
+const DRIVER = { username: "e2e_rcpt_driver", password: FIXTURE_PASSWORD };
+const ACCOUNTANT = { username: "e2e_rcpt_acct", password: FIXTURE_PASSWORD, totpSecret: "" };
+const LOGO_URL = `${E2E_BASE_URL}/icon.svg`;
 const SLUG = "e2e-rcpt-network";
 const ZONE = "E2ERCPT";
 
@@ -25,7 +27,7 @@ let verifyCode: string;
 let receiptNumber: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.receipt.deleteMany({ where: { payment: { zone: { code: ZONE } } } });
@@ -81,7 +83,7 @@ test.beforeAll(async () => {
       data: {
         slug: SLUG,
         displayName: "E2E Receipt Network",
-        logoUrl: "https://poolwatt.com/icon.svg",
+        logoUrl: LOGO_URL,
         claimedById: owner.id,
         claimedAt: new Date(),
       },
@@ -264,7 +266,7 @@ test("the driver opens the receipt and sees every part of §46", async ({ page }
   await expect(sheet).toContainText("E2E Receipt Network");
   await expect(sheet).toContainText("E2E Receipt s.r.o.");
   await expect(sheet).toContainText("SK2020123456");
-  await expect(sheet.locator("img")).toHaveAttribute("src", "https://poolwatt.com/icon.svg");
+  await expect(sheet.locator("img")).toHaveAttribute("src", LOGO_URL);
   // §46.2 — point, connector, window.
   await expect(sheet).toContainText("E2E Receipt Point");
   await expect(sheet).toContainText("CCS2");

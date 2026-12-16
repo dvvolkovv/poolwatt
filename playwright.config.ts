@@ -7,6 +7,12 @@ import { config as loadEnv } from "dotenv";
 loadEnv({ path: ".env" });
 loadEnv({ path: ".env.local", override: true });
 
+// Импорт после загрузки файлов: `env.ts` читает окружение при разборе модуля.
+// Адрес сборки, база и пароль фикстур приходят только снаружи — пункт 1
+// дополнения к поручению PLWT от 2026-12-16; без них globalSetup не даст
+// прогону начаться.
+const { E2E_BASE_URL } = require("./tests/e2e/env") as typeof import("./tests/e2e/env");
+
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 30_000,
@@ -17,10 +23,10 @@ export default defineConfig({
     ["list"],
     ["html", { open: "never", outputFolder: "playwright-report" }],
   ],
+  globalSetup: "./tests/e2e/global-setup.ts",
   use: {
-    // PM2-managed `poolwatt-web` listens on :3000 in prod; override with
-    // BASE_URL when targeting a remote env.
-    baseURL: process.env.BASE_URL ?? "http://localhost:3000",
+    // Адрес сборки без умолчания: см. заголовок tests/e2e/env.ts.
+    baseURL: E2E_BASE_URL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     actionTimeout: 10_000,

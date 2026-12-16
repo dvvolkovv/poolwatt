@@ -4,13 +4,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_wh_owner", password: "Pass1234" };
-const STRANGER = { username: "e2e_wh_stranger", password: "Pass1234" };
+const OWNER = { username: "e2e_wh_owner", password: FIXTURE_PASSWORD };
+const STRANGER = { username: "e2e_wh_stranger", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-wh-network";
 
 let operatorId: string;
@@ -20,7 +21,7 @@ let partId: string;
 let warehouseId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   // The keys below are fixed, so without this the next run of the suite would

@@ -2,13 +2,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_mobstation_owner", password: "Pass1234" };
-const STRANGER = { username: "e2e_mobstation_stranger", password: "Pass1234" };
+const OWNER = { username: "e2e_mobstation_owner", password: FIXTURE_PASSWORD };
+const STRANGER = { username: "e2e_mobstation_stranger", password: FIXTURE_PASSWORD };
 const ZONE = "E2EMOBSTN";
 const COOP = "e2e-mobstation-coop";
 const REG = "E2E-MOBSTN-0001";
@@ -25,7 +26,7 @@ let openVoteId: string;
 let closedVoteId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.coopBallot.deleteMany({ where: { vote: { coop: { name: COOP } } } });

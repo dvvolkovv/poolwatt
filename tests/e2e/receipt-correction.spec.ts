@@ -6,14 +6,15 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_rc_owner", password: "Pass1234" };
-const ACC = { username: "e2e_rc_acc", password: "Pass1234", totpSecret: "" };
-const ADMIN = { username: "e2e_rc_admin", password: "Pass1234" };
+const OWNER = { username: "e2e_rc_owner", password: FIXTURE_PASSWORD };
+const ACC = { username: "e2e_rc_acc", password: FIXTURE_PASSWORD, totpSecret: "" };
+const ADMIN = { username: "e2e_rc_admin", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-receipt-correction";
 const ZONE = "E2ERCORR";
 
@@ -27,7 +28,7 @@ let receiptNumber: string | null;
 let month: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.receiptCorrection.deleteMany({

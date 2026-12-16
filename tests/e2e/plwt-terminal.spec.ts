@@ -9,7 +9,7 @@
 //     путь awaiting → hold → sim-meter → captured → stop → settled проходится
 //     служебными вызовами с локальным токеном, и в конце открывается чек.
 //
-// Вторая ветка идёт репетицией: `PUBLIC_BASE_URL`, `PLWT_E2E_DB` и
+// Вторая ветка идёт репетицией: `PUBLIC_BASE_URL`, `E2E_DATABASE_URL` и
 // `PLWT_ORACLE_TOKEN` указывают на отдельный процесс сборки и отдельную базу,
 // потому что гейт на боевом открывает только владелец.
 //
@@ -25,19 +25,16 @@ import { test, expect, request as playwrightRequest } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { PrismaClient, Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, E2E_DATABASE_URL, E2E_READY, FIXTURE_PASSWORD, PLWT_API_BASE, PLWT_ORACLE_TOKEN, e2ePrisma } from "./env";
 
-/** Пароль фикстуры. Нет его — нет и прогона; в коде его быть не должно. */
-const STAFF_PASSWORD = process.env.E2E_PLWT_PASSWORD;
-/** Отдельная база репетиции и отдельный процесс сборки. */
-const E2E_DB = process.env.PLWT_E2E_DB;
-const E2E_BASE_URL = process.env.PUBLIC_BASE_URL;
-const READY = Boolean(STAFF_PASSWORD && E2E_DB && E2E_BASE_URL);
+/** Пароль, база и адрес сборки — из `./env`, как во всём дереве. */
+const READY = E2E_READY;
 
 // Репетиция ходит в свою базу: `playwright.config.ts` грузит `.env.local`
 // поверх окружения, поэтому адрес передаётся отдельной переменной.
 let prisma: PrismaClient;
 
-const STAFF = { username: "e2e_plwt_owner", password: STAFF_PASSWORD ?? "" };
+const STAFF = { username: "e2e_plwt_owner", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-plwt-network";
 
 /**
@@ -54,7 +51,7 @@ let operatorId: string;
 let apiBase: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: E2E_BASE_URL ?? "http://127.0.0.1:3002" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   const where = { point: { operator: { slug: SLUG } } } as const;
@@ -70,9 +67,9 @@ test.beforeAll(async () => {
   // Без всех трёх строк фикстуру не заводим вовсе: учётка с пустым паролем на
   // чужой базе — ровно то, чего пункт 2 велит не делать.
   if (!READY) return;
-  prisma = new PrismaClient({ datasources: { db: { url: E2E_DB! } } });
+  prisma = e2ePrisma();
   await wipe();
-  apiBase = process.env.PLWT_API_BASE ?? "http://127.0.0.1:3002";
+  apiBase = PLWT_API_BASE!;
 
   const hash = await bcrypt.hash(STAFF.password, 10);
   const owner = await prisma.user.upsert({
@@ -119,8 +116,8 @@ test("терминал PLWT: закрытый гейт говорит правд
   page,
 }) => {
   test.skip(
-    !STAFF_PASSWORD || !READY,
-    "нет E2E_PLWT_PASSWORD, PLWT_E2E_DB или PUBLIC_BASE_URL — прогон только на отдельной сборке с отдельной базой",
+    !READY,
+    "нет E2E_PASSWORD, E2E_DATABASE_URL или PUBLIC_BASE_URL — прогон только на отдельной сборке с отдельной базой",
   );
 
   await signInWithPassword(page, STAFF);
@@ -158,7 +155,7 @@ test("терминал PLWT: закрытый гейт говорит правд
     await expect(page.getByTestId("plwt-simulated")).toBeVisible();
   }
 
-  const token = process.env.PLWT_ORACLE_TOKEN;
+  const token = PLWT_ORACLE_TOKEN;
   test.skip(!token, "служебный токен оракула знает только оракул — путь API пропущен");
 
   // 3 раздела 9: путь оракула служебными вызовами с локальным токеном.

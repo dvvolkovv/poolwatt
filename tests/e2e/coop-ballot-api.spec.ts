@@ -6,16 +6,17 @@
 // права `coop` отказано, чужому кооперативу — тоже.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
-import { mintToken } from "@/lib/api-tokens/token-service";
 
-const prisma = new PrismaClient();
+import { mintToken } from "@/lib/api-tokens/token-service";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
+
+const prisma = e2ePrisma();
 
 const MEMBER = "e2e_ballotapi_member";
 const STRANGER = "e2e_ballotapi_stranger";
 const COOP = "e2e-ballotapi-coop";
 const ZONE = "E2EBALLOT";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let coopId: string;
 let voteId: string;
@@ -39,9 +40,9 @@ async function wipe() {
 test.beforeAll(async () => {
   await wipe();
 
-  const member = await prisma.user.create({ data: { username: MEMBER, passwordHash: "x" } });
+  const member = await prisma.user.create({ data: { username: MEMBER, passwordHash: NO_PASSWORD_HASH } });
   memberUserId = member.id;
-  const stranger = await prisma.user.create({ data: { username: STRANGER, passwordHash: "x" } });
+  const stranger = await prisma.user.create({ data: { username: STRANGER, passwordHash: NO_PASSWORD_HASH } });
 
   const zone = await prisma.gridZone.create({
     data: { code: ZONE, country: "SK", name: "E2E ballot zone", currency: "EUR" },

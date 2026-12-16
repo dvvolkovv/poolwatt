@@ -9,15 +9,16 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_phone_fit", password: "Pass1234" };
+const USER = { username: "e2e_phone_fit", password: FIXTURE_PASSWORD };
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 test.beforeAll(async () => {
   const hash = await bcrypt.hash(USER.password, 10);

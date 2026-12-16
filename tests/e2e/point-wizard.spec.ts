@@ -4,13 +4,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_point_owner", password: "Pass1234" };
-const ADMIN = { username: "e2e_point_admin", password: "Pass1234" };
+const OWNER = { username: "e2e_point_owner", password: FIXTURE_PASSWORD };
+const ADMIN = { username: "e2e_point_admin", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-point-network";
 const ZONE_CODE = "E2EPOINT";
 
@@ -18,7 +19,7 @@ let operatorId: string;
 let zoneId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.acceptancePoint.deleteMany({ where: { operator: { slug: SLUG } } });

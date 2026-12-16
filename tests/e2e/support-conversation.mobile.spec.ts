@@ -3,16 +3,17 @@
 // с телефона.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const DRIVER = { username: "e2e_msup_driver", password: "Pass1234" };
-const SUPPORT = { username: "e2e_msup_agent", password: "Pass1234", totpSecret: "" };
-const OWNER = { username: "e2e_msup_owner", password: "Pass1234" };
+const DRIVER = { username: "e2e_msup_driver", password: FIXTURE_PASSWORD };
+const SUPPORT = { username: "e2e_msup_agent", password: FIXTURE_PASSWORD, totpSecret: "" };
+const OWNER = { username: "e2e_msup_owner", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-msup-network";
 
 let operatorId: string;
@@ -22,7 +23,7 @@ let supportUserId: string;
 let ticketId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.ticketMessage.deleteMany({ where: { ticket: { operator: { slug: SLUG } } } });

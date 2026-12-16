@@ -14,9 +14,10 @@
 // чтобы код страницы на самом деле выполнился.
 
 import { test, expect } from "@playwright/test";
+import { E2E_BASE_URL } from "./env";
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 test("испорченная запись в кэше не ломает сайт", async ({ page }) => {
   // Воркер ставится на экранах приложения — там же, где его ставит оболочка

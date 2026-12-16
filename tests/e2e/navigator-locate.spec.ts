@@ -6,9 +6,10 @@
 // геопозицией и ждёт на карте мигающую точку.
 
 import { test, expect } from "@playwright/test";
+import { E2E_BASE_URL } from "./env";
 
 test.use({
-  baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com",
+  baseURL: E2E_BASE_URL,
   permissions: ["geolocation"],
   geolocation: { latitude: 48.1486, longitude: 17.1077, accuracy: 35 },
 });

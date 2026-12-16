@@ -5,14 +5,15 @@
 // которому не хватает; отзыв действует сразу.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_token_user", password: "Pass1234" };
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const USER = { username: "e2e_token_user", password: FIXTURE_PASSWORD };
+const BASE = E2E_BASE_URL;
 
 test.describe.configure({ mode: "serial" });
 

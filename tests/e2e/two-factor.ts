@@ -2,11 +2,11 @@
 // страницы его не пустят. Включается тем же кодом, что и в браузере, потому
 // что подделывать строку в базе руками значило бы проверять не тот путь.
 
-import { PrismaClient } from "@prisma/client";
 import { STEP_SECONDS, codeAt, stepFor } from "../../src/lib/two-factor/totp";
 import { beginEnrolment, confirmEnrolment } from "../../src/lib/two-factor/two-factor";
+import { e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 /** Включить второй фактор и вернуть секрет, которым считается код для входа. */
 export async function enableTwoFactor(userId: string, account = "e2e"): Promise<string> {

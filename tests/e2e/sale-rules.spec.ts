@@ -4,12 +4,13 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const USER = { username: "e2e_rules", password: "Pass1234" };
+const USER = { username: "e2e_rules", password: FIXTURE_PASSWORD };
 const ZONE_CODE = "E2ERULES";
 const REG_NUMBER = "E2E-RULES-0001";
 

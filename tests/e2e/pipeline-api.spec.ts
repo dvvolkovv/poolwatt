@@ -9,16 +9,17 @@
 // чужая воронка не существует, а токену без права `staff` её не отдают.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import { mintToken } from "@/lib/api-tokens/token-service";
 import { enableTwoFactor } from "./two-factor";
+import { E2E_BASE_URL, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_pipeapi_";
 const SLUG = "e2e-pipeapi-network";
 const OTHER_SLUG = "e2e-pipeapi-other";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE = E2E_BASE_URL;
 
 let ownerId: string;
 let operatorId: string;
@@ -47,7 +48,7 @@ test.beforeAll(async () => {
   await wipe();
 
   const user = async (name: string) =>
-    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: "x" } })).id;
+    (await prisma.user.create({ data: { username: `${PREFIX}${name}`, passwordHash: NO_PASSWORD_HASH } })).id;
   ownerId = await user("owner");
   const otherId = await user("other");
   const scoutId = await user("scout");

@@ -3,13 +3,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const PRODUCER = { username: "e2e_listing_producer", password: "Pass1234" };
-const OPERATOR = { username: "e2e_listing_operator", password: "Pass1234" };
+const PRODUCER = { username: "e2e_listing_producer", password: FIXTURE_PASSWORD };
+const OPERATOR = { username: "e2e_listing_operator", password: FIXTURE_PASSWORD };
 const REG_NUMBER = "E2E-LISTING-0001";
 const COMPANY = "E2E Listing Energy s.r.o.";
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj\n<< >>\nendobj\ntrailer\n%%EOF\n");

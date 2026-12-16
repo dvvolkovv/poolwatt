@@ -6,13 +6,14 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_gc_owner", password: "Pass1234" };
-const DRIVER = { username: "e2e_gc_driver", password: "Pass1234" };
+const OWNER = { username: "e2e_gc_owner", password: FIXTURE_PASSWORD };
+const DRIVER = { username: "e2e_gc_driver", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-gift-constructor";
 const ZONE = "E2EGIFTC";
 const CODE = "E2EGIFT2026";
@@ -26,7 +27,7 @@ let driverUserId: string;
 let assetId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.receipt.deleteMany({ where: { payment: { zone: { code: ZONE } } } });

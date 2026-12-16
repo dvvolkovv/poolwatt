@@ -3,10 +3,11 @@
 // inside two seconds, and a route in one tap.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { E2E_BASE_URL, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const SLUG = "e2e-nav-network";
 // Inside the map's default viewport, so the first fetch already covers the
@@ -22,7 +23,7 @@ let keyToken: string;
 let keySecret: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.acceptancePoint.deleteMany({ where: { operator: { slug: SLUG } } });

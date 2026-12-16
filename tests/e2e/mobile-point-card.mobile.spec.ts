@@ -4,17 +4,18 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, POINT_PHOTOS_DIR, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const DRIVER = { username: "e2e_mobcard_driver", password: "Pass1234" };
-const STRANGER = { username: "e2e_mobcard_stranger", password: "Pass1234" };
-const OWNER = { username: "e2e_mobcard_owner", password: "Pass1234" };
+const DRIVER = { username: "e2e_mobcard_driver", password: FIXTURE_PASSWORD };
+const STRANGER = { username: "e2e_mobcard_stranger", password: FIXTURE_PASSWORD };
+const OWNER = { username: "e2e_mobcard_owner", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-mobcard-net";
 const ZONE = "E2EMOBCARD";
 const COOP = "e2e-mobcard-coop";
@@ -31,7 +32,7 @@ test.describe.configure({ mode: "serial" });
 
 // Через настоящий домен: фотографию отдаёт маршрут за nginx, и именно так её
 // видит оболочка приложения.
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.chargeSession.deleteMany({ where: { zone: { code: ZONE } } });
@@ -189,7 +190,7 @@ test.beforeAll(async () => {
     Buffer.alloc(256, 9),
   ]);
   const storageKey = randomBytes(12).toString("hex");
-  const photosRoot = process.env.POINT_PHOTOS_DIR || "var/point-photos";
+  const photosRoot = POINT_PHOTOS_DIR;
   await mkdir(join(photosRoot, pointId), { recursive: true });
   await writeFile(join(photosRoot, pointId, storageKey), jpeg, { mode: 0o600 });
   photoId = (

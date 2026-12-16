@@ -5,17 +5,18 @@
 // именно это — деньги дошли, дошли один раз, и исполнителя видно.
 
 import { test, expect, request as playwrightRequest } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { mintToken } from "@/lib/api-tokens/token-service";
 import { signInWithPassword } from "./login";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, NO_PASSWORD_HASH, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 const PREFIX = "e2e_cooppay_";
 const ZONE = "E2ECOOPPAY";
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const CHAIR = { username: `${PREFIX}chair`, password: "Pass1234" };
+const BASE = E2E_BASE_URL;
+const CHAIR = { username: `${PREFIX}chair`, password: FIXTURE_PASSWORD };
 
 let zoneId: string;
 let coopId: string;
@@ -74,7 +75,7 @@ test.beforeAll(async () => {
     await prisma.user.create({ data: { username: CHAIR.username, passwordHash: hash } })
   ).id;
   memberUserId = (
-    await prisma.user.create({ data: { username: `${PREFIX}member`, passwordHash: "x" } })
+    await prisma.user.create({ data: { username: `${PREFIX}member`, passwordHash: NO_PASSWORD_HASH } })
   ).id;
 
   const companyId = (

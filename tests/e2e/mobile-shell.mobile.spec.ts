@@ -7,12 +7,13 @@
 
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { overflow } from "./overflow";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
-const USER = { username: "e2e_mobile_shell", password: "Pass1234" };
+const prisma = e2ePrisma();
+const USER = { username: "e2e_mobile_shell", password: FIXTURE_PASSWORD };
 
 test.describe.configure({ mode: "serial" });
 

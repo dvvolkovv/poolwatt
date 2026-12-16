@@ -6,8 +6,9 @@
 // сортировка по цене, она остаётся в адресе, и станции с ценой встают первыми.
 
 import { test, expect } from "@playwright/test";
+import { E2E_BASE_URL } from "./env";
 
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 test("водителю предложена сортировка по цене, и она держится в адресе", async ({
   page,

@@ -6,21 +6,22 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_chat_owner", password: "Pass1234" };
-const ENGINEER = { username: "e2e_chat_eng", password: "Pass1234", totpSecret: "" };
-const STRANGER = { username: "e2e_chat_stranger", password: "Pass1234" };
+const OWNER = { username: "e2e_chat_owner", password: FIXTURE_PASSWORD };
+const ENGINEER = { username: "e2e_chat_eng", password: FIXTURE_PASSWORD, totpSecret: "" };
+const STRANGER = { username: "e2e_chat_stranger", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-chat-network";
 
 let operatorId: string;
 let orderId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.chatRead.deleteMany({

@@ -4,15 +4,16 @@
 import { test, expect } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const OWNER = { username: "e2e_staff_owner", password: "Pass1234" };
+const OWNER = { username: "e2e_staff_owner", password: FIXTURE_PASSWORD };
 const ENGINEER: { username: string; password: string; totpSecret?: string } = {
   username: "e2e_staff_engineer",
-  password: "Pass1234",
+  password: FIXTURE_PASSWORD,
 };
 const SLUG = "e2e-staff-network";
 
@@ -21,7 +22,7 @@ let pointA: string;
 let pointB: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.employee.deleteMany({ where: { operator: { slug: SLUG } } });

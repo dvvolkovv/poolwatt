@@ -7,6 +7,7 @@
 // страница ответила, а не упала в 404.
 
 import { test, expect } from "@playwright/test";
+import { E2E_BASE_URL } from "./env";
 
 test.describe.configure({ mode: "serial" });
 
@@ -85,7 +86,7 @@ test("страница установки открывается на телеф
   // Файл действительно отдаётся, а не обещан. Каталог `/downloads/` держит
   // nginx, а не Next.js, поэтому спрашивать надо публичный хост: на
   // localhost:3000 этого адреса нет и быть не должно.
-  const publicBase = process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com";
+  const publicBase = E2E_BASE_URL;
   const head = await request.head(`${publicBase}${href}`);
   expect(head.status()).toBe(200);
 

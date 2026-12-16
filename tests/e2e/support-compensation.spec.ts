@@ -3,17 +3,18 @@
 // кВт·ч, и водитель видит оба факта у себя — в заявке и в кошельке.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
 import { enableTwoFactor } from "./two-factor";
 import { notifyPendingRefunds } from "../../src/lib/work/refund-mail";
+import { E2E_BASE_URL, FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
-const DRIVER = { username: "e2e_comp_driver", password: "Pass1234" };
-const SUPPORT = { username: "e2e_comp_agent", password: "Pass1234", totpSecret: "" };
-const OWNER = { username: "e2e_comp_owner", password: "Pass1234" };
+const DRIVER = { username: "e2e_comp_driver", password: FIXTURE_PASSWORD };
+const SUPPORT = { username: "e2e_comp_agent", password: FIXTURE_PASSWORD, totpSecret: "" };
+const OWNER = { username: "e2e_comp_owner", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-support-compensation";
 const ZONE = "E2ECOMP";
 
@@ -27,7 +28,7 @@ let receiptId: string;
 let ticketId: string;
 
 test.describe.configure({ mode: "serial" });
-test.use({ baseURL: process.env.PUBLIC_BASE_URL ?? "https://poolwatt.com" });
+test.use({ baseURL: E2E_BASE_URL });
 
 async function wipe() {
   await prisma.paymentRefund.deleteMany({

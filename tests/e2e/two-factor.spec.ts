@@ -6,20 +6,21 @@
 // попадает вовсе — его отправляют включать.
 
 import { test, expect } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+
 import bcrypt from "bcryptjs";
 import { signInWithPassword } from "./login";
 import { currentCode } from "./two-factor";
 import { codeAt, stepFor } from "../../src/lib/two-factor/totp";
+import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
 
-const prisma = new PrismaClient();
+const prisma = e2ePrisma();
 
 // Один сотрудник, одно состояние фактора: первый случай требует, чтобы его не
 // было, второй его включает. Параллельно это один и тот же человек в двух
 // разных состояниях, поэтому — по порядку.
 test.describe.configure({ mode: "serial" });
 
-const STAFF = { username: "e2e_2fa_staff", password: "Pass1234" };
+const STAFF = { username: "e2e_2fa_staff", password: FIXTURE_PASSWORD };
 const SLUG = "e2e-2fa-network";
 
 let operatorId: string;
