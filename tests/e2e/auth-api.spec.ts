@@ -343,12 +343,14 @@ test("после понижения роли привилегированный 
   const headers = { Authorization: `Bearer ${minted.token}` };
 
   // Право администратора читается из базы на каждом запросе, а не из снимка.
-  const asAdmin = await ctx.get("/api/v1/listings?status=SUBMITTED", { headers });
+  const asAdmin = await ctx.get("/api/v1/admin/queues", { headers });
   expect(asAdmin.status()).toBe(200);
 
   await prisma.user.update({ where: { id: user.id }, data: { role: "USER" } });
 
-  const asUser = await ctx.get("/api/v1/listings?status=SUBMITTED", { headers });
+  // Тот же токен, тот же запрос — и отказ сразу, без перевыпуска и без
+  // ожидания срока: роль взялась из базы.
+  const asUser = await ctx.get("/api/v1/admin/queues", { headers });
   expect([401, 403]).toContain(asUser.status());
 
   await prisma.userApiToken.deleteMany({ where: { userId: user.id } });
@@ -360,7 +362,10 @@ test("старый токен без версии у учётки с подня�
   const user = await prisma.user.findUniqueOrThrow({
     where: { username: `${PREFIX}plain` },
   });
-  const minted = await mintToken(user.id, { name: "e2e version", scopes: ["read"] });
+  const minted = await mintToken(user.id, {
+    name: "e2e version",
+    scopes: ["read", "account"],
+  });
   const headers = { Authorization: `Bearer ${minted.token}` };
   expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(200);
 
@@ -370,16 +375,18 @@ test("старый токен без версии у учётки с подня�
     headers,
     data: { currentPassword: PASSWORD, newPassword: FIXTURE_NEW_PASSWORD },
   });
-  expect([200, 403]).toContain(changed.status());
-  if (changed.status() === 200) {
-    expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(401);
-    const back = await prisma.user.update({
-      where: { id: user.id },
-      data: { passwordHash: await hashPassword(PASSWORD) },
-      select: { tokenVersion: true },
-    });
-    expect(back.tokenVersion).toBeGreaterThan(0);
-  }
+  expect(changed.status()).toBe(200);
+
+  // Тем же токеном — отказ на следующем же запросе.
+  expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(401);
+
+  // И версия поднята: это она гасит сеансы браузера, которые отозвать нечем.
+  const back = await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: await hashPassword(PASSWORD) },
+    select: { tokenVersion: true },
+  });
+  expect(back.tokenVersion).toBeGreaterThan(0);
 
   await prisma.userApiToken.deleteMany({ where: { userId: user.id } });
   await ctx.dispose();

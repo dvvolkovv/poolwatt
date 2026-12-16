@@ -11,7 +11,17 @@ loadEnv({ path: ".env.local", override: true });
 // Адрес сборки, база и пароль фикстур приходят только снаружи — пункт 1
 // дополнения к поручению PLWT от 2026-12-16; без них globalSetup не даст
 // прогону начаться.
-const { E2E_BASE_URL } = require("./tests/e2e/env") as typeof import("./tests/e2e/env");
+const { E2E_BASE_URL, E2E_DATABASE_URL } = require("./tests/e2e/env") as typeof import(
+  "./tests/e2e/env"
+);
+
+// Тесты зовут и службы сайта (`mintToken`, `hashPassword`, `beginEnrolment`), а
+// те ходят в базу через общий клиент `@/lib/prisma`, который читает
+// `DATABASE_URL`. Без этой строки фикстура ложилась бы в базу прогона, а
+// второй фактор ей заводился бы в боевой — на этом и поймались 2026-12-16.
+// Конфиг грузится в каждом рабочем процессе Playwright, поэтому место ему
+// здесь, а не в globalSetup: тот живёт в своём процессе.
+if (E2E_DATABASE_URL) process.env.DATABASE_URL = E2E_DATABASE_URL;
 
 export default defineConfig({
   testDir: "./tests/e2e",

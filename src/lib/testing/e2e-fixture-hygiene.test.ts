@@ -94,6 +94,14 @@ describe("браузерные тесты не знают ни боевого а
     });
   }
 
+  // Службы сайта, которые зовут тесты, ходят в базу своим клиентом по
+  // `DATABASE_URL`. Значит, одной только базы прогона в `e2ePrisma()` мало:
+  // процесс прогона целиком должен смотреть в неё же.
+  it("конфиг Playwright переводит DATABASE_URL на базу прогона", () => {
+    const config = readFileSync(join(process.cwd(), "playwright.config.ts"), "utf8");
+    expect(code(config)).toMatch(/process\.env\.DATABASE_URL\s*=\s*E2E_DATABASE_URL/);
+  });
+
   it("сам env.ts не подставляет ни боевой узел, ни боевую базу", () => {
     const env = code(readFileSync(join(ROOT, ENV_MODULE), "utf8"));
     expect(env).not.toMatch(/poolwatt\.com/);
