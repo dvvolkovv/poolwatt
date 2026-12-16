@@ -1,0 +1,141 @@
+// Свежее состояние учётки — то, по чему решается каждый запрос.
+//
+// Пункт 6 дополнения к поручению PLWT от 2026-12-16. Сеанс браузера это JWT на
+// 30 суток: он подписан, и до появления этой сверки сайт на запросе не смотрел
+// на учётку вовсе. Значит, заблокированный входил, сменивший пароль оставался
+// впущенным со старого устройства, а понижённый в правах ещё месяц ходил
+// администратором. Удаление строк `Session` тут не помогало и не могло: при
+// стратегии `jwt` этих строк не бывает вовсе.
+//
+// Цена решения названа честно: один запрос в базу на каждый запрос к сайту.
+// Владелец выбрал её сознательно — «чинить», решение от 2026-12-16.
+
+import type { Prisma, Role } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+
+export type AccountState = {
+  id: string;
+  username: string;
+  name: string | null;
+  email: string | null;
+  role: Role;
+  tokenVersion: number;
+  blockedAt: Date | null;
+  blockedReason: string | null;
+};
+
+/** Почему запрос отклонён. `null` — не отклонён. */
+export type AccountRefusal = "no-account" | "blocked" | "stale-token";
+
+/** Поводы погасить выданные токены — они же причины в журнале. */
+export type RevocationReason =
+  | "password.changed"
+  | "role.changed"
+  | "account.blocked"
+  | "account.unblocked"
+  | "ops.fixture-lockdown";
+
+const SELECT = {
+  id: true,
+  username: true,
+  name: true,
+  email: true,
+  role: true,
+  tokenVersion: true,
+  blockedAt: true,
+  blockedReason: true,
+} satisfies Prisma.UserSelect;
+
+/** Состояние учётки прямо сейчас, без оглядки на то, что записано в токене. */
+export async function readAccountState(userId: string): Promise<AccountState | null> {
+  if (!userId) return null;
+  return prisma.user.findUnique({ where: { id: userId }, select: SELECT });
+}
+
+/**
+ * Версия, которую несёт токен.
+ *
+ * Токен, выписанный до появления поля, версии не несёт — и это версия 0, а не повод
+ * пропустить проверку: иначе достаточно было бы предъявить старый токен, чтобы
+ * сверки не было. Значение не того вида — это вообще не версия, и совпасть оно
+ * не должно ни с чем, поэтому −1.
+ */
+export function tokenVersionOf(token: { tokenVersion?: unknown }): number {
+  const raw = token.tokenVersion;
+  if (raw === undefined || raw === null) return 0;
+  if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 0) return -1;
+  return raw;
+}
+
+/** Решение по одному запросу: пускать или нет. */
+export function accountRefusal(
+  state: AccountState | null,
+  tokenVersion: number,
+): AccountRefusal | null {
+  if (!state) return "no-account";
+  if (state.blockedAt) return "blocked";
+  if (state.tokenVersion !== tokenVersion) return "stale-token";
+  return null;
+}
+
+/**
+ * +1 к версии — все выданные учётке токены входа гаснут на следующем же
+ * запросе. Строка в журнале обязательна: иначе разлогин целой учётки нигде не
+ * виден.
+ */
+export async function bumpTokenVersion(
+  userId: string,
+  reason: RevocationReason,
+  client: Prisma.TransactionClient = prisma,
+): Promise<number> {
+  const updated = await client.user.update({
+    where: { id: userId },
+    data: { tokenVersion: { increment: 1 } },
+    select: { tokenVersion: true },
+  });
+  await client.auditLog.create({
+    data: {
+      actor: userId,
+      entity: "User",
+      entityId: userId,
+      action: "user.tokens.revoked",
+      after: { reason, tokenVersion: updated.tokenVersion },
+    },
+  });
+  return updated.tokenVersion;
+}
+
+/** Закрыть учётку. Ни браузер, ни личный токен `/v1` после этого не проходят. */
+export async function blockUser(userId: string, reason: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { blockedAt: new Date(), blockedReason: reason },
+    });
+    await bumpTokenVersion(userId, "account.blocked", tx);
+  });
+}
+
+/** Открыть учётку обратно. Версия поднимается и здесь: прежние токены мертвы. */
+export async function unblockUser(userId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { blockedAt: null, blockedReason: null },
+    });
+    await bumpTokenVersion(userId, "account.unblocked", tx);
+  });
+}
+
+/**
+ * Сменить роль. Версия поднимается, потому что права в токене — снимок: без
+ * этого понижённый в правах ходил бы администратором до конца срока токена.
+ */
+export async function setUserRole(userId: string, role: Role): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (!current || current.role === role) return;
+    await tx.user.update({ where: { id: userId }, data: { role } });
+    await bumpTokenVersion(userId, "role.changed", tx);
+  });
+}

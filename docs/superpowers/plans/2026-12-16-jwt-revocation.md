@@ -7,8 +7,8 @@
 
 ## Шаги
 
-- [ ] 1. Схема: `User.tokenVersion` (Int, 0), `User.blockedAt`, `User.blockedReason`.
-- [ ] 2. `src/lib/auth/account-state.ts` — свежее состояние учётки, разбор версии
+- [x] 1. Схема: `User.tokenVersion` (Int, 0), `User.blockedAt`, `User.blockedReason`.
+- [x] 2. `src/lib/auth/account-state.ts` — свежее состояние учётки, разбор версии
       из токена (нет версии = 0), `bumpTokenVersion`, `blockUser`, `unblockUser`,
       `setUserRole`. Каждое изменение — строкой в `AuditLog`.
 - [ ] 3. Колбэк `jwt`: на каждом запросе читать состояние из базы; заблокирована

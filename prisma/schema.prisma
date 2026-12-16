@@ -27,6 +27,16 @@ model User {
   /// и `POST /v1/auth/login`, поэтому счётчик живёт у человека, а не у метода.
   failedLogins      Int       @default(0)
   lockedUntil       DateTime?
+  /// Версия выданных токенов входа. Сеанс браузера — JWT на 30 суток, который
+  /// сам по себе не отзывается; колбэк `jwt` сверяет версию из токена с этой на
+  /// каждом запросе, и +1 здесь гасит сразу все выданные учётке токены.
+  /// Токен, выписанный до появления поля, версии не несёт и считается нулевым —
+  /// поэтому у всех по умолчанию 0, а гасится поднятием до 1.
+  tokenVersion      Int       @default(0)
+  /// Блокировка учётки администратором. Пока проставлена, ни один запрос —
+  /// ни из браузера, ни личным токеном `/v1` — не проходит.
+  blockedAt         DateTime?
+  blockedReason     String?
   preferredLocale   String    @default("en")
   preferredCurrency String    @default("USD")
   preferredTheme    String    @default("system")
