@@ -322,3 +322,53 @@ describe("повтор", () => {
     expect(sessionArgs).toHaveLength(1);
   });
 });
+
+describe("после сессии — сборка и выкладка", () => {
+  it("отказ сборки или выкладки превращает done в needs-manual", async () => {
+    place("pong-1", header());
+    deps.finishTask = async () => ({
+      state: "needs-manual",
+      reason: "в .next нашлась заглушка build-stub",
+    });
+    const result = await new TaskChannel(deps).tick();
+    expect(result).toMatchObject({ state: "needs-manual" });
+    expect(statusOf("pong-1").reason).toContain("build-stub");
+  });
+
+  it("удачная сборка оставляет done и получает шапку с правами", async () => {
+    place("pong-1", header({ "owner-yes": "выкладка", deploy: "push+restart poolwatt-web" }));
+    const seenArgs: unknown[] = [];
+    deps.finishTask = async (args) => {
+      seenArgs.push(args);
+      return { state: "done" };
+    };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "done" });
+    expect(seenArgs).toHaveLength(1);
+    expect(seenArgs[0]).toMatchObject({
+      grants: expect.objectContaining({ deploy: true }),
+      sessionText: "pong",
+    });
+  });
+
+  it("исключение в сборке — needs-manual, а не падение канала", async () => {
+    place("pong-1", header());
+    deps.finishTask = async () => {
+      throw new Error("bundle не передался");
+    };
+    const result = await new TaskChannel(deps).tick();
+    expect(result).toMatchObject({ state: "needs-manual" });
+    expect(statusOf("pong-1").reason).toContain("bundle не передался");
+  });
+
+  it("после неудачной сессии сборки нет вовсе", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, exitCode: 3 };
+    let called = false;
+    deps.finishTask = async () => {
+      called = true;
+      return { state: "done" };
+    };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
+    expect(called).toBe(false);
+  });
+});

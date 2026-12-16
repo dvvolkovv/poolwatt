@@ -55,6 +55,21 @@ export type ChannelDeps = {
   /** Уведомление владельцу. Падение Telegram работу не останавливает. */
   notify(text: string): Promise<void>;
   log(line: string): void;
+  /**
+   * Что делать после удачной сессии — раздел 4 и раздел 6: забрать патчи как
+   * данные, собрать начисто в новом каталоге, сверить дерево и, если право
+   * названо, выложить.
+   *
+   * Необязательна нарочно. Пока `sudo -u pwtask` у dv закрыт, задание доходит
+   * до конца сессии и дальше не идёт — и это видно по состоянию, а не по
+   * молчанию. Подставить сюда заглушку — значит проверить порядок решений, не
+   * трогая ни боевое дерево, ни чужого пользователя.
+   */
+  finishTask?(args: {
+    header: TaskHeader;
+    grants: TaskGrants;
+    sessionText: string;
+  }): Promise<{ state: "done" | "needs-manual"; reason?: string }>;
 };
 
 /** Что делать после конца сессии — для отчёта и для следующих шагов. */
@@ -200,6 +215,25 @@ export class TaskChannel {
     if (outcome.exitCode !== 0) {
       return this.finish(id, "failed", `код выхода ${outcome.exitCode}`, startedAt, outcome);
     }
+
+    // Сессия кончилась хорошо — но «хорошо» ещё не значит «на сайте». Дальше
+    // идут сбор патчей, чистая сборка и, если право названо, выкладка; любой
+    // их отказ — needs-manual, и человек видит, на каком шаге встали.
+    if (deps.finishTask) {
+      let after: { state: "done" | "needs-manual"; reason?: string };
+      try {
+        after = await deps.finishTask({ header, grants, sessionText: outcome.finalText });
+      } catch (error) {
+        after = {
+          state: "needs-manual",
+          reason: `сборка или выкладка упали: ${error instanceof Error ? error.message : error}`,
+        };
+      }
+      if (after.state !== "done") {
+        return this.finish(id, "needs-manual", after.reason, startedAt, outcome);
+      }
+    }
+
     return this.finish(id, "done", undefined, startedAt, outcome);
   }
 
