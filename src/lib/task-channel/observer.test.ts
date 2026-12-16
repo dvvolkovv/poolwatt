@@ -17,6 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { InvalidNames, archiveTask, doneDirFor } from "./archive";
 import { taskPaths } from "./intake";
 import { SeenJournal } from "./seen";
 import { TaskOutbox, outboxPaths } from "./status";
@@ -131,6 +132,10 @@ beforeEach(() => {
       notified.push(text);
     },
     log: (line) => logged.push(line),
+    archive: (id) => {
+      archiveTask(root, tasks, id);
+    },
+    firstInvalidName: (name) => new InvalidNames(InvalidNames.pathFor(root)).firstTime(name),
   };
 });
 
@@ -154,11 +159,21 @@ describe("удачный проход", () => {
     expect(readFileSync(outboxPaths(root, "pong-1").report, "utf8")).toBe("pong\n");
   });
 
-  it("владельцу уходит и «принято» с первой строкой, и итог", async () => {
+  it("владельцу — одно сообщение на задание: итог с первой строкой, без «принято»", async () => {
     place("pong-1", header());
     await new TaskChannel(deps).tick();
-    expect(notified[0]).toBe("Задание Trientes pong-1 принято: Скажи «pong» и закончи.");
-    expect(notified.at(-1)).toContain("done");
+    await Promise.resolve();
+    expect(notified).toEqual(["Задание Trientes pong-1 («Скажи «pong» и закончи.»): done"]);
+  });
+
+  it("решённая пара уходит из очереди в inbox/tasks-done/<id>/ — переносом", async () => {
+    place("pong-1", header());
+    await new TaskChannel(deps).tick();
+    expect(readdirSync(tasks)).toEqual([]);
+    expect(readdirSync(doneDirFor(root, "pong-1")).sort()).toEqual([
+      "pong-1.task.md",
+      "pong-1.task.md.sig",
+    ]);
   });
 
   it("сессия получает преамбулу перед текстом задания", async () => {
@@ -196,6 +211,18 @@ describe("общий замок", () => {
     expect(await channel.tick()).toEqual({ id: "pong-1", state: "queued" });
     expect(statusOf("pong-1").state).toBe("queued");
     expect(sessionArgs).toHaveLength(0);
+  });
+
+  it("дождавшееся замка задание идёт, а не отклоняется как повтор", async () => {
+    lockedBy = "owner";
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    expect(await channel.tick()).toEqual({ id: "pong-1", state: "queued" });
+    expect(await channel.tick()).toEqual({ id: "pong-1", state: "queued" });
+    lockedBy = null;
+    expect(await channel.tick()).toEqual({ id: "pong-1", state: "done" });
+    expect(sessionArgs).toHaveLength(1);
+    expect(logged.filter((l) => l.includes("ждёт"))).toHaveLength(1);
   });
 
   it("задание держит замок своим именем, пока идёт", async () => {
@@ -311,15 +338,56 @@ describe("Telegram недоступен", () => {
 });
 
 describe("повтор", () => {
-  it("то же задание вторым обходом уже отклонено по журналу", async () => {
+  it("решённое задание второй раз не разбирается: очередь пуста, обход молчит", async () => {
     place("pong-1", header());
     const channel = new TaskChannel(deps);
     expect(await channel.tick()).toMatchObject({ state: "done" });
+    const before = notified.length;
+    expect(await channel.tick()).toBeNull();
+    expect(await channel.tick()).toBeNull();
+    expect(notified).toHaveLength(before);
+  });
 
-    // Файл на месте, журнал помнит id — второй заход отклонён, и сессия не идёт.
+  it("тот же файл, положенный снова, отклонён как повтор — без outbox и без Telegram, и вынесен", async () => {
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    await channel.tick();
+    await Promise.resolve();
+    const before = notified.length;
+
+    place("pong-1", header());
     const again = new TaskChannel({ ...deps, outbox: new TaskOutbox(root) });
     expect(await again.tick()).toMatchObject({ state: "refused" });
     expect(sessionArgs).toHaveLength(1);
+    expect(notified).toHaveLength(before);
+    expect(statusOf("pong-1").state).toBe("done");
+    expect(readdirSync(tasks)).toEqual([]);
+    expect(await again.tick()).toBeNull();
+  });
+});
+
+describe("имена и id не по правилу", () => {
+  it("файл с именем не по правилу id: один отказ за всё время, никуда не переносится", async () => {
+    writeFileSync(join(tasks, "-x.task.md"), header({ id: "-x" }));
+    writeFileSync(join(tasks, "-x.task.md.sig"), "подпись");
+    const channel = new TaskChannel(deps);
+    expect(await channel.tick()).toBeNull();
+    expect(await channel.tick()).toBeNull();
+    // Память переживает перезапуск: новый наблюдатель тоже молчит.
+    expect(await new TaskChannel(deps).tick()).toBeNull();
+    expect(notified).toHaveLength(1);
+    expect(notified[0]).toContain("имя файла задания не по правилу id");
+    expect(readdirSync(tasks).sort()).toEqual(["-x.task.md", "-x.task.md.sig"]);
+    expect(existsSync(join(root, "inbox", "tasks-done"))).toBe(false);
+  });
+
+  it("id «../x» в шапке: отказ, через id шапки ничего не переносится, пара — по имени файла", async () => {
+    place("pong-1", header({ id: "../x" }));
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "refused" });
+    expect(sessionArgs).toHaveLength(0);
+    expect(readdirSync(join(root, "inbox", "tasks-done"))).toEqual(["pong-1"]);
+    expect(existsSync(join(root, "inbox", "x"))).toBe(false);
+    expect(existsSync(join(root, "x"))).toBe(false);
   });
 });
 

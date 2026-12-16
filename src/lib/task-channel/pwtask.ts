@@ -16,6 +16,21 @@ import { disallowedTools } from "./grants";
 export const PWTASK_USER = "pwtask";
 export const PWTASK_HOME = "/home/pwtask";
 export const PWTASK_CHECKOUT = "/home/pwtask/poolwatt";
+/** Куда dv передаёт bundle своего main — `sudo -u pwtask tee`, как данные. */
+export const PWTASK_BUNDLE = "/home/pwtask/poolwatt.bundle";
+
+/**
+ * Окружение сессии задания. Ставит его `env -i` уже от имени pwtask: токен
+ * Telegram, ключ OpenAI и строка подключения к боевой базе в него не попадают.
+ * NODE_ENV — не «production»: иначе `npm install` в задании вырезает
+ * devDependencies (известная ловушка CLAUDE.md).
+ */
+export const SESSION_ENV: Record<string, string> = {
+  HOME: PWTASK_HOME,
+  PATH: "/usr/bin:/bin",
+  LANG: "C.UTF-8",
+  NODE_ENV: "development",
+};
 
 /**
  * Где стоит claude — абсолютным путём, а не именем.
@@ -53,7 +68,14 @@ export function claudeSessionCommand(args: {
   prompt: string;
   claudeBinary?: string;
 }): string[] {
+  // Каталог меняет `env -C` от имени pwtask, а не `cwd` у spawn от имени dv:
+  // dv в /home/pwtask (700) не войти — правка канала от 16.12, пункт 1.
   const argv = [
+    "/usr/bin/env",
+    "-i",
+    "-C",
+    PWTASK_CHECKOUT,
+    ...Object.entries(SESSION_ENV).map(([k, v]) => `${k}=${v}`),
     args.claudeBinary ?? CLAUDE_BINARY,
     "-p",
     "--output-format",
@@ -94,13 +116,31 @@ export function pgrepPwtaskCommand(): string[] {
   return ["pgrep", "-u", PWTASK_USER];
 }
 
-/** Обновить клон pwtask из переданного bundle. Выполняется от имени pwtask. */
-export function updateCloneCommands(bundlePath: string, branch = "main"): string[][] {
+/**
+ * bundle ветки main — от имени dv, в своём же дереве. Именно `main`, а не HEAD:
+ * если дерево dv окажется на другой ветке, задание не получит её код под
+ * именем main (условие dex-53 от 16.12). Выход идёт в stdin
+ * `teeToPwtask(PWTASK_BUNDLE)`; dv внутрь репозитория pwtask не заходит.
+ */
+export function bundleCommand(root: string): string[] {
+  return ["git", ...GIT_SAFE, "-C", root, "bundle", "create", "-", "refs/heads/main"];
+}
+
+/**
+ * Подготовить клон pwtask из bundle перед сессией — от имени pwtask, без `cwd`:
+ * каталог называет `git -C`. `git init` на месте существующего клона ничего не
+ * ломает, поэтому первый раз и следующие идут одной дорогой. `fetch … main`
+ * кладёт вершину main из bundle в FETCH_HEAD, а `checkout -B main` ставит на
+ * неё ветку даже тогда, когда main уже выписан (fetch в выписанную ветку git
+ * бы отказал).
+ */
+export function prepareCloneCommands(bundlePath: string = PWTASK_BUNDLE): string[][] {
+  const git = (rest: string[]) => asPwtask([...envPrefix(PWTASK_HOME), "git", ...GIT_SAFE, ...rest]);
   return [
-    asPwtask(["git", ...GIT_SAFE, "-C", PWTASK_CHECKOUT, "fetch", bundlePath, `${branch}:${branch}`]),
-    asPwtask(["git", ...GIT_SAFE, "-C", PWTASK_CHECKOUT, "checkout", "-f", branch]),
-    asPwtask(["git", ...GIT_SAFE, "-C", PWTASK_CHECKOUT, "reset", "--hard", branch]),
-    asPwtask(["git", ...GIT_SAFE, "-C", PWTASK_CHECKOUT, "clean", "-ffdx"]),
+    git(["init", "-q", PWTASK_CHECKOUT]),
+    git(["-C", PWTASK_CHECKOUT, "fetch", "-q", bundlePath, "refs/heads/main"]),
+    git(["-C", PWTASK_CHECKOUT, "checkout", "-q", "-f", "-B", "main", "FETCH_HEAD"]),
+    git(["-C", PWTASK_CHECKOUT, "clean", "-q", "-ffdx"]),
   ];
 }
 
@@ -118,15 +158,16 @@ export function formatPatchCommand(base: string, outDir: string): string[] {
   ]);
 }
 
-/** Шаг чистой сборки: что запустить и в каком каталоге. */
-export type BuildStep = { argv: string[]; cwd?: string; what: string };
+/** Шаг чистой сборки. Каталога у шага нет: его называет `env -C` внутри argv. */
+export type BuildStep = { argv: string[]; what: string };
 
 /**
  * Чистая сборка в новом каталоге от имени pwtask — раздел 4.
  *
- * Каталог возвращается отдельным полем, а не прячется в `cd` внутри оболочки:
- * оболочки здесь нет вовсе, и это нарочно — строка, которую разбирает `sh`,
- * once и была бы тем местом, куда подставляют лишнюю команду.
+ * Каталог меняет `env -C` уже от имени pwtask — не `cd` в оболочке (оболочки
+ * здесь нет вовсе, и это нарочно: строка, которую разбирает `sh`, и была бы
+ * тем местом, куда подставляют лишнюю команду) и не `cwd` у spawn от имени dv
+ * (dv в /home/pwtask не войти).
  */
 export function cleanBuildSteps(args: {
   home: string;
@@ -136,26 +177,15 @@ export function cleanBuildSteps(args: {
   envFile: string;
 }): BuildStep[] {
   const git = (rest: string[]) => asPwtask([...envPrefix(args.home), "git", ...GIT_SAFE, ...rest]);
+  const inBuild = (rest: string[]) => asPwtask([...envPrefix(args.home, args.buildDir), ...rest]);
   return [
     { argv: asPwtask(["mkdir", "-p", args.buildDir]), what: "новый каталог сборки" },
     { argv: git(["clone", args.bundlePath, args.buildDir]), what: "клон из того же bundle" },
-    { argv: git(["am", ...args.patches]), cwd: args.buildDir, what: "наложение патчей" },
-    { argv: git(["status", "--porcelain"]), cwd: args.buildDir, what: "дерево чистое" },
+    { argv: inBuild(["git", ...GIT_SAFE, "am", ...args.patches]), what: "наложение патчей" },
+    { argv: inBuild(["git", ...GIT_SAFE, "status", "--porcelain"]), what: "дерево чистое" },
     { argv: asPwtask(["cp", args.envFile, `${args.buildDir}/.env.local`]), what: "окружение сборки" },
-    {
-      argv: asPwtask([...envPrefix(args.home), "npm", "ci", "--cache", `${args.home}/.npm`]),
-      cwd: args.buildDir,
-      what: "установка зависимостей",
-    },
-    {
-      argv: asPwtask([...envPrefix(args.home), "npm", "run", "build"]),
-      cwd: args.buildDir,
-      what: "сборка",
-    },
-    {
-      argv: asPwtask([...envPrefix(args.home), "git", ...GIT_SAFE, "rev-parse", "HEAD^{tree}"]),
-      cwd: args.buildDir,
-      what: "built-from",
-    },
+    { argv: inBuild(["npm", "ci", "--cache", `${args.home}/.npm`]), what: "установка зависимостей" },
+    { argv: inBuild(["npm", "run", "build"]), what: "сборка" },
+    { argv: inBuild(["git", ...GIT_SAFE, "rev-parse", "HEAD^{tree}"]), what: "built-from" },
   ];
 }

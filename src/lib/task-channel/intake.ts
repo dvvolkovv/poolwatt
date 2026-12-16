@@ -17,7 +17,7 @@ import type { SeenJournal } from "./seen";
 
 export type IntakeResult =
   | { state: "accepted"; header: TaskHeader; body: string; bytes: Buffer }
-  | { state: "refused"; reason: string };
+  | { state: "refused"; reason: string; duplicate?: true };
 
 export type IntakeArgs = {
   /** Каталог заданий, обычно `inbox/tasks`. */
@@ -77,8 +77,12 @@ export function acceptTask(args: IntakeArgs): IntakeResult {
   if (!parsed.ok) return refuse(parsed.reason);
 
   const already = args.seen.seenAs(parsed.header.id, parsed.header.nonce);
-  if (already === "id") return refuse(`задание с таким id уже было: ${parsed.header.id}`);
-  if (already === "nonce") return refuse("nonce уже был");
+  // Повтор помечен отдельно: о нём владельцу не пишут — это не новое задание,
+  // а тот же файл ещё раз (правка канала от 16.12, пункт 3).
+  if (already === "id") {
+    return { state: "refused", reason: `задание с таким id уже было: ${parsed.header.id}`, duplicate: true };
+  }
+  if (already === "nonce") return { state: "refused", reason: "nonce уже был", duplicate: true };
 
   return { state: "accepted", header: parsed.header, body: parsed.body, bytes };
 }

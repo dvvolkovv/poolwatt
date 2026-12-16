@@ -22,9 +22,20 @@ export function buildEnv(home: string): Record<string, string> {
   };
 }
 
-/** `env -i A=1 B=2 …` — пустое окружение плюс ровно названное. */
-export function envPrefix(home: string): string[] {
-  return ["env", "-i", ...Object.entries(buildEnv(home)).map(([k, v]) => `${k}=${v}`)];
+/**
+ * `env -i [-C каталог] A=1 B=2 …` — пустое окружение плюс ровно названное.
+ *
+ * Каталог меняет сам `env`, уже от имени pwtask: `cwd` у spawn менял бы его
+ * процесс бота от имени dv, а dv в `/home/pwtask` (700) не войти — так и упала
+ * проба 20261216T1037Z-dc034f («spawn sudo EACCES»).
+ */
+export function envPrefix(home: string, dir?: string): string[] {
+  return [
+    "env",
+    "-i",
+    ...(dir ? ["-C", dir] : []),
+    ...Object.entries(buildEnv(home)).map(([k, v]) => `${k}=${v}`),
+  ];
 }
 
 /**

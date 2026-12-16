@@ -15,19 +15,29 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { InvalidNames, archiveTask } from "../src/lib/task-channel/archive";
 import { SeenJournal } from "../src/lib/task-channel/seen";
 import { ChannelSwitch } from "../src/lib/task-channel/switch";
 import { TaskOutbox } from "../src/lib/task-channel/status";
 import { TaskChannel, type SessionOutcome } from "../src/lib/task-channel/observer";
 import {
-  PWTASK_CHECKOUT,
+  PWTASK_BUNDLE,
+  bundleCommand,
   claudeSessionCommand,
   killPwtaskCommand,
   pgrepPwtaskCommand,
+  prepareCloneCommands,
+  teeToPwtask,
 } from "../src/lib/task-channel/pwtask";
 import type { ClaudeLock } from "./lock";
 
 const execFileAsync = promisify(execFile);
+
+/**
+ * Окружение самих spawn от имени dv: только PATH. Для sudo оно и так
+ * сбрасывается, а окружение сессии задания ставит `env -i` внутри команды.
+ */
+const DV_SPAWN_ENV = { PATH: "/usr/bin:/bin" };
 
 /** Раз в тридцать секунд — раздел 3. */
 export const POLL_MS = 30_000;
@@ -55,6 +65,7 @@ export class BotTaskChannel {
 
   constructor(private readonly wiring: ChannelWiring) {
     const tasksDir = join(wiring.root, "inbox", "tasks");
+    const invalid = new InvalidNames(InvalidNames.pathFor(wiring.root));
     this.switcher = new ChannelSwitch(ChannelSwitch.pathFor(wiring.root));
 
     this.channel = new TaskChannel({
@@ -88,14 +99,16 @@ export class BotTaskChannel {
           timeoutMs: args.timeoutMs,
         }),
       killPwtask: async () => {
-        await execFileAsync(killPwtaskCommand()[0], killPwtaskCommand().slice(1)).catch(() => {
+        await execFileAsync(killPwtaskCommand()[0], killPwtaskCommand().slice(1), {
+          env: DV_SPAWN_ENV,
+        }).catch(() => {
           // `pkill` без единой жертвы возвращает 1. Это не ошибка, а пустота.
         });
       },
       pwtaskProcessesLeft: async () => {
         const [cmd, ...rest] = pgrepPwtaskCommand();
         try {
-          const { stdout } = await execFileAsync(cmd, rest);
+          const { stdout } = await execFileAsync(cmd, rest, { env: DV_SPAWN_ENV });
           return stdout.split("\n").map((l) => l.trim()).filter(Boolean);
         } catch (error) {
           // `pgrep` без совпадений — код 1 и пустой вывод. Это и есть «пусто».
@@ -106,6 +119,10 @@ export class BotTaskChannel {
       },
       notify: wiring.notify,
       log: (line) => console.log(line),
+      archive: (id) => {
+        archiveTask(wiring.root, tasksDir, id);
+      },
+      firstInvalidName: (name) => invalid.firstTime(name),
     });
   }
 
@@ -162,19 +179,76 @@ export class BotTaskChannel {
   }
 
   /**
+   * Клон pwtask из bundle своего main — перед каждой сессией.
+   *
+   * dv делает bundle в своём дереве и отдаёт байты в `sudo -u pwtask tee`;
+   * дальше всё от имени pwtask и без `cwd` (каталог называет `git -C`). Ни один
+   * spawn здесь не входит в /home/pwtask от имени dv.
+   */
+  private prepareClone(): Promise<{ ok: true } | { ok: false; reason: string }> {
+    const [bcmd, ...bargs] = bundleCommand(this.wiring.root);
+    const [tcmd, ...targs] = teeToPwtask(PWTASK_BUNDLE);
+    const piped = new Promise<string | null>((resolve) => {
+      const tee = spawn(tcmd, targs, { env: DV_SPAWN_ENV, stdio: ["pipe", "ignore", "pipe"] });
+      const git = spawn(bcmd, bargs, { env: DV_SPAWN_ENV, stdio: ["ignore", "pipe", "pipe"] });
+      let err = "";
+      const keep = (chunk: Buffer) => {
+        err = (err + chunk.toString("utf8")).slice(-600);
+      };
+      git.stderr!.on("data", keep);
+      tee.stderr!.on("data", keep);
+      git.stdout!.pipe(tee.stdin!);
+      let gitCode: number | null = null;
+      git.on("error", (e) => resolve(`bundle: ${e.message}`));
+      tee.on("error", (e) => resolve(`tee: ${e.message}`));
+      git.on("close", (code) => {
+        gitCode = code;
+      });
+      tee.on("close", (code) => {
+        if (gitCode !== 0) resolve(`bundle: код ${gitCode}; ${err.trim()}`);
+        else if (code !== 0) resolve(`tee: код ${code}; ${err.trim()}`);
+        else resolve(null);
+      });
+    });
+    return piped.then(async (bundleError) => {
+      if (bundleError) return { ok: false as const, reason: bundleError };
+      for (const [cmd, ...rest] of prepareCloneCommands(PWTASK_BUNDLE)) {
+        try {
+          await execFileAsync(cmd, rest, { env: DV_SPAWN_ENV, maxBuffer: 4 * 1024 * 1024 });
+        } catch (error) {
+          const stderr = String((error as { stderr?: string }).stderr ?? "").trim().slice(-400);
+          return { ok: false as const, reason: `${rest.slice(-4).join(" ")}: ${stderr || (error as Error).message}` };
+        }
+      }
+      return { ok: true as const };
+    });
+  }
+
+  /**
    * Сессия задания от имени pwtask.
    *
    * Тайм-аут раздела 3: SIGTERM, через тридцать секунд SIGKILL. Тридцать, а не
    * пять: задание может дописывать отчёт, и обрывать его на полуслове значит
    * терять единственное, что от сессии остаётся.
    */
-  private runSession(args: {
+  private async runSession(args: {
     taskId: string;
     resumeSessionId: string | null;
     grants: Parameters<typeof claudeSessionCommand>[0]["grants"];
     prompt: string;
     timeoutMs: number;
   }): Promise<SessionOutcome> {
+    const prepared = await this.prepareClone();
+    if (!prepared.ok) {
+      return {
+        exitCode: 125,
+        finalText: `клон pwtask не подготовлен: ${prepared.reason}`,
+        claudeSessionId: null,
+        timedOut: false,
+        cancelled: false,
+      };
+    }
+
     const [cmd, ...argv] = claudeSessionCommand({
       taskId: args.taskId,
       grants: args.grants,
@@ -183,19 +257,13 @@ export class BotTaskChannel {
     });
 
     return new Promise<SessionOutcome>((resolve) => {
+      // Без cwd: каталог клона меняет `env -C` уже от имени pwtask. cwd здесь
+      // менял бы его процесс бота от имени dv, а dv в /home/pwtask (700) не войти —
+      // так упала проба 20261216T1037Z-dc034f («spawn sudo EACCES»). Окружение
+      // сессии ставит `env -i` внутри команды (SESSION_ENV): токен Telegram,
+      // ключ OpenAI и строка подключения к боевой базе туда не попадают.
       const child = spawn(cmd, argv, {
-        cwd: PWTASK_CHECKOUT,
-        // Окружение бота сессии задания не достаётся: в нём и токен Telegram, и
-        // ключ OpenAI, и строка подключения к боевой базе.
-        env: {
-          PATH: "/usr/bin:/bin",
-          HOME: "/home/pwtask",
-          LANG: "C.UTF-8",
-          // Не «production»: в этой оболочке `npm install` вырезает
-          // devDependencies, и первый же прогон тестов в задании умирает на
-          // «Cannot find module vitest/config» (известная ловушка CLAUDE.md).
-          NODE_ENV: "development",
-        },
+        env: DV_SPAWN_ENV,
         stdio: ["ignore", "pipe", "pipe"] as const,
       });
 

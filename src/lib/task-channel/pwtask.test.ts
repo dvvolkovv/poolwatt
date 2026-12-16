@@ -4,21 +4,26 @@
 // значит сессию задания от имени dv, и узнать об этом получится только по
 // следам в `~dv`.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { NO_GRANTS, type TaskGrants } from "./grants";
 import {
   CLAUDE_BINARY,
+  PWTASK_BUNDLE,
   PWTASK_CHECKOUT,
+  PWTASK_HOME,
   PWTASK_USER,
   asPwtask,
+  bundleCommand,
   catFromPwtask,
   claudeSessionCommand,
   cleanBuildSteps,
   formatPatchCommand,
   killPwtaskCommand,
   pgrepPwtaskCommand,
+  prepareCloneCommands,
   teeToPwtask,
-  updateCloneCommands,
 } from "./pwtask";
 
 const WIDE: TaskGrants = { ...NO_GRANTS, deploy: true, words: "выкладка" };
@@ -35,7 +40,7 @@ describe("каждая команда идёт от имени pwtask", () => {
       catFromPwtask("/home/pwtask/out/0001.patch"),
       killPwtaskCommand(),
       formatPatchCommand("abc123", "/home/pwtask/out"),
-      ...updateCloneCommands("/home/pwtask/bundle.git"),
+      ...prepareCloneCommands(),
       ...cleanBuildSteps({
         home: "/tmp/h",
         buildDir: "/tmp/b",
@@ -58,8 +63,28 @@ describe("сессия задания", () => {
   it("claude зовётся абсолютным путём, а не именем из PATH", () => {
     const cmd = claudeSessionCommand({ taskId: "t-1", grants: NO_GRANTS, prompt: "сделай" });
     expect(CLAUDE_BINARY).toBe("/usr/bin/claude");
-    expect(cmd[4]).toBe(CLAUDE_BINARY);
+    expect(cmd).toContain(CLAUDE_BINARY);
     expect(cmd).not.toContain("claude");
+  });
+
+  it("каталог клона меняет env -C от имени pwtask, окружение — только названное", () => {
+    // Правка канала от 16.12, пункт 1: cwd у spawn от имени dv в /home/pwtask
+    // (700) не войти — проба 20261216T1037Z-dc034f упала «spawn sudo EACCES».
+    const cmd = claudeSessionCommand({ taskId: "t-1", grants: NO_GRANTS, prompt: "сделай" });
+    expect(cmd.slice(0, 8)).toEqual([
+      "sudo",
+      "-n",
+      "-u",
+      PWTASK_USER,
+      "/usr/bin/env",
+      "-i",
+      "-C",
+      PWTASK_CHECKOUT,
+    ]);
+    const claudeAt = cmd.indexOf(CLAUDE_BINARY);
+    expect(cmd.slice(8, claudeAt).sort()).toEqual(
+      [`HOME=${PWTASK_HOME}`, "LANG=C.UTF-8", "NODE_ENV=development", "PATH=/usr/bin:/bin"].sort(),
+    );
   });
 
   it("несёт запреты инструментов из кода, а не из задания", () => {
@@ -123,12 +148,38 @@ describe("уборка после сессии", () => {
 });
 
 describe("клон и сборка", () => {
-  it("клон обновляется из bundle и чистится до состояния «как было»", () => {
-    const cmds = updateCloneCommands("/home/pwtask/bundle.git");
-    expect(cmds.map((c) => c[c.length - 1])).toEqual(["main:main", "main", "main", "-ffdx"]);
+  it("bundle делает dv в своём дереве: без sudo, через -C, хуки выключены, ветка main явно", () => {
+    const cmd = bundleCommand("/home/dv/poolwatt");
+    expect(cmd).toEqual([
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "/home/dv/poolwatt",
+      "bundle",
+      "create",
+      "-",
+      "refs/heads/main",
+    ]);
+    // Не HEAD: дерево dv на другой ветке не должно отдать её код под именем main.
+    expect(cmd).not.toContain("HEAD");
+    expect(teeToPwtask(PWTASK_BUNDLE)).toEqual(["sudo", "-n", "-u", PWTASK_USER, "tee", PWTASK_BUNDLE]);
+  });
+
+  it("клон создаётся и обновляется из bundle от имени pwtask и чистится до «как было»", () => {
+    const cmds = prepareCloneCommands();
+    expect(cmds.map((c) => c.slice(c.indexOf("core.fsmonitor=false") + 1))).toEqual([
+      ["init", "-q", PWTASK_CHECKOUT],
+      ["-C", PWTASK_CHECKOUT, "fetch", "-q", PWTASK_BUNDLE, "refs/heads/main"],
+      ["-C", PWTASK_CHECKOUT, "checkout", "-q", "-f", "-B", "main", "FETCH_HEAD"],
+      ["-C", PWTASK_CHECKOUT, "clean", "-q", "-ffdx"],
+    ]);
     for (const cmd of cmds) {
+      expect(cmd.slice(0, 4)).toEqual(["sudo", "-n", "-u", PWTASK_USER]);
       expect(cmd).toContain("core.hooksPath=/dev/null");
-      expect(cmd).toContain(PWTASK_CHECKOUT);
+      expect(cmd).toContain(`HOME=${PWTASK_HOME}`);
     }
   });
 
@@ -146,11 +197,11 @@ describe("клон и сборка", () => {
     expect(npmCi.argv).toContain("HOME=/tmp/h");
     expect(npmCi.argv).toContain("--cache");
     expect(npmCi.argv).toContain("/tmp/h/.npm");
-    expect(npmCi.cwd).toBe("/tmp/b");
+    expect(npmCi.argv.slice(4, 8)).toEqual(["env", "-i", "-C", "/tmp/b"]);
 
     const build = steps.find((s) => s.what === "сборка")!;
     expect(build.argv.slice(-3)).toEqual(["npm", "run", "build"]);
-    expect(build.cwd).toBe("/tmp/b");
+    expect(build.argv.slice(4, 8)).toEqual(["env", "-i", "-C", "/tmp/b"]);
 
     const tree = steps.find((s) => s.what === "built-from")!;
     expect(tree.argv.slice(-2)).toEqual(["rev-parse", "HEAD^{tree}"]);
@@ -185,5 +236,31 @@ describe("клон и сборка", () => {
       expect(step.argv).not.toContain("bash");
       expect(step.argv).not.toContain("-lc");
     }
+  });
+});
+
+describe("ни один spawn от dv не входит в /home/pwtask", () => {
+  // Правка канала от 16.12, пункт 1. cwd у spawn меняет процесс бота от имени dv;
+  // в /home/pwtask (700) ему не войти, и всё падало бы до exec.
+  it("у шагов сборки нет поля cwd вовсе", () => {
+    const steps = cleanBuildSteps({
+      home: "/home/pwtask/h",
+      buildDir: "/home/pwtask/b",
+      bundlePath: "/home/pwtask/x.bundle",
+      patches: ["0001.patch"],
+      envFile: "/home/pwtask/.env.build",
+    });
+    for (const step of steps) expect(Object.keys(step)).not.toContain("cwd");
+  });
+
+  it("в проводке бота нет cwd ни у одного spawn и execFile", () => {
+    const wiring = readFileSync(join(process.cwd(), "bot", "task-channel.ts"), "utf8");
+    // Комментарии со словом cwd допустимы, поле — нет.
+    const code = wiring
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*"))
+      .join("\n");
+    expect(code).not.toMatch(/\bcwd\s*:/);
+    expect(code).not.toMatch(/PWTASK_CHECKOUT/);
   });
 });

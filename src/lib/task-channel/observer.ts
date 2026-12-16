@@ -10,6 +10,7 @@
 // сессии» не проверить, не запуская настоящую сессию claude от настоящего
 // пользователя.
 
+import { TASK_ID_RE } from "./archive";
 import { acceptTask, pairIsComplete } from "./intake";
 import { grantsOf, preamble, type TaskGrants } from "./grants";
 import type { TaskHeader } from "./header";
@@ -56,6 +57,13 @@ export type ChannelDeps = {
   notify(text: string): Promise<void>;
   log(line: string): void;
   /**
+   * Убрать решённую пару из очереди в `inbox/tasks-done/<id>/` — правка канала
+   * от 16.12, пункт 2. Зовётся для каждого решения: и принятого, и отклонённого.
+   */
+  archive(id: string): void;
+  /** Имена не по `TASK_ID_RE`: `true` — встречено впервые, сказать один раз. */
+  firstInvalidName(name: string): boolean;
+  /**
    * Что делать после удачной сессии — раздел 4 и раздел 6: забрать патчи как
    * данные, собрать начисто в новом каталоге, сверить дерево и, если право
    * названо, выложить.
@@ -75,10 +83,18 @@ export type ChannelDeps = {
 /** Что делать после конца сессии — для отчёта и для следующих шагов. */
 export type TaskResult = { id: string; state: TaskState; reason?: string };
 
+/** Принятое задание, которое ждёт замка. Файлов в очереди у него уже нет. */
+type Waiting = { header: TaskHeader; body: string; grants: TaskGrants; firstLine: string };
+
 export class TaskChannel {
   /** Задания, которые владелец попросил прервать. */
   private cancelled = new Set<string>();
   private busyWith: string | null = null;
+  /**
+   * Принятые, но ждущие замка. Держатся в памяти, а не в очереди: файлы уже
+   * вынесены, а журнал повторов уже помнит id — второй приём отказал бы.
+   */
+  private readonly waiting = new Map<string, Waiting>();
 
   constructor(private readonly deps: ChannelDeps) {}
 
@@ -97,7 +113,24 @@ export class TaskChannel {
    * очередь из двух заданий подряд ничем не лучше очереди из одного.
    */
   async tick(): Promise<TaskResult | null> {
-    const ids = this.deps.listTaskIds().filter((id) => pairIsComplete(this.deps.tasksDir, id));
+    const names = this.deps.listTaskIds();
+
+    // Имя не по правилу id в путь не ставится и никуда не переносится; о нём
+    // говорится один раз за всё время, а дальше — тишина.
+    for (const name of names.filter((n) => !TASK_ID_RE.test(n))) {
+      if (!this.deps.firstInvalidName(name)) continue;
+      const reason = `имя файла задания не по правилу id (длина ${name.length})`;
+      await this.safeNotify(`Задание Trientes отклонено: ${reason}`);
+      this.deps.log(`[channel] файл задания отклонён: ${reason}`);
+    }
+
+    // Сначала то, что уже принято и ждёт замка.
+    const queued = [...this.waiting.keys()].sort()[0];
+    if (queued) return this.run(queued, this.waiting.get(queued)!);
+
+    const ids = names
+      .filter((n) => TASK_ID_RE.test(n))
+      .filter((id) => pairIsComplete(this.deps.tasksDir, id));
     if (!ids.length) return null;
 
     const id = ids.sort()[0];
@@ -118,7 +151,16 @@ export class TaskChannel {
       enabled: deps.isEnabled(),
     });
 
+    // Решение принято — пара уходит из очереди, какой бы она ни была. Иначе
+    // следующий обход разберёт её снова (правка канала от 16.12, пункт 2).
+    deps.archive(id);
+
     if (intake.state === "refused") {
+      if (intake.duplicate) {
+        // Повтор — не новое задание: ни outbox, ни Telegram, одна строка в лог.
+        deps.log(`[channel] ${id} отклонено: ${intake.reason}`);
+        return { id, state: "refused", reason: intake.reason };
+      }
       // Отказ — тоже ответ, и он записывается: иначе команда Trientes не узнает,
       // почему задание молчит. В журнал повторов такое задание не идёт: отказ по
       // просроченному сроку не должен закрывать дорогу исправленному файлу.
@@ -128,7 +170,7 @@ export class TaskChannel {
         at: deps.now().toISOString(),
         reason: intake.reason,
       });
-      await this.safeNotify(`Задание Trientes ${id} отклонено: ${intake.reason}`);
+      await this.safeNotify(`Задание Trientes ${id}: refused — ${intake.reason}`);
       deps.log(`[channel] ${id} отклонено: ${intake.reason}`);
       return { id, state: "refused", reason: intake.reason };
     }
@@ -147,19 +189,35 @@ export class TaskChannel {
       state: "accepted",
     });
 
+    // «Принято» владельцу не пишется: одно сообщение на задание — итог
+    // (правка канала от 16.12, пункт 3).
     deps.outbox.write({ id, state: "accepted", at: deps.now().toISOString() });
-    await this.safeNotify(`Задание Trientes ${id} принято: ${firstLine}`);
 
     if (this.cancelled.has(id)) {
-      return this.finish(id, "cancelled", "снято владельцем до запуска");
+      return this.finish(id, "cancelled", "снято владельцем до запуска", undefined, undefined, firstLine);
     }
 
-    // Сессия владельца важнее: задание ждёт.
     deps.outbox.write({ id, state: "queued", at: deps.now().toISOString() });
+    return this.run(id, { header, body, grants, firstLine });
+  }
+
+  /** Принятое задание: дождаться замка и провести сессию. */
+  private async run(id: string, item: Waiting): Promise<TaskResult> {
+    const { deps } = this;
+    const { header, body, grants, firstLine } = item;
+
+    if (this.cancelled.has(id)) {
+      this.waiting.delete(id);
+      return this.finish(id, "cancelled", "снято владельцем до запуска", undefined, undefined, firstLine);
+    }
+
+    // Сессия владельца важнее: задание ждёт в памяти, файлов в очереди уже нет.
     if (deps.lockIsBusy() || !deps.acquireLock(id)) {
-      deps.log(`[channel] ${id} ждёт: занято сессией владельца`);
+      if (!this.waiting.has(id)) deps.log(`[channel] ${id} ждёт: занято сессией владельца`);
+      this.waiting.set(id, item);
       return { id, state: "queued" };
     }
+    this.waiting.delete(id);
 
     this.busyWith = id;
     const startedAt = deps.now().toISOString();
@@ -178,7 +236,7 @@ export class TaskChannel {
       this.busyWith = null;
       deps.releaseLock(id);
       const reason = error instanceof Error ? error.message : String(error);
-      return this.finish(id, "failed", reason.slice(0, 300), startedAt);
+      return this.finish(id, "failed", reason.slice(0, 300), startedAt, undefined, firstLine);
     }
 
     // Уборка идёт всегда, каким бы ни был исход. Процесс, переживший сессию, —
@@ -195,13 +253,14 @@ export class TaskChannel {
         `после сессии остались процессы pwtask: ${leftover.join(", ")}`,
         startedAt,
         outcome,
+        firstLine,
       );
     }
 
     deps.outbox.writeReport(id, outcome.finalText || "(пусто)");
 
     if (outcome.cancelled || this.cancelled.has(id)) {
-      return this.finish(id, "cancelled", "прервано владельцем", startedAt, outcome);
+      return this.finish(id, "cancelled", "прервано владельцем", startedAt, outcome, firstLine);
     }
     if (outcome.timedOut) {
       return this.finish(
@@ -210,10 +269,11 @@ export class TaskChannel {
         `сессия шла дольше ${header.timeoutMin} мин`,
         startedAt,
         outcome,
+        firstLine,
       );
     }
     if (outcome.exitCode !== 0) {
-      return this.finish(id, "failed", `код выхода ${outcome.exitCode}`, startedAt, outcome);
+      return this.finish(id, "failed", `код выхода ${outcome.exitCode}`, startedAt, outcome, firstLine);
     }
 
     // Сессия кончилась хорошо — но «хорошо» ещё не значит «на сайте». Дальше
@@ -230,20 +290,21 @@ export class TaskChannel {
         };
       }
       if (after.state !== "done") {
-        return this.finish(id, "needs-manual", after.reason, startedAt, outcome);
+        return this.finish(id, "needs-manual", after.reason, startedAt, outcome, firstLine);
       }
     }
 
-    return this.finish(id, "done", undefined, startedAt, outcome);
+    return this.finish(id, "done", undefined, startedAt, outcome, firstLine);
   }
 
-  /** Записать исход, сказать владельцу и вернуть его. */
+  /** Записать исход, сказать владельцу — одним сообщением — и вернуть его. */
   private finish(
     id: string,
     state: TaskState,
     reason?: string,
     startedAt?: string,
     outcome?: SessionOutcome,
+    firstLine?: string,
   ): TaskResult {
     const at = this.deps.now().toISOString();
     this.deps.outbox.write({
@@ -255,7 +316,9 @@ export class TaskChannel {
       ...(outcome?.claudeSessionId ? { claudeSessionId: outcome.claudeSessionId } : {}),
       ...(outcome ? { exitCode: outcome.exitCode } : {}),
     });
-    void this.safeNotify(`Задание Trientes ${id}: ${state}${reason ? ` — ${reason}` : ""}`);
+    void this.safeNotify(
+      `Задание Trientes ${id}${firstLine ? ` («${firstLine.slice(0, 120)}»)` : ""}: ${state}${reason ? ` — ${reason}` : ""}`,
+    );
     this.deps.log(`[channel] ${id} → ${state}${reason ? ` (${reason})` : ""}`);
     return { id, state, ...(reason ? { reason } : {}) };
   }
