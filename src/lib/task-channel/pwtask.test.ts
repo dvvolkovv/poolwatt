@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { NO_GRANTS, type TaskGrants } from "./grants";
 import {
   CLAUDE_BINARY,
+  DV_SPAWN_ENV,
   PWTASK_BUNDLE,
   PWTASK_CHECKOUT,
   PWTASK_HOME,
@@ -19,10 +20,13 @@ import {
   catFromPwtask,
   claudeSessionCommand,
   cleanBuildSteps,
+  cloneHeadCommand,
+  GIT_AFTER_SESSION,
   formatPatchCommand,
   killPwtaskCommand,
   pgrepPwtaskCommand,
   prepareCloneCommands,
+  sessionCommitsCommand,
   teeToPwtask,
 } from "./pwtask";
 
@@ -40,6 +44,8 @@ describe("каждая команда идёт от имени pwtask", () => {
       catFromPwtask("/home/pwtask/out/0001.patch"),
       killPwtaskCommand(),
       formatPatchCommand("abc123", "/home/pwtask/out"),
+      cloneHeadCommand(),
+      sessionCommitsCommand("a".repeat(40)),
       ...prepareCloneCommands(),
       ...cleanBuildSteps({
         home: "/tmp/h",
@@ -306,5 +312,87 @@ describe("текст задания после списка запретов", (
     const end = cmd.indexOf("--");
     expect(cmd.indexOf("--resume")).toBeLessThan(end);
     expect(cmd.slice(end + 1)).toEqual(["-p"]);
+  });
+});
+
+describe("ред. 8: база клона и коммиты сессии", () => {
+  const SHA = "0123456789abcdef0123456789abcdef01234567";
+
+  it("вершина клона — rev-parse HEAD в клоне pwtask, с чистым окружением", () => {
+    const cmd = cloneHeadCommand();
+    expect(cmd.slice(4, 6)).toEqual(["env", "-i"]);
+    expect(cmd.slice(-4)).toEqual(["-C", PWTASK_CHECKOUT, "rev-parse", "HEAD"]);
+  });
+
+  it("коммиты сессии — log от базы до HEAD, тема и короткий sha, не больше 50", () => {
+    const cmd = sessionCommitsCommand(SHA);
+    expect(cmd.slice(4, 6)).toEqual(["env", "-i"]);
+    expect(cmd.slice(-7)).toEqual(["-C", PWTASK_CHECKOUT, "log", "--format=%h %s", "-n", "50", `${SHA}..HEAD`]);
+  });
+
+  it("база не полный sha — команда не собирается вовсе", () => {
+    for (const bad of ["abc123", "HEAD", "--output=/home/dv/x", "a".repeat(39), "A".repeat(40), `${SHA} `]) {
+      expect(() => sessionCommitsCommand(bad)).toThrow();
+    }
+  });
+});
+
+describe("ред. 8б: git после сессии не исполняет настроек агента", () => {
+  const SHA = "0123456789abcdef0123456789abcdef01234567";
+  const commands = {
+    cloneHead: cloneHeadCommand(),
+    sessionCommits: sessionCommitsCommand(SHA),
+    formatPatch: formatPatchCommand(SHA, "/home/pwtask/out"),
+  };
+
+  for (const [name, cmd] of Object.entries(commands)) {
+    it(`${name}: --no-pager и запреты подписи и пейджера стоят до -C`, () => {
+      const git = cmd.indexOf("git");
+      const dashC = cmd.indexOf("-C");
+      expect(git).toBeGreaterThan(0);
+      expect(cmd[git + 1]).toBe("--no-pager");
+      const flags = cmd.slice(git + 1, dashC);
+      for (const setting of [
+        "log.showSignature=false",
+        "gpg.program=/bin/false",
+        "gpg.ssh.program=/bin/false",
+        "gpg.x509.program=/bin/false",
+        "core.pager=cat",
+        "core.hooksPath=/dev/null",
+        "core.fsmonitor=false",
+      ]) {
+        const at = flags.indexOf(setting);
+        expect(at).toBeGreaterThan(0);
+        expect(flags[at - 1]).toBe("-c");
+      }
+      expect(cmd.slice(4, 6)).toEqual(["env", "-i"]);
+    });
+  }
+
+  it("набор ключей один на все три команды", () => {
+    for (const cmd of Object.values(commands)) {
+      const git = cmd.indexOf("git");
+      expect(cmd.slice(git + 1, git + 1 + GIT_AFTER_SESSION.length)).toEqual(GIT_AFTER_SESSION);
+    }
+  });
+});
+
+describe("ред. 8в: окружение spawn от dv — только PATH", () => {
+  it("ровно один ключ PATH=/usr/bin:/bin, объект заморожен", () => {
+    expect({ ...DV_SPAWN_ENV }).toEqual({ PATH: "/usr/bin:/bin" });
+    expect(Object.keys(DV_SPAWN_ENV)).toEqual(["PATH"]);
+    expect(Object.isFrozen(DV_SPAWN_ENV)).toBe(true);
+  });
+
+  it("приведение типа — только на объявлении; в проводке бота кастов к ProcessEnv и ts-ignore нет", () => {
+    const wiring = readFileSync(join(process.cwd(), "bot", "task-channel.ts"), "utf8");
+    expect(wiring).not.toMatch(/ProcessEnv/);
+    expect(wiring).not.toMatch(/DV_SPAWN_ENV\s*=/);
+    for (const file of [
+      join(process.cwd(), "bot", "task-channel.ts"),
+      join(process.cwd(), "src", "lib", "task-channel", "pwtask.ts"),
+    ]) {
+      expect(readFileSync(file, "utf8")).not.toMatch(/@ts-(ignore|expect-error|nocheck)/);
+    }
   });
 });

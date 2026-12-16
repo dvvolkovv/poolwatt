@@ -11,6 +11,7 @@
 // пользователя.
 
 import { TASK_ID_RE } from "./archive";
+import { taskSummary } from "./notify-text";
 import { acceptTask, pairIsComplete } from "./intake";
 import { grantsOf, preamble, type TaskGrants } from "./grants";
 import type { TaskHeader } from "./header";
@@ -18,12 +19,49 @@ import type { SeenJournal } from "./seen";
 import { TaskOutbox, type TaskState } from "./status";
 
 export type SessionOutcome = {
+  /** -1 — кода нет вовсе (процесс ушёл по сигналу или пропал). */
   exitCode: number;
   finalText: string;
   claudeSessionId: string | null;
   timedOut: boolean;
   cancelled: boolean;
+  /**
+   * Сигнал, которым кончилась сессия (`SIGKILL`, `SIGTERM`), или `null`.
+   * Ред. 8: убитая сессия — не done (проба 20261216T1451Z-135ffe ушла в
+   * done/0 после pkill, потому что код null считался нулём).
+   */
+  signal?: string | null;
+  /** Коммиты сессии в клоне pwtask после базы — для отчёта владельцу. */
+  commits?: string[];
 };
+
+/**
+ * Исход сессии по событию `close` дочернего процесса.
+ *
+ * Вынесено из бота, чтобы ловушка была под тестом: процесс, ушедший по
+ * сигналу, отдаёт `code === null` и имя сигнала. Прежнее `code ?? 0` делало из
+ * убитой сессии done с кодом 0 — так 16.12 и ушло ложное «done» владельцу.
+ */
+export function sessionOutcomeFromClose(args: {
+  code: number | null;
+  signal: string | null;
+  finalText: string;
+  stderr: string;
+  claudeSessionId: string | null;
+  timedOut: boolean;
+  cancelled: boolean;
+  commits: string[];
+}): SessionOutcome {
+  return {
+    exitCode: args.code ?? -1,
+    signal: args.signal ?? null,
+    finalText: args.finalText || args.stderr.slice(-1500),
+    claudeSessionId: args.claudeSessionId,
+    timedOut: args.timedOut,
+    cancelled: args.cancelled && !args.timedOut,
+    commits: args.commits,
+  };
+}
 
 export type ChannelDeps = {
   /** Корень проекта: от него считаются `outbox/` и `var/task-channel/`. */
@@ -53,8 +91,12 @@ export type ChannelDeps = {
   /** Убить всё, что осталось от pwtask, и назвать то, что уцелело. */
   killPwtask(): Promise<void>;
   pwtaskProcessesLeft(): Promise<string[]>;
-  /** Уведомление владельцу. Падение Telegram работу не останавливает. */
-  notify(text: string): Promise<void>;
+  /**
+   * Уведомление владельцу. Падение Telegram работу не останавливает.
+   * `text` — шапка, годится в любой чат; `full` — развёрнутый итог, только в
+   * личные чаты допущенных людей (ред. 8б, `routeTaskNotice`).
+   */
+  notify(text: string, full?: string): Promise<void>;
   log(line: string): void;
   /**
    * Убрать решённую пару из очереди в `inbox/tasks-done/<id>/` — правка канала
@@ -272,6 +314,12 @@ export class TaskChannel {
         firstLine,
       );
     }
+    if (outcome.signal) {
+      return this.finish(id, "failed", `сессия убита сигналом ${outcome.signal}`, startedAt, outcome, firstLine);
+    }
+    if (outcome.exitCode < 0) {
+      return this.finish(id, "failed", "кода выхода нет — сессия кончилась не сама", startedAt, outcome, firstLine);
+    }
     if (outcome.exitCode !== 0) {
       return this.finish(id, "failed", `код выхода ${outcome.exitCode}`, startedAt, outcome, firstLine);
     }
@@ -288,6 +336,19 @@ export class TaskChannel {
           state: "needs-manual",
           reason: `сборка или выкладка упали: ${error instanceof Error ? error.message : error}`,
         };
+      }
+      // Ред. 8б: сборка и format-patch — тоже процессы pwtask после сессии.
+      // Уборка — после них, а не только после сессии.
+      const late = await this.cleanupPwtask(id);
+      if (late.length) {
+        return this.finish(
+          id,
+          "needs-manual",
+          `после сборки остались процессы pwtask: ${late.join(", ")}`,
+          startedAt,
+          outcome,
+          firstLine,
+        );
       }
       if (after.state !== "done") {
         return this.finish(id, "needs-manual", after.reason, startedAt, outcome, firstLine);
@@ -315,10 +376,21 @@ export class TaskChannel {
       ...(startedAt ? { startedAt, endedAt: at } : {}),
       ...(outcome?.claudeSessionId ? { claudeSessionId: outcome.claudeSessionId } : {}),
       ...(outcome ? { exitCode: outcome.exitCode } : {}),
+      ...(outcome?.signal ? { signal: outcome.signal } : {}),
     });
-    void this.safeNotify(
-      `Задание Trientes ${id}${firstLine ? ` («${firstLine.slice(0, 120)}»)` : ""}: ${state}${reason ? ` — ${reason}` : ""}`,
-    );
+    // Ред. 8: одно сообщение на задание, но развёрнутое — статус, коммиты и
+    // текст сессии, очищенный от секретов и обрезанный до одного сообщения.
+    // Ред. 8б: шапка — всем чатам, развёрнутое — только личным (см. notify).
+    const head = taskSummary({ id, state, reason, firstLine });
+    const full = taskSummary({
+      id,
+      state,
+      reason,
+      firstLine,
+      commits: outcome?.commits,
+      report: outcome?.finalText,
+    });
+    void this.safeNotify(head, full === head ? undefined : full);
     this.deps.log(`[channel] ${id} → ${state}${reason ? ` (${reason})` : ""}`);
     return { id, state, ...(reason ? { reason } : {}) };
   }
@@ -346,9 +418,9 @@ export class TaskChannel {
    * Раздел 7: Telegram недоступен — задания идут без уведомлений. Поэтому
    * ошибка отправки только пишется в лог; ни одно состояние от неё не меняется.
    */
-  private async safeNotify(text: string): Promise<void> {
+  private async safeNotify(text: string, full?: string): Promise<void> {
     try {
-      await this.deps.notify(text);
+      await this.deps.notify(text, full);
     } catch (error) {
       this.deps.log(
         `[channel] уведомление не ушло: ${error instanceof Error ? error.message : error}`,

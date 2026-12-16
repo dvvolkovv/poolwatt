@@ -10,6 +10,7 @@ import { loadConfig } from "./config";
 import { dispatch } from "./commands";
 import { isAllowed } from "./auth";
 import { knownChats, rememberChat } from "./chats";
+import { routeTaskNotice } from "../src/lib/task-channel/notify-text";
 import { SessionStore } from "./session";
 import { ClaudeRunner } from "./claudeRunner";
 import { StatusUpdater, truncate } from "./telegramView";
@@ -39,9 +40,14 @@ const lock = new ClaudeLock();
 const taskChannel = new BotTaskChannel({
   root: config.claudeCwd,
   lock,
-  notify: async (text) => {
-    for (const chatId of knownChats()) {
-      await bot.api.sendMessage(chatId, text).catch((err: unknown) => {
+  // Ред. 8б: шапка — во все знакомые чаты, развёрнутый итог — только в личные
+  // чаты людей из allowedUserIds; группам — шапка (routeTaskNotice).
+  notify: async (text, full) => {
+    for (const { chatId, text: body } of routeTaskNotice(knownChats(), config.allowedUserIds, {
+      head: text,
+      full,
+    })) {
+      await bot.api.sendMessage(chatId, body).catch((err: unknown) => {
         console.error(
           `[channel] чат ${chatId}: ${err instanceof Error ? err.message : String(err)}`,
         );

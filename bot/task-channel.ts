@@ -19,25 +19,22 @@ import { InvalidNames, archiveTask } from "../src/lib/task-channel/archive";
 import { SeenJournal } from "../src/lib/task-channel/seen";
 import { ChannelSwitch } from "../src/lib/task-channel/switch";
 import { TaskOutbox } from "../src/lib/task-channel/status";
-import { TaskChannel, type SessionOutcome } from "../src/lib/task-channel/observer";
+import { TaskChannel, sessionOutcomeFromClose, type SessionOutcome } from "../src/lib/task-channel/observer";
 import {
+  DV_SPAWN_ENV,
   PWTASK_BUNDLE,
   bundleCommand,
   claudeSessionCommand,
+  cloneHeadCommand,
   killPwtaskCommand,
   pgrepPwtaskCommand,
   prepareCloneCommands,
+  sessionCommitsCommand,
   teeToPwtask,
 } from "../src/lib/task-channel/pwtask";
 import type { ClaudeLock } from "./lock";
 
 const execFileAsync = promisify(execFile);
-
-/**
- * Окружение самих spawn от имени dv: только PATH. Для sudo оно и так
- * сбрасывается, а окружение сессии задания ставит `env -i` внутри команды.
- */
-const DV_SPAWN_ENV = { PATH: "/usr/bin:/bin" };
 
 /** Раз в тридцать секунд — раздел 3. */
 export const POLL_MS = 30_000;
@@ -45,7 +42,7 @@ export const POLL_MS = 30_000;
 export type ChannelWiring = {
   root: string;
   lock: ClaudeLock;
-  notify: (text: string) => Promise<void>;
+  notify: (text: string, full?: string) => Promise<void>;
 };
 
 /** Где лежит доверенный ключ. Вне репозитория — раздел 2. */
@@ -185,7 +182,7 @@ export class BotTaskChannel {
    * дальше всё от имени pwtask и без `cwd` (каталог называет `git -C`). Ни один
    * spawn здесь не входит в /home/pwtask от имени dv.
    */
-  private prepareClone(): Promise<{ ok: true } | { ok: false; reason: string }> {
+  private prepareClone(): Promise<{ ok: true; base: string } | { ok: false; reason: string }> {
     const [bcmd, ...bargs] = bundleCommand(this.wiring.root);
     const [tcmd, ...targs] = teeToPwtask(PWTASK_BUNDLE);
     const piped = new Promise<string | null>((resolve) => {
@@ -220,8 +217,32 @@ export class BotTaskChannel {
           return { ok: false as const, reason: `${rest.slice(-4).join(" ")}: ${stderr || (error as Error).message}` };
         }
       }
-      return { ok: true as const };
+      // База для отчёта: коммиты сессии считаются от неё (ред. 8).
+      try {
+        const [hcmd, ...hargs] = cloneHeadCommand();
+        const { stdout } = await execFileAsync(hcmd, hargs, { env: DV_SPAWN_ENV, timeout: 30_000 });
+        const base = stdout.trim();
+        if (!/^[0-9a-f]{40}$/.test(base)) return { ok: false as const, reason: "вершина клона не sha" };
+        return { ok: true as const, base };
+      } catch (error) {
+        return { ok: false as const, reason: `rev-parse: ${(error as Error).message.slice(0, 200)}` };
+      }
     });
+  }
+
+  /** Коммиты сессии после базы — как данные, от имени pwtask. Сбой — пустой список. */
+  private async sessionCommits(base: string): Promise<string[]> {
+    try {
+      const [cmd, ...rest] = sessionCommitsCommand(base);
+      const { stdout } = await execFileAsync(cmd, rest, {
+        env: DV_SPAWN_ENV,
+        maxBuffer: 1024 * 1024,
+        timeout: 30_000,
+      });
+      return stdout.split("\n").map((l) => l.trim()).filter(Boolean);
+    } catch {
+      return [];
+    }
   }
 
   /**
@@ -308,17 +329,26 @@ export class BotTaskChannel {
         }, 30_000);
       }, args.timeoutMs);
 
-      child.on("close", (code: number | null) => {
+      child.on("close", (code: number | null, signal: NodeJS.Signals | null) => {
         clearTimeout(hard);
         this.live = null;
         if (claudeSessionId) this.sessionIds.set(args.taskId, claudeSessionId);
-        resolve({
-          exitCode: code ?? 0,
-          finalText: finalText || stderr.slice(-1500),
-          claudeSessionId,
-          timedOut,
-          cancelled: cancelled && !timedOut,
-        });
+        // Ред. 8: код null — это не ноль. Процесс, ушедший по сигналу, отдаёт
+        // code === null и signal; раньше `code ?? 0` делал из этого done.
+        void this.sessionCommits(prepared.base).then((commits) =>
+          resolve(
+            sessionOutcomeFromClose({
+              code,
+              signal,
+              finalText,
+              stderr,
+              claudeSessionId,
+              timedOut,
+              cancelled,
+              commits,
+            }),
+          ),
+        );
       });
 
       child.on("error", (error) => {

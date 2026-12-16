@@ -21,7 +21,7 @@ import { InvalidNames, archiveTask, doneDirFor } from "./archive";
 import { taskPaths } from "./intake";
 import { SeenJournal } from "./seen";
 import { TaskOutbox, outboxPaths } from "./status";
-import { TaskChannel, type ChannelDeps, type SessionOutcome } from "./observer";
+import { TaskChannel, sessionOutcomeFromClose, type ChannelDeps, type SessionOutcome } from "./observer";
 
 const NAMESPACE = "poolwatt-task";
 const NOW = new Date("2026-12-16T10:00:00.000Z");
@@ -32,6 +32,8 @@ let allowedSigners: string;
 let signKey: string;
 let deps: ChannelDeps;
 let notified: string[];
+/** Ред. 8б: развёрнутый итог — второй аргумент notify; без него — та же шапка. */
+let notifiedFull: string[];
 let logged: string[];
 let lockedBy: string | null;
 let sessionArgs: Parameters<ChannelDeps["runSession"]>[0][];
@@ -87,6 +89,7 @@ beforeEach(() => {
   writeFileSync(allowedSigners, `trientes namespaces="${NAMESPACE}" ${pub} ${NAMESPACE}\n`);
 
   notified = [];
+  notifiedFull = [];
   logged = [];
   lockedBy = null;
   sessionArgs = [];
@@ -128,8 +131,9 @@ beforeEach(() => {
     },
     killPwtask: async () => {},
     pwtaskProcessesLeft: async () => leftover,
-    notify: async (text) => {
+    notify: async (text, full) => {
       notified.push(text);
+      notifiedFull.push(full ?? text);
     },
     log: (line) => logged.push(line),
     archive: (id) => {
@@ -163,7 +167,9 @@ describe("удачный проход", () => {
     place("pong-1", header());
     await new TaskChannel(deps).tick();
     await Promise.resolve();
+    // Ред. 8б: шапка — одна строка, как прежде; развёрнутое — отдельным аргументом.
     expect(notified).toEqual(["Задание Trientes pong-1 («Скажи «pong» и закончи.»): done"]);
+    expect(notifiedFull).toEqual(["Задание Trientes pong-1 («Скажи «pong» и закончи.»): done\n\npong"]);
   });
 
   it("решённая пара уходит из очереди в inbox/tasks-done/<id>/ — переносом", async () => {
@@ -265,6 +271,39 @@ describe("тайм-аут, отмена и отказ", () => {
     outcome = { ...outcome, exitCode: 2 };
     expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
     expect(statusOf("pong-1").reason).toContain("код выхода 2");
+  });
+
+  // Ред. 8: проба 20261216T1451Z-135ffe после pkill ушла в done с кодом 0.
+  it("убита SIGKILL без тайм-аута — failed с именем сигнала, не done", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, exitCode: -1, signal: "SIGKILL" };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
+    const status = statusOf("pong-1");
+    expect(status.reason).toBe("сессия убита сигналом SIGKILL");
+    expect(status.signal).toBe("SIGKILL");
+    expect(status.exitCode).toBe(-1);
+    await Promise.resolve();
+    expect(notified[0]).toContain(": failed — сессия убита сигналом SIGKILL");
+  });
+
+  it("убита SIGTERM без тайм-аута — тоже failed", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, exitCode: -1, signal: "SIGTERM" };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
+    expect(statusOf("pong-1").reason).toBe("сессия убита сигналом SIGTERM");
+  });
+
+  it("кода выхода нет и сигнала нет — failed, а не done", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, exitCode: -1, signal: null };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
+    expect(statusOf("pong-1").reason).toContain("кода выхода нет");
+  });
+
+  it("тайм-аут со SIGTERM остаётся timeout: свой срок называется первым", async () => {
+    place("pong-1", header({ "timeout-min": "5" }));
+    outcome = { ...outcome, timedOut: true, exitCode: -1, signal: "SIGTERM" };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "timeout" });
   });
 
   it("сессия упала исключением — failed, и замок отпущен", async () => {
@@ -428,6 +467,23 @@ describe("после сессии — сборка и выкладка", () => {
     expect(statusOf("pong-1").reason).toContain("bundle не передался");
   });
 
+  // Ред. 8б: сборка и format-patch — процессы pwtask после сессии; уборка и после них.
+  it("процесс pwtask, переживший сборку, — needs-manual; уборка идёт и после сборки", async () => {
+    place("pong-1", header());
+    let kills = 0;
+    deps.killPwtask = async () => {
+      kills++;
+    };
+    deps.finishTask = async () => {
+      leftover = ["4242 gpg"];
+      return { state: "done" };
+    };
+    const result = await new TaskChannel(deps).tick();
+    expect(result).toMatchObject({ state: "needs-manual" });
+    expect(statusOf("pong-1").reason).toContain("после сборки остались процессы pwtask: 4242 gpg");
+    expect(kills).toBe(2);
+  });
+
   it("после неудачной сессии сборки нет вовсе", async () => {
     place("pong-1", header());
     outcome = { ...outcome, exitCode: 3 };
@@ -438,5 +494,66 @@ describe("после сессии — сборка и выкладка", () => {
     };
     expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
     expect(called).toBe(false);
+  });
+});
+
+describe("ред. 8: исход по закрытию процесса", () => {
+  const base = {
+    finalText: "отчёт",
+    stderr: "",
+    claudeSessionId: null,
+    timedOut: false,
+    cancelled: false,
+    commits: [],
+  };
+
+  it("код null и SIGKILL — кода нет (-1) и сигнал назван, а не ноль", () => {
+    expect(sessionOutcomeFromClose({ ...base, code: null, signal: "SIGKILL" })).toMatchObject({
+      exitCode: -1,
+      signal: "SIGKILL",
+    });
+  });
+
+  it("код 0 без сигнала — ноль", () => {
+    expect(sessionOutcomeFromClose({ ...base, code: 0, signal: null })).toMatchObject({ exitCode: 0, signal: null });
+  });
+
+  it("пустой текст сессии — хвост stderr", () => {
+    const out = sessionOutcomeFromClose({ ...base, finalText: "", stderr: "x".repeat(2000) + "конец", code: 1, signal: null });
+    expect(out.finalText.endsWith("конец")).toBe(true);
+    expect(out.finalText.length).toBe(1500);
+  });
+
+  it("отмена при тайм-ауте не считается отменой", () => {
+    expect(sessionOutcomeFromClose({ ...base, code: null, signal: "SIGTERM", timedOut: true, cancelled: true }).cancelled).toBe(false);
+  });
+});
+
+describe("ред. 8: развёрнутый итог в Telegram", () => {
+  it("коммиты сессии и текст отчёта — в одном сообщении", async () => {
+    place("pong-1", header());
+    outcome = {
+      ...outcome,
+      commits: ["abc1234 feat: журнал входов"],
+      finalText: "Сделано: раздел 1.\nНе сделано: раздел 4 — нет прав.",
+    };
+    await new TaskChannel(deps).tick();
+    await Promise.resolve();
+    expect(notified).toHaveLength(1);
+    expect(notifiedFull[0]).toContain("Коммиты в клоне pwtask (1):\n• abc1234 feat: журнал входов");
+    expect(notifiedFull[0]).toContain("Не сделано: раздел 4 — нет прав.");
+    // Шапка, которая уходит и в группы, — без отчёта и без коммитов.
+    expect(notified[0]).toBe("Задание Trientes pong-1 («Скажи «pong» и закончи.»): done");
+  });
+
+  it("секрет из отчёта в чат не идёт, а полный отчёт остаётся в outbox", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, finalText: "строка NEXTAUTH_SECRET=zzz-секрет" };
+    await new TaskChannel(deps).tick();
+    await Promise.resolve();
+    expect(notifiedFull[0]).toContain("NEXTAUTH_SECRET=<скрыто>");
+    expect(notifiedFull[0]).not.toContain("zzz-секрет");
+    expect(notified[0]).not.toContain("zzz-секрет");
+    expect(readFileSync(outboxPaths(root, "pong-1").report, "utf8")).toContain("zzz-секрет");
   });
 });

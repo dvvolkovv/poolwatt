@@ -27,6 +27,8 @@ export type TaskStatus = {
   reason?: string;
   claudeSessionId?: string;
   exitCode?: number;
+  /** Сигнал, которым кончилась сессия, — если кончилась не сама (ред. 8). */
+  signal?: string;
   startedAt?: string;
   endedAt?: string;
 };

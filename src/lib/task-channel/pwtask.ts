@@ -44,6 +44,19 @@ export const SESSION_ENV: Record<string, string> = {
  */
 export const CLAUDE_BINARY = "/usr/bin/claude";
 
+/**
+ * Окружение самих spawn и execFile бота от имени dv: только PATH. Для sudo оно и
+ * так сбрасывается, а окружение сессии задания ставит `env -i` внутри команды.
+ *
+ * Приведение типа — ровно здесь и нигде больше (ред. 8в). Типы Next дописывают в
+ * NodeJS.ProcessEnv обязательный `NODE_ENV`, и `{ PATH }` без него не подходил
+ * ни под одну перегрузку spawn/execFile: tsc давал 27 ошибок, а tsx и vitest
+ * типов не проверяют. NODE_ENV не дописываем нарочно — окружение порождённых
+ * процессов должно оставаться минимальным. Содержимое держит тест, раз тип
+ * его больше не держит; объект заморожен.
+ */
+export const DV_SPAWN_ENV = Object.freeze({ PATH: "/usr/bin:/bin" }) as unknown as NodeJS.ProcessEnv;
+
 /** Любая команда от имени pwtask. Ни одна не идёт мимо этой обёртки. */
 export function asPwtask(argv: string[]): string[] {
   return ["sudo", "-n", "-u", PWTASK_USER, ...argv];
@@ -148,11 +161,67 @@ export function prepareCloneCommands(bundlePath: string = PWTASK_BUNDLE): string
   ];
 }
 
+/**
+ * git от имени pwtask после сессии читает репозиторий агента — а с ним его
+ * `.git/config` и `~/.gitconfig`. Агент мог вписать туда `log.showSignature` и
+ * `gpg.program` (или `gpg.ssh.program`): это запуск его кода уже после конца
+ * сессии. Ключи `-c` командной строки старше любых файлов настроек, а окружение
+ * (`GIT_CONFIG_*`) и так чистое — `env -i` (ред. 8б, dex-53).
+ */
+export const GIT_AFTER_SESSION = [
+  "--no-pager",
+  ...GIT_SAFE,
+  "-c",
+  "log.showSignature=false",
+  "-c",
+  "gpg.program=/bin/false",
+  "-c",
+  "gpg.ssh.program=/bin/false",
+  "-c",
+  "gpg.x509.program=/bin/false",
+  "-c",
+  "core.pager=cat",
+];
+
+/** Вершина клона pwtask — база, от которой считаются коммиты сессии. */
+export function cloneHeadCommand(): string[] {
+  return asPwtask([
+    ...envPrefix(PWTASK_HOME),
+    "git",
+    ...GIT_AFTER_SESSION,
+    "-C",
+    PWTASK_CHECKOUT,
+    "rev-parse",
+    "HEAD",
+  ]);
+}
+
+/**
+ * Коммиты сессии после базы — `<короткий sha> <тема>`, не больше 50. Это данные
+ * для отчёта владельцу (ред. 8), dv их не исполняет.
+ */
+export function sessionCommitsCommand(base: string): string[] {
+  if (!/^[0-9a-f]{40}$/.test(base)) throw new Error("база — полный sha");
+  return asPwtask([
+    ...envPrefix(PWTASK_HOME),
+    "git",
+    ...GIT_AFTER_SESSION,
+    "-C",
+    PWTASK_CHECKOUT,
+    "log",
+    "--format=%h %s",
+    "-n",
+    "50",
+    `${base}..HEAD`,
+  ]);
+}
+
 /** `git format-patch <база>..HEAD` от имени pwtask — то, что dv получит как данные. */
 export function formatPatchCommand(base: string, outDir: string): string[] {
   return asPwtask([
+    ...envPrefix(PWTASK_HOME),
     "git",
-    ...GIT_SAFE,
+    ...GIT_AFTER_SESSION,
     "-C",
     PWTASK_CHECKOUT,
     "format-patch",
