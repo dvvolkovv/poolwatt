@@ -197,7 +197,8 @@
       "codeWrong": "Tas kodas nesutampa. Išbandykite kitą, kurį rodo programėlė.",
       "signingInAs": "Prisijungiate kaip {username}",
       "back": "Naudokite kitą paskyrą",
-      "locked": "Per daug bandymų. Bandykite vėl po {minutes} minučių."
+      "locked": "Per daug bandymų. Bandykite vėl po {minutes} minučių.",
+      "blocked": "Ši paskyra yra uždaryta. Prašome susisiekti su palaikymo tarnyba."
     },
     "talerId": {
       "signIn": "Prisijungti su Taler ID",

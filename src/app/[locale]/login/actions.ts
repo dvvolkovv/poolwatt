@@ -68,6 +68,10 @@ export async function loginAction(
       if (reason === "locked") {
         return { formError: t("locked", { minutes: LOCK_MINUTES }) };
       }
+      // Закрытая учётка. «Неверный пароль» здесь тоже был бы ложью: пароль
+      // верен, закрыта сама учётка, и человеку надо писать в поддержку, а не
+      // перебирать пароли.
+      if (reason === "blocked") return { formError: t("blocked") };
       return { formError: t("wrongCredentials") };
     }
     throw err;

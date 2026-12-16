@@ -197,7 +197,8 @@
       "codeWrong": "Bu kod uyğun gəlmir. Tətbiqin göstərdiyi növbəti kodu sınayın.",
       "signingInAs": "{username} kimi daxil olursunuz",
       "back": "Başqa bir hesabdan istifadə edin",
-      "locked": "Çox sayda cəhd. {minutes} dəqiqədən sonra yenidən cəhd edin."
+      "locked": "Çox sayda cəhd. {minutes} dəqiqədən sonra yenidən cəhd edin.",
+      "blocked": "Bu hesab bağlanıb. Zəhmət olmasa, dəstək ilə əlaqə saxlayın."
     },
     "talerId": {
       "signIn": "Taler ID ilə daxil olun",

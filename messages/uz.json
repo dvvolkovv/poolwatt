@@ -197,7 +197,8 @@
       "codeWrong": "Bu kod mos kelmaydi. Dastur ko'rsatgan keyingisini sinab ko'ring.",
       "signingInAs": "{username} sifatida kirish",
       "back": "Boshqa hisobdan foydalaning",
-      "locked": "Juda ko'p urinishlar. Iltimos, {minutes} daqiqadan keyin qayta urinib ko'ring."
+      "locked": "Juda ko'p urinishlar. Iltimos, {minutes} daqiqadan keyin qayta urinib ko'ring.",
+      "blocked": "Ushbu hisob yopilgan. Iltimos, qo'llab-quvvatlash bilan bog'laning."
     },
     "talerId": {
       "signIn": "Taler ID bilan kirish",

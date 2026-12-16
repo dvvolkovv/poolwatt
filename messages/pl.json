@@ -197,7 +197,8 @@
       "codeWrong": "Ten kod się nie zgadza. Spróbuj następnego, który pokazuje aplikacja.",
       "signingInAs": "Logowanie jako {username}",
       "back": "Użyj innego konta",
-      "locked": "Za dużo prób. Spróbuj ponownie za {minutes} minut."
+      "locked": "Za dużo prób. Spróbuj ponownie za {minutes} minut.",
+      "blocked": "To konto jest zamknięte. Proszę skontaktować się z pomocą techniczną."
     },
     "talerId": {
       "signIn": "Zaloguj się z Taler ID",

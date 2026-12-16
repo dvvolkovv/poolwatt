@@ -197,7 +197,8 @@
       "codeWrong": "Bu kod laýyk gelmeýär. Programmada görkezilýän beýlekini synap görüň.",
       "signingInAs": "{username} hökmünde girýärsiňiz",
       "back": "Başga bir hasap ulanyň",
-      "locked": "Çok köp synanyş. Ýene-de {minutes} minutdan soň synanyşyň."
+      "locked": "Çok köp synanyş. Ýene-de {minutes} minutdan soň synanyşyň.",
+      "blocked": "Bu hasap ýapyk. Haýyş, goldaw bilen habarlaşyň."
     },
     "talerId": {
       "signIn": "Taler ID bilen gir",

@@ -126,6 +126,39 @@ describe("verifyCredentials", () => {
     ).toEqual({ ok: false, reason: "two_factor_invalid" });
   });
 
+  // Пункт 6 дополнения от 2026-12-16: закрытая учётка не входит ни с какой
+  // стороны. Отказ приходит после верного пароля, а не до него, — иначе ответ
+  // рассказывал бы случайному человеку, что такой ник есть и что он закрыт.
+  it("закрытая учётка не входит даже с верным паролем", async () => {
+    await prisma.user.update({
+      where: { id: plainId },
+      data: { blockedAt: new Date(), blockedReason: "проверка" },
+    });
+    const result = await verifyCredentials({
+      username: `${PREFIX}plain`,
+      password: PASSWORD,
+    });
+    expect(result).toEqual({ ok: false, reason: "blocked" });
+
+    await prisma.user.update({
+      where: { id: plainId },
+      data: { blockedAt: null, blockedReason: null },
+    });
+    expect((await verifyCredentials({ username: `${PREFIX}plain`, password: PASSWORD })).ok).toBe(
+      true,
+    );
+  });
+
+  it("закрытой учётке неверный пароль отвечает как всем — «неверно»", async () => {
+    await prisma.user.update({ where: { id: plainId }, data: { blockedAt: new Date() } });
+    const result = await verifyCredentials({
+      username: `${PREFIX}plain`,
+      password: "не тот пароль",
+    });
+    expect(result).toEqual({ ok: false, reason: "invalid" });
+    await prisma.user.update({ where: { id: plainId }, data: { blockedAt: null } });
+  });
+
   it("аккаунт без пароля (вход через Taler ID) по паролю не входит", async () => {
     const user = await prisma.user.create({
       data: { username: `${PREFIX}talerid` },

@@ -197,7 +197,8 @@
       "codeHint": "Lost your phone? Enter one of your recovery codes instead.",
       "codeWrong": "That code does not match. Try the next one the app shows.",
       "signingInAs": "Signing in as {username}",
-      "back": "Use a different account"
+      "back": "Use a different account",
+      "blocked": "This account is closed. Please contact support."
     },
     "talerId": {
       "signIn": "Sign in with Taler ID",

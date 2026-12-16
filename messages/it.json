@@ -197,7 +197,8 @@
       "codeWrong": "Quel codice non corrisponde. Prova il prossimo che l'app mostra.",
       "signingInAs": "Accesso come {username}",
       "back": "Usa un altro account",
-      "locked": "Troppi tentativi. Riprova tra {minutes} minuti."
+      "locked": "Troppi tentativi. Riprova tra {minutes} minuti.",
+      "blocked": "Questo account è chiuso. Contatta il supporto."
     },
     "talerId": {
       "signIn": "Accedi con Taler ID",

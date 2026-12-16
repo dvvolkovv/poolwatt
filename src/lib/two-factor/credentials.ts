@@ -15,7 +15,9 @@ export type CredentialsRefusal =
   | "invalid"
   | "two_factor_required"
   | "two_factor_invalid"
-  | "locked";
+  | "locked"
+  /** Учётка закрыта администратором — пункт 6 дополнения от 2026-12-16. */
+  | "blocked";
 
 /**
  * §47 — замок на двери пароля.
@@ -84,6 +86,12 @@ export async function verifyCredentials(raw: unknown): Promise<CredentialsOutcom
     await countFailure(user.id, user.failedLogins);
     return { ok: false, reason: "invalid" };
   }
+
+  // Закрытая учётка не входит ни браузером, ни `POST /v1/auth/login`: иначе
+  // закрытие значило бы только «новый JWT не выдадут», а токен `/v1` выдали бы
+  // как ни в чём не бывало. Отказ — после верного пароля, а не до него: до
+  // него он рассказывал бы случайному человеку, что такой ник есть.
+  if (user.blockedAt) return { ok: false, reason: "blocked" };
 
   const factor = await prisma.userTwoFactor.findUnique({
     where: { userId: user.id },

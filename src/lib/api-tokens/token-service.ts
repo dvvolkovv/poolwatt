@@ -127,7 +127,7 @@ export async function verifyUserToken(plaintext: string): Promise<VerifiedToken 
   const wanted = hashToken(plaintext);
   const row = await prisma.userApiToken.findUnique({
     where: { tokenHash: wanted },
-    include: { user: { select: { username: true, role: true } } },
+    include: { user: { select: { username: true, role: true, blockedAt: true } } },
   });
   if (!row) return null;
   // Сравнение постоянного времени — на случай, если индекс однажды сменят на
@@ -137,6 +137,9 @@ export async function verifyUserToken(plaintext: string): Promise<VerifiedToken 
   }
   if (row.revokedAt) return null;
   if (row.expiresAt && row.expiresAt.getTime() <= Date.now()) return null;
+  // Закрытая учётка — закрыта и здесь. Роль читается из базы на каждом
+  // запросе, и блокировка живёт там же: токен её пережить не должен.
+  if (row.user.blockedAt) return null;
 
   const now = Date.now();
   if (!row.lastUsedAt || now - row.lastUsedAt.getTime() > LAST_USED_GRANULARITY_MS) {

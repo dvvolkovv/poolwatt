@@ -197,7 +197,8 @@
       "codeWrong": "Acest cod nu se potrivește. Încearcă următorul pe care îl arată aplicația.",
       "signingInAs": "Te conectezi ca {username}",
       "back": "Folosește un alt cont",
-      "locked": "Prea multe încercări. Încercați din nou în {minutes} minute."
+      "locked": "Prea multe încercări. Încercați din nou în {minutes} minute.",
+      "blocked": "Acest cont este închis. Vă rugăm să contactați suportul."
     },
     "talerId": {
       "signIn": "Conectează-te cu Taler ID",

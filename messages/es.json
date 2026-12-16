@@ -197,7 +197,8 @@
       "codeWrong": "Ese código no coincide. Prueba el siguiente que muestra la aplicación.",
       "signingInAs": "Iniciando sesión como {username}",
       "back": "Usar una cuenta diferente",
-      "locked": "Demasiados intentos. Inténtalo de nuevo en {minutes} minutos."
+      "locked": "Demasiados intentos. Inténtalo de nuevo en {minutes} minutos.",
+      "blocked": "Esta cuenta está cerrada. Por favor, contacta con soporte."
     },
     "talerId": {
       "signIn": "Iniciar sesión con Taler ID",

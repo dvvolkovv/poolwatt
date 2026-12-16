@@ -197,7 +197,8 @@
       "codeWrong": "Dieser Code stimmt nicht überein. Versuchen Sie den nächsten, den die App anzeigt.",
       "signingInAs": "Anmelden als {username}",
       "back": "Anderes Konto verwenden",
-      "locked": "Zu viele Versuche. Versuchen Sie es in {minutes} Minuten erneut."
+      "locked": "Zu viele Versuche. Versuchen Sie es in {minutes} Minuten erneut.",
+      "blocked": "Dieses Konto ist geschlossen. Bitte kontaktieren Sie den Support."
     },
     "talerId": {
       "signIn": "Mit Taler ID anmelden",

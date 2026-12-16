@@ -197,7 +197,8 @@
       "codeHint": "Stratili ste telefón? Zadajte jeden z vašich obnovovacích kódov.",
       "codeWrong": "Tento kód sa nezhoduje. Skúste ďalší, ktorý aplikácia zobrazuje.",
       "signingInAs": "Prihlasovanie ako {username}",
-      "back": "Použiť iný účet"
+      "back": "Použiť iný účet",
+      "blocked": "Tento účet je uzavretý. Napíšte podpore."
     },
     "talerId": {
       "signIn": "Prihlásiť sa cez Taler ID",

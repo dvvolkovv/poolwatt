@@ -23,6 +23,7 @@ import {
 import { TALERID_REFUSAL_CODE } from "@/lib/talerid/errors";
 import { takeLinkIntent } from "@/lib/talerid/link-intent-cookie";
 import { findTalerIdUser, resolveTalerIdUser } from "@/lib/talerid/resolve-user";
+import { refreshSessionToken } from "@/lib/account-state/session-token";
 
 declare module "next-auth" {
   interface Session {
@@ -51,6 +52,12 @@ declare module "@auth/core/jwt" {
     username: string;
     role: "USER" | "ADMIN";
     hasEmail: boolean;
+    /**
+     * Версия выданных токенов на момент выписки. Сверяется с `User.tokenVersion`
+     * на каждом запросе; токен, выписанный до появления поля, версии не несёт и
+     * считается нулевым — см. `src/lib/account-state/account-state.ts`.
+     */
+    tokenVersion: number;
   }
 }
 
@@ -121,9 +128,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return `${linkToUserId ? "/me/settings" : "/login"}?error=${TALERID_REFUSAL_CODE[result.reason]}`;
     },
     async jwt({ token, user, account }) {
-      // user is only present on initial sign-in; afterwards we rehydrate from
-      // the JWT itself.
-      if (!user) return token;
+      // user is only present on initial sign-in; afterwards the token is
+      // rehydrated from the database on every single request — see
+      // `refreshSessionToken`. Этот запрос в базу на каждом запросе к сайту —
+      // цена того, что блокировка, смена пароля и смена роли действуют сразу,
+      // а не через 30 суток. Решение владельца от 2026-12-16.
+      if (!user) return refreshSessionToken(token);
 
       if (account?.provider === TALERID_PROVIDER_ID) {
         const local = await findTalerIdUser(account.providerAccountId);
@@ -134,7 +144,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.username = local.username;
         token.role = local.role;
         token.hasEmail = local.email != null;
-        return token;
+        // Свежая версия на выписке: иначе первый же запрос нового сеанса
+        // увидел бы «версия 0 против поднятой» и выбросил человека обратно.
+        return refreshSessionToken(token);
       }
 
       // authorize() always sets these, so the assertions hold for Credentials.
@@ -142,7 +154,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       token.username = user.username!;
       token.role = user.role!;
       token.hasEmail = user.hasEmail!;
-      return token;
+      return refreshSessionToken(token);
     },
     session({ session, token }) {
       session.user.id = token.userId;

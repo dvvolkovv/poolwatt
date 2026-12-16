@@ -43,6 +43,9 @@ export async function POST(req: NextRequest) {
     }
     // §47 — «нужен код» приходит только после верного пароля: иначе ответ сам
     // подсказывал бы, что пароль угадан.
+    // Закрытая учётка не получает личного токена: иначе закрытие гасило бы
+    // только сеанс браузера — пункт 6 дополнения от 2026-12-16.
+    if (outcome.reason === "blocked") return fail("account blocked", 403);
     if (outcome.reason === "two_factor_required") return fail("two_factor_required", 403);
     if (outcome.reason === "two_factor_invalid") return fail("two_factor_invalid", 403);
     return unauthorized("wrong nickname or password");
