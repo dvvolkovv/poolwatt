@@ -515,6 +515,26 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
     E2E_PASSWORD="e2eRun$(openssl rand -hex 6)1" npx playwright test --workers=2
   ```
 
+  **Девять случаев на репетиционной сборке пройти не могут — и это не поломка.**
+  Найдено 2026-12-16 первым полным прогоном на отдельном порту: 371 прошёл, 9
+  упали, 15 остались непройденными за ними в файлах с последовательным режимом.
+  Причина у всех девяти — не код, а адрес:
+
+  - шесть ждут живого канала (`wallet-live`, `main-screen`, `station-console`,
+    `mobile-wallet`, `mobile-charge`, `mobile-transfer`): `/ws` проксирует
+    nginx только на `poolwatt.com`, а на `127.0.0.1:3002` этого пути нет —
+    запрос получает 307 от Next, и страница честно пишет «нет связи»;
+  - `site-menu` просит `/downloads/poolwatt.apk`: его отдаёт nginx из
+    `/var/www/poolwatt-downloads/`, на порту сборки там 404;
+  - два `talerid-login` упираются в сам talerid.io: он отвечает 400 на
+    `redirect_uri` вида `http://127.0.0.1:3002/...`, не зарегистрированный в
+    клиенте.
+
+  Проверять их надо иначе (через nginx или с проксированием `/ws` и
+  `/downloads` на порт прогона), а не считать прогон красным. Чего делать
+  нельзя — гонять их по боевому адресу: именно так в боевой базе и заводились
+  живые фикстуры.
+
   `playwright.config.ts` переводит на `E2E_DATABASE_URL` ещё и
   `process.env.DATABASE_URL`: тесты зовут службы сайта (`mintToken`,
   `beginEnrolment`), а те ходят в базу общим клиентом `@/lib/prisma`. Без этой
