@@ -343,25 +343,42 @@ async function pointThree() {
 
   // Приглашения персонала, смены ролей, смены второго фактора и почты — всё
   // это видно в журнале по виду действия.
-  const actions = [
-    "user.role.changed",
+  //
+  // Виды берутся ИЗ БАЗЫ, а не из списка в коде. Первый обход 16.12 список
+  // вшил руками и пропустил `two_factor.recovery_used` — 38 использований
+  // кодов восстановления просто не попали в опись. Перечислять виды руками
+  // значит каждый раз заново угадывать, что бывает; поэтому здесь спрашивается
+  // сама база, а отбирается по смыслу имени.
+  const everyAction = await prisma.auditLog.groupBy({
+    by: ["action"],
+    where: { at: { gte: SINCE } },
+  });
+  const ACCESS_WORDS = [
+    "role",
     "user.created",
-    "staff.invited",
-    "staff.role.changed",
-    "staff.removed",
-    "employee.created",
-    "employee.updated",
-    "two_factor.enabled",
-    "two_factor.disabled",
-    "two_factor.reset",
-    "user.email.changed",
-    "user.email.verified",
-    "user.password.changed",
-    "user.password.randomised",
-    "user.tokens.revoked",
-    "api_token.created",
-    "api_token.revoked",
+    "staff",
+    "employee",
+    "two_factor",
+    "email",
+    "password",
+    "token",
+    // «key» целиком, а не «api_key»: ключи пунктов и объектов пишутся как
+    // `point.key.issued` и `asset.key.issued`, и по «api_key» они не ловились.
+    "key",
+    "invite",
+    "invitation",
+    "permission",
+    "admin",
   ];
+  const actions = everyAction
+    .map((row) => row.action)
+    .filter((action) => ACCESS_WORDS.some((word) => action.toLowerCase().includes(word)));
+  say(`видов действий в журнале с ${iso(SINCE)}: ${everyAction.length}, из них про доступ: ${actions.length}`);
+  const skipped = everyAction
+    .map((row) => row.action)
+    .filter((action) => !actions.includes(action));
+  if (skipped.length) say(`не про доступ (и потому не разбираются): ${skipped.join(", ")}`);
+
   const journal = await prisma.auditLog.findMany({
     where: { at: { gte: SINCE }, action: { in: actions } },
     orderBy: { at: "asc" },
@@ -467,6 +484,40 @@ async function pointFour() {
     select: { createdAt: true, user: { select: { username: true } } },
   });
   say(`ссылок подтверждения почты у фикстур: ${verif.length}`);
+
+  // Отдельно — по ВСЕЙ базе, а не только по фикстурам. Первый обход 16.12
+  // смотрел только на фикстуры и написал «привязок нет»; привязок нет у
+  // фикстур, а в базе их две, и обе у живых людей. Отличие важное: это
+  // настоящий второй путь входа, просто не у фикстуры.
+  const allAccounts = await prisma.account.findMany({
+    select: { provider: true, user: { select: { username: true, role: true, blockedAt: true, email: true, createdAt: true } } },
+  });
+  say(`внешних входов (Account) во всей базе: ${allAccounts.length}`);
+  for (const a of allAccounts) {
+    say(
+      `  ${mask(a.user.username)} — ${a.provider}, роль ${a.user.role}, ` +
+        `${a.user.blockedAt ? "закрыта" : "открыта"}, почта ${a.user.email ? "есть" : "нет"}, ` +
+        `заведена ${iso(a.user.createdAt)}`,
+    );
+  }
+
+  const liveFactors = await prisma.userTwoFactor.findMany({
+    where: { confirmedAt: { not: null } },
+    select: { confirmedAt: true, user: { select: { username: true, role: true, blockedAt: true } } },
+  });
+  say(`подтверждённых вторых факторов во всей базе: ${liveFactors.length}`);
+  for (const f of liveFactors) {
+    say(
+      `  ${mask(f.user.username)} — роль ${f.user.role}, ` +
+        `${f.user.blockedAt ? "закрыта" : "открыта"}, подтверждён ${iso(f.confirmedAt)}`,
+    );
+    if (/^(e2e_|test_)/.test(f.user.username) && !f.user.blockedAt) {
+      alarms.push(
+        `п.4: живой второй фактор у открытой фикстуры ${mask(f.user.username)} — ` +
+          `подтверждён ${iso(f.confirmedAt)}`,
+      );
+    }
+  }
 
   if (withDoors.length) {
     alarms.push(
