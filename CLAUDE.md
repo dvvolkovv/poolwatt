@@ -198,9 +198,12 @@ rsync -az --delete \
 ssh dv@77.221.159.163 'cd ~/poolwatt && \
   git add -A && \
   git commit -m "..." && \
-  git push && \
-  pm2 restart poolwatt-bot'
+  git push'
 ```
+
+The recipe ends with the report to the owner, not with a bot restart. Web,
+worker and realtime restart as described in "Common ops"; `poolwatt-bot` only
+on the owner's word — see "Правила бота" below.
 
 **Never push from the laptop.** The laptop's keys aren't registered with the
 `dvvolkovv` GitHub account. The server's dedicated push key is
@@ -237,11 +240,15 @@ password. Design: `docs/superpowers/specs/2026-11-24-talerid-login-design.md`.
 ```bash
 ssh dv@77.221.159.163 'pm2 status'
 ssh dv@77.221.159.163 'pm2 logs poolwatt-bot --lines 50 --nostream'
-ssh dv@77.221.159.163 'pm2 restart poolwatt-bot'
+
+# poolwatt-bot — only on the owner's word in Telegram, and only this way
+# (writes AuditLog bot.restarted first). Never `pm2 restart poolwatt-bot` by hand.
+ssh dv@77.221.159.163 'cd ~/poolwatt && npx tsx scripts/restart-bot.ts \
+  --by "владелец в Telegram, <когда>" --why "<почему>"'
 
 # After lib changes that the worker imports — restart the worker too,
 # else tsx serves stale lib (worker pins source at boot).
-ssh dv@77.221.159.163 'pm2 restart poolwatt-bot poolwatt-worker'
+ssh dv@77.221.159.163 'pm2 restart poolwatt-worker'
 
 # After ANY change to a Next.js page / layout / server action /
 # component / i18n message — REBUILD before restarting the web
@@ -394,6 +401,55 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
 `postgres`). Право `sudo -u pwtask` владелец уже выдал: `sudo -l` показывает
 `(pwtask) NOPASSWD: ALL`, а `sudo -n -u pwtask /usr/bin/claude --version` из
 пустого окружения отвечает версией.
+
+## Правила бота
+
+Ред. 7 § 8, решение владельца от 2026-12-16.
+
+- **`poolwatt-bot` перезапускается только по слову владельца в Telegram.**
+  Никогда — из задания канала Trientes, и никогда сам по ходу работы сессии
+  claude, даже если правка в `bot/` «требует» перезапуска: правку коммитим,
+  в отчёте пишем «боту нужен перезапуск» и ждём слова. Единственный путь —
+  `scripts/restart-bot.ts --by … --why …`: он сначала пишет строку
+  `bot.restarted` в AuditLog (кто дал слово, почему, от какого пользователя
+  ОС), потом зовёт `pm2 restart`. От pwtask скрипт отказывает. Повод: 16.12 в
+  08:49:49 бота перезапустили из сессии claude, и в журналах не осталось ни
+  кто, ни зачем. `poolwatt-web`, `poolwatt-worker` и `poolwatt-realtime` —
+  как прежде, по «Common ops».
+- **Отзыв входа claude у pwtask — не трогая вход бота.** Вход бота живёт в
+  `/home/dv/.claude/`, вход заданий канала — в `/home/pwtask/.claude/`, и они
+  не связаны. Владелец отзывает только второй:
+  `sudo -n -u pwtask /usr/bin/claude auth logout`; если вход был ключом
+  (`ANTHROPIC_API_KEY` в окружении pwtask), — отозвать этот ключ в консоли
+  Anthropic. `/home/dv/.claude/` при этом не трогать: без него бот перестаёт
+  отвечать.
+- **id задания канала — без ведущего «-»:** `/^[0-9A-Za-z][0-9A-Za-z-]{0,63}$/`
+  (уточнение ред. 6 § 2: id идёт в `mv`, `test` и `md5sum`, и «-x» там читается
+  как ключ). Так написан `TASK_ID_RE` в `src/lib/task-channel/archive.ts`;
+  `ID_RE` в `header.ts` пока шире (ведущий «-» пропускает) — правка канала,
+  делается не из задания, а отдельно с разрешения владельца.
+
+## Журналы входов и действий
+
+Ред. 7. Код — `src/lib/audit/`.
+
+- `LoginEvent` — каждая попытка входа (форма, `/v1/auth/login`, Taler ID) и
+  каждый отказ в сверке сеанса. Ни пароля, ни кода; ник целиком — только если
+  учётки нет и он похож на ник, иначе «<не ник>», длина и три знака. 180 дней,
+  уборка — воркер (`runLoginEventPurge`).
+- `AdminAuditLog` — каждое действие с правом ADMIN (действия админки,
+  изменяющие `/v1/admin`, админские скрипты с подписью
+  «script:<имя>@<пользователь ОС>»). Сторож — `admin-guard.test.ts`.
+- `AuditLog` с `ip` — роль, блокировка, пароль, 2FA, почта, токены и ключи
+  (`writeAccessAudit`). «До» и «после» — белым списком `AUDIT_FIELDS`.
+- Журналы только дописываются: сторож `append-only.test.ts`. Просмотр —
+  `/admin/journal`; для команды Trientes — `npx tsx scripts/audit-tail.ts [N]`
+  (логины тремя знаками, адреса /24).
+- Адрес клиента — `client-address.ts`: сокет-петля ⇒ последний элемент
+  X-Forwarded-For (его дописывает nginx), иначе адрес сокета. Держится на
+  `next start -H 127.0.0.1` (сторож `app-port.test.ts`) и на
+  `$proxy_add_x_forwarded_for` в обоих `location` nginx, которые проксируют
+  сайт. CDN или прокси впереди nginx нет; если появится — правило менять.
 
 ## Known gotchas
 
