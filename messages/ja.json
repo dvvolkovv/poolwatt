@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "コンテンツ",
         "hint": "ニュース、ページ、サイトの素材。"
+      },
+      "journal": {
+        "title": "ジャーナル",
+        "hint": "誰が、どこからサインインし、管理者が何を変えたか。"
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "新しいセッション",
       "minKwhHint": "{min} から {max} kWh まで。"
     }
+  },
+  "adminJournal": {
+    "nav": "ジャーナル",
+    "title": "ジャーナル",
+    "intro": "サインインと管理者の操作。追記のみ：ここでは何も修正・削除できません。",
+    "tabs": {
+      "logins": "サインイン",
+      "actions": "操作"
+    },
+    "filter": {
+      "account": "アカウント（ニックネーム）",
+      "ip": "アドレス",
+      "outcomeAll": "すべての結果",
+      "from": "開始",
+      "to": "終了",
+      "apply": "表示"
+    },
+    "table": {
+      "at": "時刻",
+      "account": "アカウント",
+      "method": "方法",
+      "outcome": "結果",
+      "ip": "アドレス",
+      "userAgent": "ブラウザ",
+      "actor": "実行者",
+      "action": "操作",
+      "target": "対象",
+      "change": "変更前 → 変更後"
+    },
+    "empty": "この条件に一致するものはありません。",
+    "total": "行数：{count}",
+    "notALogin": "ニックネームではない：{length} 文字、「{prefix}」で始まる",
+    "prev": "新しい",
+    "next": "古い"
   }
 }

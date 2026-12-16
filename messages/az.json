@@ -2013,6 +2013,10 @@
       "marketing": {
         "title": "Məzmun",
         "hint": "Xəbərlər, səhifələr və sayt materialları."
+      },
+      "journal": {
+        "title": "Jurnal",
+        "hint": "Kim, haradan daxil olub və administratorlar nəyi dəyişib."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Yeni sessiya",
       "minKwhHint": "{min} - {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Jurnal",
+    "title": "Jurnal",
+    "intro": "Girişlər və administrator əməliyyatları. Yalnız əlavə olunur: burada heç nə düzəldilə və ya silinə bilməz.",
+    "tabs": {
+      "logins": "Girişlər",
+      "actions": "Əməliyyatlar"
+    },
+    "filter": {
+      "account": "Hesab (ləqəb)",
+      "ip": "Ünvan",
+      "outcomeAll": "Bütün nəticələr",
+      "from": "Başlanğıc",
+      "to": "Son",
+      "apply": "Göstər"
+    },
+    "table": {
+      "at": "Vaxt",
+      "account": "Hesab",
+      "method": "Üsul",
+      "outcome": "Nəticə",
+      "ip": "Ünvan",
+      "userAgent": "Brauzer",
+      "actor": "Kim",
+      "action": "Əməliyyat",
+      "target": "Obyekt",
+      "change": "Əvvəl → sonra"
+    },
+    "empty": "Bu filtrlərə uyğun heç nə yoxdur.",
+    "total": "Sətir: {count}",
+    "notALogin": "ləqəb deyil: {length} simvol, “{prefix}” ilə başlayır",
+    "prev": "Daha yeni",
+    "next": "Daha köhnə"
   }
 }

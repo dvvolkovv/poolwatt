@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Turinys",
         "hint": "Naujienos, puslapiai ir svetainės medžiaga."
+      },
+      "journal": {
+        "title": "Žurnalas",
+        "hint": "Kas prisijungė, iš kur ir ką keitė administratoriai."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Nauja sesija",
       "minKwhHint": "Nuo {min} iki {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Žurnalas",
+    "title": "Žurnalas",
+    "intro": "Prisijungimai ir administratorių veiksmai. Žurnalas tik papildomas: nieko čia negalima nei pataisyti, nei ištrinti.",
+    "tabs": {
+      "logins": "Prisijungimai",
+      "actions": "Veiksmai"
+    },
+    "filter": {
+      "account": "Paskyra (slapyvardis)",
+      "ip": "Adresas",
+      "outcomeAll": "Visi rezultatai",
+      "from": "Nuo",
+      "to": "Iki",
+      "apply": "Rodyti"
+    },
+    "table": {
+      "at": "Laikas",
+      "account": "Paskyra",
+      "method": "Būdas",
+      "outcome": "Rezultatas",
+      "ip": "Adresas",
+      "userAgent": "Naršyklė",
+      "actor": "Kas",
+      "action": "Veiksmas",
+      "target": "Objektas",
+      "change": "Prieš → po"
+    },
+    "empty": "Pagal šiuos filtrus nieko nėra.",
+    "total": "Eilučių: {count}",
+    "notALogin": "ne slapyvardis: {length} simb., prasideda „{prefix}“",
+    "prev": "Naujesni",
+    "next": "Senesni"
   }
 }

@@ -3445,6 +3445,10 @@
       "marketing": {
         "title": "Mazmun",
         "hint": "Habarlary, sahypalary we sahypa materiallaryny."
+      },
+      "journal": {
+        "title": "Žurnal",
+        "hint": "Kim, nireden girdi we administratorlar näme üýtgetdi."
       }
     }
   },
@@ -3567,5 +3571,39 @@
       "newSession": "Täze sessiýa",
       "minKwhHint": "{min} -dan {max} kWt·s."
     }
+  },
+  "adminJournal": {
+    "nav": "Žurnal",
+    "title": "Žurnal",
+    "intro": "Girişler we administratorlaryň hereketleri. Diňe goşulýar: bu ýerde hiç zady düzedip ýa-da pozup bolmaýar.",
+    "tabs": {
+      "logins": "Girişler",
+      "actions": "Hereketler"
+    },
+    "filter": {
+      "account": "Hasap (lakam)",
+      "ip": "Salgy",
+      "outcomeAll": "Ähli netijeler",
+      "from": "Başy",
+      "to": "Soňy",
+      "apply": "Görkez"
+    },
+    "table": {
+      "at": "Wagt",
+      "account": "Hasap",
+      "method": "Usul",
+      "outcome": "Netije",
+      "ip": "Salgy",
+      "userAgent": "Brauzer",
+      "actor": "Kim",
+      "action": "Hereket",
+      "target": "Obýekt",
+      "change": "Öň → soň"
+    },
+    "empty": "Bu süzgüçlere laýyk hiç zat ýok.",
+    "total": "Setir: {count}",
+    "notALogin": "lakam däl: {length} belgi, “{prefix}” bilen başlaýar",
+    "prev": "Täzeler",
+    "next": "Köneler"
   }
 }

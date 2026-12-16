@@ -3462,6 +3462,10 @@
       "marketing": {
         "title": "Obsah",
         "hint": "Novinky, stránky a materiály webu."
+      },
+      "journal": {
+        "title": "Denník",
+        "hint": "Kto sa prihlásil, odkiaľ a čo menili administrátori."
       }
     }
   },
@@ -3562,5 +3566,39 @@
       "newSession": "Nová relácia",
       "minKwhHint": "Od {min} do {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Denník",
+    "title": "Denník",
+    "intro": "Prihlásenia a úkony administrátorov. Denník sa iba dopĺňa: nič v ňom nemožno opraviť ani zmazať.",
+    "tabs": {
+      "logins": "Prihlásenia",
+      "actions": "Úkony"
+    },
+    "filter": {
+      "account": "Účet (prezývka)",
+      "ip": "Adresa",
+      "outcomeAll": "Všetky výsledky",
+      "from": "Od",
+      "to": "Do",
+      "apply": "Zobraziť"
+    },
+    "table": {
+      "at": "Čas",
+      "account": "Účet",
+      "method": "Spôsob",
+      "outcome": "Výsledok",
+      "ip": "Adresa",
+      "userAgent": "Prehliadač",
+      "actor": "Kto",
+      "action": "Úkon",
+      "target": "Nad čím",
+      "change": "Pred → po"
+    },
+    "empty": "Týmto filtrom nič nezodpovedá.",
+    "total": "Riadkov: {count}",
+    "notALogin": "nie prezývka: {length} znakov, začína „{prefix}“",
+    "prev": "Novšie",
+    "next": "Staršie"
   }
 }

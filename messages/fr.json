@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Contenu",
         "hint": "Actualités, pages et matériel du site."
+      },
+      "journal": {
+        "title": "Journal",
+        "hint": "Qui s’est connecté, d’où, et ce que les administrateurs ont modifié."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Nouvelle session",
       "minKwhHint": "De {min} à {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Journal",
+    "title": "Journal",
+    "intro": "Connexions et actions des administrateurs. En ajout seul : rien ici ne peut être modifié ni supprimé.",
+    "tabs": {
+      "logins": "Connexions",
+      "actions": "Actions"
+    },
+    "filter": {
+      "account": "Compte (pseudo)",
+      "ip": "Adresse",
+      "outcomeAll": "Tous les résultats",
+      "from": "Du",
+      "to": "Au",
+      "apply": "Afficher"
+    },
+    "table": {
+      "at": "Heure",
+      "account": "Compte",
+      "method": "Méthode",
+      "outcome": "Résultat",
+      "ip": "Adresse",
+      "userAgent": "Navigateur",
+      "actor": "Qui",
+      "action": "Action",
+      "target": "Cible",
+      "change": "Avant → après"
+    },
+    "empty": "Rien ne correspond à ces filtres.",
+    "total": "Lignes : {count}",
+    "notALogin": "pas un pseudo : {length} caractères, commence par « {prefix} »",
+    "prev": "Plus récent",
+    "next": "Plus ancien"
   }
 }

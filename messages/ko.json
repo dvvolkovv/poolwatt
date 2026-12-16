@@ -2013,6 +2013,10 @@
       "marketing": {
         "title": "콘텐츠",
         "hint": "뉴스, 페이지 및 사이트 자료."
+      },
+      "journal": {
+        "title": "기록",
+        "hint": "누가, 어디에서 로그인했고 관리자가 무엇을 바꿨는지."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "새 세션",
       "minKwhHint": "{min}에서 {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "기록",
+    "title": "기록",
+    "intro": "로그인과 관리자 작업. 추가만 가능: 여기서는 아무것도 수정하거나 삭제할 수 없습니다.",
+    "tabs": {
+      "logins": "로그인",
+      "actions": "작업"
+    },
+    "filter": {
+      "account": "계정(닉네임)",
+      "ip": "주소",
+      "outcomeAll": "모든 결과",
+      "from": "부터",
+      "to": "까지",
+      "apply": "표시"
+    },
+    "table": {
+      "at": "시간",
+      "account": "계정",
+      "method": "방식",
+      "outcome": "결과",
+      "ip": "주소",
+      "userAgent": "브라우저",
+      "actor": "누가",
+      "action": "작업",
+      "target": "대상",
+      "change": "이전 → 이후"
+    },
+    "empty": "이 필터와 일치하는 항목이 없습니다.",
+    "total": "행 수: {count}",
+    "notALogin": "닉네임 아님: {length}자, “{prefix}”(으)로 시작",
+    "prev": "최신",
+    "next": "이전"
   }
 }

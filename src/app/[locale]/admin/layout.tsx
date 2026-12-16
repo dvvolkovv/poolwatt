@@ -21,6 +21,7 @@ export default async function AdminLayout({
   const tNav = await getTranslations("admin");
   const tFeePlans = await getTranslations("feePlans");
   const tRoaming = await getTranslations("adminRoaming");
+  const tJournal = await getTranslations("adminJournal");
 
   return (
     <main className="bg-bg min-h-[calc(100vh-4rem)]">
@@ -120,6 +121,14 @@ export default async function AdminLayout({
                 className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
               >
                 🧾 {tNav("navReceiptClaims")}
+              </Link>
+              {/* ред. 7 §4 — входы и действия администраторов. */}
+              <Link
+                href={`/${locale}/admin/journal`}
+                prefetch={false}
+                className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
+              >
+                📜 {tJournal("nav")}
               </Link>
             </nav>
           </aside>

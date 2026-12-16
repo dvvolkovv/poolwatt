@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Conținut",
         "hint": "Știri, pagini și materiale de pe site."
+      },
+      "journal": {
+        "title": "Jurnal",
+        "hint": "Cine s-a autentificat, de unde și ce au modificat administratorii."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Sesiune nouă",
       "minKwhHint": "De la {min} la {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Jurnal",
+    "title": "Jurnal",
+    "intro": "Autentificări și acțiuni ale administratorilor. Doar adăugare: nimic de aici nu poate fi modificat sau șters.",
+    "tabs": {
+      "logins": "Autentificări",
+      "actions": "Acțiuni"
+    },
+    "filter": {
+      "account": "Cont (pseudonim)",
+      "ip": "Adresă",
+      "outcomeAll": "Toate rezultatele",
+      "from": "De la",
+      "to": "Până la",
+      "apply": "Afișează"
+    },
+    "table": {
+      "at": "Ora",
+      "account": "Cont",
+      "method": "Metodă",
+      "outcome": "Rezultat",
+      "ip": "Adresă",
+      "userAgent": "Browser",
+      "actor": "Cine",
+      "action": "Acțiune",
+      "target": "Obiect",
+      "change": "Înainte → după"
+    },
+    "empty": "Nimic nu corespunde acestor filtre.",
+    "total": "Rânduri: {count}",
+    "notALogin": "nu e pseudonim: {length} caractere, începe cu „{prefix}”",
+    "prev": "Mai noi",
+    "next": "Mai vechi"
   }
 }

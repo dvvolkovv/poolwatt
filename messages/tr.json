@@ -2013,6 +2013,10 @@
       "marketing": {
         "title": "İçerik",
         "hint": "Haberler, sayfalar ve site materyali."
+      },
+      "journal": {
+        "title": "Günlük",
+        "hint": "Kim, nereden giriş yaptı ve yöneticiler neyi değiştirdi."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Yeni oturum",
       "minKwhHint": "{min} ile {max} kWh arasında."
     }
+  },
+  "adminJournal": {
+    "nav": "Günlük",
+    "title": "Günlük",
+    "intro": "Girişler ve yönetici işlemleri. Yalnızca eklenir: burada hiçbir şey düzeltilemez ya da silinemez.",
+    "tabs": {
+      "logins": "Girişler",
+      "actions": "İşlemler"
+    },
+    "filter": {
+      "account": "Hesap (takma ad)",
+      "ip": "Adres",
+      "outcomeAll": "Tüm sonuçlar",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "apply": "Göster"
+    },
+    "table": {
+      "at": "Zaman",
+      "account": "Hesap",
+      "method": "Yöntem",
+      "outcome": "Sonuç",
+      "ip": "Adres",
+      "userAgent": "Tarayıcı",
+      "actor": "Kim",
+      "action": "İşlem",
+      "target": "Hedef",
+      "change": "Önce → sonra"
+    },
+    "empty": "Bu filtrelere uyan bir şey yok.",
+    "total": "Satır: {count}",
+    "notALogin": "takma ad değil: {length} karakter, “{prefix}” ile başlıyor",
+    "prev": "Daha yeni",
+    "next": "Daha eski"
   }
 }

@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Contenido",
         "hint": "Noticias, páginas y material del sitio."
+      },
+      "journal": {
+        "title": "Registro",
+        "hint": "Quién inició sesión, desde dónde y qué cambiaron los administradores."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Nueva sesión",
       "minKwhHint": "De {min} a {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Registro",
+    "title": "Registro",
+    "intro": "Inicios de sesión y acciones de administradores. Solo se añade: aquí nada se puede editar ni borrar.",
+    "tabs": {
+      "logins": "Inicios de sesión",
+      "actions": "Acciones"
+    },
+    "filter": {
+      "account": "Cuenta (apodo)",
+      "ip": "Dirección",
+      "outcomeAll": "Todos los resultados",
+      "from": "Desde",
+      "to": "Hasta",
+      "apply": "Mostrar"
+    },
+    "table": {
+      "at": "Hora",
+      "account": "Cuenta",
+      "method": "Método",
+      "outcome": "Resultado",
+      "ip": "Dirección",
+      "userAgent": "Navegador",
+      "actor": "Quién",
+      "action": "Acción",
+      "target": "Objeto",
+      "change": "Antes → después"
+    },
+    "empty": "Nada coincide con estos filtros.",
+    "total": "Filas: {count}",
+    "notALogin": "no es un apodo: {length} caracteres, empieza por «{prefix}»",
+    "prev": "Más recientes",
+    "next": "Más antiguos"
   }
 }

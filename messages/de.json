@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Inhalt",
         "hint": "Nachrichten, Seiten und Material der Website."
+      },
+      "journal": {
+        "title": "Protokoll",
+        "hint": "Wer sich angemeldet hat, von wo, und was Administratoren geändert haben."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Neue Sitzung",
       "minKwhHint": "Von {min} bis {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Protokoll",
+    "title": "Protokoll",
+    "intro": "Anmeldungen und Aktionen von Administratoren. Nur anhängend: hier lässt sich nichts ändern oder löschen.",
+    "tabs": {
+      "logins": "Anmeldungen",
+      "actions": "Aktionen"
+    },
+    "filter": {
+      "account": "Konto (Nickname)",
+      "ip": "Adresse",
+      "outcomeAll": "Alle Ergebnisse",
+      "from": "Von",
+      "to": "Bis",
+      "apply": "Anzeigen"
+    },
+    "table": {
+      "at": "Zeit",
+      "account": "Konto",
+      "method": "Methode",
+      "outcome": "Ergebnis",
+      "ip": "Adresse",
+      "userAgent": "Browser",
+      "actor": "Wer",
+      "action": "Aktion",
+      "target": "Ziel",
+      "change": "Vorher → nachher"
+    },
+    "empty": "Nichts passt zu diesen Filtern.",
+    "total": "Zeilen: {count}",
+    "notALogin": "kein Nickname: {length} Zeichen, beginnt mit „{prefix}“",
+    "prev": "Neuer",
+    "next": "Älter"
   }
 }

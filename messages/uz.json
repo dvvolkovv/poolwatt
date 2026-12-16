@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Content",
         "hint": "Yangiliklar, sahifalar va sayt materiallari."
+      },
+      "journal": {
+        "title": "Jurnal",
+        "hint": "Kim, qayerdan kirgan va administratorlar nimani o‘zgartirgan."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Yangi sessiya",
       "minKwhHint": "{min} dan {max} kWh gacha."
     }
+  },
+  "adminJournal": {
+    "nav": "Jurnal",
+    "title": "Jurnal",
+    "intro": "Kirishlar va administratorlar amallari. Faqat qo‘shiladi: bu yerda hech narsani tuzatib ham, o‘chirib ham bo‘lmaydi.",
+    "tabs": {
+      "logins": "Kirishlar",
+      "actions": "Amallar"
+    },
+    "filter": {
+      "account": "Hisob (taxallus)",
+      "ip": "Manzil",
+      "outcomeAll": "Barcha natijalar",
+      "from": "Dan",
+      "to": "Gacha",
+      "apply": "Ko‘rsatish"
+    },
+    "table": {
+      "at": "Vaqt",
+      "account": "Hisob",
+      "method": "Usul",
+      "outcome": "Natija",
+      "ip": "Manzil",
+      "userAgent": "Brauzer",
+      "actor": "Kim",
+      "action": "Amal",
+      "target": "Obyekt",
+      "change": "Oldin → keyin"
+    },
+    "empty": "Bu filtrlar bo‘yicha hech narsa yo‘q.",
+    "total": "Qatorlar: {count}",
+    "notALogin": "taxallus emas: {length} belgi, «{prefix}» bilan boshlanadi",
+    "prev": "Yangiroq",
+    "next": "Eskiroq"
   }
 }

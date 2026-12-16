@@ -2013,6 +2013,10 @@
       "marketing": {
         "title": "Nội dung",
         "hint": "Tin tức, trang và tài liệu trên trang web."
+      },
+      "journal": {
+        "title": "Nhật ký",
+        "hint": "Ai đã đăng nhập, từ đâu, và quản trị viên đã thay đổi gì."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Phiên mới",
       "minKwhHint": "Từ {min} đến {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Nhật ký",
+    "title": "Nhật ký",
+    "intro": "Lượt đăng nhập và thao tác của quản trị viên. Chỉ ghi thêm: không thể sửa hay xóa gì ở đây.",
+    "tabs": {
+      "logins": "Đăng nhập",
+      "actions": "Thao tác"
+    },
+    "filter": {
+      "account": "Tài khoản (biệt danh)",
+      "ip": "Địa chỉ",
+      "outcomeAll": "Mọi kết quả",
+      "from": "Từ",
+      "to": "Đến",
+      "apply": "Hiển thị"
+    },
+    "table": {
+      "at": "Thời gian",
+      "account": "Tài khoản",
+      "method": "Cách thức",
+      "outcome": "Kết quả",
+      "ip": "Địa chỉ",
+      "userAgent": "Trình duyệt",
+      "actor": "Ai",
+      "action": "Thao tác",
+      "target": "Đối tượng",
+      "change": "Trước → sau"
+    },
+    "empty": "Không có gì khớp với bộ lọc này.",
+    "total": "Số dòng: {count}",
+    "notALogin": "không phải biệt danh: {length} ký tự, bắt đầu bằng “{prefix}”",
+    "prev": "Mới hơn",
+    "next": "Cũ hơn"
   }
 }

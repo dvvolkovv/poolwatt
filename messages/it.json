@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Contenuti",
         "hint": "Notizie, pagine e materiali del sito."
+      },
+      "journal": {
+        "title": "Registro",
+        "hint": "Chi ha effettuato l’accesso, da dove, e cosa hanno cambiato gli amministratori."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Nuova sessione",
       "minKwhHint": "Da {min} a {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Registro",
+    "title": "Registro",
+    "intro": "Accessi e azioni degli amministratori. Solo in aggiunta: qui nulla si può modificare o cancellare.",
+    "tabs": {
+      "logins": "Accessi",
+      "actions": "Azioni"
+    },
+    "filter": {
+      "account": "Account (nickname)",
+      "ip": "Indirizzo",
+      "outcomeAll": "Tutti gli esiti",
+      "from": "Dal",
+      "to": "Al",
+      "apply": "Mostra"
+    },
+    "table": {
+      "at": "Ora",
+      "account": "Account",
+      "method": "Metodo",
+      "outcome": "Esito",
+      "ip": "Indirizzo",
+      "userAgent": "Browser",
+      "actor": "Chi",
+      "action": "Azione",
+      "target": "Oggetto",
+      "change": "Prima → dopo"
+    },
+    "empty": "Nessun risultato con questi filtri.",
+    "total": "Righe: {count}",
+    "notALogin": "non è un nickname: {length} caratteri, inizia con «{prefix}»",
+    "prev": "Più recenti",
+    "next": "Meno recenti"
   }
 }

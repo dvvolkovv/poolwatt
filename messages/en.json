@@ -1128,6 +1128,10 @@
       "marketing": {
         "title": "Content",
         "hint": "News, pages and site material."
+      },
+      "journal": {
+        "title": "Journal",
+        "hint": "Who signed in, from where, and what administrators changed."
       }
     }
   },
@@ -3562,5 +3566,39 @@
       "newSession": "New session",
       "minKwhHint": "From {min} to {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Journal",
+    "title": "Journal",
+    "intro": "Sign-ins and administrator actions. Append-only: nothing here can be edited or deleted.",
+    "tabs": {
+      "logins": "Sign-ins",
+      "actions": "Actions"
+    },
+    "filter": {
+      "account": "Account (nickname)",
+      "ip": "Address",
+      "outcomeAll": "All outcomes",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply"
+    },
+    "table": {
+      "at": "Time",
+      "account": "Account",
+      "method": "Method",
+      "outcome": "Outcome",
+      "ip": "Address",
+      "userAgent": "Browser",
+      "actor": "Who",
+      "action": "Action",
+      "target": "Target",
+      "change": "Before → after"
+    },
+    "empty": "Nothing matches these filters.",
+    "total": "Rows: {count}",
+    "notALogin": "not a nickname: {length} chars, starts with “{prefix}”",
+    "prev": "Newer",
+    "next": "Older"
   }
 }

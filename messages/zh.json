@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "内容",
         "hint": "新闻、页面和网站材料。"
+      },
+      "journal": {
+        "title": "日志",
+        "hint": "谁登录过、从哪里登录，以及管理员改了什么。"
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "新会话",
       "minKwhHint": "从 {min} 到 {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "日志",
+    "title": "日志",
+    "intro": "登录记录和管理员操作。只追加：此处任何内容都不能修改或删除。",
+    "tabs": {
+      "logins": "登录",
+      "actions": "操作"
+    },
+    "filter": {
+      "account": "账户（昵称）",
+      "ip": "地址",
+      "outcomeAll": "全部结果",
+      "from": "从",
+      "to": "到",
+      "apply": "显示"
+    },
+    "table": {
+      "at": "时间",
+      "account": "账户",
+      "method": "方式",
+      "outcome": "结果",
+      "ip": "地址",
+      "userAgent": "浏览器",
+      "actor": "操作者",
+      "action": "操作",
+      "target": "对象",
+      "change": "之前 → 之后"
+    },
+    "empty": "没有符合这些筛选条件的记录。",
+    "total": "行数：{count}",
+    "notALogin": "不是昵称：{length} 个字符，以“{prefix}”开头",
+    "prev": "较新",
+    "next": "较旧"
   }
 }

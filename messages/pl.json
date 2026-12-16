@@ -3464,6 +3464,10 @@
       "marketing": {
         "title": "Treść",
         "hint": "Aktualności, strony i materiały na stronie."
+      },
+      "journal": {
+        "title": "Dziennik",
+        "hint": "Kto się logował, skąd i co zmieniali administratorzy."
       }
     }
   },
@@ -3564,5 +3568,39 @@
       "newSession": "Nowa sesja",
       "minKwhHint": "Od {min} do {max} kWh."
     }
+  },
+  "adminJournal": {
+    "nav": "Dziennik",
+    "title": "Dziennik",
+    "intro": "Logowania i działania administratorów. Tylko dopisywany: niczego tu nie można poprawić ani usunąć.",
+    "tabs": {
+      "logins": "Logowania",
+      "actions": "Działania"
+    },
+    "filter": {
+      "account": "Konto (nick)",
+      "ip": "Adres",
+      "outcomeAll": "Wszystkie wyniki",
+      "from": "Od",
+      "to": "Do",
+      "apply": "Pokaż"
+    },
+    "table": {
+      "at": "Czas",
+      "account": "Konto",
+      "method": "Sposób",
+      "outcome": "Wynik",
+      "ip": "Adres",
+      "userAgent": "Przeglądarka",
+      "actor": "Kto",
+      "action": "Działanie",
+      "target": "Obiekt",
+      "change": "Przed → po"
+    },
+    "empty": "Nic nie pasuje do tych filtrów.",
+    "total": "Wierszy: {count}",
+    "notALogin": "to nie nick: {length} znaków, zaczyna się od „{prefix}”",
+    "prev": "Nowsze",
+    "next": "Starsze"
   }
 }
