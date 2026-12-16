@@ -52,3 +52,7 @@ inbox/
 
 # Local file storage for listing documents (KYB) — not committed.
 /var/
+
+# Отчёты канала заданий Trientes (раздел 7 дополнения ред. 6) — их забирает
+# команда Trientes по ssh, в публичный репозиторий им дороги нет.
+/outbox/

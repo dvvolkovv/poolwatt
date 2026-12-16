@@ -9,7 +9,7 @@ import OpenAI from "openai";
 import { loadConfig } from "./config";
 import { dispatch } from "./commands";
 import { isAllowed } from "./auth";
-import { rememberChat } from "./chats";
+import { knownChats, rememberChat } from "./chats";
 import { SessionStore } from "./session";
 import { ClaudeRunner } from "./claudeRunner";
 import { StatusUpdater, truncate } from "./telegramView";
@@ -17,6 +17,9 @@ import { renderToolStatus } from "./statusRender";
 import { downloadTelegramVoice, transcribeBuffer } from "./voice";
 import { synthesizeVoice, translateToSlovak } from "./tts";
 import { formatDocumentAck, saveTelegramDocument } from "./documents";
+import { ClaudeLock } from "./lock";
+import { BotTaskChannel } from "./task-channel";
+
 
 const config = loadConfig();
 const bot = new Bot(config.telegramBotToken);
@@ -26,6 +29,26 @@ const runner = new ClaudeRunner({
   timeoutMs: config.claudeTimeoutMs,
 });
 const openai = config.openaiApiKey ? new OpenAI({ apiKey: config.openaiApiKey }) : null;
+
+// Раздел 3 дополнения (ред. 6): замок один на весь бот, а не на человека. Две
+// сессии claude в одном дереве git — это две руки в одном коммите.
+const lock = new ClaudeLock();
+
+// Канал заданий Trientes живёт внутри этого процесса. Уведомления уходят в те
+// же чаты, что и отчёты, и их недоступность работу канала не останавливает.
+const taskChannel = new BotTaskChannel({
+  root: config.claudeCwd,
+  lock,
+  notify: async (text) => {
+    for (const chatId of knownChats()) {
+      await bot.api.sendMessage(chatId, text).catch((err: unknown) => {
+        console.error(
+          `[channel] чат ${chatId}: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      });
+    }
+  },
+});
 
 // Любое сообщение от своего — повод запомнить чат. Файлы отчёта уходят туда,
 // где с ботом говорят: номер человека для этого не годится, разговор может
@@ -57,6 +80,7 @@ bot.on("message:text", async (ctx) => {
       runner,
       openai,
       sendPhoto,
+      channel: taskChannel,
     });
     if (!handled) {
       await reply(
@@ -155,10 +179,25 @@ async function processPrompt(
   prompt: string,
   opts: PromptOptions,
 ): Promise<void> {
-  if (runner.isActive(userId)) {
-    await ctx.reply("Текущая задача ещё идёт — /cancel или подожди.");
+  // Общий замок: пока идёт задание канала, владельцу говорят, чем занято и как
+  // прервать, — «занято» без имени задания не подсказывает ничего.
+  if (!lock.acquire({ kind: "owner", userId })) {
+    await ctx.reply(lock.busyMessage() ?? "Текущая задача ещё идёт — /cancel или подожди.");
     return;
   }
+  try {
+    await runPrompt(ctx, userId, prompt, opts);
+  } finally {
+    lock.release({ kind: "owner", userId });
+  }
+}
+
+async function runPrompt(
+  ctx: Context,
+  userId: number,
+  prompt: string,
+  opts: PromptOptions,
+): Promise<void> {
 
   const placeholder = await ctx.reply("🤔 думаю над задачей…");
   const status = new StatusUpdater(bot, ctx.chat!.id, placeholder.message_id);
@@ -285,6 +324,7 @@ bot.catch((err) => {
 
 void bot.start({
   onStart: (me) => {
+    taskChannel.start();
     console.log(
       `[bot] @${me.username} is up. cwd=${config.claudeCwd}, whitelist=${[...config.allowedUserIds].join(",") || "(empty)"}, openai=${openai ? "ON" : "OFF"}`,
     );

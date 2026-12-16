@@ -1,0 +1,324 @@
+// Наблюдатель канала — разделы 3, 7 и 8 дополнения (ред. 6) от 2026-12-16.
+//
+// Здесь проверяется то, ради чего внешний мир вынесен в зависимости: общий
+// замок, тайм-аут, отмена, выключатель, все переходы состояний, работа при
+// недоступном Telegram и «процесс pwtask остался после сессии».
+
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { taskPaths } from "./intake";
+import { SeenJournal } from "./seen";
+import { TaskOutbox, outboxPaths } from "./status";
+import { TaskChannel, type ChannelDeps, type SessionOutcome } from "./observer";
+
+const NAMESPACE = "poolwatt-task";
+const NOW = new Date("2026-12-16T10:00:00.000Z");
+
+let root: string;
+let tasks: string;
+let allowedSigners: string;
+let signKey: string;
+let deps: ChannelDeps;
+let notified: string[];
+let logged: string[];
+let lockedBy: string | null;
+let sessionArgs: Parameters<ChannelDeps["runSession"]>[0][];
+let outcome: SessionOutcome;
+let leftover: string[];
+
+function header(over: Record<string, string> = {}): string {
+  const base: Record<string, string> = {
+    "poolwatt-task": "1",
+    id: "pong-1",
+    issued: "2026-12-16T09:55:00Z",
+    expires: "2026-12-16T21:55:00Z",
+    nonce: "0123456789abcdef0123456789abcdef",
+    from: "trientes",
+    "timeout-min": "30",
+    session: "new",
+    "owner-yes": "—",
+    deploy: "—",
+  };
+  return (
+    Object.entries({ ...base, ...over })
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("\n") + "\n\nСкажи «pong» и закончи.\n"
+  );
+}
+
+function place(fileId: string, body: string): void {
+  const { task, sig } = taskPaths(tasks, fileId);
+  writeFileSync(task, body);
+  const copy = `${task}.tosign`;
+  writeFileSync(copy, body);
+  execFileSync("ssh-keygen", ["-Y", "sign", "-f", signKey, "-n", NAMESPACE, copy], {
+    stdio: "ignore",
+  });
+  writeFileSync(sig, readFileSync(`${copy}.sig`));
+  rmSync(copy);
+  rmSync(`${copy}.sig`);
+}
+
+function statusOf(id: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(outboxPaths(root, id).status, "utf8"));
+}
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "pwt-observer-"));
+  tasks = join(root, "inbox", "tasks");
+  mkdirSync(tasks, { recursive: true });
+
+  signKey = join(root, "trientes");
+  execFileSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "trientes", "-f", signKey]);
+  const pub = readFileSync(`${signKey}.pub`, "utf8").trim().split(" ").slice(0, 2).join(" ");
+  allowedSigners = join(root, "allowed_signers");
+  writeFileSync(allowedSigners, `trientes namespaces="${NAMESPACE}" ${pub} ${NAMESPACE}\n`);
+
+  notified = [];
+  logged = [];
+  lockedBy = null;
+  sessionArgs = [];
+  leftover = [];
+  outcome = {
+    exitCode: 0,
+    finalText: "pong",
+    claudeSessionId: "сессия-задания",
+    timedOut: false,
+    cancelled: false,
+  };
+
+  deps = {
+    root,
+    tasksDir: tasks,
+    allowedSigners,
+    principal: "trientes",
+    namespace: NAMESPACE,
+    seen: new SeenJournal(SeenJournal.pathFor(root)),
+    outbox: new TaskOutbox(root),
+    now: () => NOW,
+    isEnabled: () => true,
+    listTaskIds: () =>
+      readdirSync(tasks)
+        .filter((f) => f.endsWith(".task.md"))
+        .map((f) => f.replace(/\.task\.md$/, "")),
+    lockIsBusy: () => lockedBy !== null,
+    acquireLock: (taskId) => {
+      if (lockedBy) return false;
+      lockedBy = taskId;
+      return true;
+    },
+    releaseLock: (taskId) => {
+      if (lockedBy === taskId) lockedBy = null;
+    },
+    runSession: async (args) => {
+      sessionArgs.push(args);
+      return outcome;
+    },
+    killPwtask: async () => {},
+    pwtaskProcessesLeft: async () => leftover,
+    notify: async (text) => {
+      notified.push(text);
+    },
+    log: (line) => logged.push(line),
+  };
+});
+
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe("удачный проход", () => {
+  it("задание проходит путь accepted → queued → running → done", async () => {
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    expect(await channel.tick()).toEqual({ id: "pong-1", state: "done" });
+
+    const status = statusOf("pong-1");
+    expect(status).toMatchObject({
+      id: "pong-1",
+      state: "done",
+      exitCode: 0,
+      claudeSessionId: "сессия-задания",
+    });
+    expect(status.startedAt).toBeTruthy();
+    expect(status.endedAt).toBeTruthy();
+    expect(readFileSync(outboxPaths(root, "pong-1").report, "utf8")).toBe("pong\n");
+  });
+
+  it("владельцу уходит и «принято» с первой строкой, и итог", async () => {
+    place("pong-1", header());
+    await new TaskChannel(deps).tick();
+    expect(notified[0]).toBe("Задание Trientes pong-1 принято: Скажи «pong» и закончи.");
+    expect(notified.at(-1)).toContain("done");
+  });
+
+  it("сессия получает преамбулу перед текстом задания", async () => {
+    place("pong-1", header());
+    await new TaskChannel(deps).tick();
+    expect(sessionArgs).toHaveLength(1);
+    expect(sessionArgs[0].prompt).toMatch(/^Задание каналом Trientes, подпись проверена, id pong-1/);
+    expect(sessionArgs[0].prompt).toContain("Скажи «pong»");
+    expect(sessionArgs[0].timeoutMs).toBe(30 * 60_000);
+  });
+
+  it("замок отпускается — следующее задание проходит", async () => {
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    await channel.tick();
+    expect(lockedBy).toBeNull();
+    expect(channel.running()).toBeNull();
+  });
+
+  it("нет заданий — обход ничего не делает", async () => {
+    expect(await new TaskChannel(deps).tick()).toBeNull();
+  });
+
+  it("неполная пара не берётся", async () => {
+    writeFileSync(taskPaths(tasks, "half").task, header({ id: "half" }));
+    expect(await new TaskChannel(deps).tick()).toBeNull();
+  });
+});
+
+describe("общий замок", () => {
+  it("пока идёт сессия владельца, задание ждёт в queued", async () => {
+    lockedBy = "owner";
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    expect(await channel.tick()).toEqual({ id: "pong-1", state: "queued" });
+    expect(statusOf("pong-1").state).toBe("queued");
+    expect(sessionArgs).toHaveLength(0);
+  });
+
+  it("задание держит замок своим именем, пока идёт", async () => {
+    place("pong-1", header());
+    deps.runSession = async (args) => {
+      sessionArgs.push(args);
+      expect(lockedBy).toBe("pong-1");
+      return outcome;
+    };
+    await new TaskChannel(deps).tick();
+    expect(sessionArgs).toHaveLength(1);
+  });
+});
+
+describe("тайм-аут, отмена и отказ", () => {
+  it("тайм-аут — состояние timeout и названный срок", async () => {
+    place("pong-1", header({ "timeout-min": "5" }));
+    outcome = { ...outcome, timedOut: true, exitCode: 143 };
+    const result = await new TaskChannel(deps).tick();
+    expect(result).toMatchObject({ state: "timeout" });
+    expect(statusOf("pong-1").reason).toContain("5 мин");
+  });
+
+  it("отмена до запуска — задание не запускается вовсе", async () => {
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    channel.cancel("pong-1");
+    expect(await channel.tick()).toMatchObject({ state: "cancelled" });
+    expect(sessionArgs).toHaveLength(0);
+  });
+
+  it("отмена во время сессии — состояние cancelled", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, cancelled: true };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "cancelled" });
+  });
+
+  it("ненулевой код выхода — failed", async () => {
+    place("pong-1", header());
+    outcome = { ...outcome, exitCode: 2 };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
+    expect(statusOf("pong-1").reason).toContain("код выхода 2");
+  });
+
+  it("сессия упала исключением — failed, и замок отпущен", async () => {
+    place("pong-1", header());
+    deps.runSession = async () => {
+      throw new Error("claude не запустился");
+    };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "failed" });
+    expect(lockedBy).toBeNull();
+  });
+
+  it("канал выключен — задание отклонено, а не отложено", async () => {
+    place("pong-1", header());
+    deps.isEnabled = () => false;
+    expect(await new TaskChannel(deps).tick()).toMatchObject({
+      state: "refused",
+      reason: "канал выключен",
+    });
+    expect(sessionArgs).toHaveLength(0);
+  });
+
+  it("нет подписи — refused, и отчёт о причине есть", async () => {
+    writeFileSync(taskPaths(tasks, "pong-1").task, header());
+    writeFileSync(taskPaths(tasks, "pong-1").sig, "это не подпись");
+    const result = await new TaskChannel(deps).tick();
+    expect(result?.state).toBe("refused");
+    expect(statusOf("pong-1").reason).toBeTruthy();
+    expect(existsSync(outboxPaths(root, "pong-1").report)).toBe(false);
+  });
+});
+
+describe("процессы pwtask", () => {
+  it("уцелевший процесс после сессии — needs-manual", async () => {
+    place("pong-1", header());
+    leftover = ["123456"];
+    const result = await new TaskChannel(deps).tick();
+    expect(result).toMatchObject({ state: "needs-manual" });
+    expect(statusOf("pong-1").reason).toContain("123456");
+  });
+
+  it("проверить не удалось — тоже needs-manual, а не «наверное пусто»", async () => {
+    place("pong-1", header());
+    deps.pwtaskProcessesLeft = async () => {
+      throw new Error("pgrep не отвечает");
+    };
+    expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "needs-manual" });
+  });
+
+  it("уборка зовётся при любом исходе, в том числе при падении сессии", async () => {
+    place("pong-1", header());
+    const kill = vi.fn(async () => {});
+    deps.killPwtask = kill;
+    deps.runSession = async () => {
+      throw new Error("упало");
+    };
+    await new TaskChannel(deps).tick();
+    expect(kill).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Telegram недоступен", () => {
+  it("задание идёт до конца и без уведомлений", async () => {
+    place("pong-1", header());
+    deps.notify = async () => {
+      throw new Error("chat not found");
+    };
+    expect(await new TaskChannel(deps).tick()).toEqual({ id: "pong-1", state: "done" });
+    expect(statusOf("pong-1").state).toBe("done");
+    expect(logged.some((l) => l.includes("уведомление не ушло"))).toBe(true);
+  });
+});
+
+describe("повтор", () => {
+  it("то же задание вторым обходом уже отклонено по журналу", async () => {
+    place("pong-1", header());
+    const channel = new TaskChannel(deps);
+    expect(await channel.tick()).toMatchObject({ state: "done" });
+
+    // Файл на месте, журнал помнит id — второй заход отклонён, и сессия не идёт.
+    const again = new TaskChannel({ ...deps, outbox: new TaskOutbox(root) });
+    expect(await again.tick()).toMatchObject({ state: "refused" });
+    expect(sessionArgs).toHaveLength(1);
+  });
+});

@@ -30,6 +30,19 @@ export type CommandDeps = {
   openai: OpenAI | null;
   /** Sends a PNG as a photo with optional caption. */
   sendPhoto: PhotoReply;
+  /**
+   * Канал заданий Trientes — раздел 7 дополнения (ред. 6). `null`, когда
+   * команда вызвана вне бота (в тестах); тогда /channel и /cancel_task честно
+   * говорят, что канала нет, а не делают вид, что сработали.
+   */
+  channel: TaskChannelCommands | null;
+};
+
+/** То немногое, что командам нужно от канала. */
+export type TaskChannelCommands = {
+  statusLine(): string;
+  setEnabled(on: boolean): void;
+  cancel(taskId: string): boolean;
 };
 
 type CommandHandler = (args: string[], reply: Reply, deps: CommandDeps) => Promise<void>;
@@ -57,6 +70,8 @@ const HELP_TEXT = [
   "· /logo `<описание>` — сгенерить лого \\(минималистичный вектор\\)",
   "· /new — сбросить текущую сессию Claude",
   "· /cancel — остановить активную задачу",
+  "· /cancel\\_task `<id>` — прервать задание канала Trientes",
+  "· /channel `on|off|status` — канал заданий Trientes",
   "· /verbose — переключить подробный вывод каждого tool call'а",
   "· /status — состояние текущей сессии",
 ].join("\n");
@@ -229,6 +244,48 @@ export const handlers: Record<string, CommandHandler> = {
         parseMode: "MarkdownV2",
       });
     }
+  },
+
+  // Раздел 7 дополнения (ред. 6): управление каналом — только для своих.
+  "/cancel_task": async (args, reply, deps) => {
+    if (!deps.isAuthorized) {
+      await reply("Нет доступа\\.", { parseMode: "MarkdownV2" });
+      return;
+    }
+    if (!deps.channel) {
+      await reply("Канал заданий не запущен\\.", { parseMode: "MarkdownV2" });
+      return;
+    }
+    const id = args[0];
+    if (!id) {
+      await reply("Нужен номер задания: /cancel\\_task `<id>`", { parseMode: "MarkdownV2" });
+      return;
+    }
+    const interrupted = deps.channel.cancel(id);
+    await reply(
+      interrupted
+        ? `Прерываю задание ${escapeMd(id)}…`
+        : `Задание ${escapeMd(id)} помечено снятым\\. Если оно ещё не шло — не пойдёт\\.`,
+      { parseMode: "MarkdownV2" },
+    );
+  },
+
+  "/channel": async (args, reply, deps) => {
+    if (!deps.isAuthorized) {
+      await reply("Нет доступа\\.", { parseMode: "MarkdownV2" });
+      return;
+    }
+    if (!deps.channel) {
+      await reply("Канал заданий не запущен\\.", { parseMode: "MarkdownV2" });
+      return;
+    }
+    const mode = (args[0] ?? "status").toLowerCase();
+    if (mode === "on" || mode === "off") {
+      deps.channel.setEnabled(mode === "on");
+      await reply(`Канал заданий: *${mode}*`, { parseMode: "MarkdownV2" });
+      return;
+    }
+    await reply(escapeMd(deps.channel.statusLine()), { parseMode: "MarkdownV2" });
   },
 
   "/verbose": async (_args, reply, deps) => {

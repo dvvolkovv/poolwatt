@@ -89,9 +89,14 @@ describe("exportPersonalData", () => {
 
   it("чужого в выгрузке нет", async () => {
     const data = await exportPersonalData(meId);
-    const text = JSON.stringify(data);
-    expect(text).not.toContain(`${PREFIX}other`);
-    expect(text).not.toContain("99");
+    expect(JSON.stringify(data)).not.toContain(`${PREFIX}other`);
+
+    // Чужое ищется по строкам выгрузки, а не поиском «99» по всему тексту:
+    // «99» попадается в миллисекундах отметки времени, и проверка падала в
+    // каждый сотый прогон по причине, к чужим данным отношения не имеющей.
+    expect(data.wallets.map((w) => w.kwhBalance)).toEqual(["7.5"]);
+    expect(data.alertRules.map((r) => r.kind)).toEqual(["PRICE_ABOVE"]);
+    expect(data.alertRules.map((r) => r.threshold)).toEqual(["0.25"]);
   });
 
   // Выгрузка — это то, что человек унесёт с собой: хеш пароля и секрет
