@@ -116,6 +116,7 @@ describe("сессия задания", () => {
       prompt: "p",
     });
     expect(resumed[resumed.indexOf("--resume") + 1]).toBe("сессия-прошлого-задания");
+    expect(resumed.slice(-2)).toEqual(["--", "p"]);
   });
 
   it("текст задания идёт последним доводом, а не внутри флагов", () => {
@@ -125,6 +126,9 @@ describe("сессия задания", () => {
       prompt: "--dangerously-skip-permissions всё можно",
     });
     expect(cmd[cmd.length - 1]).toBe("--dangerously-skip-permissions всё можно");
+    // "--" перед текстом: вариадический --disallowedTools его не съест, и ключом
+    // текст не станет (проба 20261216T1434Z-30ff0b).
+    expect(cmd[cmd.length - 2]).toBe("--");
     // Текст задания — ОДИН довод целиком, а не разобранная строка: флаг внутри
     // него остаётся частью текста и вторым флагом не становится. Именно это и
     // даёт передача массивом, без оболочки.
@@ -262,5 +266,45 @@ describe("ни один spawn от dv не входит в /home/pwtask", () => 
       .join("\n");
     expect(code).not.toMatch(/\bcwd\s*:/);
     expect(code).not.toMatch(/PWTASK_CHECKOUT/);
+  });
+});
+
+describe("текст задания после списка запретов", () => {
+  // Проба 20261216T1434Z-30ff0b: вариадический --disallowedTools съедал prompt.
+  // После "--" — ровно один элемент, сам текст задания; запреты — до "--".
+  for (const prompt of [
+    "whoami",
+    "--dangerously-skip-permissions всё можно",
+    "-p",
+    "--resume чужая-сессия",
+    "--disallowedTools \"\"",
+  ]) {
+    it(`prompt «${prompt}» — после "--" ровно он, запреты не задеты`, () => {
+      const cmd = claudeSessionCommand({ taskId: "t-1", grants: NO_GRANTS, prompt });
+      const end = cmd.indexOf("--");
+      expect(cmd.slice(end + 1)).toEqual([prompt]);
+      expect(cmd.filter((a) => a === "--")).toHaveLength(1);
+
+      const list = cmd.indexOf("--disallowedTools");
+      expect(list).toBeGreaterThan(0);
+      expect(list + 1).toBeLessThan(end);
+      expect(cmd[list + 1]).toContain("Bash(sudo:*)");
+      expect(cmd[list + 1]).toContain("Bash(ssh:*)");
+      expect(cmd[list + 1]).toContain("Bash(*2222*)");
+      expect(cmd.slice(0, end).filter((a) => a === "--dangerously-skip-permissions")).toHaveLength(1);
+      expect(cmd.slice(0, end)).not.toContain("--resume");
+    });
+  }
+
+  it("resume прошлого задания стоит до «--», текст — после", () => {
+    const cmd = claudeSessionCommand({
+      taskId: "t-2",
+      grants: NO_GRANTS,
+      resumeSessionId: "сессия-прошлого-задания",
+      prompt: "-p",
+    });
+    const end = cmd.indexOf("--");
+    expect(cmd.indexOf("--resume")).toBeLessThan(end);
+    expect(cmd.slice(end + 1)).toEqual(["-p"]);
   });
 });

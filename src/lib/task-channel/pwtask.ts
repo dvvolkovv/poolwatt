@@ -86,7 +86,11 @@ export function claudeSessionCommand(args: {
     disallowedTools(args.grants).join(","),
   ];
   if (args.resumeSessionId) argv.push("--resume", args.resumeSessionId);
-  argv.push(args.prompt);
+  // "--" — конец ключей. `--disallowedTools` у claude вариадический и съедал
+  // следующий довод: проба 20261216T1434Z-30ff0b упала «Input must be provided
+  // … as a prompt argument». После "--" текст задания — всегда позиционный
+  // prompt, даже если начинается с «-».
+  argv.push("--", args.prompt);
   return asPwtask(argv);
 }
 
