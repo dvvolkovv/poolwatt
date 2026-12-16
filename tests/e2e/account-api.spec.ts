@@ -9,12 +9,12 @@ import { test, expect, request as playwrightRequest } from "@playwright/test";
 
 import { mintToken } from "@/lib/api-tokens/token-service";
 import { hashPassword } from "@/lib/password";
-import { E2E_BASE_URL, FIXTURE_NEW_PASSWORD, FIXTURE_WRONG_PASSWORD, e2ePrisma } from "./env";
+import { E2E_BASE_URL, FIXTURE_NEW_PASSWORD, FIXTURE_PASSWORD, FIXTURE_WRONG_PASSWORD, e2ePrisma } from "./env";
 
 const prisma = e2ePrisma();
 
 const PREFIX = "e2e_accountapi_";
-const PASSWORD = "Str0ngPass!2026";
+const PASSWORD = FIXTURE_PASSWORD;
 const BASE = E2E_BASE_URL;
 
 let readToken: string;

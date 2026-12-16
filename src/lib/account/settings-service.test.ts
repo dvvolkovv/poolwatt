@@ -11,6 +11,7 @@ vi.mock("@/lib/resend", () => ({ sendVerificationEmail: vi.fn(async () => undefi
 
 import { sendVerificationEmail } from "@/lib/resend";
 import { prisma } from "@/lib/prisma";
+import { refreshSessionToken } from "@/lib/account-state/session-token";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { mintToken, verifyUserToken } from "@/lib/api-tokens/token-service";
 import { TALERID_PROVIDER_ID } from "@/lib/talerid/config";
@@ -128,6 +129,24 @@ describe("changePassword", () => {
     expect(await verifyPassword("An0therPass!2026", user.passwordHash!)).toBe(true);
   });
 
+  // Пункт 6 дополнения от 2026-12-16: смена пароля гасит и сеансы браузера.
+  // Личные токены §15 гасятся отзывом, а JWT отзывать нечем — он подписан и
+  // лежит в куке; гасит его поднятая версия.
+  it("поднимает версию токенов: старый сеанс браузера не переживает смену", async () => {
+    const userId = await makeUser("versioned", "Str0ngPass!2026");
+    const before = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).tokenVersion;
+    const stale = { userId, tokenVersion: before };
+
+    await changePassword(userId, {
+      currentPassword: "Str0ngPass!2026",
+      newPassword: "An0therPass!2026",
+    });
+
+    const after = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).tokenVersion;
+    expect(after).toBe(before + 1);
+    expect(await refreshSessionToken(stale)).toBeNull();
+  });
+
   it("снимает замок §47 на попытки входа", async () => {
     const userId = await makeUser("locked", "Str0ngPass!2026");
     await prisma.user.update({
@@ -176,6 +195,14 @@ describe("setFirstPassword", () => {
     await setFirstPassword(userId, "An0therPass!2026");
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
     expect(await verifyPassword("An0therPass!2026", user.passwordHash!)).toBe(true);
+  });
+
+  it("первый пароль тоже поднимает версию", async () => {
+    const userId = await makeUser("firstpassver", null);
+    const before = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).tokenVersion;
+    await setFirstPassword(userId, "An0therPass!2026");
+    const after = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).tokenVersion;
+    expect(after).toBe(before + 1);
   });
 
   it("не переписывает существующий пароль", async () => {

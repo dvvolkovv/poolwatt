@@ -12,6 +12,7 @@
 // открытой.
 
 import { prisma } from "@/lib/prisma";
+import { bumpTokenVersion } from "@/lib/account-state/account-state";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { toLocale } from "@/lib/email-i18n";
 import { issueEmailVerification, verificationLimitReached } from "@/lib/email-verification";
@@ -176,17 +177,21 @@ export async function changePassword(
 
   const passwordHash = await hashPassword(parsed.data.newPassword);
   const revokedAt = new Date();
-  const [, revoked] = await prisma.$transaction([
-    prisma.user.update({
+  return prisma.$transaction(async (tx) => {
+    await tx.user.update({
       where: { id: userId },
       data: { passwordHash, failedLogins: 0, lockedUntil: null },
-    }),
-    prisma.userApiToken.updateMany({
+    });
+    const revoked = await tx.userApiToken.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt },
-    }),
-  ]);
-  return { revokedTokens: revoked.count };
+    });
+    // Личные токены §15 гасятся отзывом, а сеанс браузера — JWT в куке, и
+    // отзывать его нечем: гасит его поднятая версия. Пункт 6 дополнения от
+    // 2026-12-16.
+    await bumpTokenVersion(userId, "password.changed", tx);
+    return { revokedTokens: revoked.count };
+  });
 }
 
 /**
@@ -198,11 +203,15 @@ export async function setFirstPassword(userId: string, newPassword: string): Pro
   const parsed = setPasswordSchema.safeParse({ newPassword });
   if (!parsed.success) throw new SettingsError(parsed.error.issues[0].message, "newPassword");
 
-  const { count } = await prisma.user.updateMany({
-    where: { id: userId, passwordHash: null },
-    data: { passwordHash: await hashPassword(parsed.data.newPassword) },
+  const passwordHash = await hashPassword(parsed.data.newPassword);
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.user.updateMany({
+      where: { id: userId, passwordHash: null },
+      data: { passwordHash },
+    });
+    if (count === 0) throw new SettingsError("Пароль уже задан");
+    await bumpTokenVersion(userId, "password.changed", tx);
   });
-  if (count === 0) throw new SettingsError("Пароль уже задан");
 }
 
 // ─── Почта ────────────────────────────────────────────────────────────────

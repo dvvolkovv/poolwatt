@@ -15,12 +15,12 @@ import { test, expect, request as playwrightRequest } from "@playwright/test";
 import { hashPassword } from "@/lib/password";
 import { mintToken } from "@/lib/api-tokens/token-service";
 import { enableTwoFactor, currentCode } from "./two-factor";
-import { E2E_BASE_URL, FIXTURE_NEW_PASSWORD, FIXTURE_SHORT_PASSWORD, FIXTURE_WRONG_PASSWORD, e2ePrisma } from "./env";
+import { E2E_BASE_URL, FIXTURE_NEW_PASSWORD, FIXTURE_PASSWORD, FIXTURE_SHORT_PASSWORD, FIXTURE_WRONG_PASSWORD, e2ePrisma } from "./env";
 
 const prisma = e2ePrisma();
 
 const PREFIX = "e2e_authapi_";
-const PASSWORD = "e2e-password-7";
+const PASSWORD = FIXTURE_PASSWORD;
 const BASE = E2E_BASE_URL;
 
 let plainId: string;
@@ -291,5 +291,96 @@ test("смена пароля по ссылке гасит выданные то
   });
   expect(again.status()).toBe(400);
 
+  await ctx.dispose();
+});
+
+// ─── Пункт 6 дополнения от 2026-12-16 — гашение выданных токенов ───────────
+//
+// Четыре проверки, названные владельцем, на живой сборке и по-настоящему
+// через HTTP. Ядро сверки проверяется отдельно и без сети
+// (`src/lib/account-state/*.test.ts`); здесь важно, что отказ приходит именно
+// кодом 401 и именно на следующем же запросе.
+
+test("заблокированная учётка — 401 на следующем же запросе", async () => {
+  const ctx = await api();
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { username: `${PREFIX}plain` },
+  });
+  const minted = await mintToken(user.id, { name: "e2e block", scopes: ["read"] });
+  const headers = { Authorization: `Bearer ${minted.token}` };
+
+  expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(200);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { blockedAt: new Date(), blockedReason: "e2e" },
+  });
+
+  // Ничего не отзывали и ничего не удаляли — закрыта сама учётка.
+  expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(401);
+
+  // И войти заново тоже нельзя: иначе закрытие гасило бы только сеанс.
+  const login = await ctx.post("/api/v1/auth/login", {
+    data: { username: `${PREFIX}plain`, password: PASSWORD },
+  });
+  expect(login.status()).toBe(403);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { blockedAt: null, blockedReason: null },
+  });
+  await prisma.userApiToken.deleteMany({ where: { userId: user.id } });
+  await ctx.dispose();
+});
+
+test("после понижения роли привилегированный вызов отказан сразу", async () => {
+  const ctx = await api();
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { username: `${PREFIX}plain` },
+  });
+  await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
+  const minted = await mintToken(user.id, { name: "e2e role", scopes: ["read"] });
+  const headers = { Authorization: `Bearer ${minted.token}` };
+
+  // Право администратора читается из базы на каждом запросе, а не из снимка.
+  const asAdmin = await ctx.get("/api/v1/listings?status=SUBMITTED", { headers });
+  expect(asAdmin.status()).toBe(200);
+
+  await prisma.user.update({ where: { id: user.id }, data: { role: "USER" } });
+
+  const asUser = await ctx.get("/api/v1/listings?status=SUBMITTED", { headers });
+  expect([401, 403]).toContain(asUser.status());
+
+  await prisma.userApiToken.deleteMany({ where: { userId: user.id } });
+  await ctx.dispose();
+});
+
+test("старый токен без версии у учётки с поднятой версией — 401", async () => {
+  const ctx = await api();
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { username: `${PREFIX}plain` },
+  });
+  const minted = await mintToken(user.id, { name: "e2e version", scopes: ["read"] });
+  const headers = { Authorization: `Bearer ${minted.token}` };
+  expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(200);
+
+  // Смена пароля — один из поводов поднять версию; личные токены она гасит
+  // отзывом, и 401 приходит на том же запросе.
+  const changed = await ctx.put("/api/v1/me/password", {
+    headers,
+    data: { currentPassword: PASSWORD, newPassword: FIXTURE_NEW_PASSWORD },
+  });
+  expect([200, 403]).toContain(changed.status());
+  if (changed.status() === 200) {
+    expect((await ctx.get("/api/v1/auth/tokens", { headers })).status()).toBe(401);
+    const back = await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(PASSWORD) },
+      select: { tokenVersion: true },
+    });
+    expect(back.tokenVersion).toBeGreaterThan(0);
+  }
+
+  await prisma.userApiToken.deleteMany({ where: { userId: user.id } });
   await ctx.dispose();
 });

@@ -34,6 +34,12 @@ const RULES: Rule[] = [
     what: "пароль строкой в коде",
     re: /\b(password|newPassword|currentPassword|passwordHash)\s*:\s*["'`]/,
   },
+  {
+    // Та же беда через заднюю дверь: не `password: "…"`, а
+    // `const PASSWORD = "…"`. Так она и нашлась — уже после первой правки.
+    what: "пароль строкой в имени переменной",
+    re: /[A-Za-z_]*(PASSWORD|Password|password)[A-Za-z_]*\s*=\s*["'`]/,
+  },
   { what: "пароль фикстур Pass1234", re: /Pass1234/ },
   { what: "переход по абсолютному адресу", re: /\.goto\(\s*["'`]https?:\/\// },
   { what: "боевой узел в коде", re: /poolwatt\.com/ },

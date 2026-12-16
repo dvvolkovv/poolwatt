@@ -20,6 +20,7 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { bumpTokenVersion } from "../src/lib/account-state/account-state";
 
 /** Пароль, которым фикстуры пользуются в исходниках. Больше их тут нет. */
 const FIXTURE_PASSWORDS = ["Pass1234"];
@@ -73,6 +74,25 @@ async function main() {
       prisma.session.deleteMany({ where: { userId: u.id } }),
     ]);
     console.log(`закрыт вход: ${u.username}`);
+  }
+
+  // Пункты 3 и 6 дополнения от 2026-12-16.
+  //
+  // Строки `Session` — по всем `e2e_`, а не только по тем, у кого пароль
+  // сошёлся с литералом. Строк этих, впрочем, не бывает вовсе: сеанс браузера
+  // — JWT, и при стратегии `jwt` Auth.js в эту таблицу не пишет. Поэтому
+  // удаление здесь — уборка, а не гашение.
+  const sessions = await prisma.session.deleteMany({
+    where: { user: { username: { startsWith: "e2e_" } } },
+  });
+  console.log(`удалено строк Session по всем e2e_: ${sessions.count}`);
+
+  // Гасит выданные токены именно это: версия. Поднимается всем учёткам
+  // префикса, а не только тем, чей пароль пришлось подменить, — токен мог
+  // быть выписан любой из них.
+  for (const u of candidates) {
+    const version = await bumpTokenVersion(u.id, "ops.fixture-lockdown");
+    console.log(`погашены токены: ${u.username} → версия ${version}`);
   }
 }
 

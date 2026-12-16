@@ -86,6 +86,13 @@ describe("resetPasswordByToken", () => {
     expect(await prisma.userApiToken.count({ where: { userId, revokedAt: null } })).toBe(0);
   });
 
+  it("поднимает версию токенов: старый сеанс браузера гаснет тоже", async () => {
+    const before = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).tokenVersion;
+    await resetPasswordByToken(await issueLink(), NEW);
+    const after = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).tokenVersion;
+    expect(after).toBe(before + 1);
+  });
+
   it("снимает замок §47: человек вернул себе аккаунт", async () => {
     await resetPasswordByToken(await issueLink(), NEW);
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });

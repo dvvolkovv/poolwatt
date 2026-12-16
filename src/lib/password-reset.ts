@@ -10,6 +10,7 @@
 // аккаунт, ему не за что сидеть.
 
 import { prisma } from "@/lib/prisma";
+import { bumpTokenVersion } from "@/lib/account-state/account-state";
 import { hashPassword } from "@/lib/password";
 import { passwordSchema } from "@/lib/validation";
 
@@ -34,20 +35,21 @@ export async function resetPasswordByToken(
   const passwordHash = await hashPassword(parsed.data);
   const revokedAt = new Date();
 
-  const [, , revoked] = await prisma.$transaction([
-    prisma.user.update({
+  const revoked = await prisma.$transaction(async (tx) => {
+    await tx.user.update({
       where: { id: record.userId },
       data: { passwordHash, failedLogins: 0, lockedUntil: null },
-    }),
-    prisma.passwordResetToken.update({
-      where: { token },
-      data: { usedAt: revokedAt },
-    }),
-    prisma.userApiToken.updateMany({
+    });
+    await tx.passwordResetToken.update({ where: { token }, data: { usedAt: revokedAt } });
+    const revokedTokens = await tx.userApiToken.updateMany({
       where: { userId: record.userId, revokedAt: null },
       data: { revokedAt },
-    }),
-  ]);
+    });
+    // И сеансы браузера: ссылкой восстановления пользуются ровно тогда, когда
+    // доступ может быть у кого-то ещё. Пункт 6 дополнения от 2026-12-16.
+    await bumpTokenVersion(record.userId, "password.changed", tx);
+    return revokedTokens;
+  });
 
   return { userId: record.userId, revokedTokens: revoked.count };
 }
