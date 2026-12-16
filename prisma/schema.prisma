@@ -37,6 +37,10 @@ model User {
   /// ни из браузера, ни личным токеном `/v1` — не проходит.
   blockedAt         DateTime?
   blockedReason     String?
+  /// ред. 7 §1 — последний удачный вход: когда и с какого адреса. Пишутся
+  /// вместе со строкой `LoginEvent` исхода `ok`, в одной транзакции.
+  lastLoginAt       DateTime?
+  lastLoginIp       String?
   preferredLocale   String    @default("en")
   preferredCurrency String    @default("USD")
   preferredTheme    String    @default("system")
@@ -111,6 +115,8 @@ model User {
   pointReviews       PointReview[]
   deviceKeys         DeviceKey[]
   webauthnChallenges WebAuthnChallenge[]
+  // ред. 7 §1 — журнал попыток входа.
+  loginEvents        LoginEvent[]
 }
 
 // V1: user picked an email and we sent them a verification link. Token is
@@ -1302,6 +1308,8 @@ model ProducerRequest {
   @@index([status, createdAt])
 }
 
+/// С ред. 7 ни одним столбцом не используется: `AdminAuditLog.action` стал
+/// текстом. Перечень оставлен в схеме, чтобы миграция ничего не удаляла.
 enum AdminAction {
   APPROVE_REQUEST
   REJECT_REQUEST
@@ -1354,18 +1362,65 @@ enum BuildRequestStatus {
   CANCELLED
 }
 
+/// Журнал действий администраторов — ред. 7 §2. Только дописывается: ни
+/// одного маршрута или действия с update/delete по этой таблице нет, и на это
+/// стоит сторож `src/lib/audit/append-only.test.ts`.
+///
+/// До ред. 7 в таблицу не писал никто: модель пришла из trientes вместе с
+/// заготовкой кабинета, а код, который в неё писал, туда не перенесли. Поэтому
+/// `action` расширен с перечня `AdminAction` до текста, а `actorId` стал
+/// необязательным — у скрипта без сеанса учётки нет, и он подписывается в
+/// `actorLabel` как «script:<имя>@<пользователь ОС>».
 model AdminAuditLog {
-  id         String      @id @default(cuid())
-  actorId    String
-  actor      User        @relation("AdminAuditActor", fields: [actorId], references: [id])
-  action     AdminAction
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AdminAuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  /// userId администратора или «script:<имя>@<пользователь ОС>».
+  actorLabel String
+  /// «fee-plan.saved», «user.role.changed», … — см. `src/lib/audit/admin-log.ts`.
+  action     String
   targetType String
   targetId   String
   details    Json?
-  createdAt  DateTime    @default(now())
+  /// «До» и «после» — только поля из белого списка `AUDIT_FIELDS`.
+  before     Json?
+  after      Json?
+  /// Адрес клиента по правилу `src/lib/audit/client-address.ts`; у скрипта — null.
+  ip         String?
+  createdAt  DateTime @default(now())
 
   @@index([actorId, createdAt])
   @@index([action, createdAt])
+  @@index([createdAt])
+}
+
+/// Журнал попыток входа — ред. 7 §1. Одна строка на каждую попытку: удачную,
+/// неудачную и на отказ в сверке сеанса. Пароль и код второго фактора сюда не
+/// попадают никогда; ник — только если он похож на ник (иначе «<не ник>», длина
+/// и три первых знака). Только дописывается; старше 180 дней убирает воркер.
+model LoginEvent {
+  id          String   @id @default(cuid())
+  at          DateTime @default(now())
+  /// Учётка, если введённый ник существует.
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Введённый ник целиком, если учётки нет и он подходит под правило ников;
+  /// иначе «<не ник>». Пусто, когда учётка известна.
+  login       String?
+  loginLength Int?
+  loginPrefix String?
+  /// "password" (браузер), "v1" (POST /v1/auth/login), "talerid", "session".
+  method      String
+  /// ok, wrong-password, locked, blocked, two-factor-required,
+  /// two-factor-invalid, no-account, session-refused-<причина>.
+  outcome     String
+  ip          String?
+  userAgent   String?
+
+  @@index([at])
+  @@index([userId, at])
+  @@index([ip, at])
+  @@index([outcome, at])
 }
 
 model BuildRequest {
@@ -2515,9 +2570,12 @@ model AuditLog {
   action   String
   before   Json?
   after    Json?
+  /// ред. 7 §3 — адрес клиента для записей о правах и входе; у старых строк null.
+  ip       String?
   at       DateTime @default(now())
 
   @@index([entity, entityId, at])
+  @@index([action, at])
   @@index([at])
 }
 
