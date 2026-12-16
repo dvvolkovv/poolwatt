@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { NO_GRANTS, type TaskGrants } from "./grants";
 import {
+  CLAUDE_BINARY,
   PWTASK_CHECKOUT,
   PWTASK_USER,
   asPwtask,
@@ -54,6 +55,13 @@ describe("каждая команда идёт от имени pwtask", () => {
 });
 
 describe("сессия задания", () => {
+  it("claude зовётся абсолютным путём, а не именем из PATH", () => {
+    const cmd = claudeSessionCommand({ taskId: "t-1", grants: NO_GRANTS, prompt: "сделай" });
+    expect(CLAUDE_BINARY).toBe("/usr/bin/claude");
+    expect(cmd[4]).toBe(CLAUDE_BINARY);
+    expect(cmd).not.toContain("claude");
+  });
+
   it("несёт запреты инструментов из кода, а не из задания", () => {
     const cmd = claudeSessionCommand({ taskId: "t-1", grants: NO_GRANTS, prompt: "сделай" });
     const index = cmd.indexOf("--disallowedTools");

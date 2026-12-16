@@ -17,6 +17,18 @@ export const PWTASK_USER = "pwtask";
 export const PWTASK_HOME = "/home/pwtask";
 export const PWTASK_CHECKOUT = "/home/pwtask/poolwatt";
 
+/**
+ * Где стоит claude — абсолютным путём, а не именем.
+ *
+ * `/usr/bin/claude` это ссылка на самостоятельный исполняемый файл
+ * (`/usr/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe`, права
+ * `rwxr-xr-x root:root`, весь путь проходим для прочих), поэтому pwtask его
+ * запустит. Имя «claude» вместо пути означало бы поиск по PATH: PATH сессии мы
+ * и так задаём сами, но путь, который нельзя подменить вовсе, лучше пути,
+ * который просто неоткуда подменять сегодня.
+ */
+export const CLAUDE_BINARY = "/usr/bin/claude";
+
 /** Любая команда от имени pwtask. Ни одна не идёт мимо этой обёртки. */
 export function asPwtask(argv: string[]): string[] {
   return ["sudo", "-n", "-u", PWTASK_USER, ...argv];
@@ -42,7 +54,7 @@ export function claudeSessionCommand(args: {
   claudeBinary?: string;
 }): string[] {
   const argv = [
-    args.claudeBinary ?? "claude",
+    args.claudeBinary ?? CLAUDE_BINARY,
     "-p",
     "--output-format",
     "stream-json",
