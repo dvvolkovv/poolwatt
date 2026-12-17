@@ -359,6 +359,38 @@ describe("simMeter", () => {
     expect(after?.lastMeterAt).not.toBeNull();
   });
 
+  it("каждое показание пишет строку журнала", async () => {
+    const session = await simSession(2);
+    const e = env({ PLWT_SIM_POINT_ID: fx.pointId });
+    await simMeter({ sessionId: session.id, kwhTotal: 1.5, powerKw: 11, env: e });
+    await simMeter({ sessionId: session.id, kwhTotal: 5, powerKw: 22, env: e });
+    const entries = await prisma.auditLog.findMany({
+      where: { entityId: session.id, action: "plwt.sim.meter" },
+    });
+    // Порядок не сверяется: у двух строк одной миллисекунды он не определён.
+    expect(entries).toHaveLength(2);
+    expect(entries.map((row) => row.after)).toEqual(
+      expect.arrayContaining([
+        { reportedKwh: "1.500", deliveredKwh: "1.500", powerKw: 11 },
+        // Прислано пять, выдано два: срез планом виден в журнале.
+        { reportedKwh: "5.000", deliveredKwh: "2.000", powerKw: 22 },
+      ]),
+    );
+    expect(entries.every((row) => row.actor === "plwt-sim")).toBe(true);
+  });
+
+  it("отказанное показание в журнал не попадает", async () => {
+    const session = await simSession();
+    const e = env({ PLWT_SIM_POINT_ID: fx.pointId });
+    await simMeter({ sessionId: session.id, kwhTotal: 2, powerKw: 11, env: e });
+    await expect(
+      simMeter({ sessionId: session.id, kwhTotal: 1, powerKw: 11, env: e }),
+    ).rejects.toMatchObject({ code: "meter-not-growing" });
+    expect(
+      await prisma.auditLog.count({ where: { entityId: session.id, action: "plwt.sim.meter" } }),
+    ).toBe(1);
+  });
+
   it("то же или меньшее — отказ", async () => {
     const session = await simSession();
     const e = env({ PLWT_SIM_POINT_ID: fx.pointId });

@@ -594,6 +594,14 @@ export async function simMeter(args: SimMeterArgs): Promise<PlwtSessionView> {
       },
       include: WITH_NAMES,
     });
+    // Каждое показание — в журнал той же транзакцией: это выданные кВт·ч, а
+    // по ним оракул списывает PLWT. Строка показаний одна не скажет, кто её
+    // прислал и что было прислано до среза планом.
+    await audit(tx, args.sessionId, "plwt-sim", "plwt.sim.meter", {
+      reportedKwh: reported.toFixed(3),
+      deliveredKwh: capped.toFixed(3),
+      powerKw: args.powerKw,
+    });
     if (planReached) {
       await audit(tx, args.sessionId, "plwt-sim", "plwt.session.stopping", {
         reason: "plan-reached",
