@@ -7,6 +7,7 @@
 // Сначала строка `bot.restart.requested` в AuditLog, потом `pm2 restart`, потом
 // `bot.restarted` — удался ли и сколько стало рестартов (ревью 7b, Б12).
 
+import "./load-env"; // .env.local до клиента базы: tsx его сам не грузит (17.12)
 import { execFileSync } from "node:child_process";
 import { userInfo } from "node:os";
 import { prisma } from "../src/lib/prisma";

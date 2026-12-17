@@ -13,6 +13,7 @@
 //   ./node_modules/.bin/tsx scripts/grant-admin.ts <ник>           # выдать ADMIN
 //   ./node_modules/.bin/tsx scripts/grant-admin.ts <ник> --revoke  # вернуть USER
 
+import "./load-env"; // .env.local до клиента базы: tsx его сам не грузит (17.12)
 import { PrismaClient } from "@prisma/client";
 import { setUserRole } from "../src/lib/account-state/account-state";
 import { actorLabel, recordAdminAction, scriptActor } from "../src/lib/audit/admin-log";

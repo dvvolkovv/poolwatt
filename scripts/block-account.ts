@@ -12,6 +12,7 @@
 //   ./node_modules/.bin/tsx scripts/block-account.ts <ник> "причина"
 //   ./node_modules/.bin/tsx scripts/block-account.ts <ник> --unblock
 
+import "./load-env"; // .env.local до клиента базы: tsx его сам не грузит (17.12)
 import { PrismaClient } from "@prisma/client";
 import { blockUser, unblockUser } from "../src/lib/account-state/account-state";
 import { actorLabel, recordAdminAction, scriptActor } from "../src/lib/audit/admin-log";

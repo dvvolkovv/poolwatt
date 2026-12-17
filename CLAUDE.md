@@ -568,6 +568,19 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   must explicitly load both files; `import "dotenv/config"` only loads
   `.env`. See `bot/config.ts` for the canonical pair-load pattern. Next.js
   itself handles `.env.local` automatically.
+- **Scripts with the database load `.env.local` themselves.** On the server
+  `DATABASE_URL` lives only in `.env.local`, and Prisma on its own reads only
+  `.env` — so `./node_modules/.bin/tsx scripts/restart-bot.ts …` died on
+  2026-12-17 with «Environment variable not found: DATABASE_URL». Every
+  `scripts/*.ts` that touches the database has `import "./load-env";` as its
+  FIRST import (ESM runs imports in order, so the env is there before
+  `@/lib/prisma` builds the client). `scripts/load-env.ts` loads `.env.local`
+  then `.env` with NO `override`: the shell beats both files — unlike
+  `bot/config.ts` — so a `DATABASE_URL` from the shell always wins.
+  Exception on purpose: `scripts/seed.ts` writes to the database and loads
+  NO env file — without `DATABASE_URL` in the shell it fails rather than
+  reaching production (dex-03, 2026-12-17). Guard: `src/lib/ops/scripts-env.test.ts`
+  (list `NO_ENV`).
 
 - **macOS tar attributes.** `tar -czf` on macOS embeds `LIBARCHIVE.xattr.*`
   attributes and `._*` AppleDouble files. When extracting on Linux you'll see
@@ -706,7 +719,10 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   with `createdb poolwatt_test`, then `npx prisma migrate deploy` and
   `npx tsx scripts/seed.ts` under the same override — unseeded, the four
   `snapshot.test.ts` cases fail. Prisma's own dotenv never overrides an
-  existing variable, so the override works for the CLI too. The two
+  existing variable, so the override works for the CLI too.
+  `scripts/seed.ts` deliberately does NOT load `.env.local` (unlike the
+  admin scripts, see «Scripts with the database…»): without `DATABASE_URL`
+  in the shell it fails instead of writing to the production database. The two
   `bot/__tests__/tts-bilingual.test.ts` cases call OpenAI for real and need a
   working `OPENAI_API_KEY`.
 

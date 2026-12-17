@@ -13,6 +13,7 @@
  *   npx tsx scripts/audit-access.ts
  */
 
+import "./load-env"; // .env.local до клиента базы: tsx его сам не грузит (17.12)
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();

@@ -21,6 +21,7 @@
  *   ./node_modules/.bin/tsx scripts/lock-e2e-fixture-logins.ts --apply    # закрыть вход
  */
 
+import "./load-env"; // .env.local до клиента базы: tsx его сам не грузит (17.12)
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";

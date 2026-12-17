@@ -8,6 +8,7 @@
 //   ./node_modules/.bin/tsx scripts/audit-tail.ts            # последние 50
 //   ./node_modules/.bin/tsx scripts/audit-tail.ts 200
 
+import "./load-env"; // .env.local до клиента базы: tsx его сам не грузит (17.12)
 import { PrismaClient } from "@prisma/client";
 import { ACCESS_ACTIONS } from "../src/lib/audit/access-audit";
 import { formatActionLine, formatLoginLine } from "../src/lib/audit/tail-format";
