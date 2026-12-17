@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { reconcileRegistry } from "@/lib/exchange/reconciliation-service";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 
 export type ReconcileActionResult =
   | { ok: true; driftCount: number; checked: number }
@@ -19,7 +19,7 @@ export async function runReconciliationNow(): Promise<ReconcileActionResult> {
     const outcome = await reconcileRegistry({ scope: "manual" });
     const checked = outcome.checks.reduce((sum, c) => sum + c.checked, 0);
     // Одной сущности у сверки нет: цель — сам прогон, итог — в `details`.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(session.user.id),
       action: "reconciliation.run",
       targetType: "Reconciliation",

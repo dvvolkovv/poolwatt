@@ -3599,7 +3599,8 @@
     },
     "empty": "Nessun risultato con questi filtri.",
     "total": "Righe: {count}",
-    "notALogin": "non è un nickname: {length} caratteri, inizia con «{prefix}»",
+    "notALogin": "non è un nickname: {length} caratteri",
+    "unknownLogin": "nessun account: {length} caratteri",
     "prev": "Più recenti",
     "next": "Meno recenti"
   }

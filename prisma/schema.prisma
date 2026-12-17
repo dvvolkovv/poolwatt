@@ -116,7 +116,6 @@ model User {
   deviceKeys         DeviceKey[]
   webauthnChallenges WebAuthnChallenge[]
   // ред. 7 §1 — журнал попыток входа.
-  loginEvents        LoginEvent[]
 }
 
 // V1: user picked an email and we sent them a verification link. Token is
@@ -1401,14 +1400,16 @@ model AdminAuditLog {
 model LoginEvent {
   id          String   @id @default(cuid())
   at          DateTime @default(now())
-  /// Учётка, если введённый ник существует.
+  /// Учётка, если введённый ник существует. Просто id, без внешнего ключа:
+  /// удаление учётки не обезличивает её входы (ревью 7b, Б6).
   userId      String?
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  /// Введённый ник целиком, если учётки нет и он подходит под правило ников;
-  /// иначе «<не ник>». Пусто, когда учётка известна.
+  /// Ник учётки на момент входа — снимок.
+  username    String?
+  /// Учётки нет: «<вид ника>» (строка по правилу ников) или «<не ник>». Сама
+  /// введённая строка не пишется никогда. Пусто — учётка известна или ника
+  /// не вводили (Taler ID, токен без ника).
   login       String?
   loginLength Int?
-  loginPrefix String?
   /// "password" (браузер), "v1" (POST /v1/auth/login), "talerid", "session".
   method      String
   /// ok, wrong-password, locked, blocked, two-factor-required,

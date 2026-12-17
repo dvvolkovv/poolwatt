@@ -132,10 +132,25 @@ const USER_AUDIT_SELECT = {
 } satisfies Prisma.UserSelect;
 
 /**
+ * Что дописать в ту же транзакцию, что и само изменение, — строку журнала
+ * администраторов у скрипта (ревью 7b, Б3): упала запись — нет и изменения.
+ * «До» и «после» — из базы, а не собранные вызывающим (Б15).
+ */
+export type AlsoInTransaction = (
+  tx: Prisma.TransactionClient,
+  change: { before: unknown; after: unknown },
+) => Promise<void>;
+
+/**
  * Закрыть учётку. Ни браузер, ни личный токен `/v1` после этого не проходят.
  * ред. 7 §3 — строка `user.blocked` с тем, кто закрыл, «до», «после» и адресом.
  */
-export async function blockUser(userId: string, reason: string, by: AccessActor): Promise<void> {
+export async function blockUser(
+  userId: string,
+  reason: string,
+  by: AccessActor,
+  also?: AlsoInTransaction,
+): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const before = await tx.user.findUnique({ where: { id: userId }, select: USER_AUDIT_SELECT });
     const after = await tx.user.update({
@@ -152,11 +167,12 @@ export async function blockUser(userId: string, reason: string, by: AccessActor)
       before,
       after,
     });
+    if (also) await also(tx, { before, after });
   });
 }
 
 /** Открыть учётку обратно. Версия поднимается и здесь: прежние токены мертвы. */
-export async function unblockUser(userId: string, by: AccessActor): Promise<void> {
+export async function unblockUser(userId: string, by: AccessActor, also?: AlsoInTransaction): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const before = await tx.user.findUnique({ where: { id: userId }, select: USER_AUDIT_SELECT });
     const after = await tx.user.update({
@@ -173,6 +189,7 @@ export async function unblockUser(userId: string, by: AccessActor): Promise<void
       before,
       after,
     });
+    if (also) await also(tx, { before, after });
   });
 }
 
@@ -182,7 +199,12 @@ export async function unblockUser(userId: string, by: AccessActor): Promise<void
  * ред. 7 §3 — строка `user.role.changed`: кто, «до», «после», адрес. Роль, которая
  * уже такая, не меняется и строки не пишет.
  */
-export async function setUserRole(userId: string, role: Role, by: AccessActor): Promise<boolean> {
+export async function setUserRole(
+  userId: string,
+  role: Role,
+  by: AccessActor,
+  also?: AlsoInTransaction,
+): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     const before = await tx.user.findUnique({ where: { id: userId }, select: USER_AUDIT_SELECT });
     if (!before || before.role === role) return false;
@@ -196,6 +218,7 @@ export async function setUserRole(userId: string, role: Role, by: AccessActor): 
       before,
       after,
     });
+    if (also) await also(tx, { before, after });
     return true;
   });
 }

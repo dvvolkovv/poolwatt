@@ -3599,7 +3599,8 @@
     },
     "empty": "Bu filtrlar bo‘yicha hech narsa yo‘q.",
     "total": "Qatorlar: {count}",
-    "notALogin": "taxallus emas: {length} belgi, «{prefix}» bilan boshlanadi",
+    "notALogin": "taxallus emas: {length} belgi",
+    "unknownLogin": "bunday hisob yo‘q: {length} belgi",
     "prev": "Yangiroq",
     "next": "Eskiroq"
   }

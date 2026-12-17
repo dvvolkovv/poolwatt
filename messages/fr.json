@@ -3599,7 +3599,8 @@
     },
     "empty": "Rien ne correspond à ces filtres.",
     "total": "Lignes : {count}",
-    "notALogin": "pas un pseudo : {length} caractères, commence par « {prefix} »",
+    "notALogin": "pas un pseudo : {length} caractères",
+    "unknownLogin": "aucun compte : {length} caractères",
     "prev": "Plus récent",
     "next": "Plus ancien"
   }

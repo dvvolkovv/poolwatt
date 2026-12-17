@@ -3,7 +3,11 @@
 // значений. `grant-admin.ts` без записи в журнал — красный: скрипт гоняется
 // по-настоящему, как его запускает человек.
 //
-// Ходит в репетиционную базу (CLAUDE.md, «Known gotchas»).
+// Ходит в репетиционную базу (CLAUDE.md, «Known gotchas»). Только в неё:
+// сторож src/test-setup.ts подменяет клиент на любой другой базе, а здесь —
+// второй слой, свой отказ до первого запроса (ревью 7b, dex-53 16.12, А1).
+// Тест заводит учётки accaud_*, даёт одной ADMIN и в конце удаляет свои строки
+// журналов — на боевой базе это была бы запись и удаление боевого журнала.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -19,6 +23,16 @@ import { codeAt, stepFor } from "@/lib/two-factor/totp";
 import { applyVerifiedEmail } from "@/lib/email-verification";
 import { mintToken, revokeToken } from "@/lib/api-tokens/token-service";
 import { auditSnapshot, AUDIT_FIELDS, FORBIDDEN_FIELD } from "./fields";
+import { REFUSED_DATABASE_URL, testDatabaseVerdict } from "@/lib/testing/test-env-guard";
+
+// Второй слой: адрес из окружения — только репетиционная база. Мёртвый адрес
+// сторожа test-setup тоже отказ, но со своей строкой.
+const verdict = testDatabaseVerdict(process.env.DATABASE_URL);
+if (!verdict.ok || process.env.DATABASE_URL === REFUSED_DATABASE_URL) {
+  throw new Error(
+    `access-audit.test.ts: только на poolwatt_test — ${verdict.ok ? "сторож test-setup уже отказал" : verdict.reason}`,
+  );
+}
 
 const PREFIX = "accaud_";
 const OLD_PASSWORD = "Old-pass-1234";
@@ -188,7 +202,8 @@ describe("белый список", () => {
 
 describe("grant-admin.ts", () => {
   it("пишет user.role.changed и строку журнала администраторов от имени скрипта", async () => {
-    execFileSync("npx", ["tsx", "scripts/grant-admin.ts", `${PREFIX}one`], {
+    // tsx из node_modules, а не npx: npx без --no-install скачал бы его из реестра.
+    execFileSync(join(process.cwd(), "node_modules", ".bin", "tsx"), ["scripts/grant-admin.ts", `${PREFIX}one`], {
       cwd: process.cwd(),
       env: process.env,
       stdio: "pipe",

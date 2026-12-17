@@ -3,10 +3,20 @@ import { resolve } from "path";
 import { loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
+  // Флаг сети — только из окружения оболочки, не из файлов (ревью 7b, dex-53
+  // 16:58, п. 4): строка в .env.local не должна открывать тестам сеть.
+  const shellNetworkFlag = process.env.POOLWATT_TESTS_NETWORK;
   // Load .env and .env.local so DATABASE_URL (in .env.local) is available
-  // to integration tests that hit the real dev DB.
+  // to integration tests that hit the real dev DB. Which database a test may
+  // touch, and which services, decides src/test-setup.ts (test-env-guard).
   const env = loadEnv(mode, process.cwd(), "");
+  delete env.POOLWATT_TESTS_NETWORK;
   Object.assign(process.env, env);
+  if (shellNetworkFlag === "1") {
+    console.warn("[vitest] POOLWATT_TESTS_NETWORK=1 — тесты ходят в сеть и к внешним службам");
+  } else {
+    delete process.env.POOLWATT_TESTS_NETWORK;
+  }
 
   return {
     test: {

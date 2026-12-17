@@ -1,7 +1,11 @@
 // Адрес клиента в журнале — ред. 7 §1.
 
 import { describe, expect, it } from "vitest";
-import { clientAddress, isLoopback, requestClientAddress, requestUserAgent } from "./client-address";
+import * as clientAddressModule from "./client-address";
+import { clientAddress, requestClientAddress, requestUserAgent } from "./client-address";
+
+// Петля проверяется поведением: сокет-петля — адрес из XFF, иначе — сокет.
+const viaLoopback = (socket: string) => clientAddress({ socketAddress: socket, forwardedFor: "203.0.113.9" }) === "203.0.113.9";
 
 describe("адрес клиента", () => {
   it("через nginx берётся последний элемент X-Forwarded-For, а не первый", () => {
@@ -38,12 +42,17 @@ describe("адрес клиента", () => {
   });
 
   it("петля — это 127.0.0.0/8 и ::1, больше ничего", () => {
-    expect(isLoopback("127.0.0.1")).toBe(true);
-    expect(isLoopback("127.8.9.10")).toBe(true);
-    expect(isLoopback("::1")).toBe(true);
-    expect(isLoopback("128.0.0.1")).toBe(false);
-    expect(isLoopback("")).toBe(false);
-    expect(isLoopback("localhost")).toBe(false);
+    expect(viaLoopback("127.0.0.1")).toBe(true);
+    expect(viaLoopback("127.8.9.10")).toBe(true);
+    expect(viaLoopback("::1")).toBe(true);
+    expect(viaLoopback("128.0.0.1")).toBe(false);
+    expect(viaLoopback("localhost")).toBe(false);
+  });
+
+  it("наружу — только функции адреса для журнала; isLoopback не экспортируется (ревью 7b, Б4)", () => {
+    expect(Object.keys(clientAddressModule).sort()).toEqual(
+      ["clientAddress", "requestClientAddress", "requestMeta", "requestUserAgent"].sort(),
+    );
   });
 
   it("запрос к сайту: сокет — петля по построению, адрес — последний элемент", () => {

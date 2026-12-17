@@ -4,11 +4,14 @@
 // `AdminAuditLog` и `AuditLog`: иначе администратор стирает собственный след.
 // Единственное удаление — уборка журнала входов старше 180 дней, и зовёт её
 // только воркер. Утверждение о всём дереве, поэтому и проверка — обходом
-// исходников, тем же приёмом, что `localhost-trust.test.ts`.
+// исходников, тем же приёмом, что `localhost-trust.test.ts`. То же самое база
+// держит и сама — триггерами миграции 20261216160000 (решение владельца 17.12);
+// их текст сверяет предпоследний тест.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { TEST_DATABASES } from "@/lib/testing/test-env-guard";
 
 const ROOT = process.cwd();
 const TREES = ["src", "bot", "worker", "scripts", "realtime"];
@@ -76,11 +79,45 @@ describe("журналы только дописываются", () => {
   });
 
   it("в разрешённом месте удаляется только старше 180 дней", () => {
+    // С ревью 7b (Б11) уборка — одним сырым DELETE пачками по времени базы.
     const text = readFileSync(join(ROOT, "src/lib/audit/login-events.ts"), "utf8");
-    const deletes = [...text.matchAll(WRITE_OVER)].map((m) => m[0].replace(/\s+/g, ""));
-    expect(deletes).toEqual(["loginEvent.deleteMany("]);
+    expect([...text.matchAll(WRITE_OVER)]).toEqual([]);
+    const deletes = [...text.matchAll(RAW_SQL)].map((m) => m[0].replace(/\s+/g, " "));
+    expect(deletes).toEqual(['DELETE FROM "LoginEvent"']);
     expect(text).toMatch(/LOGIN_EVENT_KEEP_DAYS = 180/);
-    expect(text).toMatch(/where: \{ at: \{ lt: cutoff \} \}/);
+    expect(text).toMatch(/"at" < \(now\(\) AT TIME ZONE 'UTC'\) - make_interval\(days => \$\{LOGIN_EVENT_KEEP_DAYS\}::int\)/);
+  });
+
+  it("в самой базе: CHECK и триггеры в миграции, исключение — только poolwatt_test (решения владельца 17.12, а и б)", () => {
+    const sql = readFileSync(
+      join(ROOT, "prisma/migrations/20261216160000_login_and_admin_journals/migration.sql"),
+      "utf8",
+    ).replace(/\s+/g, " ");
+    // а) без учётки — только скрипт.
+    expect(sql).toContain(
+      `ADD CONSTRAINT "AdminAuditLog_actor_or_script" CHECK ("actorId" IS NOT NULL OR "actorLabel" LIKE 'script:%');`,
+    );
+    // б) правка, удаление и TRUNCATE — на каждой из трёх таблиц.
+    for (const table of ["AuditLog", "AdminAuditLog", "LoginEvent"]) {
+      expect(sql, table).toContain(
+        `BEFORE UPDATE OR DELETE ON "${table}" FOR EACH ROW EXECUTE FUNCTION "journal_append_only"();`,
+      );
+      expect(sql, table).toContain(
+        `BEFORE TRUNCATE ON "${table}" FOR EACH STATEMENT EXECUTE FUNCTION "journal_append_only"();`,
+      );
+    }
+    // Срок в триггере — тот же, что у уборки.
+    const keep = readFileSync(join(ROOT, "src/lib/audit/login-events.ts"), "utf8").match(
+      /LOGIN_EVENT_KEEP_DAYS = (\d+)/,
+    )?.[1];
+    expect(keep).toBe("180");
+    expect(sql).toContain(`IF OLD."at" < (now() AT TIME ZONE 'UTC') - make_interval(days => ${keep}) THEN RETURN OLD;`);
+    expect(sql).toContain(`IF TG_LEVEL = 'ROW' AND TG_OP = 'DELETE' AND TG_TABLE_NAME = 'LoginEvent' THEN`);
+    // Исключение одно и совпадает с белым списком сторожа тестов.
+    expect(TEST_DATABASES).toEqual(["poolwatt_test"]);
+    expect(sql.match(/current_database\(\)/g)).toHaveLength(1);
+    expect(sql).toContain(`IF current_database() = '${TEST_DATABASES[0]}' THEN RETURN COALESCE(NEW, OLD); END IF;`);
+    expect(sql).toMatch(/RAISE EXCEPTION .* USING ERRCODE = 'insufficient_privilege';/);
   });
 
   it("страница «Журнал» только читает", () => {

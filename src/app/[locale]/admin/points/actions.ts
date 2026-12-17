@@ -7,7 +7,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { decidePoint } from "@/lib/points/point-service";
 import { sendPointDecisionToOwner } from "@/lib/points/point-mail";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
@@ -38,7 +38,7 @@ export async function decidePointAction(
       parsed.data.approved,
       parsed.data.note,
     );
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(session.user.id),
       action: "point.decided",
       targetType: "AcceptancePoint",

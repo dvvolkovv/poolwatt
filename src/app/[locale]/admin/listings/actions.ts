@@ -10,7 +10,7 @@ import { auth } from "@/lib/auth";
 import { ListingError, decideApplication } from "@/lib/exchange/listing-service";
 import { ScreeningError, recordScreening } from "@/lib/exchange/screening";
 import { sendListingDecisionToOwner } from "@/lib/resend-listing";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type DecisionResult =
@@ -51,7 +51,7 @@ export async function decideListing(input: unknown): Promise<DecisionResult> {
       screeningNote: parsed.data.screeningNote ?? null,
     });
     // Решение принято — строка журнала до письма: письмо решения не отменяет.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(session.user.id),
       action: "listing.decided",
       targetType: "ListingApplication",
@@ -115,7 +115,7 @@ export async function recordScreeningCheck(input: unknown): Promise<ScreeningRes
       evidence: parsed.data.evidence,
       checkedById: session.user.id,
     });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(session.user.id),
       action: "screening.recorded",
       targetType: "ScreeningCheck",

@@ -9,8 +9,8 @@
 // `user.blocked`/`user.unblocked` в журнале прав и строка журнала действий
 // администраторов.
 //
-//   npx tsx scripts/block-account.ts <ник> "причина"
-//   npx tsx scripts/block-account.ts <ник> --unblock
+//   ./node_modules/.bin/tsx scripts/block-account.ts <ник> "причина"
+//   ./node_modules/.bin/tsx scripts/block-account.ts <ник> --unblock
 
 import { PrismaClient } from "@prisma/client";
 import { blockUser, unblockUser } from "../src/lib/account-state/account-state";
@@ -38,28 +38,23 @@ if (!username || (!unblock && !reason)) {
   }
   const actor = scriptActor("block-account");
   const by = { actor: actorLabel(actor), ip: null };
+  // Строка журнала администраторов — в той же транзакции, что и изменение, и
+  // «до»/«после» — из базы (ревью 7b, Б3 и Б15).
   if (unblock) {
-    await unblockUser(user.id, by);
-    await recordAdminAction({
-      actor,
-      action: "user.unblocked",
-      targetType: "User",
-      targetId: user.id,
-      before: user,
-      after: { ...user, blockedAt: null, blockedReason: null },
-    });
+    await unblockUser(user.id, by, (tx, change) =>
+      recordAdminAction(
+        { actor, action: "user.unblocked", targetType: "User", targetId: user.id, ...change },
+        tx,
+      ),
+    );
     console.log(`${username}: открыта, прежние токены погашены`);
     return;
   }
-  await blockUser(user.id, reason, by);
-  await recordAdminAction({
-    actor,
-    action: "user.blocked",
-    targetType: "User",
-    targetId: user.id,
-    before: user,
-    after: { ...user, blockedAt: new Date(), blockedReason: reason },
-    details: { reason },
-  });
+  await blockUser(user.id, reason, by, (tx, change) =>
+    recordAdminAction(
+      { actor, action: "user.blocked", targetType: "User", targetId: user.id, ...change, details: { reason } },
+      tx,
+    ),
+  );
   console.log(`${username}: закрыта («${reason}»), выданные токены погашены`);
 })().finally(() => prisma.$disconnect());

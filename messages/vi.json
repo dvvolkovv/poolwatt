@@ -3599,7 +3599,8 @@
     },
     "empty": "Không có gì khớp với bộ lọc này.",
     "total": "Số dòng: {count}",
-    "notALogin": "không phải biệt danh: {length} ký tự, bắt đầu bằng “{prefix}”",
+    "notALogin": "không phải biệt danh: {length} ký tự",
+    "unknownLogin": "không có tài khoản này: {length} ký tự",
     "prev": "Mới hơn",
     "next": "Cũ hơn"
   }

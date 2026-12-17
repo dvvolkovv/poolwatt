@@ -35,6 +35,7 @@ export const ACCESS_ACTIONS = [
   "point.key.revoked",
   "asset.key.issued",
   "asset.key.revoked",
+  "bot.restart.requested",
   "bot.restarted",
 ] as const;
 

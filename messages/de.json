@@ -3599,7 +3599,8 @@
     },
     "empty": "Nichts passt zu diesen Filtern.",
     "total": "Zeilen: {count}",
-    "notALogin": "kein Nickname: {length} Zeichen, beginnt mit „{prefix}“",
+    "notALogin": "kein Nickname: {length} Zeichen",
+    "unknownLogin": "kein solches Konto: {length} Zeichen",
     "prev": "Neuer",
     "next": "Älter"
   }

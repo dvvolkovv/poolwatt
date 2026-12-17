@@ -8,7 +8,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { ScreeningError, recordScreening } from "@/lib/exchange/screening";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 
 const bodySchema = z.object({
   kind: z.enum(["KYB", "SANCTIONS", "ADVERSE_MEDIA"]),
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       evidence: parsed.data.evidence,
       checkedById: operator.id,
     });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "screening.recorded",
       targetType: "ScreeningCheck",

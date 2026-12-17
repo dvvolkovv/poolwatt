@@ -9,7 +9,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { netRoamingPeriod, upsertRoamingAgreement } from "@/lib/exchange/roaming-service";
 import { requireZone } from "@/lib/exchange/zone-service";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; formError: string };
@@ -57,7 +57,7 @@ export async function saveCorridorAction(input: unknown): Promise<ActionResult> 
       where: { homeZoneId_visitedZoneId: { homeZoneId: home.id, visitedZoneId: visited.id } },
     });
     const agreement = await upsertRoamingAgreement({ ...parsed.data, actorUserId: userId });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(userId),
       action: "roaming.corridor.saved",
       targetType: "RoamingAgreement",
@@ -84,7 +84,7 @@ export async function netPeriodAction(input: unknown): Promise<ActionResult> {
       actorUserId: userId,
     });
     // Сам коридор не меняется — закрываются претензии по нему; итог в `details`.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(userId),
       action: "roaming.netting.run",
       targetType: "RoamingAgreement",

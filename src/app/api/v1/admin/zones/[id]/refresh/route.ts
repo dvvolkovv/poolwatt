@@ -10,7 +10,7 @@
 import type { NextRequest } from "next/server";
 import { fail, forbidden, ok, operatorUser } from "@/lib/exchange/api";
 import { refreshZoneSpot } from "@/lib/exchange/spot-service";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   if (result.status === "refreshed") {
     // Только удачное обновление: закрытый или упавший источник ничего не меняет.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "zone.spot.refreshed",
       targetType: "GridZone",

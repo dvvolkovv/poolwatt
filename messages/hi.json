@@ -3599,7 +3599,8 @@
     },
     "empty": "इन फ़िल्टरों से कुछ नहीं मिला।",
     "total": "पंक्तियाँ: {count}",
-    "notALogin": "उपनाम नहीं: {length} वर्ण, “{prefix}” से शुरू",
+    "notALogin": "उपनाम नहीं: {length} वर्ण",
+    "unknownLogin": "ऐसा खाता नहीं: {length} वर्ण",
     "prev": "नए",
     "next": "पुराने"
   }

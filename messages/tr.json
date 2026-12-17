@@ -3599,7 +3599,8 @@
     },
     "empty": "Bu filtrelere uyan bir şey yok.",
     "total": "Satır: {count}",
-    "notALogin": "takma ad değil: {length} karakter, “{prefix}” ile başlıyor",
+    "notALogin": "takma ad değil: {length} karakter",
+    "unknownLogin": "böyle bir hesap yok: {length} karakter",
     "prev": "Daha yeni",
     "next": "Daha eski"
   }

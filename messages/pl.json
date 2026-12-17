@@ -3599,7 +3599,8 @@
     },
     "empty": "Nic nie pasuje do tych filtrów.",
     "total": "Wierszy: {count}",
-    "notALogin": "to nie nick: {length} znaków, zaczyna się od „{prefix}”",
+    "notALogin": "to nie nick: {length} znaków",
+    "unknownLogin": "brak takiego konta: {length} znaków",
     "prev": "Nowsze",
     "next": "Starsze"
   }

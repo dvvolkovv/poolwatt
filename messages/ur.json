@@ -3599,7 +3599,8 @@
     },
     "empty": "ان فلٹرز سے کچھ نہیں ملا۔",
     "total": "قطاریں: {count}",
-    "notALogin": "عرفی نام نہیں: {length} حروف، «{prefix}» سے شروع",
+    "notALogin": "عرفی نام نہیں: {length} حروف",
+    "unknownLogin": "ایسا اکاؤنٹ نہیں: {length} حروف",
     "prev": "نئے",
     "next": "پرانے"
   }

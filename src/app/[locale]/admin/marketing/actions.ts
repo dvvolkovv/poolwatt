@@ -8,7 +8,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { decideContent } from "@/lib/marketing/content-service";
 import { sendContentDecisionToPartner } from "@/lib/marketing/content-mail";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
@@ -39,7 +39,7 @@ export async function decideContentAction(
       parsed.data.approved,
       parsed.data.note,
     );
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(session.user.id),
       action: "content.decided",
       targetType: "MarketingContent",

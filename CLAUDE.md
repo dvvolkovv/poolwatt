@@ -41,7 +41,18 @@ Every run:
 6. Anything that moves money or energy: `Idempotency-Key`, one transaction, an
    AuditLog entry, and a test for the concurrent case.
 7. Tests only against the throwaway database (see Known gotchas), and the whole
-   suite with e2e before a deploy.
+   suite with e2e before a deploy. `src/test-setup.ts` enforces it since
+   2026-12-16 (ревью 7b): a test that touches the database fails before its
+   first query unless `DATABASE_URL` names `poolwatt_test` exactly
+   (`DATABASE_URL=…/poolwatt_test ./node_modules/.bin/vitest run`) — vitest
+   pulls `.env.local` in, and on the server that is the production database.
+   **Not on the production server:** there `poolwatt_test` lives in the same
+   Postgres as production, next to the production Redis and broker, and a
+   database run is only for a separate box. Without `POOLWATT_TESTS_NETWORK=1`
+   (from the shell only — a line in `.env*` does not count) the keys of outside
+   services (OpenAI, Resend, Telegram, …) are taken out of the test
+   environment, Redis and MQTT always get dead addresses, `fetch` is refused
+   altogether, loopback included, and `dotenv` loads nothing.
 8. Tick the boxes of a plan as you go.
 9. Finish with a report in the three parts of the report protocol below — what
    is done from the TZ and how it was checked, what is left, and the question
@@ -203,7 +214,8 @@ ssh dv@77.221.159.163 'cd ~/poolwatt && \
 
 The recipe ends with the report to the owner, not with a bot restart. Web,
 worker and realtime restart as described in "Common ops"; `poolwatt-bot` only
-on the owner's word — see "Правила бота" below.
+after the code has been reviewed, only through `scripts/restart-bot.ts`, and
+never from a channel task — see "Правила бота" below.
 
 **Never push from the laptop.** The laptop's keys aren't registered with the
 `dvvolkovv` GitHub account. The server's dedicated push key is
@@ -241,10 +253,13 @@ password. Design: `docs/superpowers/specs/2026-11-24-talerid-login-design.md`.
 ssh dv@77.221.159.163 'pm2 status'
 ssh dv@77.221.159.163 'pm2 logs poolwatt-bot --lines 50 --nostream'
 
-# poolwatt-bot — only on the owner's word in Telegram, and only this way
-# (writes AuditLog bot.restarted first). Never `pm2 restart poolwatt-bot` by hand.
-ssh dv@77.221.159.163 'cd ~/poolwatt && npx tsx scripts/restart-bot.ts \
-  --by "владелец в Telegram, <когда>" --why "<почему>"'
+# poolwatt-bot — only after code review, never from a channel task, and only
+# this way (AuditLog bot.restart.requested before pm2, bot.restarted after,
+# both with --by and --why; the bot checks pm2's restart count against them
+# when it starts and tells the owner about a restart without a row).
+# Never `pm2 restart poolwatt-bot` by hand.
+ssh dv@77.221.159.163 'cd ~/poolwatt && ./node_modules/.bin/tsx scripts/restart-bot.ts \
+  --by "<кто перезапускает>" --why "<основание: чьё ревью, какой коммит>"'
 
 # After lib changes that the worker imports — restart the worker too,
 # else tsx serves stale lib (worker pins source at boot).
@@ -404,18 +419,30 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
 
 ## Правила бота
 
-Ред. 7 § 8, решение владельца от 2026-12-16.
+Ред. 7 § 8, решение владельца от 2026-12-16; правило перезапуска — решение
+владельца от 2026-12-17.
 
-- **`poolwatt-bot` перезапускается только по слову владельца в Telegram.**
-  Никогда — из задания канала Trientes, и никогда сам по ходу работы сессии
-  claude, даже если правка в `bot/` «требует» перезапуска: правку коммитим,
-  в отчёте пишем «боту нужен перезапуск» и ждём слова. Единственный путь —
-  `scripts/restart-bot.ts --by … --why …`: он сначала пишет строку
-  `bot.restarted` в AuditLog (кто дал слово, почему, от какого пользователя
-  ОС), потом зовёт `pm2 restart`. От pwtask скрипт отказывает. Повод: 16.12 в
+- **`poolwatt-bot` перезапускается только после ревью кода, только скриптом
+  `scripts/restart-bot.ts` и никогда — из задания канала Trientes.** Правка в
+  `bot/`, которая «требует» перезапуска, сначала коммитится и проходит ревью;
+  в отчёте пишем «боту нужен перезапуск», и до ревью бот не трогаем. Сессия
+  claude по ходу своей работы бот не перезапускает. Путь один:
+  `scripts/restart-bot.ts --by … --why …`, где `--by` — кто перезапускает, а
+  `--why` — основание: чьё ревью и какой коммит. Скрипт пишет строку
+  `bot.restart.requested` в AuditLog (кто, основание, от какого пользователя
+  ОС, сколько рестартов было у pm2), зовёт `pm2 restart` и пишет
+  `bot.restarted` — с теми же «кто» и «основание», удался ли и сколько
+  рестартов стало. Бот при старте
+  сверяет счётчик pm2 с этими строками (`bot/restart-check.ts`): рестарт без
+  строки — сбой или чужие руки, и владелец получает об этом строку в
+  Telegram. От pwtask скрипт отказывает. Повод: 16.12 в
   08:49:49 бота перезапустили из сессии claude, и в журналах не осталось ни
   кто, ни зачем. `poolwatt-web`, `poolwatt-worker` и `poolwatt-realtime` —
   как прежде, по «Common ops».
+
+  Практика команды (не слово владельца): ревью — не автором правки; у нас
+  ревьюер dex-53. Это только ужесточает правило владельца; скажет владелец
+  иначе — строку уберём.
 - **Отзыв входа claude у pwtask — не трогая вход бота.** Вход бота живёт в
   `/home/dv/.claude/`, вход заданий канала — в `/home/pwtask/.claude/`, и они
   не связаны. Владелец отзывает только второй:
@@ -434,22 +461,42 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
 Ред. 7. Код — `src/lib/audit/`.
 
 - `LoginEvent` — каждая попытка входа (форма, `/v1/auth/login`, Taler ID) и
-  каждый отказ в сверке сеанса. Ни пароля, ни кода; ник целиком — только если
-  учётки нет и он похож на ник, иначе «<не ник>», длина и три знака. 180 дней,
-  уборка — воркер (`runLoginEventPurge`).
+  каждый отказ в сверке сеанса (не чаще строки в минуту на учётку, версию
+  токена и причину). Ни пароля, ни кода, ни введённой строки: учётка есть — её
+  id и снимок ника; нет — «<вид ника>» или «<не ник>» и длина (ревью 7b; три
+  первых знака оказались началом пароля). Без внешнего ключа на User. `/v1` —
+  «ok» только после выписки токена. 180 дней, уборка — воркер
+  (`runLoginEventPurge`, пачками по времени базы).
 - `AdminAuditLog` — каждое действие с правом ADMIN (действия админки,
   изменяющие `/v1/admin`, админские скрипты с подписью
-  «script:<имя>@<пользователь ОС>»). Сторож — `admin-guard.test.ts`.
+  «script:<имя>@<пользователь ОС>»). Сторож — `admin-guard.test.ts`. Скрипты
+  пишут строку в той же транзакции, что и изменение. Действия админки зовут
+  сервисы без параметра транзакции, поэтому там `recordAdminActionOrLog` после
+  действия и до писем: сбой записи — в лог, письмо уходит. Открытый долг
+  «атомарность»: сервисам нужен параметр tx.
 - `AuditLog` с `ip` — роль, блокировка, пароль, 2FA, почта, токены и ключи
   (`writeAccessAudit`). «До» и «после» — белым списком `AUDIT_FIELDS`.
-- Журналы только дописываются: сторож `append-only.test.ts`. Просмотр —
-  `/admin/journal`; для команды Trientes — `npx tsx scripts/audit-tail.ts [N]`
-  (логины тремя знаками, адреса /24).
+- Журналы только дописываются: в коде — сторож `append-only.test.ts`, в базе
+  (решение владельца 2026-12-17) — триггеры миграции
+  `20261216160000_login_and_admin_journals`: `AuditLog` и `AdminAuditLog` не
+  правятся, не удаляются и не очищаются TRUNCATE; `LoginEvent` удаляется только
+  старше 180 дней (уборка воркера). Исключение — только база `poolwatt_test`,
+  где тесты убирают за собой. Строка `AdminAuditLog` без `actorId` — только с
+  подписью `script:…` (CHECK). Просмотр —
+  `/admin/journal` (права — в самой странице и в каждой функции чтения
+  `journal.ts`, до 50 страниц, курсор); для команды Trientes —
+  `./node_modules/.bin/tsx scripts/audit-tail.ts [N]` (логины тремя знаками,
+  адреса /24).
 - Адрес клиента — `client-address.ts`: сокет-петля ⇒ последний элемент
   X-Forwarded-For (его дописывает nginx), иначе адрес сокета. Держится на
   `next start -H 127.0.0.1` (сторож `app-port.test.ts`) и на
   `$proxy_add_x_forwarded_for` в обоих `location` nginx, которые проксируют
   сайт. CDN или прокси впереди nginx нет; если появится — правило менять.
+  Сверено 16.12 dex-16 (ss, nginx): `:3000` слушает только 127.0.0.1; в
+  `/etc/nginx/sites-enabled/poolwatt.com` у `location /ws` и `location /` —
+  `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`,
+  `/downloads/` nginx отдаёт сам. Импортировать `client-address` можно только
+  журналам и входу (сторож `client-address-imports.test.ts`).
 
 ## Known gotchas
 
@@ -566,7 +613,10 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   `src/lib/testing/e2e-fixture-hygiene.test.ts`; единственный файл, которому
   положено знать имена переменных, — `tests/e2e/env.ts`.
 
-  Репетиционная сборка на отдельной базе, как гоняли проверку пункта 6:
+  Репетиционная сборка на отдельной базе, как гоняли проверку пункта 6.
+  **Не на боевом сервере** (ревью 7b, 16.12): `poolwatt_test` там в одном
+  Postgres с боевой базой, рядом боевые Redis и брокер, — рецепт для отдельной
+  машины:
 
   ```bash
   cd ~/poolwatt

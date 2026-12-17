@@ -45,6 +45,31 @@ export async function refreshSessionToken<T extends SessionToken>(
   return decide(token, (state) => accountRefusal(state, tokenVersionOf(token)), recordRefusal);
 }
 
+/** Окно, в котором отказ с тем же ключом пишется один раз (ревью 7b, Б9). */
+export const REFUSAL_WINDOW_MS = 60_000;
+const lastRefusalAt = new Map<string, number>();
+
+/**
+ * Писать ли отказ сверки: одна строка на (учётка, версия токена, причина) в
+ * минуту, а не на каждый `auth()` — страница зовёт его по нескольку раз, и
+ * закрытая учётка с открытой вкладкой давала бы поток строк. Память — в
+ * процессе; перезапуск начинает окно заново, и это не страшно.
+ */
+export function refusalDue(key: string, now: number = Date.now()): boolean {
+  const last = lastRefusalAt.get(key);
+  if (last !== undefined && now - last < REFUSAL_WINDOW_MS) return false;
+  lastRefusalAt.set(key, now);
+  if (lastRefusalAt.size > 10_000) {
+    for (const [k, at] of lastRefusalAt) if (now - at >= REFUSAL_WINDOW_MS) lastRefusalAt.delete(k);
+  }
+  return true;
+}
+
+/** Для тестов: забыть окна. */
+export function resetRefusalWindows(): void {
+  lastRefusalAt.clear();
+}
+
 /**
  * ред. 7 §1 — отказ в сверке сеанса тоже строка журнала входов:
  * `session-refused-<причина>`. Удачная сверка не пишется — это каждый запрос.
@@ -55,6 +80,8 @@ async function recordRefusal(
   refusal: AccountRefusal,
   state: AccountState | null,
 ): Promise<void> {
+  const who = state?.id ?? token.userId ?? token.sub ?? "?";
+  if (!refusalDue(`${who}:${tokenVersionOf(token)}:${refusal}`)) return;
   await recordLoginEvent({
     method: "session",
     outcome: `session-refused-${refusal}`,

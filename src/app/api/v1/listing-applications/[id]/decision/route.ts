@@ -4,7 +4,7 @@ import { z } from "zod";
 import { domainError, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { decideApplication } from "@/lib/exchange/listing-service";
 import { sendListingDecisionToOwner } from "@/lib/resend-listing";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const bodySchema = z
@@ -38,7 +38,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       screeningNote: parsed.data.screeningNote ?? null,
     });
     // То же действие, что решение на странице заявки, — и то же имя в журнале.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "listing.decided",
       targetType: "ListingApplication",

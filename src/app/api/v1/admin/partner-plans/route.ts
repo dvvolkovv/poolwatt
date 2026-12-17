@@ -9,7 +9,7 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { FeeePlanError, assignPartnerPlan } from "@/lib/pricing/fee-plan-service";
 import { FeatureClosedError } from "@/lib/exchange/gates";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const pct = z.number().min(0).max(100);
@@ -53,7 +53,7 @@ export async function PUT(req: NextRequest) {
       note: body.note,
     });
     // Имя действия общее со страницей «Тарифы»: это одно и то же действие.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "fee-plan.assigned",
       targetType: "PartnerPlan",

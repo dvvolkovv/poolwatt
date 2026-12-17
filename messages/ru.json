@@ -3597,7 +3597,8 @@
     },
     "empty": "По этим фильтрам ничего нет.",
     "total": "Строк: {count}",
-    "notALogin": "не ник: {length} знаков, начинается с «{prefix}»",
+    "notALogin": "не ник: {length} знаков",
+    "unknownLogin": "нет такой учётки: {length} знаков",
     "prev": "Новее",
     "next": "Старше"
   }

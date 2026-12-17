@@ -3599,7 +3599,8 @@
     },
     "empty": "この条件に一致するものはありません。",
     "total": "行数：{count}",
-    "notALogin": "ニックネームではない：{length} 文字、「{prefix}」で始まる",
+    "notALogin": "ニックネームではない：{length} 文字",
+    "unknownLogin": "該当アカウントなし：{length} 文字",
     "prev": "新しい",
     "next": "古い"
   }

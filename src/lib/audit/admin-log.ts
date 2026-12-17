@@ -87,8 +87,32 @@ export function adminActionRow(entry: AdminActionEntry): Prisma.AdminAuditLogUnc
 
 /**
  * Записать действие администратора. Ошибка записи не глотается: действие без
- * строки в журнале — это ровно то, чего ред. 7 не допускает.
+ * строки в журнале — это ровно то, чего ред. 7 не допускает. Для транзакции
+ * действия — передайте её клиент `db`, и упавшая запись откатит действие.
  */
 export async function recordAdminAction(entry: AdminActionEntry, db: Db = prisma): Promise<void> {
   await db.adminAuditLog.create({ data: adminActionRow(entry) });
+}
+
+/**
+ * Записать действие, которое уже сделал сервис без транзакции наружу (ревью 7b,
+ * Б3, компромисс dex-53 16:18): действие в базе, и откатить его нечем. Тогда
+ * запись не бросает — иначе письмо о решении не уходило бы из-за журнала, —
+ * а её сбой идёт в лог именем и кодом, без аргументов. Возвращает, легла ли
+ * строка. Это открытый долг «атомарность»: сервисам нужен параметр tx.
+ */
+export async function recordAdminActionOrLog(entry: AdminActionEntry): Promise<boolean> {
+  try {
+    await recordAdminAction(entry);
+    return true;
+  } catch (error) {
+    const e = error as { name?: unknown; code?: unknown } | null;
+    console.error("[admin-audit] строка журнала администраторов не легла", {
+      action: entry.action,
+      targetType: entry.targetType,
+      name: typeof e?.name === "string" ? e.name : typeof error,
+      code: typeof e?.code === "string" || typeof e?.code === "number" ? String(e.code) : null,
+    });
+    return false;
+  }
 }

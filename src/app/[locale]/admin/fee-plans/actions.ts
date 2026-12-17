@@ -7,8 +7,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { assignPartnerPlan, savePlan } from "@/lib/pricing/fee-plan-service";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
+import { errorForLog, publicErrorMessage } from "@/lib/public-error";
 
 export type ActionResult = { ok: true } | { ok: false; formError: string };
 
@@ -41,7 +42,9 @@ async function asOperator<T>(run: (userId: string) => Promise<T>): Promise<Actio
     revalidatePath("/[locale]/admin/fee-plans", "page");
     return { ok: true };
   } catch (err) {
-    return { ok: false, formError: err instanceof Error ? err.message : "Could not save." };
+    // Текст ошибки базы в форму не идёт — только доменные сообщения (ревью 7b, Б10).
+    console.error("[fee-plans] не сохранилось", errorForLog(err));
+    return { ok: false, formError: publicErrorMessage(err, "Could not save.") };
   }
 }
 
@@ -56,7 +59,7 @@ export async function savePlanAction(input: unknown): Promise<ActionResult> {
       where: { name: parsed.data.name.trim() },
     });
     const plan = await savePlan(parsed.data);
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(userId),
       action: "fee-plan.saved",
       targetType: "PlatformFeePlan",
@@ -95,10 +98,18 @@ export async function assignPlanAction(input: unknown): Promise<ActionResult> {
   if (v.overrideChargeFeePct != null) overrides.chargeFeePct = v.overrideChargeFeePct;
   if (v.overrideBookingFeePct != null) overrides.bookingFeePct = v.overrideBookingFeePct;
 
+  // Кого ставят на план — проверка до действия, а не `!` в запросе «до»
+  // (ревью 7b, Б15): без обоих полей запрос упал бы ошибкой базы.
+  const companyId = v.companyId ?? null;
+  const operatorId = v.operatorId ?? null;
+  if (!companyId && !operatorId) {
+    return { ok: false, formError: "Name the company or the network being put on a plan" };
+  }
+
   return asOperator(async (userId) => {
-    const before = v.companyId
-      ? await prisma.partnerPlan.findUnique({ where: { companyId: v.companyId } })
-      : await prisma.partnerPlan.findUnique({ where: { operatorId: v.operatorId! } });
+    const before = companyId
+      ? await prisma.partnerPlan.findUnique({ where: { companyId } })
+      : await prisma.partnerPlan.findUnique({ where: { operatorId: operatorId as string } });
     const assigned = await assignPartnerPlan({
       planId: v.planId,
       companyId: v.companyId ?? undefined,
@@ -106,7 +117,7 @@ export async function assignPlanAction(input: unknown): Promise<ActionResult> {
       overrides,
       note: v.note,
     });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(userId),
       action: "fee-plan.assigned",
       targetType: "PartnerPlan",

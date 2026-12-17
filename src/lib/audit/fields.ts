@@ -7,16 +7,20 @@
 // списка: тест падает, если в белый список попало поле с паролем, секретом,
 // токеном, ключом или хешем.
 
-/** Имена полей, которым в журнале не место ни при каком белом списке. */
-export const FORBIDDEN_FIELD = /password|secret|token|hash|key|nextauth|cipher|enc$|iv$/i;
+/**
+ * Имена полей, которым в журнале не место ни при каком белом списке. `prefix`
+ * — тоже (ревью 7b, Б14): у токена /v1 и ключей пунктов и объектов это начало
+ * самого секрета (`pwt_u_` и ещё шесть знаков случайной части).
+ */
+export const FORBIDDEN_FIELD = /password|secret|token|hash|key|nextauth|cipher|enc$|iv$|^prefix$/i;
 
 export const AUDIT_FIELDS = {
   User: ["id", "username", "role", "email", "blockedAt", "blockedReason"],
   UserTwoFactor: ["confirmedAt"],
-  UserApiToken: ["id", "name", "prefix", "scopes", "expiresAt", "revokedAt"],
+  UserApiToken: ["id", "name", "scopes", "expiresAt", "revokedAt"],
   ChargerOperatorApiKey: ["id", "operatorId", "label", "revokedAt"],
-  PointApiKey: ["id", "pointId", "label", "prefix", "revokedAt"],
-  AssetApiKey: ["id", "assetId", "label", "prefix", "revokedAt"],
+  PointApiKey: ["id", "pointId", "label", "revokedAt"],
+  AssetApiKey: ["id", "assetId", "label", "revokedAt"],
 
   // Действия админки (ред. 7 §2). Адрес объекта, контакты и тексты
   // описаний не берём: для «кто что решил» они не нужны, а журнал живёт долго.
@@ -41,7 +45,8 @@ export const AUDIT_FIELDS = {
     "id", "companyId", "status", "reviewerId", "decisionComment",
     "submittedAt", "decidedAt", "createdAt",
   ],
-  ScreeningCheck: ["id", "companyId", "kind", "result", "provider", "evidence", "checkedById", "checkedAt"],
+  // evidence — ссылки и выписки проверки, в журнал не идут (ревью 7b, Б14).
+  ScreeningCheck: ["id", "companyId", "kind", "result", "provider", "checkedById", "checkedAt"],
   MarketingContent: [
     "id", "operatorId", "type", "title", "status", "startsAt", "endsAt",
     "submittedAt", "reviewedAt", "reviewedById", "reviewNote",

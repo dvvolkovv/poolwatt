@@ -3597,7 +3597,8 @@
     },
     "empty": "Nothing matches these filters.",
     "total": "Rows: {count}",
-    "notALogin": "not a nickname: {length} chars, starts with “{prefix}”",
+    "notALogin": "not a nickname: {length} chars",
+    "unknownLogin": "no such account: {length} chars",
     "prev": "Newer",
     "next": "Older"
   }

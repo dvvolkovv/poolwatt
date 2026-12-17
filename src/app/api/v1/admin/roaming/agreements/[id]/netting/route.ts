@@ -7,7 +7,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { netRoamingPeriod } from "@/lib/exchange/roaming-service";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 
 const bodySchema = z.object({
   upTo: z.string().datetime(),
@@ -35,8 +35,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 400);
   }
-  // Вне try: упавшая запись журнала — это 500, а не «коридор не найден».
-  await recordAdminAction({
+  // Вне try: запись журнала не бросает (ревью 7b, Б3) — её сбой идёт в лог, а
+  // ответ остаётся ответом удачного действия, не «коридор не найден».
+  await recordAdminActionOrLog({
     actor: adminFromRequest(operator.id, req),
     action: "roaming.netting.run",
     targetType: "RoamingAgreement",

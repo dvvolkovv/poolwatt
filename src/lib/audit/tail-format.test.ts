@@ -35,6 +35,11 @@ describe("строки", () => {
     expect(line).not.toContain(".57");
   });
 
+  it("«<вид ника>» печатается как есть — ника в строке и нет (ревью 7b, Б7)", () => {
+    const line = formatLoginLine({ at, username: null, login: "<вид ника>", method: "password", outcome: "no-account", ip: null });
+    expect(line).toContain("<вид ника>");
+  });
+
   it("«<не ник>» печатается как есть, без трёх знаков", () => {
     const line = formatLoginLine({ at, username: null, login: "<не ник>", method: "v1", outcome: "no-account", ip: null });
     expect(line).toContain("<не ник>");

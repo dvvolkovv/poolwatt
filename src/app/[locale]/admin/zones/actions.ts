@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { refreshZoneSpot } from "@/lib/exchange/spot-service";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type RefreshActionResult =
@@ -23,7 +23,7 @@ export async function refreshZone(zoneId: string): Promise<RefreshActionResult> 
 
   if (result.status === "refreshed") {
     // Закрытый источник и ошибка источника ничего не меняют — их не пишем.
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(session.user.id),
       action: "zone.spot.refreshed",
       targetType: "GridZone",

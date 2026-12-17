@@ -5,8 +5,8 @@
 // знаками, адреса — маской /24, «до» и «после» не печатаются: этот вывод
 // уходит за пределы сайта. Только чтение.
 //
-//   npx tsx scripts/audit-tail.ts            # последние 50
-//   npx tsx scripts/audit-tail.ts 200
+//   ./node_modules/.bin/tsx scripts/audit-tail.ts            # последние 50
+//   ./node_modules/.bin/tsx scripts/audit-tail.ts 200
 
 import { PrismaClient } from "@prisma/client";
 import { ACCESS_ACTIONS } from "../src/lib/audit/access-audit";
@@ -20,7 +20,8 @@ const n = Math.min(Math.max(Number(process.argv[2]) || 50, 1), 1000);
     prisma.loginEvent.findMany({
       orderBy: { at: "desc" },
       take: n,
-      select: { at: true, login: true, method: true, outcome: true, ip: true, user: { select: { username: true } } },
+      // Ник — снимок в самой строке: связи с User у журнала входов нет (ревью 7b, Б6).
+      select: { at: true, username: true, login: true, method: true, outcome: true, ip: true },
     }),
     prisma.adminAuditLog.findMany({
       orderBy: { createdAt: "desc" },
@@ -45,7 +46,7 @@ const n = Math.min(Math.max(Number(process.argv[2]) || 50, 1), 1000);
   const lines: { at: Date; text: string }[] = [
     ...logins.map((r) => ({
       at: r.at,
-      text: formatLoginLine({ at: r.at, username: r.user?.username ?? null, login: r.login, method: r.method, outcome: r.outcome, ip: r.ip }),
+      text: formatLoginLine({ at: r.at, username: r.username, login: r.login, method: r.method, outcome: r.outcome, ip: r.ip }),
     })),
     ...admin.map((r) => ({
       at: r.createdAt,

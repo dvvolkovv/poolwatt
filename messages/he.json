@@ -3599,7 +3599,8 @@
     },
     "empty": "אין התאמות למסננים אלה.",
     "total": "שורות: {count}",
-    "notALogin": "לא כינוי: {length} תווים, מתחיל ב־„{prefix}”",
+    "notALogin": "לא כינוי: {length} תווים",
+    "unknownLogin": "אין חשבון כזה: {length} תווים",
     "prev": "חדשים יותר",
     "next": "ישנים יותר"
   }

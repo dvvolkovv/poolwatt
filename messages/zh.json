@@ -3599,7 +3599,8 @@
     },
     "empty": "没有符合这些筛选条件的记录。",
     "total": "行数：{count}",
-    "notALogin": "不是昵称：{length} 个字符，以“{prefix}”开头",
+    "notALogin": "不是昵称：{length} 个字符",
+    "unknownLogin": "无此账户：{length} 个字符",
     "prev": "较新",
     "next": "较旧"
   }

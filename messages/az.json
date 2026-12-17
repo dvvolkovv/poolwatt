@@ -3599,7 +3599,8 @@
     },
     "empty": "Bu filtrlərə uyğun heç nə yoxdur.",
     "total": "Sətir: {count}",
-    "notALogin": "ləqəb deyil: {length} simvol, “{prefix}” ilə başlayır",
+    "notALogin": "ləqəb deyil: {length} simvol",
+    "unknownLogin": "belə hesab yoxdur: {length} simvol",
     "prev": "Daha yeni",
     "next": "Daha köhnə"
   }

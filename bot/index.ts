@@ -20,6 +20,7 @@ import { synthesizeVoice, translateToSlovak } from "./tts";
 import { formatDocumentAck, saveTelegramDocument } from "./documents";
 import { ClaudeLock } from "./lock";
 import { BotTaskChannel } from "./task-channel";
+import { checkRestartRecord } from "./restart-check";
 
 
 const config = loadConfig();
@@ -331,6 +332,12 @@ bot.catch((err) => {
 void bot.start({
   onStart: (me) => {
     taskChannel.start();
+    // Ревью 7b, Б12: рестарт без строки журнала — шапкой владельцу во все чаты.
+    void checkRestartRecord(config.claudeCwd, async (text) => {
+      for (const { chatId, text: body } of routeTaskNotice(knownChats(), config.allowedUserIds, { head: text })) {
+        await bot.api.sendMessage(chatId, body).catch(() => {});
+      }
+    });
     console.log(
       `[bot] @${me.username} is up. cwd=${config.claudeCwd}, whitelist=${[...config.allowedUserIds].join(",") || "(empty)"}, openai=${openai ? "ON" : "OFF"}`,
     );

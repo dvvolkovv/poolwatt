@@ -19,9 +19,18 @@ describe("белый список полей журнала", () => {
   });
 
   it("сама проверка запрещённых имён не слепа", () => {
-    for (const name of ["passwordHash", "webhookSecret", "accessToken", "apiKey", "ibanEnc", "iv"]) {
+    for (const name of ["passwordHash", "webhookSecret", "accessToken", "apiKey", "ibanEnc", "iv", "prefix"]) {
       expect(FORBIDDEN_FIELD.test(name)).toBe(true);
     }
+  });
+
+  it("начало токена и ключа (prefix) и доказательства проверки (evidence) в снимок не попадают (ревью 7b, Б14)", () => {
+    expect(auditSnapshot("UserApiToken", { id: "t1", name: "api", prefix: "pwt_u_abcdef" })).toEqual({ id: "t1", name: "api" });
+    expect(auditSnapshot("PointApiKey", { id: "k1", label: "x", prefix: "pk_abcdef" })).toEqual({ id: "k1", label: "x" });
+    expect(auditSnapshot("ScreeningCheck", { id: "s1", result: "ok", evidence: "https://registry/…" })).toEqual({
+      id: "s1",
+      result: "ok",
+    });
   });
 
   it("хеш пароля из строки User в снимок не попадает", () => {

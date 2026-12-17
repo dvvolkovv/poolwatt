@@ -3599,7 +3599,8 @@
     },
     "empty": "이 필터와 일치하는 항목이 없습니다.",
     "total": "행 수: {count}",
-    "notALogin": "닉네임 아님: {length}자, “{prefix}”(으)로 시작",
+    "notALogin": "닉네임 아님: {length}자",
+    "unknownLogin": "해당 계정 없음: {length}자",
     "prev": "최신",
     "next": "이전"
   }

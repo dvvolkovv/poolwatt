@@ -3599,7 +3599,8 @@
     },
     "empty": "Nada coincide con estos filtros.",
     "total": "Filas: {count}",
-    "notALogin": "no es un apodo: {length} caracteres, empieza por «{prefix}»",
+    "notALogin": "no es un apodo: {length} caracteres",
+    "unknownLogin": "no existe la cuenta: {length} caracteres",
     "prev": "Más recientes",
     "next": "Más antiguos"
   }

@@ -3597,7 +3597,8 @@
     },
     "empty": "Týmto filtrom nič nezodpovedá.",
     "total": "Riadkov: {count}",
-    "notALogin": "nie prezývka: {length} znakov, začína „{prefix}“",
+    "notALogin": "nie prezývka: {length} znakov",
+    "unknownLogin": "taký účet neexistuje: {length} znakov",
     "prev": "Novšie",
     "next": "Staršie"
   }

@@ -3599,7 +3599,8 @@
     },
     "empty": "Nimic nu corespunde acestor filtre.",
     "total": "Rânduri: {count}",
-    "notALogin": "nu e pseudonim: {length} caractere, începe cu „{prefix}”",
+    "notALogin": "nu e pseudonim: {length} caractere",
+    "unknownLogin": "nu există contul: {length} caractere",
     "prev": "Mai noi",
     "next": "Mai vechi"
   }

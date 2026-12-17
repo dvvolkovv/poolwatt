@@ -1,20 +1,26 @@
-// «Журнал» — ред. 7 §4. Входы и действия администраторов, только ADMIN
-// (права проверяет `admin/layout.tsx` по базе, а не по куке).
+// «Журнал» — ред. 7 §4. Входы и действия администраторов, только ADMIN.
+//
+// Права проверяются здесь, до чтения данных, и ещё раз в каждой функции
+// чтения `journal.ts` — по базе, а не по куке (ревью 7b, А2). На layout
+// одного не полагаемся: в App Router он не перерисовывается при переходах.
 //
 // Только чтение: ни одной кнопки, которая правила бы или удаляла строку
 // журнала, здесь нет — сторож `src/lib/audit/append-only.test.ts`.
 
+import { notFound, redirect } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { isPlatformOperator } from "@/lib/admin/access";
 import {
-  JOURNAL_PAGE_SIZE,
+  cursorParam,
   parseJournalFilters,
   readActionJournal,
   readLoginJournal,
   usernamesFor,
   type JournalFilters,
 } from "@/lib/audit/journal";
-import { LOGIN_OUTCOMES } from "@/lib/audit/login-events";
+import { LOGIN_OUTCOMES, NICK_NO_ACCOUNT, NOT_A_LOGIN } from "@/lib/audit/login-events";
 
 const stamp = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ");
 
@@ -27,7 +33,6 @@ function query(filters: JournalFilters, patch: Partial<Record<string, string | n
     outcome: filters.outcome,
     from: filters.from?.toISOString().slice(0, 10),
     to: filters.to?.toISOString().slice(0, 10),
-    page: filters.page > 1 ? filters.page : undefined,
     ...patch,
   };
   for (const [key, value] of Object.entries(base)) {
@@ -51,6 +56,11 @@ export default async function AdminJournalPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Права — до первого чтения журнала (А2).
+  const session = await auth();
+  if (!session?.user) redirect(`/${locale}/login?callbackUrl=/${locale}/admin/journal`);
+  const viewerId = session.user.id;
+  if (!(await isPlatformOperator(viewerId))) notFound();
   const filters = parseJournalFilters(await searchParams);
   const t = await getTranslations("adminJournal");
   const href = (patch: Partial<Record<string, string | number | undefined>>) =>
@@ -58,7 +68,7 @@ export default async function AdminJournalPage({
 
   const tab = (kind: "logins" | "actions") => (
     <Link
-      href={href({ kind, page: undefined })}
+      href={href({ kind, page: undefined, after: undefined })}
       prefetch={false}
       className={`px-3 py-1 rounded-full border border-hairline ${
         filters.kind === kind ? "bg-foreground text-bg" : "text-muted"
@@ -101,16 +111,20 @@ export default async function AdminJournalPage({
         <button type="submit" className="px-3 py-1 border border-hairline rounded">{t("filter.apply")}</button>
       </form>
 
-      {filters.kind === "logins" ? <Logins filters={filters} href={href} /> : <Actions filters={filters} href={href} />}
+      {filters.kind === "logins" ? (
+        <Logins viewerId={viewerId} filters={filters} href={href} />
+      ) : (
+        <Actions viewerId={viewerId} filters={filters} href={href} />
+      )}
     </div>
   );
 }
 
 type Href = (patch: Partial<Record<string, string | number | undefined>>) => string;
 
-async function Logins({ filters, href }: { filters: JournalFilters; href: Href }) {
+async function Logins({ viewerId, filters, href }: { viewerId: string; filters: JournalFilters; href: Href }) {
   const t = await getTranslations("adminJournal");
-  const { rows, total } = await readLoginJournal(filters);
+  const { rows, total, more } = await readLoginJournal(viewerId, filters);
   if (rows.length === 0) return <p className="text-sm text-muted">{t("empty")}</p>;
 
   return (
@@ -133,11 +147,14 @@ async function Logins({ filters, href }: { filters: JournalFilters; href: Href }
               <tr key={r.id} className="border-b border-hairline align-top">
                 <td className="py-2 num whitespace-nowrap">{stamp(r.at)}</td>
                 <td>
+                  {/* Введённая строка не хранится — только пометка и длина (Б7). */}
                   {r.username
                     ? `@${r.username}`
-                    : r.loginLength !== null
-                      ? t("notALogin", { length: r.loginLength, prefix: r.loginPrefix ?? "" })
-                      : (r.login ?? "—")}
+                    : r.login === NOT_A_LOGIN && r.loginLength !== null
+                      ? t("notALogin", { length: r.loginLength })
+                      : r.login === NICK_NO_ACCOUNT && r.loginLength !== null
+                        ? t("unknownLogin", { length: r.loginLength })
+                        : "—"}
                 </td>
                 <td>{r.method}</td>
                 <td>{r.outcome}</td>
@@ -148,16 +165,16 @@ async function Logins({ filters, href }: { filters: JournalFilters; href: Href }
           </tbody>
         </table>
       </div>
-      <Pager filters={filters} href={href} more={filters.page * JOURNAL_PAGE_SIZE < total} />
+      <Pager filters={filters} href={href} next={more ? cursorParam(rows[rows.length - 1]) : null} />
     </>
   );
 }
 
-async function Actions({ filters, href }: { filters: JournalFilters; href: Href }) {
+async function Actions({ viewerId, filters, href }: { viewerId: string; filters: JournalFilters; href: Href }) {
   const t = await getTranslations("adminJournal");
-  const { rows, more } = await readActionJournal(filters);
+  const { rows, more } = await readActionJournal(viewerId, filters);
   if (rows.length === 0) return <p className="text-sm text-muted">{t("empty")}</p>;
-  const names = await usernamesFor(rows.flatMap((r) => [r.actor, r.target.split("/")[1] ?? ""]));
+  const names = await usernamesFor(viewerId, rows.flatMap((r) => [r.actor, r.target.split("/")[1] ?? ""]));
   const who = (id: string) => (names.has(id) ? `@${names.get(id)}` : id);
 
   return (
@@ -191,23 +208,28 @@ async function Actions({ filters, href }: { filters: JournalFilters; href: Href 
           </tbody>
         </table>
       </div>
-      <Pager filters={filters} href={href} more={more} />
+      <Pager filters={filters} href={href} next={more ? cursorParam(rows[rows.length - 1]) : null} />
     </>
   );
 }
 
-async function Pager({ filters, href, more }: { filters: JournalFilters; href: Href; more: boolean }) {
+/**
+ * Листание курсором (Б13): «дальше» продолжает с последней показанной строки,
+ * «назад» ведёт в начало — сколько бы ни листали, каждая страница читает не
+ * больше ста строк. Потолок — JOURNAL_MAX_PAGE, дальше нужно сузить фильтр.
+ */
+async function Pager({ filters, href, next }: { filters: JournalFilters; href: Href; next: string | null }) {
   const t = await getTranslations("adminJournal");
-  if (filters.page === 1 && !more) return null;
+  if (filters.page === 1 && !next) return null;
   return (
     <div className="flex gap-4 mt-4 text-sm">
       {filters.page > 1 && (
-        <Link href={href({ page: filters.page - 1 })} prefetch={false} className="underline">
+        <Link href={href({ page: undefined, after: undefined })} prefetch={false} className="underline">
           ← {t("prev")}
         </Link>
       )}
-      {more && (
-        <Link href={href({ page: filters.page + 1 })} prefetch={false} className="underline">
+      {next && (
+        <Link href={href({ page: filters.page + 1, after: next })} prefetch={false} className="underline">
           {t("next")} →
         </Link>
       )}

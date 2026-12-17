@@ -12,7 +12,7 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { FeeePlanError, readPartnerPlans, readPlans, savePlan } from "@/lib/pricing/fee-plan-service";
 import { FeatureClosedError } from "@/lib/exchange/gates";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const pct = z.number().min(0).max(100);
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       where: { name: parsed.data.name.trim() },
     });
     const plan = await savePlan(parsed.data);
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "fee-plan.saved",
       targetType: "PlatformFeePlan",

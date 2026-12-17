@@ -44,7 +44,7 @@ import { startTelemetrySubscriber } from "./mqtt";
 import { notifyPendingReceipts } from "@/lib/receipts/receipt-delivery";
 import { purgeConnectorStatusLog } from "@/lib/points/connector-status";
 import { purgeWebAuthnChallenges } from "@/lib/webauthn/device-keys";
-import { purgeLoginEvents } from "@/lib/audit/login-events";
+import { errorBrief, purgeLoginEvents } from "@/lib/audit/login-events";
 import { warmHotTiles } from "@/lib/points/tile-warmer";
 
 function log(...args: unknown[]) {
@@ -396,9 +396,17 @@ export async function runWebAuthnChallengePurge(): Promise<void> {
 // журналов на всём сайте: ни админка, ни /api, ни /v1 строк журнала не правят
 // и не удаляют. `AuditLog` и `AdminAuditLog` не убираются вовсе — там след
 // денег и прав, и срок им назначает владелец.
+//
+// Уборка — пачками по времени базы (ревью 7b, Б11), и её сбой не роняет ни
+// воркер, ни соседние уборки: в лог — только имя и код ошибки.
 export async function runLoginEventPurge(): Promise<void> {
-  const removed = await purgeLoginEvents();
-  if (removed > 0) log(`login events: purged ${removed} row(s) older than 180 days`);
+  try {
+    const removed = await purgeLoginEvents();
+    if (removed > 0) log(`login events: purged ${removed} row(s) older than 180 days`);
+  } catch (error) {
+    const { name, code } = errorBrief(error);
+    log(`login events: purge failed (${name}${code ? ` ${code}` : ""})`);
+  }
 }
 
 async function main() {
@@ -447,10 +455,17 @@ async function main() {
 
   // Daily purge of the idempotency replay log (§15), at 03:40.
   cron.schedule("40 3 * * *", () => {
-    void runIdempotencyPurge()
-      .then(() => runConnectorLogPurge())
-      .then(() => runWebAuthnChallengePurge())
-      .then(() => runLoginEventPurge());
+    // Каждая уборка — сама по себе: упавшая не отменяет следующих (Б11).
+    void (async () => {
+      for (const purge of [runIdempotencyPurge, runConnectorLogPurge, runWebAuthnChallengePurge, runLoginEventPurge]) {
+        try {
+          await purge();
+        } catch (error) {
+          const { name, code } = errorBrief(error);
+          log(`purge ${purge.name} failed (${name}${code ? ` ${code}` : ""})`);
+        }
+      }
+    })();
   });
 
   // §4 / US-03 — MQTT intake, when a broker is configured.

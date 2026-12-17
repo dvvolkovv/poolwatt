@@ -3,7 +3,9 @@
 //
 // Интеграционные случаи ходят в репетиционную базу (см. CLAUDE.md, «Known
 // gotchas»): вход по паролю зовёт `signInWithPassword` — ту же функцию, что
-// форма браузера и `POST /v1/auth/login`.
+// форма браузера и `POST /v1/auth/login`. Только в неё: сторож test-setup и
+// второй слой здесь же (ревью 7b, А1). Чистые проверки строки — в
+// login-events-row.test.ts, им база не нужна.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
@@ -11,15 +13,26 @@ import { hashPassword } from "@/lib/password";
 import { signInWithPassword } from "@/lib/two-factor/sign-in";
 import { beginEnrolment, confirmEnrolment } from "@/lib/two-factor/two-factor";
 import { codeAt, stepFor } from "@/lib/two-factor/totp";
-import { refreshSessionToken } from "@/lib/account-state/session-token";
+import { refreshSessionToken, resetRefusalWindows } from "@/lib/account-state/session-token";
 import { blockUser, unblockUser } from "@/lib/account-state/account-state";
 import { MAX_FAILED_LOGINS } from "@/lib/two-factor/credentials";
-import { describeTypedLogin, loginEventRow, NOT_A_LOGIN, purgeLoginEvents } from "./login-events";
+import { beginPasswordSignIn } from "@/lib/two-factor/sign-in";
+import { REFUSED_DATABASE_URL, testDatabaseVerdict } from "@/lib/testing/test-env-guard";
+import { NICK_NO_ACCOUNT, NOT_A_LOGIN, purgeLoginEvents } from "./login-events";
+
+// Второй слой: только репетиционная база, отказ до первого запроса.
+const verdict = testDatabaseVerdict(process.env.DATABASE_URL);
+if (!verdict.ok || process.env.DATABASE_URL === REFUSED_DATABASE_URL) {
+  throw new Error(
+    `login-events.test.ts: только на poolwatt_test — ${verdict.ok ? "сторож test-setup уже отказал" : verdict.reason}`,
+  );
+}
 
 const PREFIX = "logev_";
 const PASSWORD = "Correct1horse";
 const BY = { actor: "test", ip: null };
-const UA = "Mozilla/5.0 (test)";
+/** По нему тест находит и убирает свои строки: ник в строку больше не пишется. */
+const UA = "Mozilla/5.0 (logev-test)";
 
 const headers = (ip = "203.0.113.57") =>
   new Headers({ "x-forwarded-for": `10.9.9.9, ${ip}`, "user-agent": UA });
@@ -29,14 +42,16 @@ let factorId: string;
 let factorSecret: string;
 const started = new Date();
 
-async function lastEvent(where: { userId?: string | null; login?: string }) {
+async function lastEvent(where: { userId?: string | null; ip?: string; method?: string; outcome?: string }) {
   return prisma.loginEvent.findFirst({ where: { ...where, at: { gte: started } }, orderBy: { at: "desc" } });
 }
 
 async function cleanup() {
   const users = await prisma.user.findMany({ where: { username: { startsWith: PREFIX } }, select: { id: true } });
   const ids = users.map((u) => u.id);
-  await prisma.loginEvent.deleteMany({ where: { OR: [{ userId: { in: ids } }, { login: { startsWith: PREFIX } }] } });
+  await prisma.loginEvent.deleteMany({
+    where: { OR: [{ userId: { in: ids } }, { login: { startsWith: PREFIX } }, { userAgent: UA }] },
+  });
   await prisma.auditLog.deleteMany({ where: { entityId: { in: ids } } });
   await prisma.twoFactorRecoveryCode.deleteMany({ where: { userId: { in: ids } } });
   await prisma.userTwoFactor.deleteMany({ where: { userId: { in: ids } } });
@@ -44,6 +59,7 @@ async function cleanup() {
 }
 
 beforeAll(async () => {
+  resetRefusalWindows();
   await cleanup();
   const passwordHash = await hashPassword(PASSWORD);
   plainId = (await prisma.user.create({ data: { username: `${PREFIX}plain`, passwordHash } })).id;
@@ -55,36 +71,6 @@ beforeAll(async () => {
 });
 
 afterAll(cleanup);
-
-describe("строка журнала", () => {
-  it("ник по правилу пишется целиком, когда учётки нет", () => {
-    expect(describeTypedLogin("Some_Nick")).toEqual({ login: "some_nick", loginLength: null, loginPrefix: null });
-  });
-
-  it("строка вида пароля в поле ника пишется как «<не ник>», длина и три знака", () => {
-    expect(describeTypedLogin("Tr0ub4dor&3!")).toEqual({ login: NOT_A_LOGIN, loginLength: 12, loginPrefix: "Tr0" });
-    expect(describeTypedLogin("пароль 123")).toEqual({ login: NOT_A_LOGIN, loginLength: 10, loginPrefix: "пар" });
-  });
-
-  it("известная учётка пишется id, а не введённой строкой", () => {
-    const row = loginEventRow({ method: "password", outcome: "ok", userId: "u1", typedLogin: "x", ip: null, userAgent: null });
-    expect(row).toMatchObject({ userId: "u1", login: null, loginLength: null, loginPrefix: null });
-  });
-
-  it("у строки нет поля, куда мог бы попасть пароль или код", () => {
-    const row = loginEventRow({
-      method: "v1",
-      outcome: "wrong-password",
-      userId: null,
-      typedLogin: "nobody_here",
-      ip: "203.0.113.1",
-      userAgent: UA,
-    });
-    expect(Object.keys(row).sort()).toEqual(
-      ["ip", "login", "loginLength", "loginPrefix", "method", "outcome", "userAgent", "userId"].sort(),
-    );
-  });
-});
 
 describe("каждый исход — своя строка", () => {
   it("ok — и учётке проставлены lastLoginAt и lastLoginIp", async () => {
@@ -106,9 +92,12 @@ describe("каждый исход — своя строка", () => {
     expect(JSON.stringify(event)).not.toContain(PASSWORD);
   });
 
-  it("no-account — ник по правилу целиком", async () => {
-    await signInWithPassword({ username: `${PREFIX}ghost`, password: "x" }, { method: "password", headers: headers() });
-    expect(await lastEvent({ login: `${PREFIX}ghost` })).toMatchObject({ outcome: "no-account", userId: null });
+  it("no-account — ник по правилу: пометка «вида ника» и длина, без самого ника", async () => {
+    const typed = `${PREFIX}ghost`;
+    await signInWithPassword({ username: typed, password: "x" }, { method: "password", headers: headers("198.51.100.71") });
+    const event = await lastEvent({ ip: "198.51.100.71" });
+    expect(event).toMatchObject({ outcome: "no-account", userId: null, login: NICK_NO_ACCOUNT, loginLength: typed.length });
+    expect(JSON.stringify(event)).not.toContain("ghost");
   });
 
   it("no-account — пароль в поле ника пишется «<не ник>»", async () => {
@@ -118,8 +107,9 @@ describe("каждый исход — своя строка", () => {
       where: { ip: "198.51.100.77", at: { gte: started } },
       orderBy: { at: "desc" },
     });
-    expect(event).toMatchObject({ outcome: "no-account", login: NOT_A_LOGIN, loginLength: Array.from(typed).length, loginPrefix: "log" });
+    expect(event).toMatchObject({ outcome: "no-account", login: NOT_A_LOGIN, loginLength: Array.from(typed).length });
     expect(JSON.stringify(event)).not.toContain("Pa$$w0rd");
+    expect(JSON.stringify(event)).not.toContain(PREFIX);
   });
 
   it("two-factor-required и two-factor-invalid — без кода в строке", async () => {
@@ -165,7 +155,32 @@ describe("каждый исход — своя строка", () => {
     await unblockUser(plainId, BY);
 
     expect(await refreshSessionToken({ ...token, sub: "nobody", userId: "nobody", username: `${PREFIX}gone` })).toBeNull();
-    expect(await lastEvent({ login: `${PREFIX}gone` })).toMatchObject({ outcome: "session-refused-no-account", userId: null });
+    const gone = await lastEvent({ method: "session", outcome: "session-refused-no-account", userId: null });
+    expect(gone).toMatchObject({ login: NICK_NO_ACCOUNT, loginLength: `${PREFIX}gone`.length });
+    await prisma.loginEvent.delete({ where: { id: gone!.id } });
+  });
+
+  it("тот же отказ сверки второй раз за минуту строки не пишет (Б9)", async () => {
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: plainId } });
+    const stale = { sub: plainId, userId: plainId, username: user.username, role: user.role, hasEmail: false, tokenVersion: user.tokenVersion + 11 };
+    expect(await refreshSessionToken(stale)).toBeNull();
+    const before = await prisma.loginEvent.count({ where: { userId: plainId } });
+    expect(await refreshSessionToken(stale)).toBeNull();
+    expect(await prisma.loginEvent.count({ where: { userId: plainId } })).toBe(before);
+  });
+
+  it("/v1: верный пароль без выписанного токена — не ok и без lastLoginAt (Б8)", async () => {
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: plainId } });
+    const attempt = await beginPasswordSignIn(
+      { username: `${PREFIX}plain`, password: PASSWORD },
+      { method: "v1", headers: headers("198.51.100.72") },
+    );
+    expect(attempt.result.ok).toBe(true);
+    expect(await lastEvent({ ip: "198.51.100.72" })).toBeNull();
+    await attempt.finishSuccess("token-refused");
+    expect(await lastEvent({ ip: "198.51.100.72" })).toMatchObject({ outcome: "token-refused", userId: plainId });
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: plainId } });
+    expect(after.lastLoginAt?.getTime()).toBe(before.lastLoginAt?.getTime());
   });
 });
 

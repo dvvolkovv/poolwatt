@@ -9,18 +9,41 @@ import { checkCredentials, type CredentialsOutcome } from "./credentials";
 import { recordLoginEvent } from "@/lib/audit/login-events";
 import { requestMeta } from "@/lib/audit/client-address";
 
-export async function signInWithPassword(
-  raw: unknown,
-  ctx: { method: "password" | "v1"; headers: Headers },
-): Promise<CredentialsOutcome> {
+type SignInContext = { method: "password" | "v1"; headers: Headers };
+
+/** Вход формой браузера: каждая попытка — строка сразу, удачная тоже. */
+export async function signInWithPassword(raw: unknown, ctx: SignInContext): Promise<CredentialsOutcome> {
+  const attempt = await beginPasswordSignIn(raw, ctx);
+  if (attempt.result.ok) await attempt.finishSuccess("ok");
+  return attempt.result;
+}
+
+export type PasswordSignIn = {
+  result: CredentialsOutcome;
+  /**
+   * Дописать удачную проверку пароля, когда стало ясно, чем кончился вход:
+   * «ok» — и `lastLoginAt` — только когда вход действительно дал доступ.
+   */
+  finishSuccess: (outcome: "ok" | "token-refused") => Promise<void>;
+};
+
+/**
+ * Проверка пароля, где удачный исход пишется позже (ревью 7b, Б8): `/v1`
+ * выдаёт доступ токеном, и «ok» до `mintToken` значило бы вход, которого не
+ * было, если токен не выписался. Неудачная попытка пишется сразу.
+ */
+export async function beginPasswordSignIn(raw: unknown, ctx: SignInContext): Promise<PasswordSignIn> {
   const check = await checkCredentials(raw);
   const typed = (raw as { username?: unknown } | null)?.username;
-  await recordLoginEvent({
+  const base = {
     method: ctx.method,
-    outcome: check.event,
     userId: check.userId,
     typedLogin: typed,
     ...requestMeta(ctx.headers),
-  });
-  return check.result;
+  };
+  if (!check.result.ok) await recordLoginEvent({ ...base, outcome: check.event });
+  return {
+    result: check.result,
+    finishSuccess: (outcome) => recordLoginEvent({ ...base, outcome }),
+  };
 }

@@ -51,7 +51,8 @@ const stamp = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ") + "Z";
 
 export function formatLoginLine(row: TailLogin): string {
   // «<не ник>» — уже не ник; маскировать нечего, печатаем как есть.
-  const who = row.username ? maskLogin(row.username) : row.login === "<не ник>" ? "<не ник>" : maskLogin(row.login);
+  // Учётки нет — в строке только пометка («<не ник>» или «<вид ника>»), её и печатаем (ревью 7b, Б7).
+  const who = row.username ? maskLogin(row.username) : row.login?.startsWith("<") ? row.login : maskLogin(row.login);
   return `${stamp(row.at)}  вход      ${row.method.padEnd(8)} ${row.outcome.padEnd(28)} ${who.padEnd(10)} ${maskAddress(row.ip)}`;
 }
 

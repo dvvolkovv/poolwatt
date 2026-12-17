@@ -3599,7 +3599,8 @@
     },
     "empty": "Pagal šiuos filtrus nieko nėra.",
     "total": "Eilučių: {count}",
-    "notALogin": "ne slapyvardis: {length} simb., prasideda „{prefix}“",
+    "notALogin": "ne slapyvardis: {length} simb.",
+    "unknownLogin": "tokios paskyros nėra: {length} simb.",
     "prev": "Naujesni",
     "next": "Senesni"
   }

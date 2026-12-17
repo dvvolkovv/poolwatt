@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 import type { ContractorStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { ContractorReviewError, reviewContractor } from "@/lib/contractors/contractor-review";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type AdminActionResult = {
@@ -44,7 +44,7 @@ export async function adminSetContractorStatus(
     throw err;
   }
 
-  await recordAdminAction({
+  await recordAdminActionOrLog({
     actor: await adminFromAction(session.user.id),
     action: "contractor.status.set",
     targetType: "Contractor",

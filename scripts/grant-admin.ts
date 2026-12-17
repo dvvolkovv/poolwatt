@@ -10,8 +10,8 @@
 // в общий журнал прав (это делает `setUserRole`) и строку журнала действий
 // администраторов. Без них на вопрос «кто выдал права» ответить было нечем.
 //
-//   npx tsx scripts/grant-admin.ts <ник>           # выдать ADMIN
-//   npx tsx scripts/grant-admin.ts <ник> --revoke  # вернуть USER
+//   ./node_modules/.bin/tsx scripts/grant-admin.ts <ник>           # выдать ADMIN
+//   ./node_modules/.bin/tsx scripts/grant-admin.ts <ник> --revoke  # вернуть USER
 
 import { PrismaClient } from "@prisma/client";
 import { setUserRole } from "../src/lib/account-state/account-state";
@@ -37,18 +37,14 @@ if (!username) {
     return;
   }
   const actor = scriptActor("grant-admin");
-  const changed = await setUserRole(user.id, role, { actor: actorLabel(actor), ip: null });
+  // Строка журнала администраторов — в той же транзакции, что и смена роли
+  // (ревью 7b, Б3): упала запись — роль не сменилась.
+  const changed = await setUserRole(user.id, role, { actor: actorLabel(actor), ip: null }, (tx, change) =>
+    recordAdminAction({ actor, action: "user.role.changed", targetType: "User", targetId: user.id, ...change }, tx),
+  );
   if (!changed) {
     console.log(`${username}: роль уже ${role}, ничего не менялось`);
     return;
   }
-  await recordAdminAction({
-    actor,
-    action: "user.role.changed",
-    targetType: "User",
-    targetId: user.id,
-    before: user,
-    after: { ...user, role },
-  });
   console.log(`${username}: роль ${role}, выданные токены погашены`);
 })().finally(() => prisma.$disconnect());

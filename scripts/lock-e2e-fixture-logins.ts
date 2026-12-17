@@ -17,8 +17,8 @@
  * `user.password.changed` без значений (путь — `ops.fixture-lockdown`), плюс
  * строка журнала действий администраторов от «script:lock-e2e-fixture-logins@…».
  *
- *   npx tsx scripts/lock-e2e-fixture-logins.ts            # показать и не трогать
- *   npx tsx scripts/lock-e2e-fixture-logins.ts --apply    # закрыть вход
+ *   ./node_modules/.bin/tsx scripts/lock-e2e-fixture-logins.ts            # показать и не трогать
+ *   ./node_modules/.bin/tsx scripts/lock-e2e-fixture-logins.ts --apply    # закрыть вход
  */
 
 import { randomBytes } from "node:crypto";

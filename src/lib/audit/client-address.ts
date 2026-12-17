@@ -22,8 +22,12 @@
 const FORWARDED_FOR = "x-forwarded-for";
 const USER_AGENT_MAX = 200;
 
-/** 127.0.0.0/8, ::1 и их IPv4-в-IPv6 вид. */
-export function isLoopback(address: string | null | undefined): boolean {
+/**
+ * 127.0.0.0/8, ::1 и их IPv4-в-IPv6 вид. Не экспортируется (ревью 7b, Б4):
+ * «адрес — петля» не должен стать решением о правах где-то ещё; решает только
+ * oracle-auth.ts, своей проверкой.
+ */
+function isLoopback(address: string | null | undefined): boolean {
   const raw = (address ?? "").trim().toLowerCase().replace(/^\[|\]$/g, "");
   if (!raw) return false;
   if (raw === "::1") return true;

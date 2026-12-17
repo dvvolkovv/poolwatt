@@ -21,6 +21,8 @@ import { FIXTURE_PASSWORD, FIXTURE_NEW_PASSWORD, e2ePrisma } from "./env";
 
 const prisma = e2ePrisma();
 const PREFIX = "e2e_sessissue_";
+/** Кто меняет роль и блокировку в прогоне: с ред. 7 §3 это обязательный аргумент. */
+const E2E_BY = { actor: "script:e2e-session-issue" };
 
 test.describe.configure({ mode: "serial" });
 
@@ -66,7 +68,7 @@ test("после смены пароля вход новым паролем пр
 
 test("после смены роли вход проходит", async ({ page }) => {
   const user = await fixture("role");
-  await setUserRole(user.id, "ADMIN");
+  await setUserRole(user.id, "ADMIN", E2E_BY);
 
   await signInWithPassword(page, { username: user.username, password: user.password });
   await expect(page).toHaveURL(/\/en\/me(\/|$)/);
@@ -74,8 +76,8 @@ test("после смены роли вход проходит", async ({ page }
 
 test("после разблокировки вход проходит", async ({ page }) => {
   const user = await fixture("unblock");
-  await blockUser(user.id, "проверка ред. 5");
-  await unblockUser(user.id);
+  await blockUser(user.id, "проверка ред. 5", E2E_BY);
+  await unblockUser(user.id, E2E_BY);
 
   await signInWithPassword(page, { username: user.username, password: user.password });
   await expect(page).toHaveURL(/\/en\/me(\/|$)/);
@@ -83,7 +85,7 @@ test("после разблокировки вход проходит", async ({
 
 test("заблокированная учётка не входит и новым входом", async ({ page }) => {
   const user = await fixture("blocked");
-  await blockUser(user.id, "проверка ред. 5");
+  await blockUser(user.id, "проверка ред. 5", E2E_BY);
 
   await page.goto("/en/login");
   await page.fill('input[name="username"]', user.username);

@@ -10,7 +10,8 @@ import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api
 import { upsertRoamingAgreement } from "@/lib/exchange/roaming-service";
 import { prisma } from "@/lib/prisma";
 import { requireZone } from "@/lib/exchange/zone-service";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { errorForLog, isDatabaseError } from "@/lib/public-error";
 
 const bodySchema = z.object({
   /** Код зоны, как его видит человек: `SK`, `CZ-W` — сервис найдёт зону. */
@@ -67,7 +68,7 @@ export async function PUT(req: NextRequest) {
       ...parsed.data,
       actorUserId: operator.id,
     });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "roaming.corridor.saved",
       targetType: "RoamingAgreement",
@@ -77,7 +78,12 @@ export async function PUT(req: NextRequest) {
     });
     return ok({ corridor: { id: agreement.id, enabled: agreement.enabled } });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    // Текст ошибки базы наружу не идёт — только доменные сообщения (ревью 7b, Б10).
+    if (isDatabaseError(err) || !(err instanceof Error)) {
+      console.error("[roaming/corridors] не сохранилось", errorForLog(err));
+      return fail("could not save the corridor", 500);
+    }
+    const message = err.message;
     return fail(message.slice(0, 400), /unknown|no such|not found/i.test(message) ? 404 : 400);
   }
 }

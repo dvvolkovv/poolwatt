@@ -3602,7 +3602,8 @@
     },
     "empty": "Bu süzgüçlere laýyk hiç zat ýok.",
     "total": "Setir: {count}",
-    "notALogin": "lakam däl: {length} belgi, “{prefix}” bilen başlaýar",
+    "notALogin": "lakam däl: {length} belgi",
+    "unknownLogin": "beýle hasap ýok: {length} belgi",
     "prev": "Täzeler",
     "next": "Köneler"
   }

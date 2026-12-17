@@ -11,7 +11,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { correctReceipt } from "@/lib/receipts/receipt-correction";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
@@ -47,8 +47,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 409);
   }
-  // Вне try: упавшая запись журнала — это 500, а не «претензия не найдена».
-  await recordAdminAction({
+  // Вне try: запись журнала не бросает (ревью 7b, Б3) — её сбой идёт в лог, а
+  // ответ остаётся ответом удачного действия, не «претензия не найдена».
+  await recordAdminActionOrLog({
     actor: adminFromRequest(operator.id, req),
     action: "receipt.corrected",
     targetType: "ReceiptClaim",

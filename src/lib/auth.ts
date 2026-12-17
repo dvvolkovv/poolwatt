@@ -12,7 +12,7 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import type { CredentialsRefusal } from "@/lib/two-factor/credentials";
 import { signInWithPassword } from "@/lib/two-factor/sign-in";
-import { recordLoginEvent } from "@/lib/audit/login-events";
+import { TALERID_OUTCOME, recordLoginEvent } from "@/lib/audit/login-events";
 import { currentRequestMeta } from "@/lib/audit/request-meta";
 import {
   TALERID_PROVIDER_ID,
@@ -128,12 +128,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         { linkToUserId },
       );
       if (result.ok) return true;
-      // ред. 7 §1 — отказ Taler ID на входе: своей учётки не нашлось и завести
-      // её нельзя. Отказ привязки из настроек — не попытка входа, его не пишем.
+      // ред. 7 §1 — отказ Taler ID на входе. Исход — по причине отказа, а не
+      // «учётки нет» на любой отказ (ревью 7b, Б8). Ника здесь не вводили:
+      // login пустой. Отказ привязки из настроек — не попытка входа, его не пишем.
       if (!linkToUserId) {
         await recordLoginEvent({
           method: "talerid",
-          outcome: "no-account",
+          outcome: TALERID_OUTCOME[result.reason],
           userId: null,
           typedLogin: null,
           ...(await currentRequestMeta()),

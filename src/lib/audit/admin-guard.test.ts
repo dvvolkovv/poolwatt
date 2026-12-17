@@ -7,14 +7,18 @@
 // действие админки писалось, проходило тесты и молча ничего не журналировало.
 //
 // Проверка текстовая и намеренно грубая: в каждой экспортируемой функции
-// админского файла должен стоять вызов `recordAdminAction(`. Что вызов стоит
-// после удачного действия, а не до, — дело ревью и тестов самих действий.
+// админского файла должен стоять вызов `recordAdminAction(` или — где действие
+// сделал сервис без транзакции наружу — `recordAdminActionOrLog(` (ревью 7b,
+// Б3). Что вызов стоит после удачного действия, а не до, — дело ревью и тестов
+// самих действий.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
+/** Вызов записи журнала: строгий (в транзакции) или без исключения (после сервиса). */
+const RECORDS = /\brecordAdminAction(OrLog)?\(/;
 const APP = join(ROOT, "src/app");
 const ADMIN_PAGES = join(APP, "[locale]/admin");
 const ADMIN_API = join(APP, "api/v1/admin");
@@ -155,7 +159,7 @@ function offendersIn(file: string): string[] {
   const serverActions = isServerActions(source);
   return exportedChunks(source)
     .filter((c) => serverActions || (isRoute(file) && MUTATING_HANDLER.has(c.name)))
-    .filter((c) => !c.body.includes("recordAdminAction("))
+    .filter((c) => !RECORDS.test(c.body))
     .map((c) => `${file}#${c.name}`);
 }
 
@@ -262,5 +266,59 @@ describe("журнал администраторов: скрипты", () => {
 
   it("исключения не устарели: каждый файл из списка существует", () => {
     for (const file of SCRIPT_EXEMPT.keys()) expect(existsSync(join(ROOT, file))).toBe(true);
+  });
+});
+
+/**
+ * Открытый долг «атомарность» (ревью 7b, Б3; dex-53 16:58, п. 6): здесь действие
+ * делает сервис без транзакции наружу, и строка журнала пишется после него без
+ * исключения. Список закрыт: новое место пишет журнал в транзакции действия
+ * (`recordAdminAction(entry, tx)`), а файл уходит из списка, когда его сервис
+ * получит параметр tx.
+ */
+const ATOMICITY_DEBT = new Set([
+  "src/app/[locale]/admin/build-requests/actions.ts",
+  "src/app/[locale]/admin/contractors/actions.ts",
+  "src/app/[locale]/admin/fee-plans/actions.ts",
+  "src/app/[locale]/admin/listings/actions.ts",
+  "src/app/[locale]/admin/marketing/actions.ts",
+  "src/app/[locale]/admin/points/actions.ts",
+  "src/app/[locale]/admin/receipt-claims/actions.ts",
+  "src/app/[locale]/admin/reconciliation/actions.ts",
+  "src/app/[locale]/admin/roaming/actions.ts",
+  "src/app/[locale]/admin/zones/actions.ts",
+  "src/app/api/v1/admin/build-requests/[id]/route.ts",
+  "src/app/api/v1/admin/companies/[id]/screening/route.ts",
+  "src/app/api/v1/admin/content/[id]/route.ts",
+  "src/app/api/v1/admin/contractors/[id]/route.ts",
+  "src/app/api/v1/admin/fee-plans/[id]/route.ts",
+  "src/app/api/v1/admin/fee-plans/route.ts",
+  "src/app/api/v1/admin/partner-plans/route.ts",
+  "src/app/api/v1/admin/points/[id]/route.ts",
+  "src/app/api/v1/admin/receipt-claims/[id]/correction/route.ts",
+  "src/app/api/v1/admin/receipt-claims/[id]/route.ts",
+  "src/app/api/v1/admin/reconciliation/route.ts",
+  "src/app/api/v1/admin/roaming/agreements/[id]/netting/route.ts",
+  "src/app/api/v1/admin/roaming/corridors/route.ts",
+  "src/app/api/v1/admin/zones/[id]/refresh/route.ts",
+  "src/app/api/v1/listing-applications/[id]/decision/route.ts",
+]);
+
+describe("журнал администраторов: запись без транзакции — только в долге", () => {
+  it("recordAdminActionOrLog зовут только 25 файлов долга", () => {
+    // Весь src и scripts, а не только админка: новое место может появиться где угодно.
+    const users = [...walk(join(ROOT, "src")), ...walk(join(ROOT, "scripts"))]
+      .filter((file) => /\.(ts|tsx)$/.test(file) && !/\.test\.(ts|tsx)$/.test(file))
+      .map(rel)
+      .filter((file) => file !== "src/lib/audit/admin-log.ts")
+      .filter((file) => /\brecordAdminActionOrLog\(/.test(readFileSync(join(ROOT, file), "utf8")));
+    expect(users.filter((file) => !ATOMICITY_DEBT.has(file))).toEqual([]);
+  });
+
+  it("в долге ровно 25 файлов, и каждый из них ещё в долгу", () => {
+    expect(ATOMICITY_DEBT.size).toBe(25);
+    for (const file of ATOMICITY_DEBT) {
+      expect(readFileSync(join(ROOT, file), "utf8"), file).toMatch(/\brecordAdminActionOrLog\(/);
+    }
   });
 });

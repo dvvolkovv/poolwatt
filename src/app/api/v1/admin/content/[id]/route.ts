@@ -6,7 +6,7 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { ContentError, decideContent } from "@/lib/marketing/content-service";
 import { sendContentDecisionToPartner } from "@/lib/marketing/content-mail";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const bodySchema = z
@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     const before = await prisma.marketingContent.findUnique({ where: { id } });
     const content = await decideContent(id, operator.id, parsed.data.approved, parsed.data.note);
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(operator.id, req),
       action: "content.decided",
       targetType: "MarketingContent",

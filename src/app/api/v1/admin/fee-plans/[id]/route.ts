@@ -6,7 +6,7 @@ import { fail, ok, operatorUser, parseBody, unauthorized } from "@/lib/exchange/
 import { prisma } from "@/lib/prisma";
 import { FeeePlanError, savePlan } from "@/lib/pricing/fee-plan-service";
 import { FeatureClosedError } from "@/lib/exchange/gates";
-import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 
 const pct = z.number().min(0).max(100);
 
@@ -45,7 +45,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   try {
     const plan = await savePlan({ name: existing.name, ...parsed.data });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: adminFromRequest(user.id, req),
       action: "fee-plan.saved",
       targetType: "PlatformFeePlan",

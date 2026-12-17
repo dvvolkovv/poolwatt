@@ -11,7 +11,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, ok, parseBody, unauthorized } from "@/lib/exchange/api";
 import { LOCK_MINUTES, lockSecondsLeft } from "@/lib/two-factor/credentials";
-import { signInWithPassword } from "@/lib/two-factor/sign-in";
+import { beginPasswordSignIn } from "@/lib/two-factor/sign-in";
 import { SCOPES, TokenError, mintToken, type Scope } from "@/lib/api-tokens/token-service";
 
 const bodySchema = z.object({
@@ -34,10 +34,13 @@ export async function POST(req: NextRequest) {
   const { username, password, code, name, scopes, expiresInDays } = parsed.data;
 
   // ред. 7 §1 — каждая попытка, удачная и нет, пишет строку журнала входов.
-  const outcome = await signInWithPassword(
+  // Удачная — после выписки токена (ревью 7b, Б8): «ok» и lastLoginAt только
+  // тогда, когда вход действительно дал доступ.
+  const attempt = await beginPasswordSignIn(
     { username, password, code: code ?? "" },
     { method: "v1", headers: req.headers },
   );
+  const outcome = attempt.result;
 
   if (!outcome.ok) {
     if (outcome.reason === "locked") {
@@ -56,26 +59,29 @@ export async function POST(req: NextRequest) {
     return unauthorized("wrong nickname or password");
   }
 
+  let minted: Awaited<ReturnType<typeof mintToken>>;
   try {
-    const minted = await mintToken(outcome.user.id, { name, scopes, expiresInDays });
-    return ok(
-      {
-        user: {
-          id: outcome.user.id,
-          username: outcome.user.username,
-          role: outcome.user.role,
-        },
-        token: minted.token,
-        tokenId: minted.id,
-        scopes: minted.scopes,
-        expiresAt: minted.expiresAt?.toISOString() ?? null,
-      },
-      201,
-    );
+    minted = await mintToken(outcome.user.id, { name, scopes, expiresInDays });
   } catch (err) {
+    await attempt.finishSuccess("token-refused");
     // «Право staff без второго фактора» и «больше токенов нельзя» — это
     // ответы правил кабинета, и они здесь те же.
     if (err instanceof TokenError) return fail(err.message, 403);
     throw err;
   }
+  await attempt.finishSuccess("ok");
+  return ok(
+    {
+      user: {
+        id: outcome.user.id,
+        username: outcome.user.username,
+        role: outcome.user.role,
+      },
+      token: minted.token,
+      tokenId: minted.id,
+      scopes: minted.scopes,
+      expiresAt: minted.expiresAt?.toISOString() ?? null,
+    },
+    201,
+  );
 }

@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { correctReceipt, rejectClaim } from "@/lib/receipts/receipt-correction";
-import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type ClaimActionResult =
@@ -59,7 +59,7 @@ export async function correctReceiptAction(input: unknown): Promise<ClaimActionR
       changes: parsed.data.changes,
       note: parsed.data.note,
     });
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(userId),
       action: "receipt.corrected",
       targetType: "ReceiptClaim",
@@ -93,7 +93,7 @@ export async function rejectClaimAction(input: unknown): Promise<ClaimActionResu
     const claimId = parsed.data.claimId;
     const before = await prisma.receiptClaim.findUnique({ where: { id: claimId } });
     await rejectClaim(userId, claimId, parsed.data.reason);
-    await recordAdminAction({
+    await recordAdminActionOrLog({
       actor: await adminFromAction(userId),
       action: "receipt-claim.rejected",
       targetType: "ReceiptClaim",
