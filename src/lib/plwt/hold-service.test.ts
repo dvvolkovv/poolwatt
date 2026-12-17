@@ -3,7 +3,7 @@
 // База настоящая: решения здесь принимаются под блокировкой строки, и мок
 // такой тест не проверит (см. `hold-race.test.ts` рядом).
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   PAY_WINDOW_MINUTES,
@@ -21,6 +21,18 @@ import {
   stallPlwtSessions,
 } from "./hold-service";
 import { seedPlwtPoint, wipePlwtPoint, type PlwtPointFixture } from "./__fixtures__/plwt-point";
+
+// Шина Redis в тестах мёртвая (сторож src/lib/testing/test-env-guard.ts, 17.12): без подмены
+// publish ioredis ждёт соединения до таймаута теста. Подмена — как в e2e-flow.test.ts, и
+// вызовы записываются: что терминал узнаёт о сеансе, тоже проверяется (describe «терминалу»).
+const published: { channel: string; type: string; data: Record<string, unknown> }[] = [];
+vi.mock("@/lib/exchange/realtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/exchange/realtime")>()),
+  publish: async (channel: string, type: string, data: Record<string, unknown>) => {
+    published.push({ channel, type, data });
+    return true;
+  },
+}));
 
 const PREFIX = "test_plwt_";
 
@@ -52,6 +64,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  published.length = 0;
   await wipePlwtPoint(PREFIX);
   fx = await seedPlwtPoint(PREFIX);
 });
@@ -563,6 +576,46 @@ describe("settleSession", () => {
     expect(entries.map((e) => e.action)).toEqual(
       expect.arrayContaining(["plwt.session.created", "plwt.hold.accepted", "plwt.session.settled"]),
     );
+  });
+});
+
+describe("терминалу", () => {
+  const sent = (type: string) => published.filter((e) => e.type === type);
+
+  it("закрытие сеанса уходит событием plwt.settled в канал сеанса, без кода", async () => {
+    const session = await newSession();
+    await acceptHold(hold(session.id, { amountUnits: BigInt(10_000) }));
+    await settleSession({
+      sessionId: session.id,
+      capturedUnits: BigInt(4_250),
+      refundedUnits: BigInt(5_750),
+      closeBlock: BigInt(7_112_999),
+      closeTx: "11-0",
+      closeReason: "Closed",
+    });
+    const events = sent("plwt.settled");
+    expect(events).toHaveLength(1);
+    expect(events[0].channel).toBe(`plwt.${session.id}`);
+    const view = events[0].data.session as Record<string, unknown>;
+    expect(view).toMatchObject({ id: session.id, status: "SETTLED", capturedUnits: "4250", refundedUnits: "5750" });
+    expect(view).not.toHaveProperty("code");
+  });
+
+  it("показание имитатора уходит событием plwt.tick с новым deliveredKwh", async () => {
+    const session = await createSession({
+      pointId: fx.pointId,
+      connectorId: fx.connectorId,
+      requestedKwh: 10,
+      actorUserId: fx.ownerUserId,
+      env: env({ PLWT_SIM_POINT_ID: fx.pointId }),
+    });
+    await acceptHold(hold(session.id, { amountUnits: BigInt(10_000) }));
+    await simMeter({ sessionId: session.id, kwhTotal: 1.5, powerKw: 11, env: env({ PLWT_SIM_POINT_ID: fx.pointId }) });
+    const events = sent("plwt.tick");
+    expect(events).toHaveLength(1);
+    expect(events[0].channel).toBe(`plwt.${session.id}`);
+    expect(events[0].data.session).toMatchObject({ id: session.id, deliveredKwh: "1.500" });
+    expect(events[0].data.session).not.toHaveProperty("code");
   });
 });
 
