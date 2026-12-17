@@ -509,6 +509,8 @@ export async function settleSession(args: SettleArgs): Promise<PlwtSessionView> 
       closeTx: args.closeTx,
       closeReason: args.closeReason,
       deliveredKwh: updated.deliveredKwh.toFixed(3),
+      // Итог показаний сессии: строки журнала по кВт·ч их не перечисляют (17.12).
+      readings: await tx.plwtSessionTick.count({ where: { sessionId: args.sessionId } }),
     });
     return updated;
   });
@@ -594,14 +596,37 @@ export async function simMeter(args: SimMeterArgs): Promise<PlwtSessionView> {
       },
       include: WITH_NAMES,
     });
-    // Каждое показание — в журнал той же транзакцией: это выданные кВт·ч, а
-    // по ним оракул списывает PLWT. Строка показаний одна не скажет, кто её
-    // прислал и что было прислано до среза планом.
-    await audit(tx, args.sessionId, "plwt-sim", "plwt.sim.meter", {
-      reportedKwh: reported.toFixed(3),
-      deliveredKwh: capped.toFixed(3),
-      powerKw: args.powerKw,
-    });
+    // Журнал — строка на каждый ЦЕЛЫЙ кВт·ч, а не на каждое показание (решение
+    // владельца 17.12 ~05:56): оракул шлёт показания раз в pollMs, до 720 в час на
+    // сессию, а журнал неизменяем. Шаг журнала — шаг списания PLWT, поэтому след
+    // выданной энергии идёт рядом со следом денег. Сами показания лежат в
+    // plwtSessionTick, и число показаний с прошлой строки считается по ним.
+    // Скачок через несколько кВт·ч одним показанием — строка на каждый из них;
+    // число показаний — у первой, у остальных 0: нового показания между ними нет.
+    const fromWhole = already.floor();
+    const toWhole = capped.floor();
+    if (toWhole.greaterThan(fromWhole)) {
+      // Прошлая строка — показание, которым счётчик пересёк fromWhole; у начала — 0.
+      const lastRowKwh = fromWhole.greaterThan(0)
+        ? ((
+            await tx.plwtSessionTick.aggregate({
+              where: { sessionId: args.sessionId, kwhTotal: { gte: fromWhole } },
+              _min: { kwhTotal: true },
+            })
+          )._min.kwhTotal ?? fromWhole)
+        : new Prisma.Decimal(0);
+      const readings = await tx.plwtSessionTick.count({
+        where: { sessionId: args.sessionId, kwhTotal: { gt: lastRowKwh } },
+      });
+      for (let kwh = fromWhole.plus(1); kwh.lessThanOrEqualTo(toWhole); kwh = kwh.plus(1)) {
+        await audit(tx, args.sessionId, "plwt-sim", "plwt.sim.kwh", {
+          kwh: kwh.toNumber(),
+          deliveredKwh: capped.toFixed(3),
+          reportedKwh: reported.toFixed(3),
+          readingsSinceLast: kwh.equals(fromWhole.plus(1)) ? readings : 0,
+        });
+      }
+    }
     if (planReached) {
       await audit(tx, args.sessionId, "plwt-sim", "plwt.session.stopping", {
         reason: "plan-reached",

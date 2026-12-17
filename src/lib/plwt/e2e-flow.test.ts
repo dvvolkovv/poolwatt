@@ -363,7 +363,9 @@ describe("счастливый путь: пункт → удержание → �
       session = await current(session.id);
       expect(session.status).toBe("ACTIVE");
       expect(kwhToUnits(session.deliveredKwh)).toBe(units);
-      expect(await journal(session.id, "plwt.sim.meter")).toHaveLength(index + 1);
+      // Журнал — строка на каждый целый кВт·ч (решение владельца 17.12), не на показание.
+      void index;
+      expect(await journal(session.id, "plwt.sim.kwh")).toHaveLength(Number(units / UNITS));
 
       // Списано = кВт·ч × UNITS_PER_KWH, и не дельтой, а итогом.
       const capture = kwhToUnits(session.deliveredKwh);
@@ -437,6 +439,8 @@ describe("счастливый путь: пункт → удержание → �
       refundedUnits: (HELD - DELIVERED).toString(),
       closeTx: "7200099-1",
       closeReason: "Closed",
+      // Итог показаний — в строке закрытия: строки по кВт·ч их не перечисляют.
+      readings: METER_STEPS.length,
     });
   });
 
