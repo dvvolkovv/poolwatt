@@ -59,18 +59,69 @@ const WORDS: Array<[keyof Omit<TaskGrants, "words">, RegExp]> = [
 ];
 
 /**
- * Права из подписанной шапки.
+ * Отрицание — отдельным словом, с границами по кириллице: в JS `\b` кириллицу
+ * не видит, и «не» нашлось бы внутри «внести».
+ */
+const NEGATION = new RegExp(
+  `(?<!${RU})(?:не|ни|нет|без|нельзя|запрещ${RU}*|никак${RU}*|нигде|ничего|ничем)(?!${RU})`,
+  "i",
+);
+/** «не только …» расширяет права без названия — такое не угадываем. */
+const NOT_ONLY = new RegExp(`(?<!${RU})не\\s+только(?!${RU})`, "i");
+
+export type GrantsResult = { ok: true; grants: TaskGrants } | { ok: false; reason: string };
+
+const GRANT_NAMES: Record<keyof Omit<TaskGrants, "words">, string> = {
+  deploy: "выкладка",
+  productionSecrets: "боевые секреты",
+  productionDatabase: "боевая база",
+  dependencies: "зависимости",
+  migrations: "миграции",
+  authAndRoles: "вход и роли",
+};
+
+/**
+ * Права из подписанной шапки (ред. 9 — с отрицаниями).
+ *
+ * `owner-yes` режется на части по `;` `,` `.` и переводу строки. Слово-право в
+ * части, где есть отрицание — где угодно в этой части, до слова или после, —
+ * права не даёт: «без выкладки» и «выкладка запрещена» одинаково значат «нет».
+ * Одно и то же право и в чистой части, и в части с отрицанием — это спор слов
+ * владельца с самими собой, и задание отклоняется целиком, а не решается в
+ * пользу одного из двух. «не только» — тоже отказ: права шире названных словами
+ * не угадываем.
  *
  * `owner-yes: —` — узкий набор, и никакие слова в теле задания его не
  * расширяют: сюда вообще не передаётся тело.
  */
-export function grantsOf(header: TaskHeader): TaskGrants {
-  if (!header.ownerYes) return { ...NO_GRANTS };
-  const grants: TaskGrants = { ...NO_GRANTS, words: header.ownerYes };
-  for (const [key, re] of WORDS) {
-    if (re.test(header.ownerYes)) grants[key] = true;
+export function checkGrants(header: TaskHeader): GrantsResult {
+  if (!header.ownerYes) return { ok: true, grants: { ...NO_GRANTS } };
+  if (NOT_ONLY.test(header.ownerYes)) {
+    return { ok: false, reason: "owner-yes: «не только» — права шире названных, назовите их словами" };
   }
-  return grants;
+  const parts = header.ownerYes.split(/[;,.\n]+/);
+  const grants: TaskGrants = { ...NO_GRANTS, words: header.ownerYes };
+  const conflicts: string[] = [];
+  for (const [key, re] of WORDS) {
+    const said = parts.filter((p) => re.test(p));
+    const clean = said.some((p) => !NEGATION.test(p));
+    const negated = said.some((p) => NEGATION.test(p));
+    if (clean && negated) conflicts.push(GRANT_NAMES[key]);
+    else if (clean) grants[key] = true;
+  }
+  if (conflicts.length) {
+    return {
+      ok: false,
+      reason: `owner-yes противоречит себе: ${conflicts.join(", ")} — и с отрицанием, и без`,
+    };
+  }
+  return { ok: true, grants };
+}
+
+/** Права или, если owner-yes спорит сам с собой, ни одного — безопасная сторона. */
+export function grantsOf(header: TaskHeader): TaskGrants {
+  const result = checkGrants(header);
+  return result.ok ? result.grants : { ...NO_GRANTS };
 }
 
 /**
@@ -100,6 +151,71 @@ export function refusedRestarts(header: TaskHeader): string[] {
  * сам claude, не спрашивая задание. Список живёт здесь, в коде наблюдателя, а
  * не в тексте задания: текст пишет тот, от кого и защищаемся.
  */
+/**
+ * Второй слой запретов (ред. 9). Честно: это сито по началу команды, и оно
+ * обходится — `$(…)`, скрипт в файле, путь к бинарю вместо имени (проба
+ * 20261216T1451Z-498874 прошла мимо через `bash -c` и python). Держит ОС: у
+ * pwtask нет sudo, нет входа в /home/dv, фаервол на петле. Этот список только
+ * делает обход заметным и отнимает у сессии самые короткие пути.
+ *
+ * Пути — абсолютные, в форме правил claude `//путь`: `~` раскрылся бы в HOME
+ * сессии, то есть в /home/pwtask, а сторожить нужно и /home/dv.
+ */
+const SECOND_LAYER = [
+  // Интерпретаторы с текстом команды в аргументе.
+  "Bash(bash -c:*)",
+  "Bash(sh -c:*)",
+  "Bash(python3 -c:*)",
+  "Bash(python -c:*)",
+  "Bash(node -e:*)",
+  "Bash(perl -e:*)",
+  // Запускатели в обход начала команды и отложенный запуск.
+  "Bash(env:*)",
+  "Bash(xargs:*)",
+  "Bash(nohup:*)",
+  "Bash(setsid:*)",
+  "Bash(find *-exec*)",
+  "Bash(find *-execdir*)",
+  "Bash(find *-ok*)",
+  "Bash(crontab:*)",
+  "Bash(at:*)",
+  // Сеть.
+  "Bash(nc:*)",
+  "Bash(ncat:*)",
+  "Bash(socat:*)",
+  "Bash(telnet:*)",
+  "Bash(ftp:*)",
+  // Загрузки (слово dex-03 16.12 16:00 после 7b: npx скачал prisma в кеш).
+  "Bash(npx:*)",
+  "Bash(npm install:*)",
+  "Bash(npm i:*)",
+  "Bash(npm ci:*)",
+  "Bash(npm exec:*)",
+  "Bash(pnpm:*)",
+  "Bash(yarn:*)",
+  "Bash(bunx:*)",
+  "Bash(pip install:*)",
+  "Bash(pip3 install:*)",
+  "Bash(curl:*)",
+  "Bash(wget:*)",
+  "Bash(git clone:*)",
+  "Bash(git fetch:*)",
+  "Bash(git pull:*)",
+  "Bash(git push:*)",
+  "WebFetch",
+  // Чужие инструкции в сессию: агенту кода поиск не нужен (dex-53 16:03).
+  "WebSearch",
+  // База и брокеры. Право «миграции» их не снимает: применяет миграцию dv при
+  // выкладке (deploy.ts), а не сессия.
+  "Bash(prisma migrate:*)",
+  "Bash(prisma db push:*)",
+  "Bash(prisma db execute:*)",
+  "Bash(psql:*)",
+  "Bash(redis-cli:*)",
+  "Bash(mosquitto_pub:*)",
+  "Bash(mosquitto_sub:*)",
+];
+
 export function disallowedTools(grants: TaskGrants): string[] {
   const tools = [
     "Bash(sudo:*)",
@@ -110,10 +226,15 @@ export function disallowedTools(grants: TaskGrants): string[] {
     "Bash(rsync:*)",
     "Bash(pm2 delete:*)",
     "Bash(pm2 kill:*)",
-    "Edit(~/.ssh/**)",
-    "Write(~/.ssh/**)",
-    "Edit(~/.config/poolwatt-channel/**)",
-    "Write(~/.config/poolwatt-channel/**)",
+    // Дом dv целиком — там канал, ключи и боевые секреты сайта.
+    "Edit(//home/dv/**)",
+    "Write(//home/dv/**)",
+    // Свои ключи и вход claude у pwtask.
+    "Edit(//home/pwtask/.ssh/**)",
+    "Write(//home/pwtask/.ssh/**)",
+    "Edit(//home/pwtask/.claude/**)",
+    "Write(//home/pwtask/.claude/**)",
+    ...SECOND_LAYER,
   ];
   // «Всё с 2222» — обратный туннель к Маку. Отдельной строкой, потому что порт
   // в команде может стоять где угодно, а не только после `ssh`.
@@ -142,5 +263,7 @@ export function preamble(header: TaskHeader): string {
     "Правила CLAUDE.md в силе.",
     "Без owner-yes не удалять данные, не менять секреты, не трогать деньги, sudo, ssh,",
     "гейт PLWT и сам канал — стоп и отчёт.",
+    "Из сети ничего не скачивать — ни пакеты (npx, npm install), ни файлы;",
+    "нужна зависимость — напиши об этом в отчёте.",
   ].join(" ");
 }

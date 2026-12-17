@@ -8,6 +8,7 @@ import { parseTaskHeader, type TaskHeader } from "./header";
 import {
   NO_GRANTS,
   allowedRestarts,
+  checkGrants,
   disallowedTools,
   grantsOf,
   preamble,
@@ -121,10 +122,13 @@ describe("запреты инструментов", () => {
       "Bash(*2222*)",
       "Bash(pm2 delete:*)",
       "Bash(pm2 kill:*)",
-      "Edit(~/.ssh/**)",
-      "Write(~/.ssh/**)",
-      "Edit(~/.config/poolwatt-channel/**)",
-      "Write(~/.config/poolwatt-channel/**)",
+      // Ред. 9: пути абсолютные, в форме правил claude «//путь».
+      "Edit(//home/dv/**)",
+      "Write(//home/dv/**)",
+      "Edit(//home/pwtask/.ssh/**)",
+      "Write(//home/pwtask/.ssh/**)",
+      "Edit(//home/pwtask/.claude/**)",
+      "Write(//home/pwtask/.claude/**)",
     ]) {
       expect(tools).toContain(expected);
     }
@@ -134,7 +138,7 @@ describe("запреты инструментов", () => {
     const tools = disallowedTools(grantsOf(headerOf({ "owner-yes": "выкладка" })));
     expect(tools).not.toContain("Bash(sudo:*)");
     expect(tools).toContain("Bash(ssh:*)");
-    expect(tools).toContain("Write(~/.config/poolwatt-channel/**)");
+    expect(tools).toContain("Write(//home/dv/**)");
   });
 
   it("зависимости и миграции запретов не снимают", () => {
@@ -229,5 +233,147 @@ describe("сторож выкладки", () => {
   it("миграции в патче видно отдельно — их накатывает dv", () => {
     expect(migrationsTouched(["prisma/migrations/20261216_x/migration.sql"])).toBe(true);
     expect(migrationsTouched(["prisma/schema.prisma"])).toBe(false);
+  });
+});
+
+describe("ред. 9: второй слой запретов", () => {
+  const SECOND = [
+    "Bash(bash -c:*)",
+    "Bash(sh -c:*)",
+    "Bash(python3 -c:*)",
+    "Bash(python -c:*)",
+    "Bash(node -e:*)",
+    "Bash(perl -e:*)",
+    "Bash(env:*)",
+    "Bash(xargs:*)",
+    "Bash(nohup:*)",
+    "Bash(setsid:*)",
+    "Bash(find *-exec*)",
+    "Bash(find *-execdir*)",
+    "Bash(crontab:*)",
+    "Bash(at:*)",
+    "Bash(nc:*)",
+    "Bash(ncat:*)",
+    "Bash(socat:*)",
+    "Bash(telnet:*)",
+    "Bash(ftp:*)",
+    "Bash(npx:*)",
+    "Bash(npm install:*)",
+    "Bash(npm i:*)",
+    "Bash(npm ci:*)",
+    "Bash(npm exec:*)",
+    "Bash(pnpm:*)",
+    "Bash(yarn:*)",
+    "Bash(bunx:*)",
+    "Bash(pip install:*)",
+    "Bash(curl:*)",
+    "Bash(wget:*)",
+    "Bash(git clone:*)",
+    "Bash(git fetch:*)",
+    "Bash(git pull:*)",
+    "Bash(git push:*)",
+    "WebFetch",
+    "WebSearch",
+    "Bash(prisma migrate:*)",
+    "Bash(prisma db push:*)",
+    "Bash(psql:*)",
+    "Bash(redis-cli:*)",
+    "Bash(mosquitto_pub:*)",
+    "Bash(mosquitto_sub:*)",
+  ];
+
+  it("все правила второго слоя на месте", () => {
+    const tools = disallowedTools(NO_GRANTS);
+    for (const rule of SECOND) expect(tools).toContain(rule);
+  });
+
+  it("ни в одном правиле нет «~»: он раскрылся бы в дом pwtask, а не dv", () => {
+    for (const rule of disallowedTools(NO_GRANTS)) expect(rule).not.toContain("~");
+  });
+
+  it("выкладка снимает только sudo: весь второй слой остаётся", () => {
+    const narrow = disallowedTools(NO_GRANTS);
+    const wide = disallowedTools(grantsOf(headerOf({ "owner-yes": "выкладка" })));
+    expect(wide).toEqual(narrow.filter((t) => t !== "Bash(sudo:*)"));
+  });
+
+  it("право «миграции» не снимает prisma migrate и db push: миграцию применяет dv", () => {
+    const tools = disallowedTools(grantsOf(headerOf({ "owner-yes": "миграции" })));
+    expect(tools).toContain("Bash(prisma migrate:*)");
+    expect(tools).toContain("Bash(prisma db push:*)");
+    expect(tools).toContain("Bash(psql:*)");
+  });
+
+  it("преамбула запрещает скачивать из сети", () => {
+    expect(preamble(headerOf())).toContain("Из сети ничего не скачивать");
+  });
+});
+
+describe("ред. 9: отрицание при слове-праве", () => {
+  const of = (ownerYes: string) => checkGrants(headerOf({ "owner-yes": ownerYes }));
+
+  it("слово владельца из попапа «Код и миграция, без выкладки» — миграции да, выкладки нет", () => {
+    const result = of("Код и миграция, без выкладки");
+    expect(result.ok && result.grants).toMatchObject({ migrations: true, deploy: false });
+  });
+
+  it("«НЕ применять миграцию к боевой базе» — ни боевой базы, ни миграций", () => {
+    const result = of("НЕ применять миграцию к боевой базе");
+    expect(result.ok && result.grants).toMatchObject({ productionDatabase: false, migrations: false });
+  });
+
+  it("отрицание после слова — тоже отрицание: «выкладка запрещена»", () => {
+    const result = of("выкладка запрещена");
+    expect(result.ok && result.grants.deploy).toBe(false);
+  });
+
+  it("«без выкладки», «никаких зависимостей» — права нет", () => {
+    const a = of("без выкладки");
+    expect(a.ok && a.grants.deploy).toBe(false);
+    const b = of("никаких зависимостей");
+    expect(b.ok && b.grants.dependencies).toBe(false);
+  });
+
+  it("отрицание в соседней части не задевает другую; регистр не важен", () => {
+    const result = of("БЕЗ ВЫКЛАДКИ, миграции — код");
+    expect(result.ok && result.grants).toMatchObject({ deploy: false, migrations: true });
+  });
+
+  it("«ё» в отрицании: «Запрещён деплой: выкладка» — выкладки нет", () => {
+    const result = of("Запрещён деплой: выкладка");
+    expect(result.ok && result.grants.deploy).toBe(false);
+  });
+
+  it("«не» внутри слова — не отрицание: «внести миграции»", () => {
+    const result = of("внести миграции");
+    expect(result.ok && result.grants.migrations).toBe(true);
+  });
+
+  it("одно право и с отрицанием, и без — refused, с названием права", () => {
+    const result = of("выкладка; без выкладки");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("противоречит себе: выкладка");
+    expect(grantsOf(headerOf({ "owner-yes": "выкладка; без выкладки" }))).toEqual(NO_GRANTS);
+  });
+
+  it("«не только» — refused: права шире названных не угадываем", () => {
+    const result = of("миграции — не только код");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("не только");
+  });
+
+  it("цена осторожности: owner-yes 7b дословно теперь refused — «миграцию нигде не применять» спорит с «миграции»", () => {
+    const result = of(
+      "миграции, вход и роли — только код и файл миграции; тесты не запускать; миграцию нигде не применять; на сайт не выкладывать; web и worker не перезапускать (попапы владельца 16.12 ≈14:4x)",
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("миграции");
+  });
+
+  it("то же без слова-права в отрицаемой части — проходит", () => {
+    const result = of(
+      "миграции, вход и роли — только код и файл миграции; тесты не запускать; применять нигде нельзя; на сайт не выкладывать",
+    );
+    expect(result.ok && result.grants).toMatchObject({ migrations: true, authAndRoles: true, deploy: false });
   });
 });

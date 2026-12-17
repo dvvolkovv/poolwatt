@@ -30,6 +30,10 @@ export const SESSION_ENV: Record<string, string> = {
   PATH: "/usr/bin:/bin",
   LANG: "C.UTF-8",
   NODE_ENV: "development",
+  // Ред. 9: npm и npx без сети, пока сессия их не переопределит (второй слой),
+  // и claude без необязательных вызовов наружу.
+  npm_config_offline: "true",
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
 };
 
 /**

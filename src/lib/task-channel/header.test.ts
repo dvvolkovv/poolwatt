@@ -164,3 +164,34 @@ describe("отказы раздела 2", () => {
     expect(parse("poolwatt-task: 1\nпросто строка\n\nтекст\n").ok).toBe(false);
   });
 });
+
+describe("ред. 9: id задания — без ведущего «-», до 64 знаков", () => {
+  it("id с ведущим «-» отклоняется: его прочли бы как ключ mv, test и md5sum", () => {
+    for (const id of ["-rf", "--help", "-"]) {
+      const result = parse(text({ id }), id);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.reason).toContain("id не того вида");
+    }
+  });
+
+  it("64 знака — проходит, 65 — нет", () => {
+    const ok = "a".repeat(64);
+    expect(parse(text({ id: ok }), ok).ok).toBe(true);
+    const long = "a".repeat(65);
+    const result = parse(text({ id: long }), long);
+    expect(result.ok).toBe(false);
+  });
+
+  it("дефис внутри — можно", () => {
+    expect(parse(text({ id: "a-b-1" }), "a-b-1").ok).toBe(true);
+  });
+
+  it("session resume — по тому же правилу", () => {
+    for (const bad of ["-x", "--help", "a".repeat(65)]) {
+      const result = parse(text({ session: `resume:${bad}` }));
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.reason).toContain("session resume не того вида");
+    }
+    expect(parse(text({ session: `resume:${"b".repeat(64)}` })).ok).toBe(true);
+  });
+});

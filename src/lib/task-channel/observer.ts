@@ -13,7 +13,7 @@
 import { TASK_ID_RE } from "./archive";
 import { taskSummary } from "./notify-text";
 import { acceptTask, pairIsComplete } from "./intake";
-import { grantsOf, preamble, type TaskGrants } from "./grants";
+import { checkGrants, preamble, type TaskGrants } from "./grants";
 import type { TaskHeader } from "./header";
 import type { SeenJournal } from "./seen";
 import { TaskOutbox, type TaskState } from "./status";
@@ -218,7 +218,16 @@ export class TaskChannel {
     }
 
     const { header, body } = intake;
-    const grants = grantsOf(header);
+    // Ред. 9: owner-yes, спорящий сам с собой, — отказ до запуска, как отказ
+    // приёма: в журнал повторов не идёт, исправленный файл пройдёт.
+    const checked = checkGrants(header);
+    if (!checked.ok) {
+      deps.outbox.write({ id, state: "refused", at: deps.now().toISOString(), reason: checked.reason });
+      await this.safeNotify(`Задание Trientes ${id}: refused — ${checked.reason}`);
+      deps.log(`[channel] ${id} отклонено: ${checked.reason}`);
+      return { id, state: "refused", reason: checked.reason };
+    }
+    const grants = checked.grants;
     const firstLine = body.trim().split("\n")[0] ?? "";
 
     // Запоминается до запуска: упавший в середине бот не должен давать заданию

@@ -89,7 +89,15 @@ describe("сессия задания", () => {
     ]);
     const claudeAt = cmd.indexOf(CLAUDE_BINARY);
     expect(cmd.slice(8, claudeAt).sort()).toEqual(
-      [`HOME=${PWTASK_HOME}`, "LANG=C.UTF-8", "NODE_ENV=development", "PATH=/usr/bin:/bin"].sort(),
+      [
+        `HOME=${PWTASK_HOME}`,
+        "LANG=C.UTF-8",
+        "NODE_ENV=development",
+        "PATH=/usr/bin:/bin",
+        // Ред. 9: npm/npx без сети и claude без необязательного трафика.
+        "npm_config_offline=true",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+      ].sort(),
     );
   });
 
@@ -101,7 +109,10 @@ describe("сессия задания", () => {
     expect(list).toContain("Bash(sudo:*)");
     expect(list).toContain("Bash(ssh:*)");
     expect(list).toContain("Bash(*2222*)");
-    expect(list).toContain("Write(~/.config/poolwatt-channel/**)");
+    // Ред. 9: ключ канала лежит у dv (/home/dv/.config/poolwatt-channel), его закрывает //home/dv/**.
+    expect(list).toContain("Write(//home/dv/**)");
+    expect(list).toContain("Write(//home/pwtask/.ssh/**)");
+    expect(list).not.toContain("Write(~/.config/poolwatt-channel/**)");
   });
 
   it("право на выкладку снимает ровно sudo", () => {

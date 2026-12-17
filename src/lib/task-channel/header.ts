@@ -38,7 +38,13 @@ const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const ID_RE = /^[0-9A-Za-z-]{1,64}$/;
+/**
+ * Идентификатор задания — одно правило на весь канал (ред. 9). Буква или цифра
+ * первой, дальше буквы, цифры и дефис, не длиннее 64. Ведущий «-» запрещён:
+ * id уходит в `mv`, `test` и `md5sum`, и `-rf` они прочли бы как ключ.
+ * archive.ts берёт это же правило отсюда.
+ */
+export const TASK_ID_RE = /^[0-9A-Za-z][0-9A-Za-z-]{0,63}$/;
 const NONCE_RE = /^[0-9a-f]{32}$/;
 /** Строгий ISO UTC: без него «2026-12-16» прошло бы как полночь. */
 const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
@@ -88,7 +94,7 @@ export function parseTaskHeader(
   }
 
   const id = fields.get("id")!;
-  if (!ID_RE.test(id)) return refuse(`id не того вида: ${id.slice(0, 70)}`);
+  if (!TASK_ID_RE.test(id)) return refuse(`id не того вида: ${id.slice(0, 70)}`);
   if (id !== opts.fileId) return refuse(`id не равен имени файла: ${id} ≠ ${opts.fileId}`);
 
   const issued = parseIsoUtc(fields.get("issued")!);
@@ -119,7 +125,7 @@ export function parseTaskHeader(
     session = { kind: "new" };
   } else if (sessionRaw.startsWith("resume:")) {
     const taskId = sessionRaw.slice("resume:".length).trim();
-    if (!ID_RE.test(taskId)) return refuse(`session resume не того вида: ${sessionRaw.slice(0, 70)}`);
+    if (!TASK_ID_RE.test(taskId)) return refuse(`session resume не того вида: ${sessionRaw.slice(0, 70)}`);
     session = { kind: "resume", taskId };
   } else {
     return refuse(`session не new и не resume:<id>: ${sessionRaw.slice(0, 40)}`);

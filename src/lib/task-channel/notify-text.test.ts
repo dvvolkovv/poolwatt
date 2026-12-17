@@ -190,3 +190,30 @@ describe("ред. 8б: кому что уходит", () => {
     ]);
   });
 });
+
+describe("ред. 9: сито — сид-фраза с номерами и запятыми, Authorization любой длины", () => {
+  const words = "abandon ability able about above absent absorb abstract absurd abuse access accident".split(" ");
+
+  it("с номерами «1. …» и «1) …» — в маску", () => {
+    expect(sanitizeReport(`фраза: ${words.map((w, i) => `${i + 1}. ${w}`).join(" ")}`)).toBe("фраза: <скрыто>");
+    expect(sanitizeReport(words.map((w, i) => `${i + 1}) ${w}`).join("\n"))).toBe("<скрыто>");
+  });
+
+  it("через запятую и через «;» — в маску", () => {
+    expect(sanitizeReport(words.join(", "))).toBe("<скрыто>");
+    expect(sanitizeReport(words.join("; "))).toBe("<скрыто>");
+  });
+
+  it("одиннадцать слов с номерами или запятыми — ещё не фраза", () => {
+    const eleven = words.slice(0, 11);
+    expect(sanitizeReport(eleven.join(", "))).toBe(eleven.join(", "));
+    const numbered = eleven.map((w, i) => `${i + 1}. ${w}`).join(" ");
+    expect(sanitizeReport(numbered)).toBe(numbered);
+  });
+
+  it("Authorization: Basic любой длины, любой регистр, Proxy-Authorization", () => {
+    expect(sanitizeReport("Authorization: Basic dTpw")).toBe("Authorization: Basic <скрыто>");
+    expect(sanitizeReport("authorization=Basic abc")).toBe("authorization=Basic <скрыто>");
+    expect(sanitizeReport("Proxy-Authorization: Bearer x")).toBe("Proxy-Authorization: Bearer <скрыто>");
+  });
+});

@@ -10,14 +10,16 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { TASK_ID_RE } from "./header";
 import { taskPaths } from "./intake";
 
 /**
  * Идентификатор, который можно поставить в путь: буква или цифра первой, потом
  * буквы, цифры и дефис, не длиннее 64. Ни «.», ни «/», ни ведущего «-» — иначе
- * `mv` унёс бы файл не туда, а `test` и `md5sum` прочли бы id как ключ.
+ * `mv` унёс бы файл не туда, а `test` и `md5sum` прочли бы id как ключ. С ред. 9
+ * правило одно — в header.ts, им же проверяется шапка.
  */
-export const TASK_ID_RE = /^[0-9A-Za-z][0-9A-Za-z-]{0,63}$/;
+export { TASK_ID_RE };
 
 export function doneDirFor(root: string, id: string): string {
   return join(root, "inbox", "tasks-done", id);

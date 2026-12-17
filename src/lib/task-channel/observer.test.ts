@@ -306,6 +306,21 @@ describe("тайм-аут, отмена и отказ", () => {
     expect(await new TaskChannel(deps).tick()).toMatchObject({ state: "timeout" });
   });
 
+  // Ред. 9: owner-yes спорит сам с собой — отказ до запуска, без памяти повторов.
+  it("owner-yes с противоречием — refused до запуска, исправленный файл проходит", async () => {
+    place("pong-1", header({ "owner-yes": "выкладка; без выкладки" }));
+    const channel = new TaskChannel(deps);
+    expect(await channel.tick()).toMatchObject({ state: "refused" });
+    expect(sessionArgs).toHaveLength(0);
+    expect(statusOf("pong-1").reason).toContain("противоречит себе");
+    await Promise.resolve();
+    expect(notified[0]).toContain("refused — owner-yes противоречит себе");
+
+    place("pong-1", header({ "owner-yes": "—" }));
+    expect(await channel.tick()).toMatchObject({ state: "done" });
+    expect(sessionArgs).toHaveLength(1);
+  });
+
   it("сессия упала исключением — failed, и замок отпущен", async () => {
     place("pong-1", header());
     deps.runSession = async () => {
