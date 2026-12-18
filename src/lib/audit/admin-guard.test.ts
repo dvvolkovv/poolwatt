@@ -74,6 +74,7 @@ const ADMIN_SCRIPTS = [
   "scripts/grant-admin.ts",
   "scripts/block-account.ts",
   "scripts/lock-e2e-fixture-logins.ts",
+  "scripts/seed-card-templates.ts",
 ];
 
 /**
