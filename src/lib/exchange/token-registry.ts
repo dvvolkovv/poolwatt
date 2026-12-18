@@ -15,6 +15,7 @@ import { EnergyTokenStatus, Prisma } from "@prisma/client";
 import type { Db } from "./audit";
 import { num } from "./decimal";
 import { floorKwh, isKwhDust, roundKwh } from "./precision";
+import { freeKwh, lockWallets } from "./wallet-holds";
 
 /** Batch statuses that count towards a wallet's spendable kWh balance. */
 export const SPENDABLE_STATUSES: EnergyTokenStatus[] = [
@@ -139,6 +140,18 @@ export async function spendableTokens(db: Db, walletId: string) {
 
 async function takeExactly(db: Db, walletId: string, amountKwh: number): Promise<string[]> {
   const want = roundKwh(amountKwh);
+
+  // §17 — единственная дверь к расходу кВт·ч, поэтому проверка свободного
+  // стоит здесь. Замок на строку кошелька делает её неделимой: без него две
+  // одновременные зарядки одного водителя читают один и тот же баланс, обе
+  // проходят проверку и сжигают одни и те же партии дважды.
+  await lockWallets(db, [walletId]);
+  const wallet = await db.wallet.findUniqueOrThrow({ where: { id: walletId } });
+  const free = freeKwh(wallet);
+  if (free + 0.0005 < want) {
+    throw new InsufficientTokensError(walletId, want, free);
+  }
+
   const batches = await spendableTokens(db, walletId);
   const held = roundKwh(batches.reduce((sum, b) => sum + num(b.amountKwh), 0));
   if (held + Number.EPSILON < want) {
@@ -185,6 +198,9 @@ export async function transferTokens(
     throw new RangeError("Cannot transfer tokens to the same wallet");
   }
 
+  // Оба кошелька, в порядке идентификатора: встречный перевод берёт те же
+  // замки, и без общего порядка два перевода встают крест-накрест.
+  await lockWallets(db, [args.fromWalletId, args.toWalletId]);
   const ids = await takeExactly(db, args.fromWalletId, amount);
   await db.energyToken.updateMany({
     where: { id: { in: ids } },
@@ -229,6 +245,20 @@ export async function routeTokens(
   },
 ): Promise<string> {
   const token = await db.energyToken.findUniqueOrThrow({ where: { id: args.tokenId } });
+
+  // Уход к агрегатору уменьшает баланс кошелька, значит тратит те же кВт·ч,
+  // что и зарядка: удержанное он взять не может. Уход в хранилище баланс не
+  // трогает — `STORED` остаётся тратимым статусом, — и проверки не требует.
+  if (args.target.kind === "aggregator" && token.ownerWalletId) {
+    await lockWallets(db, [token.ownerWalletId]);
+    const wallet = await db.wallet.findUniqueOrThrow({ where: { id: token.ownerWalletId } });
+    const free = freeKwh(wallet);
+    const want = roundKwh(args.amountKwh);
+    if (free + 0.0005 < want) {
+      throw new InsufficientTokensError(token.ownerWalletId, want, free);
+    }
+  }
+
   const whole = Math.abs(num(token.amountKwh) - roundKwh(args.amountKwh)) < 0.0005;
   const target = whole ? token : await splitToken(db, token.id, args.amountKwh);
 
