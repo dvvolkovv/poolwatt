@@ -271,7 +271,7 @@ describe("удержания матчера", () => {
     await giveKwh(5);
     const engine = await ZoneEngine.boot(zoneId);
     const first = await engine.accept(sell(5, 0.3));
-    expect(await engine.cancel(first.orderId, sellerWalletId)).toBe(true);
+    expect(engine.cancel(first.orderId, sellerWalletId)).toBe(true);
     expect(engine.book.size).toBe(0);
 
     const again = await engine.accept(sell(5, 0.3));
@@ -298,6 +298,53 @@ describe("удержания матчера", () => {
     const second = await engine.accept(buy(300, 0.3));
     expect(second.status).toBe("REJECTED");
     await engine.close();
+  });
+});
+
+// Аренда удержаний: матчер держит в базе больше, чем обещал, иначе на каждую
+// заявку приходился бы свой `UPDATE` (замер 18.12 — 1696 заявок/с вместо
+// 8639). Запертым остаться это не может: остаток возвращается раз на пачку.
+describe("аренда удержаний", () => {
+  it("удержано с запасом, а неиспользованное возвращается", async () => {
+    await giveKwh(50);
+    const engine = await ZoneEngine.boot(zoneId);
+    await engine.accept(sell(1, 0.3));
+
+    const during = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(Number(during.heldKwh)).toBeGreaterThan(1);
+
+    engine.drain();
+    await engine.releaseLease();
+
+    const after = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(Number(after.heldKwh)).toBe(1);
+    await engine.close();
+  });
+
+  it("второй заявке база уже не нужна: берёт из аренды", async () => {
+    await giveKwh(50);
+    const engine = await ZoneEngine.boot(zoneId);
+    await engine.accept(sell(1, 0.3));
+    const held = Number(
+      (await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } })).heldKwh,
+    );
+    await engine.accept(sell(1, 0.31));
+    const same = Number(
+      (await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } })).heldKwh,
+    );
+    expect(same).toBe(held);
+    await engine.close();
+  });
+
+  it("закрытие матчера не оставляет запертых кВт·ч", async () => {
+    await giveKwh(50);
+    const engine = await ZoneEngine.boot(zoneId);
+    const order = await engine.accept(sell(1, 0.3));
+    expect(engine.cancel(order.orderId, sellerWalletId)).toBe(true);
+    await engine.close();
+
+    const after = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(Number(after.heldKwh)).toBe(0);
   });
 });
 

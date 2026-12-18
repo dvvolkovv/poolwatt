@@ -60,6 +60,7 @@ POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 
 ## Шаг 7 — замер и отчёт
 
-- [ ] `scripts/load-matching.ts --engine` — число рядом с прежними 8374/с
+- [x] `scripts/load-matching.ts --engine` — 10 415 заявок/с, p95 31,4 мс
+      (на коде до работы тот же замер даёт 10 504 и 30,8 мс)
 - [ ] весь прогон зелёный; сборка; перезапуск web и worker
 - [ ] реестр `inbox/TZ-STATUS.md` и отчёт владельцу (MP3 RU+SK)

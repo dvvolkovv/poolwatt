@@ -306,8 +306,10 @@ describe("расчёт снимает удержания", () => {
     const engine = await ZoneEngine.boot(zoneId);
     await engine.accept(sell(10, 0.2));
 
+    // Удержано не меньше обещанного: матчер берёт аренду с запасом и вернёт
+    // неиспользованное той же пачкой.
     const held = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
-    expect(num(held.heldKwh)).toBe(10);
+    expect(num(held.heldKwh)).toBeGreaterThanOrEqual(10);
 
     await engine.accept(buyMarket(4));
     await settleBatch(engine.drain());

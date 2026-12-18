@@ -195,7 +195,7 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
   }
 
   const zoneId = (orders[0] ?? fills[0]).zoneId;
-  const allSeqs = [...new Set(pending.map((p) => p.seq))];
+  const allSeqs = [...new Set([...orders, ...fills].map((p) => p.seq))];
 
   // Что уже закрыто прошлым заходом — повторять нельзя.
   const settled = await prisma.orderIntake.findMany({

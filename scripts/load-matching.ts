@@ -307,6 +307,9 @@ async function fireThroughEngine(
     settled += result.trades;
   }
   const settleWall = performance.now() - settleStarted;
+  // Аренда удержаний возвращается кошелькам раз на пачку — так её вернёт и
+  // настоящая петля расчёта.
+  await engine.releaseLease();
   await engine.close();
   console.log(
     `\n  расчёт пачками    ${String(settled).padStart(8)} сделок за ${(settleWall / 1000).toFixed(2)} с → ` +
