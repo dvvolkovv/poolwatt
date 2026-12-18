@@ -5,6 +5,8 @@
 // nowhere else, so neither caller can forget.
 
 import type { MarketingAudience, MarketingContentType, Prisma } from "@prisma/client";
+import type { MarketingContent } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { deleteMedia, isVideo, readMedia, saveMedia } from "./media-storage";
 import {
@@ -283,6 +285,7 @@ export async function decideContent(
   reviewerId: string,
   approved: boolean,
   note: string | null,
+  log?: TxLog<MarketingContent>,
 ) {
   const reviewer = await prisma.user.findUnique({
     where: { id: reviewerId },
@@ -294,14 +297,19 @@ export async function decideContent(
   if (!content) throw new ContentError("No such content");
   if (content.status !== "REVIEW") throw new ContentError("This content is not in review");
 
-  return prisma.marketingContent.update({
-    where: { id: contentId },
-    data: {
-      status: approved ? "APPROVED" : "REJECTED",
-      reviewedAt: new Date(),
-      reviewedById: reviewerId,
-      reviewNote: note?.trim() || null,
-    },
+  // Решение и строка журнала администраторов — одной транзакцией (ред. 7 §2).
+  return prisma.$transaction(async (tx) => {
+    const decided = await tx.marketingContent.update({
+      where: { id: contentId },
+      data: {
+        status: approved ? "APPROVED" : "REJECTED",
+        reviewedAt: new Date(),
+        reviewedById: reviewerId,
+        reviewNote: note?.trim() || null,
+      },
+    });
+    if (log) await log(tx, decided);
+    return decided;
   });
 }
 

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { decideContent } from "@/lib/marketing/content-service";
 import { sendContentDecisionToPartner } from "@/lib/marketing/content-mail";
-import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
@@ -33,21 +33,26 @@ export async function decideContentAction(
     const before = await prisma.marketingContent.findUnique({
       where: { id: parsed.data.contentId },
     });
+    const actor = await adminFromAction(session.user.id);
     const content = await decideContent(
       parsed.data.contentId,
       session.user.id,
       parsed.data.approved,
       parsed.data.note,
+      (tx, decided) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "content.decided",
+            targetType: "MarketingContent",
+            targetId: decided.id,
+            before,
+            after: decided,
+            details: { approved: parsed.data.approved },
+          },
+          tx,
+        ),
     );
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(session.user.id),
-      action: "content.decided",
-      targetType: "MarketingContent",
-      targetId: content.id,
-      before,
-      after: content,
-      details: { approved: parsed.data.approved },
-    });
     await sendContentDecisionToPartner({
       contentId: content.id,
       approved: parsed.data.approved,

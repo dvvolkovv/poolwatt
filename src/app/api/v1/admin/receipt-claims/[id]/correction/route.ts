@@ -11,7 +11,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { correctReceipt } from "@/lib/receipts/receipt-correction";
-import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
@@ -36,31 +36,39 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { id } = await params;
   const before = await prisma.receiptClaim.findUnique({ where: { id } });
+  const actor = adminFromRequest(operator.id, req);
   let result;
   try {
-    result = await correctReceipt(operator.id, {
-      claimId: id,
-      changes: parsed.data.changes,
-      note: parsed.data.note,
-    });
+    // Строка журнала — внутри транзакции исправления (ред. 7 §2): новый чек и
+    // след о том, кто его выписал, появляются вместе или не появляются вовсе.
+    result = await correctReceipt(
+      operator.id,
+      {
+        claimId: id,
+        changes: parsed.data.changes,
+        note: parsed.data.note,
+      },
+      (tx, outcome) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "receipt.corrected",
+            targetType: "ReceiptClaim",
+            targetId: id,
+            before,
+            after: { status: "CORRECTED" },
+            details: {
+              correctionId: outcome.correctionId,
+              issuedReceiptId: outcome.issuedReceiptId,
+              fields: parsed.data.changes.map((c) => c.field).join(","),
+            },
+          },
+          tx,
+        ),
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 409);
   }
-  // Вне try: запись журнала не бросает (ревью 7b, Б3) — её сбой идёт в лог, а
-  // ответ остаётся ответом удачного действия, не «претензия не найдена».
-  await recordAdminActionOrLog({
-    actor: adminFromRequest(operator.id, req),
-    action: "receipt.corrected",
-    targetType: "ReceiptClaim",
-    targetId: id,
-    before,
-    after: await prisma.receiptClaim.findUnique({ where: { id } }),
-    details: {
-      correctionId: result.correctionId,
-      issuedReceiptId: result.issuedReceiptId,
-      fields: parsed.data.changes.map((c) => c.field).join(","),
-    },
-  });
   return ok({ issuedReceiptId: result.issuedReceiptId }, 201);
 }

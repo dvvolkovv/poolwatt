@@ -10,7 +10,7 @@ import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api
 import { upsertRoamingAgreement } from "@/lib/exchange/roaming-service";
 import { prisma } from "@/lib/prisma";
 import { requireZone } from "@/lib/exchange/zone-service";
-import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
 import { errorForLog, isDatabaseError } from "@/lib/public-error";
 
 const bodySchema = z.object({
@@ -64,17 +64,27 @@ export async function PUT(req: NextRequest) {
     const before = await prisma.roamingAgreement.findUnique({
       where: { homeZoneId_visitedZoneId: { homeZoneId: home.id, visitedZoneId: visited.id } },
     });
-    const agreement = await upsertRoamingAgreement({
-      ...parsed.data,
-      actorUserId: operator.id,
-    });
-    await recordAdminActionOrLog({
-      actor: adminFromRequest(operator.id, req),
-      action: "roaming.corridor.saved",
-      targetType: "RoamingAgreement",
-      targetId: agreement.id,
-      before,
-      after: agreement,
+    const actor = adminFromRequest(operator.id, req);
+    // Служба принимает клиент транзакции, поэтому коридор и строка журнала
+    // ложатся вместе (ред. 7 §2): коридор решает, по какой цене считается
+    // чужая зарядка, и правка без следа недопустима.
+    const agreement = await prisma.$transaction(async (tx) => {
+      const row = await upsertRoamingAgreement(
+        { ...parsed.data, actorUserId: operator.id },
+        tx,
+      );
+      await recordAdminAction(
+        {
+          actor,
+          action: "roaming.corridor.saved",
+          targetType: "RoamingAgreement",
+          targetId: row.id,
+          before,
+          after: row,
+        },
+        tx,
+      );
+      return row;
     });
     return ok({ corridor: { id: agreement.id, enabled: agreement.enabled } });
   } catch (err) {

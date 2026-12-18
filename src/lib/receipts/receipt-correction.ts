@@ -17,6 +17,7 @@
 // refunds need a payment provider — see `receiptRefundsOpen` in gates.
 
 import { Prisma, type ReceiptClaimReason } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { writeAudit } from "@/lib/exchange/audit";
 import { assertReceiptRefundsOpen, receiptRefundsOpen } from "@/lib/exchange/gates";
@@ -95,6 +96,7 @@ function writePath(
 export async function correctReceipt(
   supportUserId: string,
   input: CorrectionInput,
+  log?: TxLog<{ correctionId: string; issuedReceiptId: string; changes: CorrectionChange[] }>,
 ): Promise<{ correctionId: string; issuedReceiptId: string; changes: CorrectionChange[] }> {
   if (input.changes.length === 0) {
     throw new ReceiptCorrectionError("A correction with nothing in it is not a correction");
@@ -218,7 +220,11 @@ export async function correctReceipt(
       },
     });
 
-    return { correctionId: correction.id, issuedReceiptId: issued.id, changes };
+    const outcome = { correctionId: correction.id, issuedReceiptId: issued.id, changes };
+    // Исправление чека — действие с деньгами: строка журнала ложится в той же
+    // транзакции, что и новый чек (ред. 7 §2).
+    if (log) await log(tx, outcome);
+    return outcome;
   });
 
   // Not awaited, for the same reason as the claim itself: the decision is
@@ -238,6 +244,7 @@ export async function rejectClaim(
   supportUserId: string,
   claimId: string,
   reason: string,
+  log?: TxLog<{ claimId: string; reason: string }>,
 ): Promise<void> {
   const text = reason.trim();
   if (text.length < 10) throw new ReceiptCorrectionError("Say why, in words the accountant can use");
@@ -267,6 +274,9 @@ export async function rejectClaim(
       action: "receipt.claim.rejected",
       after: { reason: text },
     });
+    // Строка журнала администраторов — в этой же транзакции (ред. 7 §2):
+    // отказ по претензии на чек касается денег клиента.
+    if (log) await log(tx, { claimId, reason: text });
   });
 
   void notifyClaimant(claimId).catch((err) =>

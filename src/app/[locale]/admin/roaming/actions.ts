@@ -9,7 +9,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { netRoamingPeriod, upsertRoamingAgreement } from "@/lib/exchange/roaming-service";
 import { requireZone } from "@/lib/exchange/zone-service";
-import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; formError: string };
@@ -56,14 +56,24 @@ export async function saveCorridorAction(input: unknown): Promise<ActionResult> 
     const before = await prisma.roamingAgreement.findUnique({
       where: { homeZoneId_visitedZoneId: { homeZoneId: home.id, visitedZoneId: visited.id } },
     });
-    const agreement = await upsertRoamingAgreement({ ...parsed.data, actorUserId: userId });
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(userId),
-      action: "roaming.corridor.saved",
-      targetType: "RoamingAgreement",
-      targetId: agreement.id,
-      before,
-      after: agreement,
+    const actor = await adminFromAction(userId);
+    // Коридор и строка журнала — одной транзакцией (ред. 7 §2).
+    await prisma.$transaction(async (tx) => {
+      const agreement = await upsertRoamingAgreement(
+        { ...parsed.data, actorUserId: userId },
+        tx,
+      );
+      await recordAdminAction(
+        {
+          actor,
+          action: "roaming.corridor.saved",
+          targetType: "RoamingAgreement",
+          targetId: agreement.id,
+          before,
+          after: agreement,
+        },
+        tx,
+      );
     });
   });
 }
@@ -77,26 +87,40 @@ export async function netPeriodAction(input: unknown): Promise<ActionResult> {
   if (Number.isNaN(upTo.getTime())) return { ok: false, formError: "Invalid date." };
 
   return asOperator(async (userId) => {
-    const result = await netRoamingPeriod({
-      agreementId: parsed.data.agreementId,
-      upTo,
-      reference: parsed.data.reference,
-      actorUserId: userId,
-    });
-    // Сам коридор не меняется — закрываются претензии по нему; итог в `details`.
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(userId),
-      action: "roaming.netting.run",
-      targetType: "RoamingAgreement",
-      targetId: parsed.data.agreementId,
-      details: {
-        upTo: upTo.toISOString(),
-        reference: parsed.data.reference,
-        closedSessions: result.closedSessions,
-        deliveredKwh: result.deliveredKwh,
-        feeKwh: result.feeKwh,
+    const actor = await adminFromAction(userId);
+    // Взаимозачёт и его след — одной транзакцией (ред. 7 §2). Сам коридор не
+    // меняется: закрываются сеансы по нему, итог идёт в `details`.
+    const result = await prisma.$transaction(
+      async (tx) => {
+        const outcome = await netRoamingPeriod(
+          {
+            agreementId: parsed.data.agreementId,
+            upTo,
+            reference: parsed.data.reference,
+            actorUserId: userId,
+          },
+          tx,
+        );
+        await recordAdminAction(
+          {
+            actor,
+            action: "roaming.netting.run",
+            targetType: "RoamingAgreement",
+            targetId: parsed.data.agreementId,
+            details: {
+              upTo: upTo.toISOString(),
+              reference: parsed.data.reference,
+              closedSessions: outcome.closedSessions,
+              deliveredKwh: outcome.deliveredKwh,
+              feeKwh: outcome.feeKwh,
+            },
+          },
+          tx,
+        );
+        return outcome;
       },
-    });
+      { timeout: 60_000 },
+    );
     return `${result.closedSessions} · ${result.deliveredKwh} kWh`;
   });
 }

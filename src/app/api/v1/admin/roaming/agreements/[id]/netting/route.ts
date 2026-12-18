@@ -7,7 +7,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { netRoamingPeriod } from "@/lib/exchange/roaming-service";
-import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
   upTo: z.string().datetime(),
@@ -23,33 +24,46 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { id } = await params;
   const upTo = new Date(parsed.data.upTo);
+  const actor = adminFromRequest(operator.id, req);
   let result;
   try {
-    result = await netRoamingPeriod({
-      agreementId: id,
-      upTo,
-      reference: parsed.data.reference,
-      actorUserId: operator.id,
-    });
+    // Взаимозачёт двигает кВт·ч между сетями, поэтому строка журнала идёт в
+    // его же транзакции (ред. 7 §2): не легла — не было и зачёта.
+    result = await prisma.$transaction(
+      async (tx) => {
+        const outcome = await netRoamingPeriod(
+          {
+            agreementId: id,
+            upTo,
+            reference: parsed.data.reference,
+            actorUserId: operator.id,
+          },
+          tx,
+        );
+        await recordAdminAction(
+          {
+            actor,
+            action: "roaming.netting.run",
+            targetType: "RoamingAgreement",
+            targetId: id,
+            details: {
+              upTo: upTo.toISOString(),
+              reference: parsed.data.reference,
+              closedSessions: outcome.closedSessions,
+              deliveredKwh: outcome.deliveredKwh,
+              feeKwh: outcome.feeKwh,
+            },
+          },
+          tx,
+        );
+        return outcome;
+      },
+      { timeout: 60_000 },
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return fail(message.slice(0, 400), /not found|no such/i.test(message) ? 404 : 400);
   }
-  // Вне try: запись журнала не бросает (ревью 7b, Б3) — её сбой идёт в лог, а
-  // ответ остаётся ответом удачного действия, не «коридор не найден».
-  await recordAdminActionOrLog({
-    actor: adminFromRequest(operator.id, req),
-    action: "roaming.netting.run",
-    targetType: "RoamingAgreement",
-    targetId: id,
-    details: {
-      upTo: upTo.toISOString(),
-      reference: parsed.data.reference,
-      closedSessions: result.closedSessions,
-      deliveredKwh: result.deliveredKwh,
-      feeKwh: result.feeKwh,
-    },
-  });
   return ok({
     closedSessions: result.closedSessions,
     deliveredKwh: result.deliveredKwh,

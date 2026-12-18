@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { correctReceipt, rejectClaim } from "@/lib/receipts/receipt-correction";
-import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type ClaimActionResult =
@@ -54,25 +54,33 @@ export async function correctReceiptAction(input: unknown): Promise<ClaimActionR
   const result = await asSupport(async (userId) => {
     const claimId = parsed.data.claimId;
     const before = await prisma.receiptClaim.findUnique({ where: { id: claimId } });
-    const corrected = await correctReceipt(userId, {
-      claimId,
-      changes: parsed.data.changes,
-      note: parsed.data.note,
-    });
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(userId),
-      action: "receipt.corrected",
-      targetType: "ReceiptClaim",
-      targetId: claimId,
-      before,
-      after: await prisma.receiptClaim.findUnique({ where: { id: claimId } }),
-      // Сами значения полей чека — в `ReceiptCorrection`; здесь только какие поля.
-      details: {
-        correctionId: corrected.correctionId,
-        issuedReceiptId: corrected.issuedReceiptId,
-        fields: parsed.data.changes.map((c) => c.field).join(","),
+    const actor = await adminFromAction(userId);
+    const corrected = await correctReceipt(
+      userId,
+      {
+        claimId,
+        changes: parsed.data.changes,
+        note: parsed.data.note,
       },
-    });
+      (tx, outcome) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "receipt.corrected",
+            targetType: "ReceiptClaim",
+            targetId: claimId,
+            before,
+            after: { status: "CORRECTED" },
+            // Значения полей чека — в `ReceiptCorrection`; здесь только какие поля.
+            details: {
+              correctionId: outcome.correctionId,
+              issuedReceiptId: outcome.issuedReceiptId,
+              fields: parsed.data.changes.map((c) => c.field).join(","),
+            },
+          },
+          tx,
+        ),
+    );
     return corrected;
   });
   if (!result.ok) return result;
@@ -92,15 +100,20 @@ export async function rejectClaimAction(input: unknown): Promise<ClaimActionResu
   const result = await asSupport(async (userId) => {
     const claimId = parsed.data.claimId;
     const before = await prisma.receiptClaim.findUnique({ where: { id: claimId } });
-    await rejectClaim(userId, claimId, parsed.data.reason);
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(userId),
-      action: "receipt-claim.rejected",
-      targetType: "ReceiptClaim",
-      targetId: claimId,
-      before,
-      after: await prisma.receiptClaim.findUnique({ where: { id: claimId } }),
-    });
+    const actor = await adminFromAction(userId);
+    await rejectClaim(userId, claimId, parsed.data.reason, (tx, outcome) =>
+      recordAdminAction(
+        {
+          actor,
+          action: "receipt-claim.rejected",
+          targetType: "ReceiptClaim",
+          targetId: claimId,
+          before,
+          after: { status: "REJECTED", resolution: outcome.reason },
+        },
+        tx,
+      ),
+    );
   });
   return result.ok ? { ok: true } : result;
 }

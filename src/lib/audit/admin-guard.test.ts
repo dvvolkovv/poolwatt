@@ -277,24 +277,23 @@ describe("журнал администраторов: скрипты", () => {
  * (`recordAdminAction(entry, tx)`), а файл уходит из списка, когда его сервис
  * получит параметр tx.
  *
- * 18.12 долг закрыт на тринадцать файлов из двадцати пяти: тарифы, партнёрские
- * планы, пункты приёма, подрядчики, заявки на монтаж, скрининг KYB и решение
- * по листингу пишут строку журнала внутри транзакции действия. Остались те, у
- * кого действие — не одна транзакция: сверка реестра, обновление спотовой
- * цены (ходит в сеть), роуминг, чеки и контент.
+ * 18.12 долг закрыт на двадцать один файл из двадцати пяти: тарифы,
+ * партнёрские планы, пункты приёма, подрядчики, заявки на монтаж, скрининг
+ * KYB, решение по листингу, претензии и исправления чеков, коридоры роуминга,
+ * взаимозачёт и модерация контента пишут строку журнала внутри транзакции
+ * действия.
+ *
+ * Остались четыре, и это не недоделка: у них действие — **не одна
+ * транзакция**. Обновление спотовой цены ходит в сеть за котировкой, сверка
+ * реестра идёт пачками по всей базе; держать транзакцию открытой на время
+ * сетевого запроса или долгого прохода нельзя, а значит и строку журнала
+ * положить внутрь нечего. Там запись остаётся после действия и её сбой идёт в
+ * лог.
  */
 const ATOMICITY_DEBT = new Set([
-  "src/app/[locale]/admin/marketing/actions.ts",
-  "src/app/[locale]/admin/receipt-claims/actions.ts",
   "src/app/[locale]/admin/reconciliation/actions.ts",
-  "src/app/[locale]/admin/roaming/actions.ts",
   "src/app/[locale]/admin/zones/actions.ts",
-  "src/app/api/v1/admin/content/[id]/route.ts",
-  "src/app/api/v1/admin/receipt-claims/[id]/correction/route.ts",
-  "src/app/api/v1/admin/receipt-claims/[id]/route.ts",
   "src/app/api/v1/admin/reconciliation/route.ts",
-  "src/app/api/v1/admin/roaming/agreements/[id]/netting/route.ts",
-  "src/app/api/v1/admin/roaming/corridors/route.ts",
   "src/app/api/v1/admin/zones/[id]/refresh/route.ts",
 ]);
 
@@ -309,8 +308,8 @@ describe("журнал администраторов: запись без тр�
     expect(users.filter((file) => !ATOMICITY_DEBT.has(file))).toEqual([]);
   });
 
-  it("в долге ровно 12 файлов, и каждый из них ещё в долгу", () => {
-    expect(ATOMICITY_DEBT.size).toBe(12);
+  it("в долге ровно 4 файла, и каждый из них ещё в долгу", () => {
+    expect(ATOMICITY_DEBT.size).toBe(4);
     for (const file of ATOMICITY_DEBT) {
       expect(readFileSync(join(ROOT, file), "utf8"), file).toMatch(/\brecordAdminActionOrLog\(/);
     }
