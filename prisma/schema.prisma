@@ -1695,6 +1695,42 @@ enum AssetKind {
   HYDRO
   STORAGE
   MIXED
+  // Этап 0 единого ТЗ: источники, которых перечень не знал. Карточка каждого
+  // описывается шаблоном (`CardTemplate`), а не новыми колонками.
+  GEOTHERMAL
+  HOUSEHOLD
+}
+
+// Что за значение держит поле карточки объекта.
+enum CardFieldType {
+  TEXT
+  NUMBER
+  INTEGER
+  BOOLEAN
+  SELECT
+}
+
+// Поле карточки объекта по типу источника (этап 0 единого ТЗ: поля карточки
+// задаются шаблоном, а не программируются заново). Значения лежат в
+// `Asset.attributes`; биржа и оракул их не читают — для них правда по-прежнему
+// в колонках `Asset`.
+model CardTemplate {
+  id        String        @id @default(cuid())
+  kind      AssetKind
+  /// Ключ в `Asset.attributes`: латиница, цифры и подчёркивание.
+  key       String
+  label     String
+  valueType CardFieldType @default(TEXT)
+  unit      String?
+  /// Варианты для `SELECT`; для остальных типов пусто.
+  options   String[]      @default([])
+  required  Boolean       @default(false)
+  position  Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([kind, key])
+  @@index([kind, position])
 }
 
 // §14: test → active after a clean telemetry period + operator approval.
@@ -1928,6 +1964,11 @@ model Asset {
   meterId          String?     @unique
   status           AssetStatus @default(DRAFT)
   goCertificateRef String? // guarantee of origin registry reference
+
+  // Значения полей шаблона карточки (`CardTemplate`) по типу источника:
+  // панели и их ориентация у солнца, число турбин у ветра, сырьё у биогаза.
+  // Биржа, оракул и диспетчер сюда не смотрят.
+  attributes       Json     @default("{}")
 
   // §4: token minting stays off until documents pass AND telemetry has run
   // clean for the probation window. telemetryCleanSince is reset by any
