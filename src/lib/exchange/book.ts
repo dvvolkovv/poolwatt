@@ -243,7 +243,11 @@ export class OrderBook {
    * `book.test.ts`: цена мейкера, приоритет «цена — время», коридор §16.5,
    * запрет самосделки, пыль.
    */
-  match(taker: TakerOrder, corridor: Corridor | Record<string, never>): MatchResult {
+  match(
+    taker: TakerOrder,
+    corridor: Corridor | Record<string, never>,
+    options: { commit?: boolean } = {},
+  ): MatchResult {
     const amount = roundKwh(taker.amountKwh);
     if (!(amount > 0)) {
       throw new RangeError(`Taker amount must be positive, got ${taker.amountKwh}`);
@@ -259,6 +263,9 @@ export class OrderBook {
 
     const makerSide: Side = taker.side === "BUY" ? "SELL" : "BUY";
     const side = this.sides[makerSide];
+    const commit = options.commit ?? true;
+    const taken: { level: Level; maker: BookOrder; fillKwh: number }[] = [];
+    const consumedByMaker = new Map<string, number>();
     const fills: Fill[] = [];
     const skipped: MatchResult["skipped"] = [];
     let remaining = amount;
@@ -282,7 +289,12 @@ export class OrderBook {
         // не пропускают как «пыль», её просто нет.
         if (maker.remainingKwh <= 0) continue;
 
-        if (isKwhDust(maker.remainingKwh)) {
+        // Остаток мейкера в этом же проходе мог уже уйти под предыдущую
+        // порцию: пока изменения не применены, вычитаем их на лету.
+        const makerLeft = roundKwh(maker.remainingKwh - (consumedByMaker.get(maker.id) ?? 0));
+        if (makerLeft <= 0) continue;
+
+        if (isKwhDust(makerLeft)) {
           skipped.push({ makerOrderId: maker.id, reason: "dust" });
           continue;
         }
@@ -295,7 +307,7 @@ export class OrderBook {
           continue;
         }
 
-        const fillKwh = floorKwh(Math.min(remaining, maker.remainingKwh));
+        const fillKwh = floorKwh(Math.min(remaining, makerLeft));
         if (isKwhDust(fillKwh)) {
           skipped.push({ makerOrderId: maker.id, reason: "dust" });
           continue;
@@ -305,6 +317,16 @@ export class OrderBook {
         totalNotional = roundMoney(totalNotional + notionalOf(fillKwh, makerPrice));
         remaining = roundKwh(remaining - fillKwh);
 
+        // Изменения книги копятся и применяются в конце: примерка (`commit:
+        // false`) обязана оставить книгу нетронутой, иначе проверка денег
+        // покупателя съедала бы чужие заявки ещё до отказа.
+        taken.push({ level, maker, fillKwh });
+        consumedByMaker.set(maker.id, roundKwh((consumedByMaker.get(maker.id) ?? 0) + fillKwh));
+      }
+    }
+
+    if (commit) {
+      for (const { level, maker, fillKwh } of taken) {
         maker.remainingKwh = roundKwh(maker.remainingKwh - fillKwh);
         const closed = maker.remainingKwh <= 0 || isKwhDust(maker.remainingKwh);
         if (closed) {
@@ -313,9 +335,8 @@ export class OrderBook {
         }
         side.consumed(level, fillKwh, closed);
       }
+      for (const level of touched) side.prune(level);
     }
-
-    for (const level of touched) side.prune(level);
 
     const filledKwh = roundKwh(amount - remaining);
     return {

@@ -318,3 +318,52 @@ describe("§17: скорость книги в памяти", () => {
     expect(perSecond).toBeGreaterThan(20_000);
   });
 });
+
+describe("примерка не трогает книгу", () => {
+  it("`commit: false` возвращает те же сделки и оставляет остатки целыми", () => {
+    const book = new OrderBook();
+    book.insert(maker("a", "SELL", 0.2, 5));
+    book.insert(maker("b", "SELL", 0.25, 5));
+    const taker: TakerOrder = {
+      id: "t",
+      side: "BUY",
+      type: "MARKET",
+      limitPrice: null,
+      amountKwh: 8,
+      walletId: "taker",
+    };
+
+    const dry = book.match(taker, NO_CORRIDOR, { commit: false });
+    expect(book.get("a")?.remainingKwh).toBe(5);
+    expect(book.get("b")?.remainingKwh).toBe(5);
+    expect(book.size).toBe(2);
+
+    const real = book.match(taker, NO_CORRIDOR);
+    expect(real.fills).toEqual(dry.fills);
+    expect(real.filledKwh).toBe(dry.filledKwh);
+    expect(book.get("a")).toBeUndefined();
+    expect(book.get("b")?.remainingKwh).toBe(2);
+  });
+
+  it("одна заявка съедает двоих, и остаток второго считается верно", () => {
+    const book = new OrderBook();
+    book.insert(maker("a", "SELL", 0.2, 3, 1));
+    book.insert(maker("b", "SELL", 0.2, 3, 2));
+    const result = book.match(
+      {
+        id: "t",
+        side: "BUY",
+        type: "MARKET",
+        limitPrice: null,
+        amountKwh: 5,
+        walletId: "taker",
+      },
+      NO_CORRIDOR,
+    );
+    expect(result.fills.map((f) => [f.makerOrderId, f.amountKwh])).toEqual([
+      ["a", 3],
+      ["b", 2],
+    ]);
+    expect(book.get("b")?.remainingKwh).toBe(1);
+  });
+});
