@@ -2168,6 +2168,10 @@ model Wallet {
   zoneId       String
   zone         GridZone @relation(fields: [zoneId], references: [id])
   kwhBalance   Decimal  @default(0) @db.Decimal(18, 3)
+  // kWh promised to something that has not settled yet — open SELL orders in
+  // the matcher, an authorized charge (§17). Free kWh = kwhBalance - heldKwh;
+  // see src/lib/exchange/wallet-holds.ts.
+  heldKwh      Decimal  @default(0) @db.Decimal(18, 3)
   fiatBalance  Decimal  @default(0) @db.Decimal(18, 2)
   // Funds held against open BUY orders (§12 US-06 "резерв средств").
   reservedFiat Decimal  @default(0) @db.Decimal(18, 2)

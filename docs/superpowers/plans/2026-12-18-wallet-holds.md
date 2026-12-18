@@ -13,10 +13,10 @@ POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 
 ## Шаг 1 — поле и операции
 
-- [ ] миграция `Wallet.heldKwh` (только добавляющая), `prisma generate`
-- [ ] `src/lib/exchange/wallet-holds.ts`: `freeKwh`, `holdKwh`, `releaseKwh`,
+- [x] миграция `Wallet.heldKwh` (только добавляющая), `prisma generate`
+- [x] `src/lib/exchange/wallet-holds.ts`: `freeKwh`, `holdKwh`, `releaseKwh`,
       `holdFiat`, `releaseFiat`, `lockWallets`
-- [ ] тесты: удержание, нехватка, возврат, два одновременных удержания,
+- [x] тесты: удержание, нехватка, возврат, два одновременных удержания,
       порядок замков
 
 ## Шаг 2 — единственная дверь к расходу
