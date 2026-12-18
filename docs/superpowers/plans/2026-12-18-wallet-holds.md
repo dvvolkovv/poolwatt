@@ -22,7 +22,9 @@ POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 ## Шаг 2 — единственная дверь к расходу
 
 - [x] `takeExactly`: замок на кошелёк + проверка `want ≤ свободные + ownHold`
-- [x] `burnTokens` / `transferTokens` — параметр `ownHold`
+- [x] ~~`burnTokens` / `transferTokens` — параметр `ownHold`~~ не нужен:
+      единственный, кто тратит удержанное заранее, — расчёт пачками, а он
+      ходит мимо `takeExactly` (`moveTokensBatch`) и снимает своё удержание сам
 - [x] `transferTokens`: замок на оба кошелька в порядке id
 - [x] `routeTokens` (ветка «агрегатор») — та же проверка
 - [x] тесты: удержанное не тратится, свободное тратится, две одновременные
