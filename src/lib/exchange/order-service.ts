@@ -32,6 +32,7 @@ import { isKwhDust, notional as notionalOf, roundKwh, roundMoney, roundPrice } f
 import { notifyOrder, notifyWallets } from "./realtime-notify";
 import { InsufficientTokensError, spendableTokens, transferTokens } from "./token-registry";
 import { getOrCreateWallet } from "./wallet-service";
+import { freeKwh, lockWallets } from "./wallet-holds";
 import { zoneCorridor } from "./zone-service";
 import { receiptStamp } from "@/lib/receipts/receipt-number";
 
@@ -515,12 +516,15 @@ async function placeOrderTx(
     const rates = await feeRatesFor(tx, wallet.id);
 
     // A seller must actually hold the kWh it is offering (§16.1: tokens are
-    // the inventory, not a promise).
+    // the inventory, not a promise) — and hold them *free*: kWh promised to
+    // the matcher's book or to a charge in flight are not inventory either
+    // (§17, `wallet-holds.ts`).
     if (input.side === OrderSide.SELL) {
-      const batches = await spendableTokens(tx, wallet.id);
-      const held = roundKwh(batches.reduce((sum, b) => sum + num(b.amountKwh), 0));
-      if (held + 0.0005 < amountKwh) {
-        return reject(`Wallet holds ${held} kWh, cannot sell ${amountKwh} kWh`);
+      await lockWallets(tx, [wallet.id]);
+      const fresh = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
+      const free = freeKwh(fresh);
+      if (free + 0.0005 < amountKwh) {
+        return reject(`Wallet holds ${free} kWh, cannot sell ${amountKwh} kWh`);
       }
     }
 

@@ -29,6 +29,7 @@ import {
 } from "./roaming-service";
 import { burnTokens } from "./token-registry";
 import { availableFiat, getOrCreateWallet } from "./wallet-service";
+import { freeKwh } from "./wallet-holds";
 import { availableGiftKwh, spendGrants } from "@/lib/marketing/grant-spend";
 import { awardCashback } from "@/lib/marketing/campaign-engine";
 import { splitSessionRevenue, subpartnerFeePctFor } from "@/lib/pricing/subpartner-service";
@@ -145,7 +146,10 @@ export async function quoteCharge(
   const zone = await prisma.gridZone.findUniqueOrThrow({ where: { id: input.zoneId } });
   const wallet = await getOrCreateWallet(input.userId, zone.id);
   const requested = roundKwh(input.requestedKwh);
-  const balance = num(wallet.kwhBalance);
+  // §17 — водопад считает от свободных кВт·ч, а не от баланса: обещанное
+  // книге биржи сжечь нельзя, и обещать его водителю в расчёте тоже нельзя,
+  // иначе он увидит цену за кВт·ч, которых не получит.
+  const balance = freeKwh(wallet);
 
   // §43 — the partner's gift goes before the balance, and only in the network
   // it belongs to. A session with no point of ours gets nothing (US-43).
@@ -413,7 +417,7 @@ export async function chargeSession(input: ChargeInput): Promise<ChargeResult> {
         servable = 0;
       } else {
         const affordable = roamingAffordableKwh(
-          num(homeWallet.kwhBalance),
+          freeKwh(homeWallet),
           leg.conversionRate,
           leg.feePct,
         );
@@ -452,10 +456,10 @@ export async function chargeSession(input: ChargeInput): Promise<ChargeResult> {
     }
 
     const fromOwn = roundKwh(plan.kwhFromBalance + kwhBought + (plan.kwhFromGift - giftSpent));
-    const ownBalance = num(
-      (await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } })).kwhBalance,
-    );
-    const fromOwnCovered = roundKwh(Math.min(fromOwn, Math.max(0, ownBalance)));
+    // §17 — своими считаются только свободные кВт·ч: обещанное книге биржи
+    // водитель сжечь не может, иначе биржа продаст то, чего уже нет.
+    const ownFree = freeKwh(await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } }));
+    const fromOwnCovered = roundKwh(Math.min(fromOwn, Math.max(0, ownFree)));
     deliveredKwh = roundKwh(giftSpent + roamingKwh + fromOwnCovered);
 
     burnedTokenIds.unshift(...gift.burnedTokenIds);
