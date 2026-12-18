@@ -310,3 +310,37 @@ describe("повтор по ключу идемпотентности", () => {
     await engine.close();
   });
 });
+
+// Самое важное свойство одного писателя: решения принимаются синхронно. Если
+// резерв меняется после ожидания журнала, две одновременные заявки видят один
+// и тот же запас — это та самая ошибка, которую нагрузочный тест нашёл в
+// ноябре на старом пути, и повторять её в памяти нельзя.
+describe("одновременные заявки", () => {
+  it("двое разом продают один и тот же запас — проходит один", async () => {
+    await giveKwh(5);
+    const engine = await ZoneEngine.boot(zoneId);
+    // Первый вызов прогревает резерв кошелька, дальше решения синхронные.
+    const warm = await engine.accept(sell(1, 0.3));
+    expect(warm.status).toBe("NEW");
+
+    const results = await Promise.all([
+      engine.accept(sell(4, 0.3)),
+      engine.accept(sell(4, 0.3)),
+    ]);
+    const accepted = results.filter((r) => r.status === "NEW");
+    expect(accepted).toHaveLength(1);
+    expect(results.filter((r) => r.status === "REJECTED")).toHaveLength(1);
+    await engine.close();
+  });
+
+  it("сотня одновременных заявок получает сто разных номеров журнала", async () => {
+    const engine = await ZoneEngine.boot(zoneId);
+    const results = await Promise.all(
+      Array.from({ length: 100 }, (_, i) => engine.accept(sell(0.1, 0.2 + i / 10000))),
+    );
+    const seqs = results.map((r) => r.seq);
+    expect(new Set(seqs).size).toBe(100);
+    expect(await prisma.orderIntake.count({ where: { zoneId } })).toBe(100);
+    await engine.close();
+  });
+});

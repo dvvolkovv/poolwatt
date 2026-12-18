@@ -83,10 +83,28 @@ export class IntakeJournal {
     // Отказ, а не брошенное исключение: приём заявки — это всегда обещание, и
     // звонящий его ждёт, а не оборачивает в try.
     if (this.closed) return Promise.reject(new Error("Intake journal is closed"));
+    return this.enqueue(entry).written;
+  }
+
+  /**
+   * То же, но номер отдаётся **сразу**, не дожидаясь записи.
+   *
+   * Матчеру это нужно для порядка действий: все изменения книги и резервов он
+   * обязан сделать в одном синхронном куске, иначе вторая заявка, пришедшая
+   * пока первая ждёт диск, увидит нетронутые резервы и продаст те же кВт·ч
+   * второй раз. Номер нужен ему в этом же куске.
+   */
+  enqueue(entry: IntakeEntry): { seq: number; written: Promise<number> } {
+    if (this.closed) {
+      return {
+        seq: -1,
+        written: Promise.reject(new Error("Intake journal is closed")),
+      };
+    }
     const seq = this.seq;
     this.seq += 1;
 
-    return new Promise<number>((resolve, reject) => {
+    const written = new Promise<number>((resolve, reject) => {
       this.queue.push({ seq, entry, resolve, reject });
       if (this.queue.length >= this.batchSize) {
         void this.flush();
@@ -99,6 +117,7 @@ export class IntakeJournal {
         }, this.waitMs);
       }
     });
+    return { seq, written };
   }
 
   /** Записать накопленное немедленно. */

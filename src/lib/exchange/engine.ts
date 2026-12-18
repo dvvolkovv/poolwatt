@@ -118,6 +118,8 @@ export class ZoneEngine {
   private readonly resting = new Map<string, Resting>();
   private readonly byKey = new Map<string, AcceptResult>();
   private pending: Pending[] = [];
+  /** Журнал не принял — дальше работать нельзя, нужен перезапуск. */
+  private faulted = false;
 
   private constructor(
     readonly zoneId: string,
@@ -248,6 +250,7 @@ export class ZoneEngine {
    * «принято» нельзя.
    */
   async accept(input: AcceptInput): Promise<AcceptResult> {
+    if (this.faulted) throw new Error("Matching engine is faulted: restart it from the database");
     const amountKwh = roundKwh(input.amountKwh);
     const orderId = randomUUID();
 
@@ -335,10 +338,13 @@ export class ZoneEngine {
       intervalStart: input.intervalStart ? input.intervalStart.toISOString() : null,
       idempotencyKey: input.idempotencyKey,
     };
-    const seq = await this.journal.append(entry);
+    // Номер берётся сразу, а запись ждёт в конце: всё, что меняет книгу и
+    // резервы, обязано произойти **одним синхронным куском**. Иначе вторая
+    // заявка, пришедшая пока первая ждёт диск, увидит нетронутые резервы и
+    // продаст те же кВт·ч второй раз — ровно та ошибка, которую нагрузочный
+    // тест нашёл на старом пути в ноябре.
+    const { seq, written } = this.journal.enqueue(entry);
 
-    // Резервы меняются после записи журнала: если журнал не принял, заявки
-    // не было вовсе, и держать под неё ничего нельзя.
     if (input.side === OrderSide.SELL) {
       reserve.kwh = roundKwh(reserve.kwh - amountKwh);
     } else {
@@ -412,6 +418,17 @@ export class ZoneEngine {
         amountKwh: fill.amountKwh,
         price: fill.price,
       });
+    }
+
+    // Журнал ждём последним. Если он не принял — матчер объявляет себя
+    // сломанным и больше не работает: в памяти уже случились сделки, которых
+    // нет в журнале, и делать вид, что всё в порядке, нельзя. Правильное
+    // лечение — перезапуск с подъёмом из базы, где состояние достоверно.
+    try {
+      await written;
+    } catch (err) {
+      this.faulted = true;
+      throw err;
     }
 
     const result: AcceptResult = {
