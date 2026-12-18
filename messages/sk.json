@@ -1442,7 +1442,8 @@
         "book": "Rezervácia: rezervovať konektor",
         "coop": "Družstvo: hlasovať o veciach družstva",
         "staff": "Personál: pracovné príkazy, sklad, tímový chat",
-        "account": "Účet: heslo, e-mailová adresa, zmazanie účtu"
+        "account": "Účet: heslo, e-mailová adresa, zmazanie účtu",
+        "analytics": "Analytika: čítanie mapy energie na predplatné"
       }
     }
   },

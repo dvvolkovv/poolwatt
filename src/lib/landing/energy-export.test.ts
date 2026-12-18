@@ -90,6 +90,24 @@ describe("energyMapCsv", () => {
   });
 });
 
+describe("разделы подписчика", () => {
+  const full = energyMapCsv({
+    ...MAP,
+    daily: [{ day: new Date("2026-06-14T00:00:00.000Z"), ...flow(60, 10) }],
+    kinds: [{ kind: "SOLAR", producedKwh: 100, assetCount: 2 }],
+  });
+
+  it("добавляет сутки и типы источника, когда они есть", () => {
+    expect(full).toContain('"day";"2026-06-14"');
+    expect(full).toContain('"kind";"SOLAR"');
+  });
+
+  it("на открытой карте этих разделов нет вовсе", () => {
+    expect(energyMapCsv(MAP)).not.toContain('"day";');
+    expect(energyMapCsv(MAP)).not.toContain('"kind";');
+  });
+});
+
 describe("energyMapFilename", () => {
   it("называет дату и период", () => {
     expect(energyMapFilename(MAP)).toBe("poolwatt-energy-map-2026-06-15-7d.csv");

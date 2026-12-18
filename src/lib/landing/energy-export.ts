@@ -118,5 +118,52 @@ export function energyMapCsv(map: EnergyAnalytics): string {
     );
   }
 
+  // Ряд по суткам и разрез по типу источника есть только у подписчика
+  // (этап 5 «в»): на открытой карте эти списки пустые, и разделов не будет.
+  for (const row of map.daily) {
+    lines.push(
+      [
+        "day",
+        row.day.toISOString().slice(0, 10),
+        "",
+        "",
+        "",
+        ...flowCells(row),
+        "",
+        "",
+        "",
+        "",
+        "",
+      ]
+        .map(cell)
+        .join(SEP),
+    );
+  }
+
+  for (const row of map.kinds) {
+    lines.push(
+      [
+        "kind",
+        row.kind,
+        "",
+        "",
+        row.assetCount,
+        kwh(row.producedKwh),
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ]
+        .map(cell)
+        .join(SEP),
+    );
+  }
+
   return BOM + lines.join(EOL) + EOL;
 }

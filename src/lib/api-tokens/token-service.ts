@@ -24,7 +24,12 @@ export class TokenError extends Error {}
  * `POST /v1/auth/login`), потому что иначе утёкший токен для чтения означал
  * бы захват аккаунта: сменил пароль — и человек больше не хозяин.
  */
-export const SCOPES = ["read", "charge", "trade", "book", "coop", "account", "staff"] as const;
+// `analytics` — продукт аналитики этапа 5 «в»: право само по себе ничего не
+// открывает, доступ даёт действующая подписка. Право нужно, чтобы ключ для
+// выгрузки данных не мог заодно тратить деньги и управлять зарядкой.
+export const SCOPES = [
+  "read", "charge", "trade", "book", "coop", "account", "staff", "analytics",
+] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export const MAX_TOKENS_PER_USER = 20;

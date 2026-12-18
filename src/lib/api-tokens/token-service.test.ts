@@ -208,6 +208,8 @@ describe("listTokens и revokeToken", () => {
 
 describe("SCOPES", () => {
   it("права названы по делу, а не «всё»", () => {
-    expect(SCOPES).toEqual(["read", "charge", "trade", "book", "coop", "account", "staff"]);
+    expect(SCOPES).toEqual([
+      "read", "charge", "trade", "book", "coop", "account", "staff", "analytics",
+    ]);
   });
 });
