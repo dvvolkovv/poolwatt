@@ -10,6 +10,8 @@
 // другие состояния (приостановка), и они придут своим чередом.
 
 import type { ContractorStatus } from "@prisma/client";
+import type { Contractor } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 
 export class ContractorReviewError extends Error {}
@@ -26,6 +28,7 @@ export async function reviewContractor(
   id: string,
   operatorUserId: string,
   input: { status: ContractorStatus; note: string },
+  log?: TxLog<Contractor>,
 ) {
   const existing = await prisma.contractor.findUnique({
     where: { id },
@@ -47,14 +50,21 @@ export async function reviewContractor(
     select: { userId: true },
   });
 
-  const decided = await prisma.contractor.update({
-    where: { id },
-    data: {
-      status: input.status,
-      adminNote: note,
-      reviewedAt: new Date(),
-      reviewedById: operatorUserId,
-    },
+  // Решение и строка журнала администраторов — одной транзакцией (ред. 7 §2).
+  // Письмо шлётся после неё: письмо решения не отменяет, а держать транзакцию
+  // открытой на время отправки нельзя.
+  const decided = await prisma.$transaction(async (tx) => {
+    const row = await tx.contractor.update({
+      where: { id },
+      data: {
+        status: input.status,
+        adminNote: note,
+        reviewedAt: new Date(),
+        reviewedById: operatorUserId,
+      },
+    });
+    if (log) await log(tx, row);
+    return row;
   });
 
   // Подрядчик узнаёт решение. Письмо никогда не отменяет решение.

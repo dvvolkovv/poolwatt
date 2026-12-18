@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { assignPartnerPlan, savePlan } from "@/lib/pricing/fee-plan-service";
-import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 import { errorForLog, publicErrorMessage } from "@/lib/public-error";
 
@@ -58,15 +58,20 @@ export async function savePlanAction(input: unknown): Promise<ActionResult> {
     const before = await prisma.platformFeePlan.findUnique({
       where: { name: parsed.data.name.trim() },
     });
-    const plan = await savePlan(parsed.data);
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(userId),
-      action: "fee-plan.saved",
-      targetType: "PlatformFeePlan",
-      targetId: plan.id,
-      before,
-      after: plan,
-    });
+    const actor = await adminFromAction(userId);
+    await savePlan(parsed.data, (tx, plan) =>
+      recordAdminAction(
+        {
+          actor,
+          action: "fee-plan.saved",
+          targetType: "PlatformFeePlan",
+          targetId: plan.id,
+          before,
+          after: plan,
+        },
+        tx,
+      ),
+    );
   });
 }
 
@@ -110,22 +115,29 @@ export async function assignPlanAction(input: unknown): Promise<ActionResult> {
     const before = companyId
       ? await prisma.partnerPlan.findUnique({ where: { companyId } })
       : await prisma.partnerPlan.findUnique({ where: { operatorId: operatorId as string } });
-    const assigned = await assignPartnerPlan({
-      planId: v.planId,
-      companyId: v.companyId ?? undefined,
-      operatorId: v.operatorId ?? undefined,
-      overrides,
-      note: v.note,
-    });
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(userId),
-      action: "fee-plan.assigned",
-      targetType: "PartnerPlan",
-      targetId: assigned.id,
-      before,
-      after: assigned,
-      // Ставки поверх плана — JSON в строке, в белый список он не входит.
-      details: overrides,
-    });
+    const actor = await adminFromAction(userId);
+    await assignPartnerPlan(
+      {
+        planId: v.planId,
+        companyId: v.companyId ?? undefined,
+        operatorId: v.operatorId ?? undefined,
+        overrides,
+        note: v.note,
+      },
+      (tx, assigned) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "fee-plan.assigned",
+            targetType: "PartnerPlan",
+            targetId: assigned.id,
+            before,
+            after: assigned,
+            // Ставки поверх плана — JSON в строке, в белый список он не входит.
+            details: overrides,
+          },
+          tx,
+        ),
+    );
   });
 }

@@ -9,6 +9,8 @@
 // новость.
 
 import type { BuildRequestStatus } from "@prisma/client";
+import type { BuildRequest } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 
 export class BuildReviewError extends Error {}
@@ -26,6 +28,7 @@ export async function reviewBuildRequest(
   id: string,
   operatorUserId: string,
   input: { status: BuildRequestStatus; note?: string | null },
+  log?: TxLog<BuildRequest>,
 ) {
   const existing = await prisma.buildRequest.findUnique({
     where: { id },
@@ -42,14 +45,20 @@ export async function reviewBuildRequest(
     throw new BuildReviewError("note: Required for this transition");
   }
 
-  const updated = await prisma.buildRequest.update({
-    where: { id },
-    data: {
-      status: input.status,
-      adminNote: note ?? null,
-      statusChangedAt: new Date(),
-      statusChangedById: operatorUserId,
-    },
+  // Решение и строка журнала администраторов — одной транзакцией (ред. 7 §2);
+  // письмо хозяину дома уходит после неё.
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.buildRequest.update({
+      where: { id },
+      data: {
+        status: input.status,
+        adminNote: note ?? null,
+        statusChangedAt: new Date(),
+        statusChangedById: operatorUserId,
+      },
+    });
+    if (log) await log(tx, row);
+    return row;
   });
 
   // Хозяин дома узнаёт решение. Письмо никогда не отменяет решение.

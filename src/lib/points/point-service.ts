@@ -16,6 +16,7 @@ import {
   PointStatus,
   Prisma,
 } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { writeAudit } from "@/lib/exchange/audit";
 import { recordPricingChange } from "@/lib/pricing/pricing-service";
@@ -345,6 +346,7 @@ export async function decidePoint(
   reviewerUserId: string,
   approved: boolean,
   note: string | null,
+  log?: TxLog<AcceptancePoint>,
 ): Promise<AcceptancePoint> {
   const before = await prisma.acceptancePoint.findUnique({ where: { id: pointId } });
   if (!before) throw new PointError("Point not found");
@@ -355,26 +357,31 @@ export async function decidePoint(
     throw new PointError("A rejection needs a reason the owner can act on");
   }
 
-  const point = await prisma.acceptancePoint.update({
-    where: { id: pointId },
-    data: {
-      // §29.4 — approval opens the test connection; the navigator waits for
-      // the equipment to say something first.
-      status: approved ? PointStatus.TEST : PointStatus.DRAFT,
-      reviewedAt: new Date(),
-      reviewedById: reviewerUserId,
-      reviewNote: note?.trim() ?? null,
-    },
+  // Решение, его след и строка журнала администраторов — одной транзакцией
+  // (ред. 7 §2, «атомарность»): решение без следа ред. 7 не допускает.
+  return prisma.$transaction(async (tx) => {
+    const point = await tx.acceptancePoint.update({
+      where: { id: pointId },
+      data: {
+        // §29.4 — approval opens the test connection; the navigator waits for
+        // the equipment to say something first.
+        status: approved ? PointStatus.TEST : PointStatus.DRAFT,
+        reviewedAt: new Date(),
+        reviewedById: reviewerUserId,
+        reviewNote: note?.trim() ?? null,
+      },
+    });
+    await writeAudit(tx, {
+      actor: reviewerUserId,
+      entity: "AcceptancePoint",
+      entityId: pointId,
+      action: approved ? "point.approved" : "point.rejected",
+      before: { status: before.status },
+      after: { status: point.status, note: point.reviewNote },
+    });
+    if (log) await log(tx, point);
+    return point;
   });
-  await writeAudit(prisma, {
-    actor: reviewerUserId,
-    entity: "AcceptancePoint",
-    entityId: pointId,
-    action: approved ? "point.approved" : "point.rejected",
-    before: { status: before.status },
-    after: { status: point.status, note: point.reviewNote },
-  });
-  return point;
 }
 
 /**

@@ -13,7 +13,8 @@
 // matters: a platform with no plans configured still charges the §16.8
 // commission, rather than charging nothing because a table is empty.
 
-import type { CompanyType, PlanTier, Prisma } from "@prisma/client";
+import type { CompanyType, PartnerPlan, PlanTier, PlatformFeePlan, Prisma } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_FEE_RATES } from "@/lib/exchange/fees";
 import { assertCardTariffsOpen } from "@/lib/exchange/gates";
@@ -57,7 +58,7 @@ function assertRate(value: number | undefined, field: string): void {
 }
 
 /** Create or update one plan, by name. §53 is the operator's table to keep. */
-export async function savePlan(input: PlanInput) {
+export async function savePlan(input: PlanInput, log?: TxLog<PlatformFeePlan>) {
   if (!input.name?.trim()) throw new FeeePlanError("A plan needs a name");
   if (input.cardIssueFiat !== undefined || input.cardInterchangePct !== undefined) {
     assertCardTariffsOpen();
@@ -101,6 +102,10 @@ export async function savePlan(input: PlanInput) {
       });
     }
 
+    // Строка журнала администраторов — в той же транзакции, что и тариф:
+    // §53 про деньги партнёров, и правка тарифа без следа недопустима.
+    if (log) await log(tx, plan);
+
     return plan;
   });
 }
@@ -114,7 +119,7 @@ export interface AssignInput {
   note?: string | null;
 }
 
-export async function assignPartnerPlan(input: AssignInput) {
+export async function assignPartnerPlan(input: AssignInput, log?: TxLog<PartnerPlan>) {
   if (!input.companyId && !input.operatorId) {
     throw new FeeePlanError("Name the company or the network being put on a plan");
   }
@@ -142,10 +147,14 @@ export async function assignPartnerPlan(input: AssignInput) {
     activeFrom: new Date(),
   };
 
-  return prisma.partnerPlan.upsert({
-    where,
-    update: data,
-    create: { ...where, ...data },
+  return prisma.$transaction(async (tx) => {
+    const assigned = await tx.partnerPlan.upsert({
+      where,
+      update: data,
+      create: { ...where, ...data },
+    });
+    if (log) await log(tx, assigned);
+    return assigned;
   });
 }
 

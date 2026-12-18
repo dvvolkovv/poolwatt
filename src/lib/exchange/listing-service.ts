@@ -13,6 +13,7 @@ import {
   ListingApplicationStatus,
   Prisma,
 } from "@prisma/client";
+import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { type Db, writeAudit } from "./audit";
 import { ibansOpen } from "./gates";
@@ -322,7 +323,18 @@ export interface DecisionInput {
  * PATCH /v1/listing-applications/{id}/decision — §14 submitted → approved /
  * rejected. US-02: a rejection must carry a comment.
  */
-export async function decideApplication(input: DecisionInput) {
+export type ListingDecision = {
+  application: Awaited<ReturnType<typeof prisma.listingApplication.update>>;
+  accountId: string | null;
+  promotedAssets: number;
+  /** У участника может не быть владельца: `Company.ownerUserId` необязателен. */
+  ownerUserId: string | null;
+};
+
+export async function decideApplication(
+  input: DecisionInput,
+  log?: TxLog<ListingDecision>,
+): Promise<ListingDecision> {
   return prisma.$transaction(async (tx) => {
     const application = await tx.listingApplication.findUniqueOrThrow({
       where: { id: input.applicationId },
@@ -395,11 +407,15 @@ export async function decideApplication(input: DecisionInput) {
     });
 
     // The caller sends the decision mail after the transaction commits.
-    return {
+    const decision: ListingDecision = {
       application: updated,
       accountId,
       promotedAssets,
       ownerUserId: application.company.ownerUserId,
     };
+    // Строка журнала администраторов — в этой же транзакции (ред. 7 §2):
+    // листинг открывает кошелёк и биржу, и решение без следа недопустимо.
+    if (log) await log(tx, decision);
+    return decision;
   });
 }

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { domainError, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { decideApplication } from "@/lib/exchange/listing-service";
 import { sendListingDecisionToOwner } from "@/lib/resend-listing";
-import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const bodySchema = z
@@ -30,27 +30,34 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   try {
     const before = await prisma.listingApplication.findUnique({ where: { id } });
-    const result = await decideApplication({
-      applicationId: id,
-      reviewerId: operator.id,
-      approve: parsed.data.approve,
-      comment: parsed.data.comment ?? null,
-      screeningNote: parsed.data.screeningNote ?? null,
-    });
-    // То же действие, что решение на странице заявки, — и то же имя в журнале.
-    await recordAdminActionOrLog({
-      actor: adminFromRequest(operator.id, req),
-      action: "listing.decided",
-      targetType: "ListingApplication",
-      targetId: id,
-      before,
-      after: result.application,
-      details: {
+    const actor = adminFromRequest(operator.id, req);
+    const result = await decideApplication(
+      {
+        applicationId: id,
+        reviewerId: operator.id,
         approve: parsed.data.approve,
-        accountId: result.accountId,
-        promotedAssets: result.promotedAssets,
+        comment: parsed.data.comment ?? null,
+        screeningNote: parsed.data.screeningNote ?? null,
       },
-    });
+      // То же действие, что решение на странице заявки, — и то же имя в журнале.
+      (tx, decision) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "listing.decided",
+            targetType: "ListingApplication",
+            targetId: id,
+            before,
+            after: decision.application,
+            details: {
+              approve: parsed.data.approve,
+              accountId: decision.accountId,
+              promotedAssets: decision.promotedAssets,
+            },
+          },
+          tx,
+        ),
+    );
     await sendListingDecisionToOwner({
       applicationId: id,
       ownerUserId: result.ownerUserId,

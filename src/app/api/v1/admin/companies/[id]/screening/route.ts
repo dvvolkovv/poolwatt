@@ -8,7 +8,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { ScreeningError, recordScreening } from "@/lib/exchange/screening";
-import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
+import { prisma } from "@/lib/prisma";
 
 const bodySchema = z.object({
   kind: z.enum(["KYB", "SANCTIONS", "ADVERSE_MEDIA"]),
@@ -27,20 +28,31 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { id } = await params;
   try {
-    const check = await recordScreening({
-      companyId: id,
-      kind: parsed.data.kind,
-      result: parsed.data.result,
-      provider: parsed.data.provider,
-      evidence: parsed.data.evidence,
-      checkedById: operator.id,
-    });
-    await recordAdminActionOrLog({
-      actor: adminFromRequest(operator.id, req),
-      action: "screening.recorded",
-      targetType: "ScreeningCheck",
-      targetId: check.id,
-      after: check,
+    const actor = adminFromRequest(operator.id, req);
+    // Проверка и строка журнала — одной транзакцией (ред. 7 §2).
+    const check = await prisma.$transaction(async (tx) => {
+      const row = await recordScreening(
+        {
+          companyId: id,
+          kind: parsed.data.kind,
+          result: parsed.data.result,
+          provider: parsed.data.provider,
+          evidence: parsed.data.evidence,
+          checkedById: operator.id,
+        },
+        tx,
+      );
+      await recordAdminAction(
+        {
+          actor,
+          action: "screening.recorded",
+          targetType: "ScreeningCheck",
+          targetId: row.id,
+          after: row,
+        },
+        tx,
+      );
+      return row;
     });
     return ok({ check: { id: check.id, kind: check.kind, result: check.result } }, 201);
   } catch (err) {

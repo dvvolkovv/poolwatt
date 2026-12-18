@@ -276,37 +276,30 @@ describe("журнал администраторов: скрипты", () => {
  * исключения. Список закрыт: новое место пишет журнал в транзакции действия
  * (`recordAdminAction(entry, tx)`), а файл уходит из списка, когда его сервис
  * получит параметр tx.
+ *
+ * 18.12 долг закрыт на тринадцать файлов из двадцати пяти: тарифы, партнёрские
+ * планы, пункты приёма, подрядчики, заявки на монтаж, скрининг KYB и решение
+ * по листингу пишут строку журнала внутри транзакции действия. Остались те, у
+ * кого действие — не одна транзакция: сверка реестра, обновление спотовой
+ * цены (ходит в сеть), роуминг, чеки и контент.
  */
 const ATOMICITY_DEBT = new Set([
-  "src/app/[locale]/admin/build-requests/actions.ts",
-  "src/app/[locale]/admin/contractors/actions.ts",
-  "src/app/[locale]/admin/fee-plans/actions.ts",
-  "src/app/[locale]/admin/listings/actions.ts",
   "src/app/[locale]/admin/marketing/actions.ts",
-  "src/app/[locale]/admin/points/actions.ts",
   "src/app/[locale]/admin/receipt-claims/actions.ts",
   "src/app/[locale]/admin/reconciliation/actions.ts",
   "src/app/[locale]/admin/roaming/actions.ts",
   "src/app/[locale]/admin/zones/actions.ts",
-  "src/app/api/v1/admin/build-requests/[id]/route.ts",
-  "src/app/api/v1/admin/companies/[id]/screening/route.ts",
   "src/app/api/v1/admin/content/[id]/route.ts",
-  "src/app/api/v1/admin/contractors/[id]/route.ts",
-  "src/app/api/v1/admin/fee-plans/[id]/route.ts",
-  "src/app/api/v1/admin/fee-plans/route.ts",
-  "src/app/api/v1/admin/partner-plans/route.ts",
-  "src/app/api/v1/admin/points/[id]/route.ts",
   "src/app/api/v1/admin/receipt-claims/[id]/correction/route.ts",
   "src/app/api/v1/admin/receipt-claims/[id]/route.ts",
   "src/app/api/v1/admin/reconciliation/route.ts",
   "src/app/api/v1/admin/roaming/agreements/[id]/netting/route.ts",
   "src/app/api/v1/admin/roaming/corridors/route.ts",
   "src/app/api/v1/admin/zones/[id]/refresh/route.ts",
-  "src/app/api/v1/listing-applications/[id]/decision/route.ts",
 ]);
 
 describe("журнал администраторов: запись без транзакции — только в долге", () => {
-  it("recordAdminActionOrLog зовут только 25 файлов долга", () => {
+  it("recordAdminActionOrLog зовут только оставшиеся файлы долга", () => {
     // Весь src и scripts, а не только админка: новое место может появиться где угодно.
     const users = [...walk(join(ROOT, "src")), ...walk(join(ROOT, "scripts"))]
       .filter((file) => /\.(ts|tsx)$/.test(file) && !/\.test\.(ts|tsx)$/.test(file))
@@ -316,8 +309,8 @@ describe("журнал администраторов: запись без тр�
     expect(users.filter((file) => !ATOMICITY_DEBT.has(file))).toEqual([]);
   });
 
-  it("в долге ровно 25 файлов, и каждый из них ещё в долгу", () => {
-    expect(ATOMICITY_DEBT.size).toBe(25);
+  it("в долге ровно 12 файлов, и каждый из них ещё в долгу", () => {
+    expect(ATOMICITY_DEBT.size).toBe(12);
     for (const file of ATOMICITY_DEBT) {
       expect(readFileSync(join(ROOT, file), "utf8"), file).toMatch(/\brecordAdminActionOrLog\(/);
     }

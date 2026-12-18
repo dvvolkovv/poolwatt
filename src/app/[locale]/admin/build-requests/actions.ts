@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 import type { BuildRequestStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { BuildReviewError, reviewBuildRequest } from "@/lib/build/request-review";
-import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type AdminActionResult = {
@@ -33,7 +33,24 @@ export async function adminSetBuildRequestStatus(
   const before = await prisma.buildRequest.findUnique({ where: { id } });
   let after: unknown;
   try {
-    after = await reviewBuildRequest(id, session.user.id, { status, note: adminNote ?? null });
+    const actor = await adminFromAction(session.user.id);
+    after = await reviewBuildRequest(
+      id,
+      session.user.id,
+      { status, note: adminNote ?? null },
+      (tx, row) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "build-request.status.set",
+            targetType: "BuildRequest",
+            targetId: id,
+            before,
+            after: row,
+          },
+          tx,
+        ),
+    );
   } catch (err) {
     if (err instanceof BuildReviewError) {
       const match = /^note: (.+)$/.exec(err.message);
@@ -43,15 +60,6 @@ export async function adminSetBuildRequestStatus(
     }
     throw err;
   }
-
-  await recordAdminActionOrLog({
-    actor: await adminFromAction(session.user.id),
-    action: "build-request.status.set",
-    targetType: "BuildRequest",
-    targetId: id,
-    before,
-    after,
-  });
 
   revalidatePath("/[locale]/admin/build-requests", "page");
   revalidatePath(`/[locale]/admin/build-requests/${id}`, "page");

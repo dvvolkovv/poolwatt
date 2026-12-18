@@ -10,7 +10,7 @@ import { auth } from "@/lib/auth";
 import { ListingError, decideApplication } from "@/lib/exchange/listing-service";
 import { ScreeningError, recordScreening } from "@/lib/exchange/screening";
 import { sendListingDecisionToOwner } from "@/lib/resend-listing";
-import { adminFromAction, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromAction, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 export type DecisionResult =
@@ -43,27 +43,35 @@ export async function decideListing(input: unknown): Promise<DecisionResult> {
     const before = await prisma.listingApplication.findUnique({
       where: { id: parsed.data.applicationId },
     });
-    const result = await decideApplication({
-      applicationId: parsed.data.applicationId,
-      reviewerId: session.user.id,
-      approve: parsed.data.approve,
-      comment: parsed.data.comment ?? null,
-      screeningNote: parsed.data.screeningNote ?? null,
-    });
-    // Решение принято — строка журнала до письма: письмо решения не отменяет.
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(session.user.id),
-      action: "listing.decided",
-      targetType: "ListingApplication",
-      targetId: parsed.data.applicationId,
-      before,
-      after: result.application,
-      details: {
+    const actor = await adminFromAction(session.user.id);
+    // Строка журнала теперь идёт в транзакции решения: не легла — нет и
+    // решения. Письмо по-прежнему уходит после фиксации.
+    const result = await decideApplication(
+      {
+        applicationId: parsed.data.applicationId,
+        reviewerId: session.user.id,
         approve: parsed.data.approve,
-        accountId: result.accountId,
-        promotedAssets: result.promotedAssets,
+        comment: parsed.data.comment ?? null,
+        screeningNote: parsed.data.screeningNote ?? null,
       },
-    });
+      (tx, decision) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "listing.decided",
+            targetType: "ListingApplication",
+            targetId: parsed.data.applicationId,
+            before,
+            after: decision.application,
+            details: {
+              approve: parsed.data.approve,
+              accountId: decision.accountId,
+              promotedAssets: decision.promotedAssets,
+            },
+          },
+          tx,
+        ),
+    );
     // US-02 — the producer must learn the decision and its comment.
     await sendListingDecisionToOwner({
       applicationId: parsed.data.applicationId,
@@ -106,21 +114,32 @@ export async function recordScreeningCheck(input: unknown): Promise<ScreeningRes
   }
 
   try {
-    const check = await recordScreening({
-      companyId: parsed.data.companyId,
-      kind: parsed.data.kind,
-      result: parsed.data.result,
-      // Written by hand until a provider is contracted (see screening.ts).
-      provider: "manual",
-      evidence: parsed.data.evidence,
-      checkedById: session.user.id,
-    });
-    await recordAdminActionOrLog({
-      actor: await adminFromAction(session.user.id),
-      action: "screening.recorded",
-      targetType: "ScreeningCheck",
-      targetId: check.id,
-      after: check,
+    const actor = await adminFromAction(session.user.id);
+    // Служба принимает клиент транзакции, поэтому проверка и строка журнала
+    // ложатся вместе: вердикт KYB без следа ред. 7 §2 не допускает.
+    await prisma.$transaction(async (tx) => {
+      const check = await recordScreening(
+        {
+          companyId: parsed.data.companyId,
+          kind: parsed.data.kind,
+          result: parsed.data.result,
+          // Written by hand until a provider is contracted (see screening.ts).
+          provider: "manual",
+          evidence: parsed.data.evidence,
+          checkedById: session.user.id,
+        },
+        tx,
+      );
+      await recordAdminAction(
+        {
+          actor,
+          action: "screening.recorded",
+          targetType: "ScreeningCheck",
+          targetId: check.id,
+          after: check,
+        },
+        tx,
+      );
     });
     revalidatePath("/[locale]/admin/listings/[id]", "page");
     return { ok: true };

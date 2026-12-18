@@ -8,7 +8,7 @@ import { z } from "zod";
 import { fail, forbidden, ok, operatorUser, parseBody } from "@/lib/exchange/api";
 import { PointError, decidePoint } from "@/lib/points/point-service";
 import { sendPointDecisionToOwner } from "@/lib/points/point-mail";
-import { adminFromRequest, recordAdminActionOrLog } from "@/lib/audit/admin-log";
+import { adminFromRequest, recordAdminAction } from "@/lib/audit/admin-log";
 import { prisma } from "@/lib/prisma";
 
 const bodySchema = z
@@ -31,16 +31,26 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
   try {
     const before = await prisma.acceptancePoint.findUnique({ where: { id } });
-    const point = await decidePoint(id, operator.id, parsed.data.approved, parsed.data.note);
-    await recordAdminActionOrLog({
-      actor: adminFromRequest(operator.id, req),
-      action: "point.decided",
-      targetType: "AcceptancePoint",
-      targetId: point.id,
-      before,
-      after: point,
-      details: { approved: parsed.data.approved },
-    });
+    const actor = adminFromRequest(operator.id, req);
+    const point = await decidePoint(
+      id,
+      operator.id,
+      parsed.data.approved,
+      parsed.data.note,
+      (tx, decided) =>
+        recordAdminAction(
+          {
+            actor,
+            action: "point.decided",
+            targetType: "AcceptancePoint",
+            targetId: decided.id,
+            before,
+            after: decided,
+            details: { approved: parsed.data.approved },
+          },
+          tx,
+        ),
+    );
     // §4 — сеть узнаёт решение и его причину. Письмо решение не отменяет.
     await sendPointDecisionToOwner({
       pointId: point.id,
