@@ -7,6 +7,7 @@ import {
   assertCoopPayoutContractOpen,
   assertPlwtHoldsOpen,
   assertGridSalesOpen,
+  assertMatchingEngineOn,
   assertOcppOpen,
   campaignFiatFundingOpen,
   cardTariffsOpen,
@@ -15,6 +16,7 @@ import {
   coopPayoutContractOpen,
   plwtHoldsOpen,
   gridSalesOpen,
+  matchingEngineOn,
   ocppOpen,
   publishableIban,
   transfersOpen,
@@ -191,5 +193,24 @@ describe("gridSalesOpen — продажа в сеть и на балансир�
 
   it("отказывает, а не делает вид, что энергия ушла в сеть", () => {
     expect(() => assertGridSalesOpen({})).toThrow(FeatureClosedError);
+  });
+});
+
+// §17: новый путь заявки измерен и работает, но пока другие пути расхода
+// кВт·ч ходят мимо резервов матчера, открывать его нельзя — будет две правды
+// о том, сколько свободно.
+describe("matchingEngineOn — матчинг в памяти", () => {
+  it("закрыт по умолчанию", () => {
+    expect(matchingEngineOn({})).toBe(false);
+  });
+
+  it("признаёт только слово on", () => {
+    expect(matchingEngineOn({ MATCHING_ENGINE: "true" })).toBe(false);
+    expect(matchingEngineOn({ MATCHING_ENGINE: "ON" })).toBe(false);
+    expect(matchingEngineOn({ MATCHING_ENGINE: "on" })).toBe(true);
+  });
+
+  it("отказывает словами про причину, а не «не включено»", () => {
+    expect(() => assertMatchingEngineOn({})).toThrow(/резерв/i);
   });
 });

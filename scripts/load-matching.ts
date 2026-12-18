@@ -12,6 +12,10 @@
 //   NODE_ENV=test DATABASE_URL=…/poolwatt_test npx tsx scripts/load-matching.ts
 //   … --orders=2000 --makers=400 --concurrency=32 --keep
 //
+// `--engine` меряет второй путь — матчер в памяти с журналом и расчётом
+// пачками (§17, `engine.ts`). Оба пути меряются одним и тем же способом, иначе
+// числа несравнимы: тот же стакан, те же рыночные заявки, та же параллель.
+//
 // Exits 1 when p95 exceeds the §17 budget, so it can gate a deploy later.
 
 import { config as loadDotenv } from "dotenv";
@@ -26,6 +30,8 @@ if (shellDatabaseUrl) process.env.DATABASE_URL = shellDatabaseUrl;
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { placeOrder } from "@/lib/exchange/order-service";
+import { ZoneEngine } from "@/lib/exchange/engine";
+import { settleBatch } from "@/lib/exchange/settlement-batch";
 import { mintToken } from "@/lib/exchange/token-registry";
 import { getOrCreateWallet } from "@/lib/exchange/wallet-service";
 
@@ -41,6 +47,8 @@ interface Options {
   concurrency: number;
   keep: boolean;
   force: boolean;
+  /** Мерить матчер в памяти, а не путь «транзакция на заявку». */
+  engine: boolean;
 }
 
 function parseArgs(argv: string[]): Options {
@@ -54,6 +62,7 @@ function parseArgs(argv: string[]): Options {
     concurrency: flag("concurrency", 32),
     keep: argv.includes("--keep"),
     force: argv.includes("--force"),
+    engine: argv.includes("--engine"),
   };
 }
 
@@ -81,6 +90,7 @@ async function cleanup() {
     await prisma.receipt.deleteMany({
       where: { OR: [{ payment: { zoneId: zone.id } }, { trade: { zoneId: zone.id } }] },
     });
+    await prisma.orderIntake.deleteMany({ where: { zoneId: zone.id } });
     await prisma.trade.deleteMany({ where: { zoneId: zone.id } });
     await prisma.order.deleteMany({ where: { zoneId: zone.id } });
     await prisma.energyToken.deleteMany({ where: { zoneId: zone.id } });
@@ -160,7 +170,10 @@ async function setup(options: Options): Promise<Setup> {
     });
   }
 
-  const buyerCount = Math.max(1, Math.min(options.concurrency, 64));
+  // Потолок поднят с 64 до 256: у матчера одна заявка стоит ~13 мс, и на
+  // шестидесяти четырёх покупателях в полёте упирается не биржа, а число
+  // покупателей (18.12 — 4450 заявок/с при требуемых 5000).
+  const buyerCount = Math.max(1, Math.min(options.concurrency, 256));
   for (let i = 0; i < buyerCount; i += 1) {
     const user = await prisma.user.create({
       data: { username: `${PREFIX}buyer_${i}`, passwordHash: "x" },
@@ -202,6 +215,104 @@ interface Shot {
   rejected: boolean;
   error?: string;
   stack?: string;
+}
+
+/**
+ * Тот же прогон, но через матчер в памяти: книга строится его же приёмом,
+ * расчёт идёт пачками после каждой волны. Латентность меряется по ответу
+ * приёма — это и есть то, что видит клиент: заявка принята и исполнена,
+ * расчёт асинхронный.
+ */
+async function fireThroughEngine(
+  ctx: Setup,
+  options: Options,
+): Promise<{ shots: Shot[]; wallMs: number }> {
+  const engine = await ZoneEngine.boot(ctx.zoneId);
+  const shots: Shot[] = [];
+
+  // Книга: лимитные продажи от продавцов.
+  for (let i = 0; i < options.makers; i += 1) {
+    const sellerId = ctx.sellerIds[i % ctx.sellerIds.length];
+    const wallet = await getOrCreateWallet(sellerId, ctx.zoneId);
+    await engine.accept({
+      userId: sellerId,
+      walletId: wallet.id,
+      side: "SELL",
+      type: "LIMIT",
+      amountKwh: 1,
+      limitPrice: 0.2 + (i % 50) / 10000,
+      intervalStart: ctx.intervalStart,
+      idempotencyKey: null,
+    });
+  }
+  await settleBatch(engine.drain());
+
+  const buyerWallets = await Promise.all(
+    ctx.buyerIds.map(async (buyerId) => ({
+      buyerId,
+      walletId: (await getOrCreateWallet(buyerId, ctx.zoneId)).id,
+    })),
+  );
+
+  let next = 0;
+  async function worker(buyer: { buyerId: string; walletId: string }) {
+    for (;;) {
+      const index = next;
+      next += 1;
+      if (index >= options.orders) return;
+
+      const started = performance.now();
+      try {
+        const result = await engine.accept({
+          userId: buyer.buyerId,
+          walletId: buyer.walletId,
+          side: "BUY",
+          type: "MARKET",
+          amountKwh: 1,
+          limitPrice: null,
+          intervalStart: ctx.intervalStart,
+          idempotencyKey: null,
+        });
+        shots.push({
+          latencyMs: performance.now() - started,
+          filledKwh: result.filledKwh,
+          rejected: result.rejectReason != null,
+        });
+      } catch (err) {
+        shots.push({
+          latencyMs: performance.now() - started,
+          filledKwh: 0,
+          rejected: true,
+          error: err instanceof Error ? err.message : String(err),
+          stack: err instanceof Error ? err.stack : undefined,
+        });
+      }
+    }
+  }
+
+  // Секундомер включается здесь: сборка стакана и подъём матчера — это
+  // подготовка, а не прогон. В первом заходе 18.12 они попали в замер, и
+  // пропускная способность вышла в двадцать раз ниже настоящей.
+  const started = performance.now();
+  await Promise.all(buyerWallets.map((buyer) => worker(buyer)));
+  const wallMs = performance.now() - started;
+
+  // Расчёт после волны: его скорость печатается отдельно, потому что он
+  // асинхронный и клиента не задерживает.
+  const batch = engine.drain();
+  const settleStarted = performance.now();
+  let settled = 0;
+  for (let i = 0; i < batch.length; i += 1000) {
+    const result = await settleBatch(batch.slice(i, i + 1000));
+    settled += result.trades;
+  }
+  const settleWall = performance.now() - settleStarted;
+  await engine.close();
+  console.log(
+    `\n  расчёт пачками    ${String(settled).padStart(8)} сделок за ${(settleWall / 1000).toFixed(2)} с → ` +
+      `${Math.round(settled / (settleWall / 1000))} сделок/с`,
+  );
+  return { shots, wallMs };
 }
 
 /** Fire market buys with a fixed number of requests in flight. */
@@ -268,20 +379,30 @@ async function main() {
 
   console.log(
     `[load] zone=${ZONE_CODE} makers=${options.makers} market orders=${options.orders} ` +
-      `concurrency=${options.concurrency}`,
+      `concurrency=${options.concurrency} path=${options.engine ? "engine" : "per-order transaction"}`,
   );
   console.log(`[load] database=${(process.env.DATABASE_URL ?? "").split("/").pop()}`);
 
   const ctx = await setup(options);
 
-  const bookStarted = performance.now();
-  const bookLatencies = await buildBook(ctx, options);
-  const bookWall = performance.now() - bookStarted;
-  report("Resting LIMIT SELL orders (book build)", bookLatencies, bookWall);
+  if (!options.engine) {
+    const bookStarted = performance.now();
+    const bookLatencies = await buildBook(ctx, options);
+    const bookWall = performance.now() - bookStarted;
+    report("Resting LIMIT SELL orders (book build)", bookLatencies, bookWall);
+  }
 
-  const shotStarted = performance.now();
-  const shots = await fireMarketOrders(ctx, options);
-  const shotWall = performance.now() - shotStarted;
+  let shots: Shot[];
+  let shotWall: number;
+  if (options.engine) {
+    const run = await fireThroughEngine(ctx, options);
+    shots = run.shots;
+    shotWall = run.wallMs;
+  } else {
+    const shotStarted = performance.now();
+    shots = await fireMarketOrders(ctx, options);
+    shotWall = performance.now() - shotStarted;
+  }
 
   const filled = shots.filter((s) => s.filledKwh > 0).length;
   const rejected = shots.filter((s) => s.rejected).length;
