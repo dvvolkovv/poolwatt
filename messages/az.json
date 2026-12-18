@@ -3432,7 +3432,8 @@
       "transfer": "Transfer et",
       "topUp": "Yükle",
       "twoFactor": "İki faktorlu giriş",
-      "apiTokens": "Erişim tokenleri"
+      "apiTokens": "Erişim tokenleri",
+      "household": "Evim"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "tam ədəd",
       "BOOLEAN": "bəli / xeyr",
       "SELECT": "seçim"
+    }
+  },
+  "household": {
+    "back": "Kabinet",
+    "title": "Evim",
+    "intro": "Ev, stansiya və istehsalçı kimi iştirakçıdır: onu qeydiyyatdan keçirin, panelləri və anbarı monitorinqə qoşun və artıq istehsalı mübadilə edin. Quraşdırma üçün maliyyələşdirmə və növbə daha sonra gələcək — onlar hələ mövcud olmayan ağıllı müqavilə ilə həyata keçiriləcək.",
+    "register": {
+      "title": "Evi qeydiyyatdan keçirin",
+      "intro": "Evin ünvanı və ticarət zonası. Obyektlər bundan sonra əlavə olunur.",
+      "label": "Evin adı",
+      "labelHint": "meşənin kənarındakı ev",
+      "country": "Ölkə",
+      "address": "Ünvan",
+      "latitude": "Enlik",
+      "longitude": "Boylam",
+      "zone": "Ticarət zonası",
+      "submit": "Qeydiyyatdan keç",
+      "saving": "Qeydiyyatdan keçirirəm…"
+    },
+    "totals": {
+      "today": "Bu gün istehsal olunan",
+      "month": "İstehsal olunan, 30 gün",
+      "stored": "Anbar",
+      "split": "Bazar / anbar / özüm"
+    },
+    "verification": {
+      "title": "Təsdiq",
+      "PENDING": "Ev qeydiyyatdan keçib, yoxlama hələ tamamlanmayıb: obyektlər layihədə qalır və operator qərar verənə qədər heç nə buraxılmır və satılmır. Sənədləri siyahı tətbiqinə əlavə edin.",
+      "APPROVED": "Yoxlama keçilib: obyektlər göstəriciləri verə bilər və artıq istehsal mübadiləyə gedə bilər.",
+      "REJECTED": "Yoxlama rədd edilib. Səbəb siyahı tətbiqindədir.",
+      "open": "Siyahı tətbiqini aç"
+    },
+    "assets": {
+      "title": "Panellər və anbar",
+      "empty": "Hələ obyekt yoxdur. Damda panelləri və ya ev anbarını əlavə edin.",
+      "add": "Obyekt əlavə et",
+      "kind": "Növ",
+      "name": "Ad",
+      "capacity": "Güc",
+      "capacityKw": "Güc, kW",
+      "storageKwh": "Anbar, kWh",
+      "today": "Bu gün, kWh",
+      "stored": "Saxlanılan, kWh",
+      "lastReading": "Son göstərici",
+      "status": "Vəziyyət",
+      "noKey": "telemetriya açarı yoxdur",
+      "submit": "Əlavə et",
+      "saving": "Əlavə edirəm…"
+    },
+    "surplus": {
+      "title": "Artıqlar",
+      "help": "Evin istifadə etmədiyi, obyektin təyin etdiyi bölünmə ilə mübadiləyə gedir: bazara, anbara və ya şəxsi istifadəyə.",
+      "exchange": "Mübadilə",
+      "wallet": "Cüzdan"
     }
   }
 }

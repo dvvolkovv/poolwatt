@@ -3372,7 +3372,8 @@
       "topUp": "Doładuj",
       "twoFactor": "Logowanie dwuetapowe",
       "apiTokens": "Tokeny dostępu",
-      "adminOverview": "Przegląd panelu"
+      "adminOverview": "Przegląd panelu",
+      "household": "Mój dom"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "liczba całkowita",
       "BOOLEAN": "tak / nie",
       "SELECT": "wybór"
+    }
+  },
+  "household": {
+    "back": "Konto",
+    "title": "Mój dom",
+    "intro": "Dom jest uczestnikiem, jak stacja czy producent: zarejestruj go, podłącz panele i magazyn do monitorowania, a następnie sprzedawaj nadwyżki na giełdzie. Finansowanie instalacji i kolejka na nią będą później — przebiegają przez inteligentny kontrakt, który jeszcze nie istnieje.",
+    "register": {
+      "title": "Zarejestruj dom",
+      "intro": "Adres i strefa handlowa domu. Obiekty są dodawane później.",
+      "label": "Nazwa domu",
+      "labelHint": "dom przy lesie",
+      "country": "Kraj",
+      "address": "Adres",
+      "latitude": "Szerokość geograficzna",
+      "longitude": "Długość geograficzna",
+      "zone": "Strefa handlowa",
+      "submit": "Zarejestruj",
+      "saving": "Rejestruję…"
+    },
+    "totals": {
+      "today": "Wyprodukowano dzisiaj",
+      "month": "Wyprodukowano, 30 dni",
+      "stored": "W magazynie",
+      "split": "Rynek / magazyn / dla siebie"
+    },
+    "verification": {
+      "title": "Weryfikacja",
+      "PENDING": "Dom jest zarejestrowany, weryfikacja jeszcze nie została przeprowadzona: obiekty pozostają w wersji roboczej i nic nie jest wydawane ani sprzedawane, dopóki operator nie podejmie decyzji. Dołącz dokumenty w aplikacji listingowej.",
+      "APPROVED": "Weryfikacja zakończona sukcesem: obiekty mogą przekazywać odczyty, a nadwyżki mogą trafić na giełdę.",
+      "REJECTED": "Weryfikacja została odrzucona. Powód znajduje się w aplikacji listingowej.",
+      "open": "Otwórz aplikację listingową"
+    },
+    "assets": {
+      "title": "Panele i magazyn",
+      "empty": "Brak obiektów. Dodaj panele na dachu lub domowy magazyn.",
+      "add": "Dodaj obiekt",
+      "kind": "Typ",
+      "name": "Nazwa",
+      "capacity": "Moc",
+      "capacityKw": "Moc, kW",
+      "storageKwh": "Magazyn, kWh",
+      "today": "Dzisiaj, kWh",
+      "stored": "W zapasie, kWh",
+      "lastReading": "Ostatni odczyt",
+      "status": "Status",
+      "noKey": "brak klucza telemetrii",
+      "submit": "Dodaj",
+      "saving": "Dodaję…"
+    },
+    "surplus": {
+      "title": "Nadwyżka",
+      "help": "To, czego dom nie wykorzystuje, trafia na giełdę według podziału ustawionego na obiekcie: na rynek, do magazynu lub do własnego użytku.",
+      "exchange": "Giełda",
+      "wallet": "Portfel"
     }
   }
 }

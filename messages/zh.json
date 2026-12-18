@@ -3372,7 +3372,8 @@
       "topUp": "充值",
       "twoFactor": "双因素登录",
       "apiTokens": "访问令牌",
-      "adminOverview": "面板概览"
+      "adminOverview": "面板概览",
+      "household": "我的家"
     },
     "units": {
       "walletBalance": "千瓦时",
@@ -3682,6 +3683,60 @@
       "INTEGER": "整数",
       "BOOLEAN": "是 / 否",
       "SELECT": "选择"
+    }
+  },
+  "household": {
+    "back": "个人中心",
+    "title": "我的家",
+    "intro": "家是一个参与者，就像站点或生产者：注册它，连接面板和存储到监控，并在交易所出售多余的电量。安装的资金和排队将在之后进行——它们通过尚不存在的智能合约进行。",
+    "register": {
+      "title": "注册家",
+      "intro": "家的地址和交易区。对象在此之后添加。",
+      "label": "家的名称",
+      "labelHint": "森林边的房子",
+      "country": "国家",
+      "address": "地址",
+      "latitude": "纬度",
+      "longitude": "经度",
+      "zone": "交易区",
+      "submit": "注册",
+      "saving": "正在注册…"
+    },
+    "totals": {
+      "today": "今天产生的电量",
+      "month": "30天内产生的电量",
+      "stored": "存储中",
+      "split": "市场 / 存储 / 自用"
+    },
+    "verification": {
+      "title": "验证",
+      "PENDING": "家已注册，检查尚未完成：对象保持草稿状态，直到运营商决定之前，什么都不会发布或出售。在列表申请中附上文件。",
+      "APPROVED": "检查通过：对象可以报告读数，多余的电量可以进入交易所。",
+      "REJECTED": "检查被拒绝。原因在列表申请中。",
+      "open": "打开列表申请"
+    },
+    "assets": {
+      "title": "面板和存储",
+      "empty": "尚无对象。添加屋顶上的面板或家庭存储。",
+      "add": "添加对象",
+      "kind": "类型",
+      "name": "名称",
+      "capacity": "功率",
+      "capacityKw": "功率，kW",
+      "storageKwh": "存储，kWh",
+      "today": "今天，kWh",
+      "stored": "存储，kWh",
+      "lastReading": "最后读数",
+      "status": "状态",
+      "noKey": "没有遥测密钥",
+      "submit": "添加",
+      "saving": "正在添加…"
+    },
+    "surplus": {
+      "title": "多余电量",
+      "help": "家庭未使用的部分根据设定的比例进入交易所：市场、储存或自用。",
+      "exchange": "交易所",
+      "wallet": "钱包"
     }
   }
 }

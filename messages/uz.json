@@ -3372,7 +3372,8 @@
       "topUp": "To'ldirish",
       "twoFactor": "Ikki faktorli kirish",
       "apiTokens": "Kirish tokenlari",
-      "adminOverview": "Panel ko'rinishi"
+      "adminOverview": "Panel ko'rinishi",
+      "household": "Mening uyim"
     },
     "units": {
       "walletBalance": "kVt·s",
@@ -3682,6 +3683,60 @@
       "INTEGER": "butun raqam",
       "BOOLEAN": "ha / yo'q",
       "SELECT": "tanlov"
+    }
+  },
+  "household": {
+    "back": "Kabinet",
+    "title": "Mening uyim",
+    "intro": "Uy stansiya yoki ishlab chiqaruvchi kabi ishtirokchi: uni ro'yxatdan o'tkazing, panellar va saqlashni monitoringga ulang va ortiqcha energiyani birjaga sotish uchun qo'ying. O'rnatishni moliyalashtirish va navbat keyinroq keladi — ular hali mavjud bo'lmagan aqlli shartnoma orqali o'tadi.",
+    "register": {
+      "title": "Uyni ro'yxatdan o'tkazing",
+      "intro": "Uyning manzili va savdo zonasi. Ob'ektlar shundan keyin qo'shiladi.",
+      "label": "Uyning nomi",
+      "labelHint": "o'rmon yonidagi uy",
+      "country": "Mamlakat",
+      "address": "Manzil",
+      "latitude": "Kenglik",
+      "longitude": "Uzunlik",
+      "zone": "Savdo zonasi",
+      "submit": "Ro'yxatdan o'tkazish",
+      "saving": "Ro'yxatdan o'tkazilyapti…"
+    },
+    "totals": {
+      "today": "Bugun ishlab chiqarilgan",
+      "month": "Ishlab chiqarilgan, 30 kun",
+      "stored": "Saqlashda",
+      "split": "Bozor / saqlash / o'ziga"
+    },
+    "verification": {
+      "title": "Tekshirish",
+      "PENDING": "Uy ro'yxatdan o'tkazilgan, tekshirish hali o'tkazilmagan: ob'ektlar loyihada qoladi va operator qaror qilmaguncha hech narsa chiqarilmaydi yoki sotilmaydi. Hujjatlarni ro'yxatga olish arizasida ilova qiling.",
+      "APPROVED": "Tekshirish o'tdi: ob'ektlar ko'rsatkichlarni berishi mumkin va ortiqcha energiya birjaga o'tishi mumkin.",
+      "REJECTED": "Tekshirish rad etildi. Sababi ro'yxatga olish arizasida.",
+      "open": "Ro'yxatga olish arizasini oching"
+    },
+    "assets": {
+      "title": "Panellar va saqlash",
+      "empty": "Hali ob'ektlar yo'q. Tomda panellar yoki uy saqlashni qo'shing.",
+      "add": "Ob'ekt qo'shish",
+      "kind": "Tur",
+      "name": "Nom",
+      "capacity": "Quvvat",
+      "capacityKw": "Quvvat, kW",
+      "storageKwh": "Saqlash, kWh",
+      "today": "Bugun, kWh",
+      "stored": "Zaxirada, kWh",
+      "lastReading": "Oxirgi ko'rsatkich",
+      "status": "Holat",
+      "noKey": "telemetriya kaliti yo'q",
+      "submit": "Qo'shish",
+      "saving": "Qo'shilyapti…"
+    },
+    "surplus": {
+      "title": "Ortqalar",
+      "help": "Uy foydalanmaydigan narsa ob'ektdagi belgilangan ulush bo'yicha birjaga o'tadi: bozor, saqlash yoki o'z foydalanishi uchun.",
+      "exchange": "Birja",
+      "wallet": "Hamyon"
     }
   }
 }

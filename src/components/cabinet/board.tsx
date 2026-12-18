@@ -28,6 +28,7 @@ export const TILE_GLYPH: Record<string, string> = {
   build: "🔧",
   company: "📄",
   producer: "🏠",
+  household: "🏡",
   network: "🔌",
   contractor: "🏢",
   coop: "🤝",

@@ -3432,7 +3432,8 @@
       "transfer": "Chuyển",
       "topUp": "Nạp tiền",
       "twoFactor": "Đăng nhập hai yếu tố",
-      "apiTokens": "Mã truy cập"
+      "apiTokens": "Mã truy cập",
+      "household": "Nhà của tôi"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "số nguyên",
       "BOOLEAN": "có / không",
       "SELECT": "lựa chọn"
+    }
+  },
+  "household": {
+    "back": "Tài khoản",
+    "title": "Nhà của tôi",
+    "intro": "Một ngôi nhà là một người tham gia như một trạm hoặc một nhà sản xuất: đăng ký nó, kết nối các tấm pin và kho lưu trữ với hệ thống giám sát, và bán lượng dư thừa trên sàn giao dịch. Việc tài trợ cho một lắp đặt và hàng đợi cho nó sẽ đến sau — chúng chạy qua một hợp đồng thông minh mà hiện tại chưa tồn tại.",
+    "register": {
+      "title": "Đăng ký ngôi nhà",
+      "intro": "Địa chỉ và khu vực giao dịch của ngôi nhà. Các đối tượng sẽ được thêm vào sau đó.",
+      "label": "Tên ngôi nhà",
+      "labelHint": "ngôi nhà bên rừng",
+      "country": "Quốc gia",
+      "address": "Địa chỉ",
+      "latitude": "Vĩ độ",
+      "longitude": "Kinh độ",
+      "zone": "Khu vực giao dịch",
+      "submit": "Đăng ký",
+      "saving": "Đang đăng ký…"
+    },
+    "totals": {
+      "today": "Sản xuất hôm nay",
+      "month": "Sản xuất, 30 ngày",
+      "stored": "Trong kho",
+      "split": "Thị trường / kho / tự tiêu"
+    },
+    "verification": {
+      "title": "Xác minh",
+      "PENDING": "Ngôi nhà đã được đăng ký, kiểm tra chưa hoàn tất: các đối tượng vẫn ở trong bản nháp và không có gì được phát hành hoặc bán cho đến khi người điều hành quyết định. Đính kèm tài liệu trong đơn đăng ký niêm yết.",
+      "APPROVED": "Kiểm tra đã được thông qua: các đối tượng có thể báo cáo chỉ số và lượng dư thừa có thể đi vào sàn giao dịch.",
+      "REJECTED": "Kiểm tra bị từ chối. Lý do có trong đơn đăng ký niêm yết.",
+      "open": "Mở đơn đăng ký niêm yết"
+    },
+    "assets": {
+      "title": "Tấm pin và kho lưu trữ",
+      "empty": "Chưa có đối tượng nào. Thêm các tấm pin trên mái hoặc kho lưu trữ tại nhà.",
+      "add": "Thêm một đối tượng",
+      "kind": "Loại",
+      "name": "Tên",
+      "capacity": "Công suất",
+      "capacityKw": "Công suất, kW",
+      "storageKwh": "Kho lưu trữ, kWh",
+      "today": "Hôm nay, kWh",
+      "stored": "Đã lưu trữ, kWh",
+      "lastReading": "Chỉ số cuối cùng",
+      "status": "Trạng thái",
+      "noKey": "không có khóa telemetry",
+      "submit": "Thêm",
+      "saving": "Đang thêm…"
+    },
+    "surplus": {
+      "title": "Lượng dư thừa",
+      "help": "Những gì ngôi nhà không sử dụng sẽ được đưa vào sàn giao dịch theo tỷ lệ đã đặt trên đối tượng: ra thị trường, vào kho, hoặc sử dụng riêng.",
+      "exchange": "Sàn giao dịch",
+      "wallet": "Ví"
     }
   }
 }

@@ -3430,7 +3430,8 @@
       "transfer": "Transfer",
       "topUp": "Top up",
       "twoFactor": "Two-factor sign-in",
-      "apiTokens": "Access tokens"
+      "apiTokens": "Access tokens",
+      "household": "My home"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3680,6 +3681,60 @@
       "INTEGER": "whole number",
       "BOOLEAN": "yes / no",
       "SELECT": "choice"
+    }
+  },
+  "household": {
+    "back": "Cabinet",
+    "title": "My home",
+    "intro": "A home is a participant like a station or a producer: register it, connect the panels and the storage to monitoring, and sell the surplus on the exchange. Funding an installation and the queue for it come later — they run through a smart contract that does not exist yet.",
+    "register": {
+      "title": "Register the home",
+      "intro": "The address and the trading zone of the home. Objects are added after that.",
+      "label": "Name of the home",
+      "labelHint": "the house by the forest",
+      "country": "Country",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "zone": "Trading zone",
+      "submit": "Register",
+      "saving": "Registering…"
+    },
+    "totals": {
+      "today": "Generated today",
+      "month": "Generated, 30 days",
+      "stored": "In storage",
+      "split": "Market / storage / self"
+    },
+    "verification": {
+      "title": "Verification",
+      "PENDING": "The home is registered, the check is not done yet: objects stay in draft and nothing is issued or sold until the operator decides. Attach the documents in the listing application.",
+      "APPROVED": "The check is passed: objects can report readings and the surplus can go to the exchange.",
+      "REJECTED": "The check was refused. The reason is in the listing application.",
+      "open": "Open the listing application"
+    },
+    "assets": {
+      "title": "Panels and storage",
+      "empty": "No objects yet. Add the panels on the roof or the home storage.",
+      "add": "Add an object",
+      "kind": "Type",
+      "name": "Name",
+      "capacity": "Power",
+      "capacityKw": "Power, kW",
+      "storageKwh": "Storage, kWh",
+      "today": "Today, kWh",
+      "stored": "Stored, kWh",
+      "lastReading": "Last reading",
+      "status": "Status",
+      "noKey": "no telemetry key",
+      "submit": "Add",
+      "saving": "Adding…"
+    },
+    "surplus": {
+      "title": "Surplus",
+      "help": "What the home does not use goes to the exchange by the split set on the object: to the market, to the storage, or to own use.",
+      "exchange": "Exchange",
+      "wallet": "Wallet"
     }
   }
 }

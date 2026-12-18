@@ -89,6 +89,10 @@ export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
       target: page("/me/build-requests"),
       value: "buildRequests",
     },
+    // Этап 2 единого ТЗ: дом — участник, и плитка стоит у всех, потому что
+    // через неё дом и заводится. Пустой кабинет здесь не обман: на странице
+    // форма регистрации, а не обещание раздела.
+    { key: "household", target: page("/me/household") },
     { key: "company", target: page("/me/listing"), needs: "hasCompany" },
     { key: "producer", target: page("/me/producer"), needs: "hasProducer" },
     {

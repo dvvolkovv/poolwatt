@@ -3370,7 +3370,8 @@
       "topUp": "Doplniť",
       "twoFactor": "Dvojfaktorové prihlásenie",
       "apiTokens": "Prístupové tokeny",
-      "adminOverview": "Prehľad panela"
+      "adminOverview": "Prehľad panela",
+      "household": "Môj dom"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3680,6 +3681,60 @@
       "INTEGER": "celé číslo",
       "BOOLEAN": "áno / nie",
       "SELECT": "výber"
+    }
+  },
+  "household": {
+    "back": "Kabinet",
+    "title": "Môj dom",
+    "intro": "Dom je rovnaký účastník ako stanica či výrobca: zaregistrujte ho, pripojte panely a úložisko k monitoringu a predávajte prebytky na burze. Financovanie inštalácie a poradie na montáž prídu neskôr — idú cez smart kontrakt, ktorý zatiaľ neexistuje.",
+    "register": {
+      "title": "Zaregistrovať dom",
+      "intro": "Adresa domu a jeho obchodná zóna. Objekty sa pridávajú potom.",
+      "label": "Názov domu",
+      "labelHint": "dom pri lese",
+      "country": "Krajina",
+      "address": "Adresa",
+      "latitude": "Zemepisná šírka",
+      "longitude": "Zemepisná dĺžka",
+      "zone": "Obchodná zóna",
+      "submit": "Zaregistrovať",
+      "saving": "Registrujem…"
+    },
+    "totals": {
+      "today": "Vyrobené za deň",
+      "month": "Vyrobené za 30 dní",
+      "stored": "V úložisku",
+      "split": "Trh / úložisko / sebe"
+    },
+    "verification": {
+      "title": "Overenie",
+      "PENDING": "Dom je zaregistrovaný, overenie ešte neprebehlo: objekty zostávajú v koncepte a do rozhodnutia operátora sa nič nevydáva ani nepredáva. Priložte doklady v žiadosti o listing.",
+      "APPROVED": "Overenie je hotové: objekty môžu posielať údaje a prebytky môžu ísť na burzu.",
+      "REJECTED": "Overenie bolo zamietnuté. Dôvod je v žiadosti o listing.",
+      "open": "Otvoriť žiadosť o listing"
+    },
+    "assets": {
+      "title": "Panely a úložisko",
+      "empty": "Zatiaľ žiadne objekty. Pridajte panely na streche alebo domáce úložisko.",
+      "add": "Pridať objekt",
+      "kind": "Typ",
+      "name": "Názov",
+      "capacity": "Výkon",
+      "capacityKw": "Výkon, kW",
+      "storageKwh": "Kapacita, kWh",
+      "today": "Za deň, kWh",
+      "stored": "V zásobe, kWh",
+      "lastReading": "Posledné údaje",
+      "status": "Stav",
+      "noKey": "bez kľúča telemetrie",
+      "submit": "Pridať",
+      "saving": "Pridávam…"
+    },
+    "surplus": {
+      "title": "Prebytky",
+      "help": "To, čo dom sám nespotrebuje, ide na burzu podľa podielov nastavených pri objekte: na trh, do úložiska alebo na vlastnú spotrebu.",
+      "exchange": "Burza",
+      "wallet": "Peňaženka"
     }
   }
 }

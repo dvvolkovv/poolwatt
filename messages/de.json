@@ -3372,7 +3372,8 @@
       "topUp": "Aufladen",
       "twoFactor": "Zwei-Faktor-Anmeldung",
       "apiTokens": "Zugriffs-Token",
-      "adminOverview": "Übersicht des Panels"
+      "adminOverview": "Übersicht des Panels",
+      "household": "Mein Zuhause"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "Ganzzahl",
       "BOOLEAN": "ja / nein",
       "SELECT": "Auswahl"
+    }
+  },
+  "household": {
+    "back": "Mein Konto",
+    "title": "Mein Zuhause",
+    "intro": "Ein Zuhause ist ein Teilnehmer wie eine Station oder ein Produzent: registriere es, verbinde die Paneele und den Speicher mit der Überwachung und verkaufe den Überschuss an der Börse. Die Finanzierung einer Installation und die Warteschlange dafür kommen später — sie laufen über einen Smart Contract, der noch nicht existiert.",
+    "register": {
+      "title": "Zuhause registrieren",
+      "intro": "Die Adresse und die Handelszone des Zuhauses. Objekte werden danach hinzugefügt.",
+      "label": "Name des Zuhauses",
+      "labelHint": "das Haus am Wald",
+      "country": "Land",
+      "address": "Adresse",
+      "latitude": "Breitengrad",
+      "longitude": "Längengrad",
+      "zone": "Handelszone",
+      "submit": "Registrieren",
+      "saving": "Registriere…"
+    },
+    "totals": {
+      "today": "Heute erzeugt",
+      "month": "Erzeugt, 30 Tage",
+      "stored": "Im Speicher",
+      "split": "Markt / Speicher / Eigenverbrauch"
+    },
+    "verification": {
+      "title": "Überprüfung",
+      "PENDING": "Das Zuhause ist registriert, die Überprüfung ist noch nicht abgeschlossen: Objekte bleiben im Entwurf und nichts wird ausgegeben oder verkauft, bis der Betreiber entscheidet. Fügen Sie die Dokumente im Listing-Antrag bei.",
+      "APPROVED": "Die Überprüfung ist bestanden: Objekte können Messwerte melden und der Überschuss kann an die Börse gehen.",
+      "REJECTED": "Die Überprüfung wurde abgelehnt. Der Grund steht im Listing-Antrag.",
+      "open": "Listing-Antrag öffnen"
+    },
+    "assets": {
+      "title": "Paneele und Speicher",
+      "empty": "Noch keine Objekte. Fügen Sie die Paneele auf dem Dach oder den Hausspeicher hinzu.",
+      "add": "Objekt hinzufügen",
+      "kind": "Typ",
+      "name": "Name",
+      "capacity": "Leistung",
+      "capacityKw": "Leistung, kW",
+      "storageKwh": "Speicher, kWh",
+      "today": "Heute, kWh",
+      "stored": "Gespeichert, kWh",
+      "lastReading": "Letzte Messung",
+      "status": "Status",
+      "noKey": "kein Telemetrieschlüssel",
+      "submit": "Hinzufügen",
+      "saving": "Füge hinzu…"
+    },
+    "surplus": {
+      "title": "Überschuss",
+      "help": "Was das Zuhause nicht nutzt, geht entsprechend der am Objekt festgelegten Aufteilung an die Börse: zum Markt, zur Speicherung oder zur eigenen Nutzung.",
+      "exchange": "Börse",
+      "wallet": "Wallet"
     }
   }
 }

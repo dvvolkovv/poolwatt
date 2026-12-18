@@ -3372,7 +3372,8 @@
       "topUp": "Recharger",
       "twoFactor": "Authentification à deux facteurs",
       "apiTokens": "Jetons d'accès",
-      "adminOverview": "Aperçu du panneau"
+      "adminOverview": "Aperçu du panneau",
+      "household": "Mon domicile"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "nombre entier",
       "BOOLEAN": "oui / non",
       "SELECT": "choix"
+    }
+  },
+  "household": {
+    "back": "Mon compte",
+    "title": "Mon domicile",
+    "intro": "Un domicile est un participant comme une station ou un producteur : enregistrez-le, connectez les panneaux et le stockage à la surveillance, et vendez le surplus sur l'échange. Le financement d'une installation et la file d'attente pour cela viendront plus tard — ils passent par un contrat intelligent qui n'existe pas encore.",
+    "register": {
+      "title": "Enregistrer le domicile",
+      "intro": "L'adresse et la zone de commerce du domicile. Les objets sont ajoutés après cela.",
+      "label": "Nom du domicile",
+      "labelHint": "la maison près de la forêt",
+      "country": "Pays",
+      "address": "Adresse",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "zone": "Zone de commerce",
+      "submit": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
+    "totals": {
+      "today": "Généré aujourd'hui",
+      "month": "Généré, 30 jours",
+      "stored": "En stockage",
+      "split": "Marché / stockage / soi"
+    },
+    "verification": {
+      "title": "Vérification",
+      "PENDING": "Le domicile est enregistré, la vérification n'est pas encore faite : les objets restent en brouillon et rien n'est émis ou vendu jusqu'à ce que l'opérateur décide. Joignez les documents dans la demande de listing.",
+      "APPROVED": "La vérification est passée : les objets peuvent transmettre des relevés et le surplus peut aller à l'échange.",
+      "REJECTED": "La vérification a été refusée. La raison se trouve dans la demande de listing.",
+      "open": "Ouvrir la demande de listing"
+    },
+    "assets": {
+      "title": "Panneaux et stockage",
+      "empty": "Pas encore d'objets. Ajoutez les panneaux sur le toit ou le stockage domestique.",
+      "add": "Ajouter un objet",
+      "kind": "Type",
+      "name": "Nom",
+      "capacity": "Puissance",
+      "capacityKw": "Puissance, kW",
+      "storageKwh": "Stockage, kWh",
+      "today": "Aujourd'hui, kWh",
+      "stored": "Stocké, kWh",
+      "lastReading": "Dernière lecture",
+      "status": "État",
+      "noKey": "pas de clé de télémétrie",
+      "submit": "Ajouter",
+      "saving": "Ajout…"
+    },
+    "surplus": {
+      "title": "Surplus",
+      "help": "Ce que le foyer n'utilise pas va à l'échange selon la répartition définie sur l'objet : au marché, au stockage ou à l'usage propre.",
+      "exchange": "Échange",
+      "wallet": "Portefeuille"
     }
   }
 }

@@ -3372,7 +3372,8 @@
       "topUp": "Reîncărcare",
       "twoFactor": "Autentificare cu doi factori",
       "apiTokens": "Token-uri de acces",
-      "adminOverview": "Prezentare generală a panoului"
+      "adminOverview": "Prezentare generală a panoului",
+      "household": "Acasă"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "număr întreg",
       "BOOLEAN": "da / nu",
       "SELECT": "alegere"
+    }
+  },
+  "household": {
+    "back": "Cabinet",
+    "title": "Acasă",
+    "intro": "O casă este un participant precum o stație sau un producător: înregistrează-o, conectează panourile și stocarea la monitorizare și vinde surplusul pe bursă. Finanțarea unei instalații și coada pentru aceasta vin mai târziu — acestea se desfășoară printr-un contract inteligent care nu există încă.",
+    "register": {
+      "title": "Înregistrează casa",
+      "intro": "Adresa și zona de tranzacționare a casei. Obiectele sunt adăugate după aceea.",
+      "label": "Numele casei",
+      "labelHint": "casa de lângă pădure",
+      "country": "Țară",
+      "address": "Adresă",
+      "latitude": "Latitudine",
+      "longitude": "Longitudine",
+      "zone": "Zona de tranzacționare",
+      "submit": "Înregistrează",
+      "saving": "Se înregistrează…"
+    },
+    "totals": {
+      "today": "Generat astăzi",
+      "month": "Generat, 30 zile",
+      "stored": "În stocare",
+      "split": "Piață / stocare / sine"
+    },
+    "verification": {
+      "title": "Verificare",
+      "PENDING": "Casa este înregistrată, verificarea nu a fost efectuată încă: obiectele rămân în schiță și nimic nu este emis sau vândut până când operatorul decide. Atașați documentele în aplicația de listare.",
+      "APPROVED": "Verificarea a fost aprobată: obiectele pot raporta citiri și surplusul poate merge pe bursă.",
+      "REJECTED": "Verificarea a fost refuzată. Motivul se află în aplicația de listare.",
+      "open": "Deschide aplicația de listare"
+    },
+    "assets": {
+      "title": "Panouri și stocare",
+      "empty": "Nu există obiecte încă. Adăugați panouri pe acoperiș sau stocarea acasă.",
+      "add": "Adaugă un obiect",
+      "kind": "Tip",
+      "name": "Nume",
+      "capacity": "Putere",
+      "capacityKw": "Putere, kW",
+      "storageKwh": "Stocare, kWh",
+      "today": "Astăzi, kWh",
+      "stored": "Stocat, kWh",
+      "lastReading": "Ultima citire",
+      "status": "Stare",
+      "noKey": "fără cheie de telemetrie",
+      "submit": "Adaugă",
+      "saving": "Se adaugă…"
+    },
+    "surplus": {
+      "title": "Surplus",
+      "help": "Ce nu folosește casa merge la bursă conform împărțirii stabilite pe obiect: pe piață, în stocare sau pentru uz propriu.",
+      "exchange": "Bursă",
+      "wallet": "Portofel"
     }
   }
 }

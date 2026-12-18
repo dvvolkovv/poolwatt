@@ -3432,7 +3432,8 @@
       "transfer": "Transfer et",
       "topUp": "Yükle",
       "twoFactor": "İki faktörlü giriş",
-      "apiTokens": "Erişim tokenleri"
+      "apiTokens": "Erişim tokenleri",
+      "household": "Evim"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "tam sayı",
       "BOOLEAN": "evet / hayır",
       "SELECT": "seçim"
+    }
+  },
+  "household": {
+    "back": "Kabinet",
+    "title": "Evim",
+    "intro": "Bir ev, bir istasyon veya üretici gibi bir katılımcıdır: kaydedin, panelleri ve depolamayı izlemeye bağlayın ve fazlalığı borsa üzerinde satın. Bir kurulumun finansmanı ve sırası daha sonra gelir — bunlar henüz mevcut olmayan bir akıllı sözleşme üzerinden yürütülür.",
+    "register": {
+      "title": "Evi kaydet",
+      "intro": "Evin adresi ve ticaret bölgesi. Nesneler bundan sonra eklenir.",
+      "label": "Evin adı",
+      "labelHint": "orman kenarındaki ev",
+      "country": "Ülke",
+      "address": "Adres",
+      "latitude": "Enlem",
+      "longitude": "Boylam",
+      "zone": "Ticaret bölgesi",
+      "submit": "Kaydet",
+      "saving": "Kaydediliyor…"
+    },
+    "totals": {
+      "today": "Bugün üretilen",
+      "month": "Üretilen, 30 gün",
+      "stored": "Depoda",
+      "split": "Pazar / depo / kendim"
+    },
+    "verification": {
+      "title": "Doğrulama",
+      "PENDING": "Ev kaydedildi, kontrol henüz yapılmadı: nesneler taslakta kalır ve operatör karar verene kadar hiçbir şey yayımlanmaz veya satılmaz. Belgeleri listeleme başvurusuna ekleyin.",
+      "APPROVED": "Kontrol geçildi: nesneler ölçüm verebilir ve fazlalık borsa için gidebilir.",
+      "REJECTED": "Kontrol reddedildi. Sebep listeleme başvurusundadır.",
+      "open": "Listeleme başvurusunu aç"
+    },
+    "assets": {
+      "title": "Paneller ve depolama",
+      "empty": "Henüz nesne yok. Çatıdaki panelleri veya ev depolamasını ekleyin.",
+      "add": "Bir nesne ekle",
+      "kind": "Tip",
+      "name": "Ad",
+      "capacity": "Güç",
+      "capacityKw": "Güç, kW",
+      "storageKwh": "Depolama, kWh",
+      "today": "Bugün, kWh",
+      "stored": "Depoda, kWh",
+      "lastReading": "Son ölçüm",
+      "status": "Durum",
+      "noKey": "telemetri anahtarı yok",
+      "submit": "Ekle",
+      "saving": "Ekleniyor…"
+    },
+    "surplus": {
+      "title": "Fazlalık",
+      "help": "Evde kullanılmayan, nesnede belirlenen paya göre borsa, pazara, depolamaya veya kendi kullanıma gider.",
+      "exchange": "Borsa",
+      "wallet": "Cüzdan"
     }
   }
 }

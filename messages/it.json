@@ -3372,7 +3372,8 @@
       "topUp": "Ricarica",
       "twoFactor": "Accesso a due fattori",
       "apiTokens": "Token di accesso",
-      "adminOverview": "Panoramica del pannello"
+      "adminOverview": "Panoramica del pannello",
+      "household": "La mia casa"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "numero intero",
       "BOOLEAN": "sì / no",
       "SELECT": "scelta"
+    }
+  },
+  "household": {
+    "back": "Cabinet",
+    "title": "La mia casa",
+    "intro": "Una casa è un partecipante come una stazione o un produttore: registrala, collega i pannelli e lo stoccaggio al monitoraggio e vendi il surplus sul mercato. Il finanziamento di un'installazione e la coda per essa arriveranno dopo — passeranno attraverso un contratto intelligente che non esiste ancora.",
+    "register": {
+      "title": "Registrare la casa",
+      "intro": "L'indirizzo e la zona commerciale della casa. Gli oggetti vengono aggiunti dopo.",
+      "label": "Nome della casa",
+      "labelHint": "la casa vicino al bosco",
+      "country": "Paese",
+      "address": "Indirizzo",
+      "latitude": "Latitudine",
+      "longitude": "Longitudine",
+      "zone": "Zona commerciale",
+      "submit": "Registrare",
+      "saving": "Registrazione in corso…"
+    },
+    "totals": {
+      "today": "Generato oggi",
+      "month": "Generato, 30 giorni",
+      "stored": "In stoccaggio",
+      "split": "Mercato / stoccaggio / personale"
+    },
+    "verification": {
+      "title": "Verifica",
+      "PENDING": "La casa è registrata, la verifica non è ancora completata: gli oggetti rimangono in bozza e nulla viene emesso o venduto fino a quando l'operatore non decide. Allegare i documenti nella domanda di listing.",
+      "APPROVED": "La verifica è stata superata: gli oggetti possono riportare le letture e il surplus può andare al mercato.",
+      "REJECTED": "La verifica è stata rifiutata. Il motivo è nella domanda di listing.",
+      "open": "Aprire la domanda di listing"
+    },
+    "assets": {
+      "title": "Pannelli e stoccaggio",
+      "empty": "Nessun oggetto ancora. Aggiungi i pannelli sul tetto o lo stoccaggio domestico.",
+      "add": "Aggiungere un oggetto",
+      "kind": "Tipo",
+      "name": "Nome",
+      "capacity": "Potenza",
+      "capacityKw": "Potenza, kW",
+      "storageKwh": "Stoccaggio, kWh",
+      "today": "Oggi, kWh",
+      "stored": "Stoccato, kWh",
+      "lastReading": "Ultima lettura",
+      "status": "Stato",
+      "noKey": "nessuna chiave di telemetria",
+      "submit": "Aggiungere",
+      "saving": "Aggiunta in corso…"
+    },
+    "surplus": {
+      "title": "Surplus",
+      "help": "Ciò che la casa non utilizza va all'exchange secondo la suddivisione impostata sull'oggetto: al mercato, allo stoccaggio o per uso personale.",
+      "exchange": "Exchange",
+      "wallet": "Wallet"
     }
   }
 }

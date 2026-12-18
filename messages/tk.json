@@ -3375,7 +3375,8 @@
       "topUp": "Doldurmak",
       "twoFactor": "Iki faktoryň girmegi",
       "apiTokens": "Giriş tokenleri",
-      "adminOverview": "Paneliň gözden geçirişi"
+      "adminOverview": "Paneliň gözden geçirişi",
+      "household": "Menim öýüm"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3685,6 +3686,60 @@
       "INTEGER": "doly san",
       "BOOLEAN": "hawa / ýok",
       "SELECT": " saýlaw"
+    }
+  },
+  "household": {
+    "back": "Kabinet",
+    "title": "Menim öýüm",
+    "intro": "Öý, stansiýa ýa-da öndüriji ýaly bir gatnaşyjydyr: ony hasaba alyn, panelleri we saklaýjy serişdeleri gözegçilik bilen baglaň we artykmaçlygy bazarda satyň. Gurulmagy maliýeleşdirmek we onuň üçin nobat soňra gelýär — olar heniz ýok bolan akylly şertnama arkaly amala aşyrylar.",
+    "register": {
+      "title": "Öýü hasaba alyn",
+      "intro": "Öýüň salgysy we söwda zony. Obýektler şondan soň goşulýar.",
+      "label": "Öýüň ady",
+      "labelHint": "orman ýanyndaky öý",
+      "country": "Ýurt",
+      "address": "Salgysy",
+      "latitude": "Şimal giňişligi",
+      "longitude": "Gündogar giňişligi",
+      "zone": "Söwda zony",
+      "submit": "Hasaba alyn",
+      "saving": "Hasaba alynýar…"
+    },
+    "totals": {
+      "today": "Bugün öndürilen",
+      "month": "Öndürilen, 30 gün",
+      "stored": "Saklanýan",
+      "split": "Bazara / saklaýja / özüm üçin"
+    },
+    "verification": {
+      "title": "Tassyklaýyş",
+      "PENDING": "Öý hasaba alynandygy, gözden geçirilişi heniz edilmedik: obýektler çyzgyda galýar we operator karara gelýänçä hiç zat çykarylmaýar ýa-da satylmaýar. Resminamalary sanaw ýüz tutmasyna goşuň.",
+      "APPROVED": "Gözden geçiriş geçildi: obýektler görkezmeleri berip biler we artykmaçlyk bazara geçip biler.",
+      "REJECTED": "Gözden geçiriş ret edildi. Sebäbi sanaw ýüz tutmasynda.",
+      "open": "Sanaw ýüz tutmasyny aç"
+    },
+    "assets": {
+      "title": "Paneller we saklaýjy",
+      "empty": "Heniz obýekt ýok. Çökmekdäki panelleri ýa-da öý saklaýjyny goşuň.",
+      "add": "Obýekti goş",
+      "kind": "Typ",
+      "name": "Ady",
+      "capacity": "Kuwwat",
+      "capacityKw": "Kuwwat, kW",
+      "storageKwh": "Saklaýyş, kWh",
+      "today": "Bugün, kWh",
+      "stored": "Saklanan, kWh",
+      "lastReading": "Soňky görkezme",
+      "status": "Durum",
+      "noKey": "telemetriýa açary ýok",
+      "submit": "Goş",
+      "saving": "Goşulýar…"
+    },
+    "surplus": {
+      "title": "Artykmaçlyk",
+      "help": "Evin ulanmadyk bölegi, obýektiň üstünde goýlan paýlara görä: bazara, saklamaga ýa-da öz ulanylyşyna geçýär.",
+      "exchange": "Birža",
+      "wallet": "Käşek"
     }
   }
 }

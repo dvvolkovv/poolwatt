@@ -3372,7 +3372,8 @@
       "topUp": "Recargar",
       "twoFactor": "Inicio de sesión de dos factores",
       "apiTokens": "Tokens de acceso",
-      "adminOverview": "Resumen del panel"
+      "adminOverview": "Resumen del panel",
+      "household": "Mi hogar"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "entero",
       "BOOLEAN": "sí / no",
       "SELECT": "elección"
+    }
+  },
+  "household": {
+    "back": "Mi cuenta",
+    "title": "Mi hogar",
+    "intro": "Un hogar es un participante como una estación o un productor: regístralo, conecta los paneles y el almacenamiento a la monitorización, y vende el excedente en el intercambio. La financiación de una instalación y la cola para ello vendrán después: se gestionan a través de un contrato inteligente que aún no existe.",
+    "register": {
+      "title": "Registrar el hogar",
+      "intro": "La dirección y la zona de comercio del hogar. Los objetos se añaden después.",
+      "label": "Nombre del hogar",
+      "labelHint": "la casa junto al bosque",
+      "country": "País",
+      "address": "Dirección",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "zone": "Zona de comercio",
+      "submit": "Registrar",
+      "saving": "Registrando…"
+    },
+    "totals": {
+      "today": "Generado hoy",
+      "month": "Generado, 30 días",
+      "stored": "En almacenamiento",
+      "split": "Mercado / almacenamiento / propio"
+    },
+    "verification": {
+      "title": "Verificación",
+      "PENDING": "El hogar está registrado, la verificación aún no se ha realizado: los objetos permanecen en borrador y nada se emite o vende hasta que el operador decida. Adjunta los documentos en la solicitud de listado.",
+      "APPROVED": "La verificación ha sido aprobada: los objetos pueden reportar lecturas y el excedente puede ir al intercambio.",
+      "REJECTED": "La verificación fue rechazada. La razón está en la solicitud de listado.",
+      "open": "Abrir la solicitud de listado"
+    },
+    "assets": {
+      "title": "Paneles y almacenamiento",
+      "empty": "Aún no hay objetos. Añade los paneles en el techo o el almacenamiento del hogar.",
+      "add": "Añadir un objeto",
+      "kind": "Tipo",
+      "name": "Nombre",
+      "capacity": "Potencia",
+      "capacityKw": "Potencia, kW",
+      "storageKwh": "Almacenamiento, kWh",
+      "today": "Hoy, kWh",
+      "stored": "Almacenado, kWh",
+      "lastReading": "Última lectura",
+      "status": "Estado",
+      "noKey": "sin clave de telemetría",
+      "submit": "Añadir",
+      "saving": "Añadiendo…"
+    },
+    "surplus": {
+      "title": "Excedente",
+      "help": "Lo que el hogar no utiliza va al intercambio según la división establecida en el objeto: al mercado, al almacenamiento o al uso propio.",
+      "exchange": "Intercambio",
+      "wallet": "Billetera"
     }
   }
 }

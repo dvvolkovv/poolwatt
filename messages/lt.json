@@ -3372,7 +3372,8 @@
       "topUp": "Papildyti",
       "twoFactor": "Dvišalis prisijungimas",
       "apiTokens": "Prieigos žetonai",
-      "adminOverview": "Pulto apžvalga"
+      "adminOverview": "Pulto apžvalga",
+      "household": "Mano namai"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3682,6 +3683,60 @@
       "INTEGER": "viso skaičiaus",
       "BOOLEAN": "taip / ne",
       "SELECT": "pasirinkimas"
+    }
+  },
+  "household": {
+    "back": "Kabinetas",
+    "title": "Mano namai",
+    "intro": "Namas yra dalyvis, kaip stotis ar gamintojas: užregistruokite jį, prijunkite saulės kolektorius ir saugyklą prie stebėjimo, ir parduokite perteklių biržoje. Įrengimo finansavimas ir eilė jam bus vėliau — jie vyksta per išmanųjį kontraktą, kurio dar nėra.",
+    "register": {
+      "title": "Užregistruoti namą",
+      "intro": "Namų adresas ir prekybos zona. Objektai bus pridėti vėliau.",
+      "label": "Namo pavadinimas",
+      "labelHint": "namas prie miško",
+      "country": "Šalis",
+      "address": "Adresas",
+      "latitude": "Platuma",
+      "longitude": "Ilguma",
+      "zone": "Prekybos zona",
+      "submit": "Užregistruoti",
+      "saving": "Registruojama…"
+    },
+    "totals": {
+      "today": "Pagaminta šiandien",
+      "month": "Pagaminta, 30 dienų",
+      "stored": "Saugoma",
+      "split": "Rinka / saugykla / sau"
+    },
+    "verification": {
+      "title": "Patvirtinimas",
+      "PENDING": "Namas užregistruotas, patikra dar nebaigta: objektai lieka juodraštyje ir niekas nėra išduodama ar parduodama, kol operatorius nepriims sprendimo. Pridėkite dokumentus sąrašo paraiškoje.",
+      "APPROVED": "Patikra praėjo: objektai gali teikti rodmenis, o perteklius gali eiti į biržą.",
+      "REJECTED": "Patikra atmesta. Priežastis yra sąrašo paraiškoje.",
+      "open": "Atidaryti sąrašo paraišką"
+    },
+    "assets": {
+      "title": "Kolektoriai ir saugykla",
+      "empty": "Objektų dar nėra. Pridėkite kolektorius ant stogo arba namų saugyklą.",
+      "add": "Pridėti objektą",
+      "kind": "Tipas",
+      "name": "Pavadinimas",
+      "capacity": "Galia",
+      "capacityKw": "Galia, kW",
+      "storageKwh": "Saugoma, kWh",
+      "today": "Šiandien, kWh",
+      "stored": "Saugoma, kWh",
+      "lastReading": "Paskutiniai rodmenys",
+      "status": "Būsena",
+      "noKey": "nėra telemetrijos rakto",
+      "submit": "Pridėti",
+      "saving": "Pridedama…"
+    },
+    "surplus": {
+      "title": "Perteklius",
+      "help": "Kas namas nenaudoja, patenka į biržą pagal nustatytą dalį: į rinką, į saugyklą arba asmeniniam naudojimui.",
+      "exchange": "Birža",
+      "wallet": "Piniginė"
     }
   }
 }
