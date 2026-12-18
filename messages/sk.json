@@ -1017,7 +1017,11 @@
         "priceForecast": "Predpoveď ceny",
         "generationChart": "Graf výroby",
         "alerts": "Poruchy",
-        "equipment": "Zariadenia"
+        "equipment": "Zariadenia",
+        "selfUse": "Vlastná spotreba, 24 h",
+        "toGrid": "Dodané do siete, 24 h",
+        "forecast": "Predpoveď na 24 h",
+        "savedCo2": "Ušetrené CO₂ za rok"
       },
       "noForecast": "Krivka cien na deň dopredu ešte nebola zverejnená.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "držať",
           "discharge": "vydávať"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, publikované {date}",
+      "co2NoFactor": "Pre túto krajinu zatiaľ nie je publikovaný emisný faktor."
     }
   },
   "admin": {
@@ -3218,7 +3224,11 @@
         "priceForecast": "Cena, najbližšie hodiny",
         "generationChart": "Výroba",
         "alerts": "Poruchy",
-        "equipment": "Zariadenie"
+        "equipment": "Zariadenie",
+        "selfUse": "Vlastná spotreba, 24 h",
+        "toGrid": "Dodané do siete, 24 h",
+        "forecast": "Predpoveď na 24 h",
+        "savedCo2": "Ušetrené CO₂ za rok"
       },
       "noForecast": "Prognóza pre túto zónu zatiaľ nie je.",
       "equipmentKeys": "Kľúče zariadenia",
@@ -3248,7 +3258,9 @@
         "saveRules": "Uložiť",
         "saving": "Ukladáme…",
         "saved": "Uložené"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, publikované {date}",
+      "co2NoFactor": "Pre túto krajinu zatiaľ nie je publikovaný emisný faktor."
     },
     "work": {
       "title": "Zákazky",

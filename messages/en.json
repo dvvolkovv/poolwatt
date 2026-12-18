@@ -1017,7 +1017,11 @@
         "priceForecast": "Price forecast",
         "generationChart": "Generation chart",
         "alerts": "Alarms",
-        "equipment": "Equipment"
+        "equipment": "Equipment",
+        "selfUse": "Own consumption, 24 h",
+        "toGrid": "Fed to the grid, 24 h",
+        "forecast": "Forecast, next 24 h",
+        "savedCo2": "CO₂ saved, year"
       },
       "noForecast": "No day-ahead curve has been published yet.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "hold",
           "discharge": "release"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, published {date}",
+      "co2NoFactor": "No published emission factor for this country yet."
     }
   },
   "admin": {
@@ -3282,7 +3288,11 @@
         "priceForecast": "Price, next hours",
         "generationChart": "Generation",
         "alerts": "Alarms",
-        "equipment": "Equipment"
+        "equipment": "Equipment",
+        "selfUse": "Own consumption, 24 h",
+        "toGrid": "Fed to the grid, 24 h",
+        "forecast": "Forecast, next 24 h",
+        "savedCo2": "CO₂ saved, year"
       },
       "noForecast": "No forecast for this zone yet.",
       "equipmentKeys": "Equipment keys",
@@ -3312,7 +3322,9 @@
         "saveRules": "Save",
         "saving": "Saving…",
         "saved": "Saved"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, published {date}",
+      "co2NoFactor": "No published emission factor for this country yet."
     },
     "work": {
       "title": "Work orders",

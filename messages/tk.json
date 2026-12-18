@@ -1017,7 +1017,11 @@
         "priceForecast": "Bahanyň çaklamasy",
         "generationChart": "Ýerine ýetiriliş grafiği",
         "alerts": "Habarlar",
-        "equipment": "Enjamlar"
+        "equipment": "Enjamlar",
+        "selfUse": "Öz istehlak, 24 sagat",
+        "toGrid": "Şebekä, 24 sagat",
+        "forecast": "Güman, geljek 24 sagat",
+        "savedCo2": "Gämi CO₂, ýyl"
       },
       "noForecast": "Heniz bir gün öňki çyzgy çap edilmedi.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "saklamak",
           "discharge": "bermek"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, neşir edilen {date}",
+      "co2NoFactor": "Bu ýurt üçin çykdajy faktory henizem neşir edilmedi."
     }
   },
   "charger": {
@@ -1823,7 +1829,11 @@
         "priceForecast": "Bahasy, geljek sagatlar",
         "generationChart": "Işläp çykarmak",
         "alerts": "Habarlar",
-        "equipment": "Enjamlar"
+        "equipment": "Enjamlar",
+        "selfUse": "Öz istehlak, 24 sagat",
+        "toGrid": "Şebekä, 24 sagat",
+        "forecast": "Güman, geljek 24 sagat",
+        "savedCo2": "Gämi CO₂, ýyl"
       },
       "noForecast": "Bu zona üçin heniz öňünden görkezijisi ýok.",
       "equipmentKeys": "Enjamlaryň açarlary",
@@ -1853,7 +1863,9 @@
         "saveRules": "Sakla",
         "saving": "Saklanýar...",
         "saved": "Saklandy"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, neşir edilen {date}",
+      "co2NoFactor": "Bu ýurt üçin çykdajy faktory henizem neşir edilmedi."
     },
     "work": {
       "title": "Iş buýruklary",

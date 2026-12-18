@@ -108,7 +108,9 @@ describe("parseTelemetryMessage", () => {
       JSON.stringify({ key: "pwt_x", readings: [{ intervalStart: INTERVAL, energyKwh: 2.5 }] }),
     );
     expect(m.key).toBe("pwt_x");
-    expect(m.readings).toEqual([{ intervalStart: INTERVAL, energyKwh: 2.5, expectedKwh: null }]);
+    expect(m.readings).toEqual([
+      { intervalStart: INTERVAL, energyKwh: 2.5, expectedKwh: null, kind: "generation" },
+    ]);
   });
 
   it("reads the single-interval shape a small gateway publishes", () => {
@@ -128,6 +130,7 @@ describe("parseTelemetryMessage", () => {
       intervalStart: INTERVAL,
       energyKwh: 3.5,
       expectedKwh: 4,
+      kind: "generation",
     });
   });
 
@@ -329,5 +332,38 @@ describe("handleTelemetryMessage with a signing secret — §15", () => {
       ),
     });
     expect(result).toEqual({ status: "rejected", reason: "Signature does not match" });
+  });
+});
+
+// §30, US-27 — второй канал инвертора приходит и по брокеру.
+describe("второй канал в MQTT", () => {
+  it("читает kind: consumption", () => {
+    const m = parseTelemetryMessage(
+      JSON.stringify({
+        key: "pwt_x",
+        readings: [{ intervalStart: INTERVAL, energyKwh: 2, kind: "consumption" }],
+      }),
+    );
+    expect(m.readings[0].kind).toBe("consumption");
+  });
+
+  it("принимает слово channel — так его называют часть шлюзов", () => {
+    const m = parseTelemetryMessage(
+      JSON.stringify({
+        key: "pwt_x",
+        readings: [{ intervalStart: INTERVAL, energyKwh: 2, channel: "CONSUMPTION" }],
+      }),
+    );
+    expect(m.readings[0].kind).toBe("consumption");
+  });
+
+  it("незнакомое слово читается как выработка, а не роняет пачку целого дома", () => {
+    const m = parseTelemetryMessage(
+      JSON.stringify({
+        key: "pwt_x",
+        readings: [{ intervalStart: INTERVAL, energyKwh: 2, kind: "whatever" }],
+      }),
+    );
+    expect(m.readings[0].kind).toBe("generation");
   });
 });

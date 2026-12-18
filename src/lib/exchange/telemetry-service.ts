@@ -7,7 +7,7 @@
 // than a double mint, which is what §16.2 and the §5 double-counting guard
 // require.
 
-import { AssetStatus, Prisma, ReadingValidationStatus } from "@prisma/client";
+import { AssetStatus, Prisma, ReadingValidationStatus, ReadingKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { raiseAlert } from "./asset-alerts";
 import { type Db, writeAudit } from "./audit";
@@ -31,6 +31,13 @@ export interface ReadingPayload {
   energyKwh: number;
   /** Weather-model expectation, when the sender has one. */
   expectedKwh?: number | null;
+  /**
+   * §30, US-27 — второй канал инвертора: `consumption` присылает то, что дом
+   * съел сам. Такое показание проверяется и хранится, но **токенов не
+   * выпускает**: съеденный киловатт-час нельзя продать. По умолчанию канал
+   * прежний, выработка, поэтому старое оборудование шлёт как слало.
+   */
+  kind?: "generation" | "consumption";
 }
 
 export interface IngestOutcome {
@@ -87,6 +94,8 @@ export async function ingestReadings(
   let anomalySeen = false;
 
   for (const reading of args.readings) {
+    const kind =
+      reading.kind === "consumption" ? ReadingKind.CONSUMPTION : ReadingKind.GENERATION;
     const at = new Date(reading.intervalStart);
     if (Number.isNaN(at.getTime())) {
       outcome.rejected += 1;
@@ -102,7 +111,7 @@ export async function ingestReadings(
     const intervalEnd = intervalEndFor(at, intervalMinutes);
 
     const existing = await prisma.meterReading.findUnique({
-      where: { assetId_intervalStart: { assetId: asset.id, intervalStart } },
+      where: { assetId_kind_intervalStart: { assetId: asset.id, kind, intervalStart } },
     });
     if (existing) {
       // §16.2 — the interval already minted (or already failed); replaying it
@@ -135,6 +144,7 @@ export async function ingestReadings(
         data: {
           assetId: asset.id,
           zoneId: asset.gridZoneId,
+          kind,
           intervalStart,
           intervalEnd,
           energyKwh: new Prisma.Decimal(roundKwh(Math.max(0, reading.energyKwh || 0))),
@@ -145,6 +155,9 @@ export async function ingestReadings(
       });
 
       if (verdict.status !== ReadingValidationStatus.VALID || verdict.mintKwh <= 0) return 0;
+      // §30, US-27 — потребление дома токенов не выпускает: продать съеденный
+      // киловатт-час нельзя. Сторож — `telemetry-consumption.test.ts`.
+      if (kind === ReadingKind.CONSUMPTION) return 0;
       // §4 — a TEST asset's telemetry is validated and stored but mints nothing.
       if (!canMint(asset) || !ownerWallet) return 0;
 

@@ -171,6 +171,28 @@ export default async function StationConsole({
     stored: figure("stored", t("stored")),
     routed: figure("routed", t("routed")),
     storageSoc: figure("storageSoc", t("widget.storageSoc"), "station-soc"),
+    // §30, US-27 — три виджета со своими источниками. У CO₂ под цифрой стоит,
+    // чей это коэффициент и когда опубликован: иначе цифра выглядела бы нашей
+    // выдумкой, а она чужая и проверяемая.
+    selfUse: figure("selfUse", t("widget.selfUse"), "station-self-use"),
+    toGrid: figure("toGrid", t("widget.toGrid"), "station-to-grid"),
+    forecast: figure("forecast", t("widget.forecast"), "station-generation-forecast"),
+    savedCo2: (
+      <div data-testid="station-saved-co2">
+        {figure("savedCo2", t("widget.savedCo2"))}
+        {overview.savedCo2 ? (
+          <p className="mt-1 text-[11px] text-muted">
+            {t("co2Source", {
+              source: overview.savedCo2.source,
+              date: overview.savedCo2.publishedAt,
+              grams: overview.savedCo2.gramsPerKwh,
+            })}
+          </p>
+        ) : (
+          <p className="mt-1 text-[11px] text-muted">{t("co2NoFactor")}</p>
+        )}
+      </div>
+    ),
     zonePrice: figure("zonePrice", t("widget.zonePrice"), "station-zone-price"),
     priceForecast: (
       <div className="rounded border border-hairline p-3" data-testid="station-forecast">

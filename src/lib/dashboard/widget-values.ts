@@ -77,5 +77,15 @@ export function figureValues(input: FigureInput): Partial<Record<WidgetKey, Figu
       spotPrice == null
         ? dash(`${currency}/kWh`)
         : { value: spotPrice.toFixed(4), unit: `${currency}/kWh` },
+    // §30, US-27. Прочерк значит «источника нет», а не «ноль»: инвертор не
+    // прислал второй канал, прогноза на сутки нет, коэффициент страны не
+    // опубликован.
+    selfUse: overview.selfUseKwh == null ? dash("kWh") : kwh(overview.selfUseKwh),
+    toGrid: overview.toGridKwh == null ? dash("kWh") : kwh(overview.toGridKwh),
+    forecast: overview.forecastKwh == null ? dash("kWh") : kwh(overview.forecastKwh),
+    savedCo2:
+      overview.savedCo2 == null
+        ? dash("kg")
+        : { value: overview.savedCo2.kg.toFixed(2), unit: "kg" },
   };
 }

@@ -93,6 +93,7 @@ export async function readHousehold(
     ? await db.meterReading.findMany({
         where: {
           assetId: { in: assetIds },
+          kind: "GENERATION",
           validationStatus: "VALID",
           intervalStart: { gte: monthAgo, lte: now },
         },

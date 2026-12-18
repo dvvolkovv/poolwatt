@@ -1017,7 +1017,11 @@
         "priceForecast": "Prognoza prețului",
         "generationChart": "Grafic de generare",
         "alerts": "Alarme",
-        "equipment": "Echipament"
+        "equipment": "Echipament",
+        "selfUse": "Consum propriu, 24 h",
+        "toGrid": "Predat în rețea, 24 h",
+        "forecast": "Prognoză, următoarele 24 h",
+        "savedCo2": "CO₂ economisit, an"
       },
       "noForecast": "Nu a fost publicată încă nicio curbă pentru ziua următoare.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "ține",
           "discharge": "eliberează"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, publicat {date}",
+      "co2NoFactor": "Încă nu a fost publicat un factor de emisii pentru această țară."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "Preț, următoarele ore",
         "generationChart": "Generare",
         "alerts": "Alarme",
-        "equipment": "Echipament"
+        "equipment": "Echipament",
+        "selfUse": "Consum propriu, 24 h",
+        "toGrid": "Predat în rețea, 24 h",
+        "forecast": "Prognoză, următoarele 24 h",
+        "savedCo2": "CO₂ economisit, an"
       },
       "noForecast": "Nu există prognoză pentru această zonă încă.",
       "equipmentKeys": "Chei echipament",
@@ -1850,7 +1860,9 @@
         "saveRules": "Salvează",
         "saving": "Salvăm…",
         "saved": "Salvat"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, publicat {date}",
+      "co2NoFactor": "Încă nu a fost publicat un factor de emisii pentru această țară."
     },
     "work": {
       "title": "Comenzi de lucru",

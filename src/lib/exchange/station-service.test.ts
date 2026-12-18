@@ -295,3 +295,81 @@ describe("generationSeries — the chart of US-18", () => {
     expect(series.points.every((p) => p.kwh < 100)).toBe(true);
   });
 });
+
+// §30, US-27 — три виджета, у которых до 18.12 не было источников. Общее
+// правило: нет источника — нет цифры, а не ноль. Ноль здесь утверждал бы, что
+// дом ничего не потребил, прогноз обещает ноль киловатт-часов, а страна не
+// выбрасывает CO₂ вовсе.
+describe("§30 US-27: потребление, отдача в сеть, прогноз и CO₂", () => {
+  it("без второго канала телеметрии потребление и отдача неизвестны", async () => {
+    const view = await readStationOverview(assetId, NOW);
+    expect(view.selfUseKwh).toBeNull();
+    expect(view.toGridKwh).toBeNull();
+  });
+
+  it("со вторым каналом считает своё потребление и остаток в сеть", async () => {
+    await prisma.meterReading.create({
+      data: {
+        assetId,
+        zoneId,
+        kind: "CONSUMPTION",
+        intervalStart: new Date(NOW.getTime() - 3_600_000),
+        intervalEnd: NOW,
+        energyKwh: "2.000",
+        source: "mqtt",
+        validationStatus: "VALID",
+      },
+    });
+
+    const view = await readStationOverview(assetId, NOW);
+    expect(view.selfUseKwh).toBe(2);
+    expect(view.toGridKwh).toBe(Math.max(0, view.todayKwh - 2));
+  });
+
+  it("отдача в сеть не уходит в минус, когда дом съел больше, чем выработал", async () => {
+    await prisma.meterReading.deleteMany({ where: { assetId, kind: "CONSUMPTION" } });
+    await prisma.meterReading.create({
+      data: {
+        assetId,
+        zoneId,
+        kind: "CONSUMPTION",
+        intervalStart: new Date(NOW.getTime() - 2 * 3_600_000),
+        intervalEnd: new Date(NOW.getTime() - 3_600_000),
+        energyKwh: "9999.000",
+        source: "mqtt",
+        validationStatus: "VALID",
+      },
+    });
+
+    const view = await readStationOverview(assetId, NOW);
+    expect(view.selfUseKwh).toBe(9999);
+    expect(view.toGridKwh).toBe(0);
+    await prisma.meterReading.deleteMany({ where: { assetId, kind: "CONSUMPTION" } });
+  });
+
+  it("прогноз берётся из ожиданий Open-Meteo, которые собрал воркер", async () => {
+    const before = await readStationOverview(assetId, NOW);
+    expect(before.forecastKwh).toBeNull();
+
+    await prisma.weatherExpectation.create({
+      data: {
+        assetId,
+        intervalStart: new Date(NOW.getTime() + 3_600_000),
+        expectedKwh: "7.500",
+        radiationWm2: "600.00",
+      },
+    });
+    const after = await readStationOverview(assetId, NOW);
+    expect(after.forecastKwh).toBe(7.5);
+    await prisma.weatherExpectation.deleteMany({ where: { assetId } });
+  });
+
+  it("CO₂ считается по коэффициенту страны зоны и несёт источник с датой", async () => {
+    const view = await readStationOverview(assetId, NOW);
+    // Зона фикстуры — словацкая, 103 г/кВт·ч.
+    expect(view.savedCo2?.gramsPerKwh).toBe(103);
+    expect(view.savedCo2?.source.length).toBeGreaterThan(3);
+    expect(view.savedCo2?.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(view.savedCo2?.kg).toBeCloseTo((view.yearKwh * 103) / 1000, 1);
+  });
+});

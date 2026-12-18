@@ -10,7 +10,7 @@
 // правила есть `firing`, и письмо уходит на переходе; вернулось значение —
 // правило перевзводится. То же решение, что у `AssetAlert` с мигающей связью.
 
-import { AlertRuleKind, type AlertRule, Prisma } from "@prisma/client";
+import { AlertRuleKind, type AlertRule, Prisma, ReadingKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { writeAudit } from "@/lib/exchange/audit";
@@ -163,8 +163,11 @@ async function currentValue(rule: {
   if (!expectation) return null;
   const reading = await prisma.meterReading.findUnique({
     where: {
-      assetId_intervalStart: {
+      // Недобор считается по выработке: потребление дома с прогнозом солнца
+      // сравнивать не о чем.
+      assetId_kind_intervalStart: {
         assetId: rule.assetId,
+        kind: ReadingKind.GENERATION,
         intervalStart: expectation.intervalStart,
       },
     },

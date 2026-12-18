@@ -1017,7 +1017,11 @@
         "priceForecast": "価格予測",
         "generationChart": "発電チャート",
         "alerts": "アラーム",
-        "equipment": "機器"
+        "equipment": "機器",
+        "selfUse": "自家消費、24時間",
+        "toGrid": "グリッドへの供給、24時間",
+        "forecast": "予測、次の24時間",
+        "savedCo2": "CO₂削減、年"
       },
       "noForecast": "まだ日次予測曲線は公開されていません。",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "保持する",
           "discharge": "放出する"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, 公開 {date}",
+      "co2NoFactor": "この国の排出係数はまだ公開されていません。"
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "価格、次の数時間",
         "generationChart": "発電",
         "alerts": "アラーム",
-        "equipment": "機器"
+        "equipment": "機器",
+        "selfUse": "自家消費、24時間",
+        "toGrid": "グリッドへの供給、24時間",
+        "forecast": "予測、次の24時間",
+        "savedCo2": "CO₂削減、年"
       },
       "noForecast": "このゾーンの予測はまだありません。",
       "equipmentKeys": "機器キー",
@@ -1850,7 +1860,9 @@
         "saveRules": "保存",
         "saving": "保存中…",
         "saved": "保存されました"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, 公開 {date}",
+      "co2NoFactor": "この国の排出係数はまだ公開されていません。"
     },
     "work": {
       "title": "作業指示",

@@ -186,7 +186,13 @@ export async function readEnergyAnalytics(
       },
     }),
     db.meterReading.findMany({
-      where: { validationStatus: "VALID", intervalStart: { gte: from, lt: to } },
+      // Выработка — только первый канал: потребление дома (§30, US-27) к
+      // выработке зоны отношения не имеет.
+      where: {
+        kind: "GENERATION",
+        validationStatus: "VALID",
+        intervalStart: { gte: from, lt: to },
+      },
       select: { zoneId: true, assetId: true, intervalStart: true, energyKwh: true },
     }),
     db.trade.findMany({

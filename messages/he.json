@@ -1017,7 +1017,11 @@
         "priceForecast": "תחזית מחיר",
         "generationChart": "גרף ייצור",
         "alerts": "אזעקות",
-        "equipment": "ציוד"
+        "equipment": "ציוד",
+        "selfUse": "צריכה עצמית, 24 ש'",
+        "toGrid": "נמסר לרשת, 24 ש'",
+        "forecast": "תחזית, 24 ש' הבאות",
+        "savedCo2": "CO₂ שנח saved, שנה"
       },
       "noForecast": "עדיין לא פורסמה עקומת מחירים ליום שלם.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "שמור",
           "discharge": "שחרר"
         }
-      }
+      },
+      "co2Source": "{grams} גרם/קוט''ש, {source}, פורסם {date}",
+      "co2NoFactor": "עדיין אין גורם פליטה מפורסם למדינה זו."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "מחיר, שעות הבאות",
         "generationChart": "ייצור",
         "alerts": "אזעקות",
-        "equipment": "ציוד"
+        "equipment": "ציוד",
+        "selfUse": "צריכה עצמית, 24 ש'",
+        "toGrid": "נמסר לרשת, 24 ש'",
+        "forecast": "תחזית, 24 ש' הבאות",
+        "savedCo2": "CO₂ שנח saved, שנה"
       },
       "noForecast": "אין תחזית לאזור זה עדיין.",
       "equipmentKeys": "מפתחות ציוד",
@@ -1850,7 +1860,9 @@
         "saveRules": "שמור",
         "saving": "שומר…",
         "saved": "שמור"
-      }
+      },
+      "co2Source": "{grams} גרם/קוט''ש, {source}, פורסם {date}",
+      "co2NoFactor": "עדיין אין גורם פליטה מפורסם למדינה זו."
     },
     "work": {
       "title": "הזמנות עבודה",

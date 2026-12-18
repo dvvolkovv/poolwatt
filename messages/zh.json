@@ -1017,7 +1017,11 @@
         "priceForecast": "价格预测",
         "generationChart": "发电图表",
         "alerts": "警报",
-        "equipment": "设备"
+        "equipment": "设备",
+        "selfUse": "自用，24小时",
+        "toGrid": "送入电网，24小时",
+        "forecast": "预测，接下来24小时",
+        "savedCo2": "节省的CO₂，年度"
       },
       "noForecast": "尚未发布未来一天的曲线。",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "保持",
           "discharge": "释放"
         }
-      }
+      },
+      "co2Source": "{grams}克/千瓦时，{source}，发布于{date}",
+      "co2NoFactor": "该国尚未发布排放因子。"
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "价格，接下来几个小时",
         "generationChart": "发电",
         "alerts": "警报",
-        "equipment": "设备"
+        "equipment": "设备",
+        "selfUse": "自用，24小时",
+        "toGrid": "送入电网，24小时",
+        "forecast": "预测，接下来24小时",
+        "savedCo2": "节省的CO₂，年度"
       },
       "noForecast": "该区域尚无预测。",
       "equipmentKeys": "设备密钥",
@@ -1850,7 +1860,9 @@
         "saveRules": "保存",
         "saving": "保存中…",
         "saved": "已保存"
-      }
+      },
+      "co2Source": "{grams}克/千瓦时，{source}，发布于{date}",
+      "co2NoFactor": "该国尚未发布排放因子。"
     },
     "work": {
       "title": "工作订单",

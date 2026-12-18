@@ -1017,7 +1017,11 @@
         "priceForecast": "Narx prognozi",
         "generationChart": "Ishlab chiqarish diagrammasi",
         "alerts": "Ogohlantirishlar",
-        "equipment": "Uskunalar"
+        "equipment": "Uskunalar",
+        "selfUse": "O'z iste'mol, 24 soat",
+        "toGrid": "Tarmoqga berilgan, 24 soat",
+        "forecast": "Prognoz, keyingi 24 soat",
+        "savedCo2": "Saqlangan CO₂, yil"
       },
       "noForecast": "Hali bir kun oldin prognoz e'lon qilinmagan.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "ushlab turish",
           "discharge": "chiqarish"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, nashr etilgan {date}",
+      "co2NoFactor": "Bu mamlakat uchun hali e'lon qilingan chiqindilar koeffitsienti yo'q."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "Narx, keyingi soatlar",
         "generationChart": "Ishlab chiqarish",
         "alerts": "Ogohlantirishlar",
-        "equipment": "Uskuna"
+        "equipment": "Uskuna",
+        "selfUse": "O'z iste'mol, 24 soat",
+        "toGrid": "Tarmoqga berilgan, 24 soat",
+        "forecast": "Prognoz, keyingi 24 soat",
+        "savedCo2": "Saqlangan CO₂, yil"
       },
       "noForecast": "Bu zona uchun hali prognoz yo'q.",
       "equipmentKeys": "Uskuna kalitlari",
@@ -1850,7 +1860,9 @@
         "saveRules": "Saqlash",
         "saving": "Saqlanmoqda…",
         "saved": "Saqlangan"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, nashr etilgan {date}",
+      "co2NoFactor": "Bu mamlakat uchun hali e'lon qilingan chiqindilar koeffitsienti yo'q."
     },
     "work": {
       "title": "Ish buyruqlari",

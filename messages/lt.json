@@ -1017,7 +1017,11 @@
         "priceForecast": "Kainų prognozė",
         "generationChart": "Gamybos grafikas",
         "alerts": "Avarijos",
-        "equipment": "Įranga"
+        "equipment": "Įranga",
+        "selfUse": "Nuosavas vartojimas, 24 val.",
+        "toGrid": "Pateikta į tinklą, 24 val.",
+        "forecast": "Prognozė, artimiausios 24 val.",
+        "savedCo2": "Išsaugota CO₂, per metus"
       },
       "noForecast": "Dar nebuvo paskelbta dienos prognozė.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "laikyti",
           "discharge": "atiduoti"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, paskelbta {date}",
+      "co2NoFactor": "Šiai šaliai emisijų koeficientas dar nepaskelbtas."
     }
   },
   "admin": {
@@ -3220,7 +3226,11 @@
         "priceForecast": "Kaina, artimiausiomis valandomis",
         "generationChart": "Gamyba",
         "alerts": "Avarijos",
-        "equipment": "Įranga"
+        "equipment": "Įranga",
+        "selfUse": "Nuosavas vartojimas, 24 val.",
+        "toGrid": "Pateikta į tinklą, 24 val.",
+        "forecast": "Prognozė, artimiausios 24 val.",
+        "savedCo2": "Išsaugota CO₂, per metus"
       },
       "noForecast": "Prognozės šiai zonai dar nėra.",
       "equipmentKeys": "Įrangos raktai",
@@ -3250,7 +3260,9 @@
         "saveRules": "Išsaugoti",
         "saving": "Išsaugoma…",
         "saved": "Išsaugota"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, paskelbta {date}",
+      "co2NoFactor": "Šiai šaliai emisijų koeficientas dar nepaskelbtas."
     },
     "work": {
       "title": "Darbo užsakymai",

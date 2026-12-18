@@ -1017,7 +1017,11 @@
         "priceForecast": "Qiymət proqnozu",
         "generationChart": "İstehsal qrafiki",
         "alerts": "Siqnallar",
-        "equipment": "Avadanlıq"
+        "equipment": "Avadanlıq",
+        "selfUse": "Öz istehlak, 24 saat",
+        "toGrid": "Şəbəkəyə verildi, 24 saat",
+        "forecast": "Proqnoz, növbəti 24 saat",
+        "savedCo2": "Saxlanılan CO₂, il"
       },
       "noForecast": "Hələlik gün əvvəli əyrisi dərc edilməyib.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "saxlamaq",
           "discharge": "buraxmaq"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, dərc edilib {date}",
+      "co2NoFactor": "Bu ölkə üçün hələ dərc edilmiş emissiya faktoru yoxdur."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "Qiymət, növbəti saatlar",
         "generationChart": "İstehsal",
         "alerts": "Ağır hallar",
-        "equipment": "Avadanlıq"
+        "equipment": "Avadanlıq",
+        "selfUse": "Öz istehlak, 24 saat",
+        "toGrid": "Şəbəkəyə verildi, 24 saat",
+        "forecast": "Proqnoz, növbəti 24 saat",
+        "savedCo2": "Saxlanılan CO₂, il"
       },
       "noForecast": "Bu zona üçün hələ proqnoz yoxdur.",
       "equipmentKeys": "Avadanlıq açarları",
@@ -1850,7 +1860,9 @@
         "saveRules": "Saxla",
         "saving": "Saxlanılır…",
         "saved": "Saxlanıldı"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, dərc edilib {date}",
+      "co2NoFactor": "Bu ölkə üçün hələ dərc edilmiş emissiya faktoru yoxdur."
     },
     "work": {
       "title": "İş tapşırıqları",

@@ -1017,7 +1017,11 @@
         "priceForecast": "가격 예측",
         "generationChart": "발전 차트",
         "alerts": "알람",
-        "equipment": "장비"
+        "equipment": "장비",
+        "selfUse": "자체 소비, 24시간",
+        "toGrid": "그리드에 공급, 24시간",
+        "forecast": "예측, 다음 24시간",
+        "savedCo2": "저장된 CO₂, 연간"
       },
       "noForecast": "아직 하루 전 곡선이 게시되지 않았습니다.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "유지",
           "discharge": "방출"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, 게시 {date}",
+      "co2NoFactor": "이 나라에 대한 배출 계수는 아직 발표되지 않았습니다."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "가격, 다음 시간",
         "generationChart": "발전",
         "alerts": "알람",
-        "equipment": "장비"
+        "equipment": "장비",
+        "selfUse": "자체 소비, 24시간",
+        "toGrid": "그리드에 공급, 24시간",
+        "forecast": "예측, 다음 24시간",
+        "savedCo2": "저장된 CO₂, 연간"
       },
       "noForecast": "이 구역에 대한 예보가 아직 없습니다.",
       "equipmentKeys": "장비 키",
@@ -1850,7 +1860,9 @@
         "saveRules": "저장",
         "saving": "저장 중…",
         "saved": "저장됨"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, 게시 {date}",
+      "co2NoFactor": "이 나라에 대한 배출 계수는 아직 발표되지 않았습니다."
     },
     "work": {
       "title": "작업 지시서",

@@ -2087,8 +2087,20 @@ enum AssetAlertKind {
 
 // §5 / §13. One reading per (asset, interval) — this uniqueness is what
 // guarantees §16.2 "one MeterReading → exactly one mint".
+/// §30, US-27: инвертор отдаёт два канала — выработку и собственное
+/// потребление дома. Без второго канала «отдача в сеть» неизвестна: она равна
+/// выработке минус потребление, и выдумать её нельзя.
+///
+/// Показание потребления **не выпускает токенов**: киловатт-час, съеденный
+/// домом, нельзя продать. Сторож — `telemetry-consumption.test.ts`.
+enum ReadingKind {
+  GENERATION
+  CONSUMPTION
+}
+
 model MeterReading {
   id               String                  @id @default(cuid())
+  kind             ReadingKind             @default(GENERATION)
   assetId          String
   asset            Asset                   @relation(fields: [assetId], references: [id], onDelete: Cascade)
   zoneId           String
@@ -2104,8 +2116,8 @@ model MeterReading {
 
   token EnergyToken?
 
-  @@unique([assetId, intervalStart])
-  @@index([assetId, intervalStart])
+  @@unique([assetId, kind, intervalStart])
+  @@index([assetId, kind, intervalStart])
   @@index([validationStatus])
 }
 

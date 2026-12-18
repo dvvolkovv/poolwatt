@@ -1017,7 +1017,11 @@
         "priceForecast": "Preisprognose",
         "generationChart": "Erzeugungsgrafik",
         "alerts": "Alarme",
-        "equipment": "Ausrüstung"
+        "equipment": "Ausrüstung",
+        "selfUse": "Eigenverbrauch, 24 h",
+        "toGrid": "Einspeisung ins Netz, 24 h",
+        "forecast": "Prognose, nächste 24 h",
+        "savedCo2": "Eingespartes CO₂, Jahr"
       },
       "noForecast": "Es wurde noch keine Tageskurve veröffentlicht.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "halten",
           "discharge": "freigeben"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, veröffentlicht {date}",
+      "co2NoFactor": "Für dieses Land ist noch kein Emissionsfaktor veröffentlicht."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "Preis, nächste Stunden",
         "generationChart": "Erzeugung",
         "alerts": "Alarme",
-        "equipment": "Ausrüstung"
+        "equipment": "Ausrüstung",
+        "selfUse": "Eigenverbrauch, 24 h",
+        "toGrid": "Einspeisung ins Netz, 24 h",
+        "forecast": "Prognose, nächste 24 h",
+        "savedCo2": "Eingespartes CO₂, Jahr"
       },
       "noForecast": "Noch keine Prognose für diese Zone.",
       "equipmentKeys": "Ausrüstungskeys",
@@ -1850,7 +1860,9 @@
         "saveRules": "Speichern",
         "saving": "Speichern…",
         "saved": "Gespeichert"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, veröffentlicht {date}",
+      "co2NoFactor": "Für dieses Land ist noch kein Emissionsfaktor veröffentlicht."
     },
     "work": {
       "title": "Arbeitsaufträge",

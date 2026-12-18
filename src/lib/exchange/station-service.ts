@@ -5,11 +5,12 @@
 // reported: readings that passed validation, the batches they minted, and the
 // trades those batches were sold in. Nothing is estimated.
 
-import { ReadingValidationStatus } from "@prisma/client";
+import { ReadingKind, ReadingValidationStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { Db } from "./audit";
 import { num } from "./decimal";
 import { roundKwh, roundMoney, roundPrice } from "./precision";
+import { savedCo2, type SavedCo2 } from "@/lib/green/emission-factors";
 
 /** US-18 — "задержка данных не больше 15 минут". */
 const STALE_AFTER_MS = 15 * 60 * 1000;
@@ -41,6 +42,25 @@ export interface StationOverview {
   /** Generation against the nameplate over the last 24 hours, 0…1. */
   efficiency: number | null;
   revenue: StationRevenue;
+  /**
+   * §30, US-27 — три виджета, у которых до 18.12 не было источников.
+   *
+   * `selfUseKwh` и `toGridKwh` считаются по второму каналу телеметрии
+   * (`ReadingKind.CONSUMPTION`). Пока инвертор его не шлёт, обе величины
+   * `null`, и пульт пишет «второго канала нет», а не рисует ноль: ноль здесь
+   * значил бы «дом ничего не потребил», что неправда.
+   *
+   * `forecastKwh` — ожидание следующих суток из прогноза Open-Meteo, который
+   * уже собирает воркер. `null` — прогноза нет (не солнечный объект или нет
+   * координат).
+   *
+   * `savedCo2Kg` — опубликованный коэффициент страны × поставленные кВт·ч.
+   * `null` — для страны коэффициент не опубликован.
+   */
+  selfUseKwh: number | null;
+  toGridKwh: number | null;
+  forecastKwh: number | null;
+  savedCo2: SavedCo2 | null;
 }
 
 export type SeriesRange = "day" | "week" | "month";
@@ -65,13 +85,17 @@ export async function readStationOverview(
 ): Promise<StationOverview> {
   const asset = await db.asset.findUniqueOrThrow({
     where: { id: assetId },
-    include: { gridZone: { select: { intervalMinutes: true, currency: true } } },
+    include: { gridZone: { select: { intervalMinutes: true, currency: true, country: true } } },
   });
 
   const yearAgo = new Date(now.getTime() - 365 * 24 * 3_600_000);
   const readings = await db.meterReading.findMany({
     where: {
       assetId,
+      // Только выработка: со второго канала (§30, US-27) приходит потребление
+      // дома, и складывать его с выработкой нельзя — получилась бы станция,
+      // которая выработала вдвое больше, чем на самом деле.
+      kind: ReadingKind.GENERATION,
       validationStatus: ReadingValidationStatus.VALID,
       intervalStart: { gte: yearAgo, lte: now },
     },
@@ -99,6 +123,35 @@ export async function readStationOverview(
   const capacity = num(asset.capacityKw);
   const efficiency = capacity > 0 ? Math.min(1, roundPrice(dayKwh / (capacity * 24))) : null;
 
+  // §30, US-27 — собственное потребление за те же сутки, вторым каналом.
+  const dayFrom = new Date(now.getTime() - 24 * 3_600_000);
+  const consumption = await db.meterReading.aggregate({
+    where: {
+      assetId,
+      kind: ReadingKind.CONSUMPTION,
+      validationStatus: ReadingValidationStatus.VALID,
+      intervalStart: { gte: dayFrom, lte: now },
+    },
+    _sum: { energyKwh: true },
+    _count: true,
+  });
+  const selfUseKwh = consumption._count > 0 ? roundKwh(num(consumption._sum.energyKwh ?? 0)) : null;
+  // Отдача в сеть — выработка минус то, что дом съел сам. Ниже нуля не
+  // опускается: дом, съевший больше, чем выработал, брал из сети, а не отдавал.
+  const toGridKwh = selfUseKwh == null ? null : Math.max(0, roundKwh(dayKwh - selfUseKwh));
+
+  // §30, US-27 — ожидание следующих суток из прогноза, который собирает воркер.
+  const forecast = await db.weatherExpectation.aggregate({
+    where: { assetId, intervalStart: { gte: now, lte: new Date(now.getTime() + 24 * 3_600_000) } },
+    _sum: { expectedKwh: true },
+    _count: true,
+  });
+  const forecastKwh = forecast._count > 0 ? roundKwh(num(forecast._sum.expectedKwh ?? 0)) : null;
+
+  // §30, US-27 — сэкономленный CO₂ по опубликованному коэффициенту страны
+  // зоны, от выработки за год: это то, что объект уже дал сети.
+  const country = asset.gridZone.country;
+
   return {
     assetId,
     name: asset.name,
@@ -112,6 +165,10 @@ export async function readStationOverview(
     monthKwh: sumSince(new Date(now.getTime() - 30 * 24 * 3_600_000)),
     yearKwh: sumSince(yearAgo),
     efficiency,
+    selfUseKwh,
+    toGridKwh,
+    forecastKwh,
+    savedCo2: savedCo2(country, sumSince(yearAgo)),
     revenue: await readStationRevenue(assetId, asset.gridZone.currency, db),
   };
 }
@@ -172,6 +229,7 @@ export async function generationSeries(
   const readings = await db.meterReading.findMany({
     where: {
       assetId,
+      kind: ReadingKind.GENERATION,
       validationStatus: ReadingValidationStatus.VALID,
       intervalStart: { gte: from, lte: now },
     },

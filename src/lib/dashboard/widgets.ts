@@ -8,11 +8,16 @@
 /**
  * Only widgets with real data behind them.
  *
- * Three widgets from §30 are deliberately absent: own consumption and feed-in
- * (the meter reports generation only — a second telemetry channel is needed),
- * the weather-based generation forecast (no weather source) and CO₂ saved
- * (needs the grid emission factor of the country, which is an external fact,
- * not arithmetic of ours). They arrive with their sources.
+ * Три виджета §30 появились 18.12 вместе со своими источниками: собственное
+ * потребление и отдача в сеть — по второму каналу телеметрии
+ * (`ReadingKind.CONSUMPTION`), прогноз выработки — из Open-Meteo, который уже
+ * собирает воркер, сэкономленный CO₂ — по опубликованному коэффициенту страны
+ * (`green/emission-factors.ts`, с источником и датой публикации).
+ *
+ * У всех трёх общее правило: нет источника — нет цифры. Инвертор не шлёт
+ * второй канал, нет прогноза или нет опубликованного коэффициента — плитка
+ * пишет прочерк, а не ноль. Ноль здесь был бы утверждением, которого никто не
+ * измерял.
  */
 export const WIDGET_KEYS = [
   "nowKw",
@@ -34,6 +39,11 @@ export const WIDGET_KEYS = [
   "generationChart",
   "alerts",
   "equipment",
+  // §30, US-27 — три виджета со своими источниками (18.12).
+  "selfUse",
+  "toGrid",
+  "forecast",
+  "savedCo2",
 ] as const;
 
 export type WidgetKey = (typeof WIDGET_KEYS)[number];

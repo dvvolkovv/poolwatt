@@ -85,6 +85,10 @@ export function parseTelemetryMessage(raw: Buffer | string): TelemetryMessage {
       throw new MqttMessageError(`Reading ${i} has no numeric energyKwh`);
     }
     const expected = r.expectedKwh ?? r.expected_kwh;
+    // §30, US-27 — вид канала. Неизвестное слово читается как выработка, а не
+    // роняет пачку: брокер носит показания целого дома.
+    const kindWord = String(r.kind ?? r.channel ?? "generation").toLowerCase();
+    const kind = kindWord === "consumption" ? ("consumption" as const) : ("generation" as const);
     // The signature covers the interval exactly as written on the wire, so it
     // is remembered before the epoch form is normalised away.
     signed.push({ intervalStart: String(intervalStart), energyKwh });
@@ -94,6 +98,7 @@ export function parseTelemetryMessage(raw: Buffer | string): TelemetryMessage {
         : intervalStart,
       energyKwh,
       expectedKwh: expected == null ? null : Number(expected),
+      kind,
     };
   });
 

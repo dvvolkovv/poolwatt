@@ -21,7 +21,7 @@
 // check 4 is shaped as the per-asset daily total precisely so that feed can
 // be dropped in beside it.
 
-import { Prisma, ReadingValidationStatus } from "@prisma/client";
+import { Prisma, ReadingKind, ReadingValidationStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendReconciliationDrift } from "@/lib/resend-reconciliation";
 import { writeAudit } from "./audit";
@@ -116,6 +116,9 @@ async function checkReadingsMinted(
 ): Promise<CheckOutcome> {
   const readings = await prisma.meterReading.findMany({
     where: {
+      // Сверка идёт по выработке: токены выпускаются только из неё, и
+      // показание потребления в ней искало бы партию, которой нет.
+      kind: ReadingKind.GENERATION,
       validationStatus: ReadingValidationStatus.VALID,
       intervalStart: { gte: from, lt: to },
       ...(assetIds ? { assetId: { in: assetIds } } : {}),
@@ -192,6 +195,7 @@ async function checkAssetDailyTotals(
 ): Promise<CheckOutcome> {
   const readings = await prisma.meterReading.findMany({
     where: {
+      kind: ReadingKind.GENERATION,
       validationStatus: ReadingValidationStatus.VALID,
       intervalStart: { gte: from, lt: to },
       ...(assetIds ? { assetId: { in: assetIds } } : {}),

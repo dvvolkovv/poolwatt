@@ -20,6 +20,10 @@ const OVERVIEW: StationOverview = {
   yearKwh: 3600,
   efficiency: 0.42,
   revenue: { soldKwh: 250, gross: 100, net: 97.5, avgPrice: 0.39, currency: "EUR" },
+  selfUseKwh: 4.5,
+  toGridKwh: 8,
+  forecastKwh: 15.25,
+  savedCo2: { kg: 370.8, gramsPerKwh: 103, source: "European Environment Agency", publishedAt: "2025-02-20" },
 };
 
 const TOKENS = {

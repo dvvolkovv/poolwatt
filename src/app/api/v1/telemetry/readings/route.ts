@@ -29,6 +29,9 @@ const bodySchema = z.object({
         intervalStart: z.string().min(4),
         energyKwh: z.number().finite().min(-1).max(10_000_000),
         expectedKwh: z.number().finite().nonnegative().optional().nullable(),
+        // §30, US-27 — второй канал инвертора. По умолчанию выработка, чтобы
+        // оборудование, которое уже шлёт показания, слало как слало.
+        kind: z.enum(["generation", "consumption"]).optional(),
       }),
     )
     .min(1)

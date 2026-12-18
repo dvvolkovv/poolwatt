@@ -1017,7 +1017,11 @@
         "priceForecast": "Dự đoán giá",
         "generationChart": "Biểu đồ sản xuất",
         "alerts": "Cảnh báo",
-        "equipment": "Thiết bị"
+        "equipment": "Thiết bị",
+        "selfUse": "Tiêu thụ riêng, 24 h",
+        "toGrid": "Đưa vào lưới, 24 h",
+        "forecast": "Dự báo, 24 h tới",
+        "savedCo2": "CO₂ tiết kiệm, năm"
       },
       "noForecast": "Chưa có đường cong giá cho ngày tiếp theo.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "giữ",
           "discharge": "phát hành"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, công bố {date}",
+      "co2NoFactor": "Chưa có hệ số phát thải được công bố cho quốc gia này."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "Giá, giờ tới",
         "generationChart": "Sản xuất",
         "alerts": "Cảnh báo",
-        "equipment": "Thiết bị"
+        "equipment": "Thiết bị",
+        "selfUse": "Tiêu thụ riêng, 24 h",
+        "toGrid": "Đưa vào lưới, 24 h",
+        "forecast": "Dự báo, 24 h tới",
+        "savedCo2": "CO₂ tiết kiệm, năm"
       },
       "noForecast": "Chưa có dự báo cho khu vực này.",
       "equipmentKeys": "Khóa thiết bị",
@@ -1850,7 +1860,9 @@
         "saveRules": "Lưu",
         "saving": "Đang lưu…",
         "saved": "Đã lưu"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, công bố {date}",
+      "co2NoFactor": "Chưa có hệ số phát thải được công bố cho quốc gia này."
     },
     "work": {
       "title": "Đơn hàng",

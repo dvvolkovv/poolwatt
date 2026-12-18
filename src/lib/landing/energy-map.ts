@@ -58,7 +58,7 @@ export async function readEnergyMap(now = new Date()): Promise<EnergyMapZone[]> 
     }),
     prisma.meterReading.groupBy({
       by: ["zoneId"],
-      where: { validationStatus: "VALID", intervalStart: { gte: since } },
+      where: { kind: "GENERATION", validationStatus: "VALID", intervalStart: { gte: since } },
       _sum: { energyKwh: true },
     }),
     prisma.trade.groupBy({

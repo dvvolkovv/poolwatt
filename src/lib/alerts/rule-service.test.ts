@@ -348,7 +348,7 @@ describe("GENERATION_BELOW_FORECAST", () => {
 
     // Теперь 3 из 8 — недобор 62 %.
     await prisma.meterReading.update({
-      where: { assetId_intervalStart: { assetId: solarId, intervalStart } },
+      where: { assetId_kind_intervalStart: { assetId: solarId, kind: "GENERATION", intervalStart } },
       data: { energyKwh: "3.000" },
     });
     expect(await evaluateRules()).toBe(1);

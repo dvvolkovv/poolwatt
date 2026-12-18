@@ -1017,7 +1017,11 @@
         "priceForecast": "Fiyat tahmini",
         "generationChart": "Üretim grafiği",
         "alerts": "Alarm",
-        "equipment": "Ekipman"
+        "equipment": "Ekipman",
+        "selfUse": "Kendi tüketim, 24 s",
+        "toGrid": "Ağa verilen, 24 s",
+        "forecast": "Tahmin, sonraki 24 s",
+        "savedCo2": "Kurtarılan CO₂, yıl"
       },
       "noForecast": "Henüz bir gün öncesi eğrisi yayımlanmadı.",
       "panel": {
@@ -1106,7 +1110,9 @@
           "hold": "tut",
           "discharge": "bırak"
         }
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, yayınlanma {date}",
+      "co2NoFactor": "Bu ülke için henüz yayımlanmış emisyon faktörü yok."
     }
   },
   "charger": {
@@ -1820,7 +1826,11 @@
         "priceForecast": "Fiyat, sonraki saatler",
         "generationChart": "Üretim",
         "alerts": "Alerjiler",
-        "equipment": "Ekipman"
+        "equipment": "Ekipman",
+        "selfUse": "Kendi tüketim, 24 s",
+        "toGrid": "Ağa verilen, 24 s",
+        "forecast": "Tahmin, sonraki 24 s",
+        "savedCo2": "Kurtarılan CO₂, yıl"
       },
       "noForecast": "Bu bölge için henüz tahmin yok.",
       "equipmentKeys": "Ekipman anahtarları",
@@ -1850,7 +1860,9 @@
         "saveRules": "Kaydet",
         "saving": "Kaydediliyor…",
         "saved": "Kaydedildi"
-      }
+      },
+      "co2Source": "{grams} g/kWh, {source}, yayınlanma {date}",
+      "co2NoFactor": "Bu ülke için henüz yayımlanmış emisyon faktörü yok."
     },
     "work": {
       "title": "İş emirleri",
