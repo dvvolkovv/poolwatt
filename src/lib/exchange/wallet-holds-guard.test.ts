@@ -85,6 +85,7 @@ const HELD_WRITERS: { file: string; why: string }[] = [
  */
 const BALANCE_READERS: { file: string; why: string }[] = [
   { file: "src/lib/exchange/wallet-holds.ts", why: "считает свободное из баланса и удержания" },
+  { file: "src/lib/exchange/gates.ts", why: "называет формулу свободного в описании выключателя §17" },
   { file: "src/lib/exchange/token-registry.ts", why: "ведёт сам баланс и сверяет его с партиями" },
   { file: "src/lib/exchange/engine.ts", why: "подъём считает удержания от баланса" },
   { file: "src/lib/exchange/settlement-batch.ts", why: "двигает сам баланс пачкой" },
