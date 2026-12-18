@@ -70,6 +70,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   // §41 — материалы партнёров тоже ждут решения человека, и до 2026-12-09
   // их число на карточке не печаталось: раздел был просто дверью.
   { key: "marketing", href: "/admin/marketing", icon: "📣", queue: "content" },
+  // Этап 0 единого ТЗ — какие модули ядра включены, где и у каких ролей.
+  { key: "modules", href: "/admin/modules", icon: "🧩" },
   // ред. 7 §4 — кто входил и что делали администраторы. Дверь, не очередь.
   { key: "journal", href: "/admin/journal", icon: "📜" },
 ];

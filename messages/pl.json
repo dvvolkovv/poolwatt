@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Dziennik",
         "hint": "Kto się logował, skąd i co zmieniali administratorzy."
+      },
+      "modules": {
+        "title": "Moduły",
+        "hint": "Które części rdzenia są włączone, w jakich krajach i dla jakich ról."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "brak takiego konta: {length} znaków",
     "prev": "Nowsze",
     "next": "Starsze"
+  },
+  "adminModules": {
+    "nav": "Moduły",
+    "title": "Moduły rdzenia",
+    "intro": "Co jest włączone, gdzie i dla kogo. Trzy warstwy: globalna, następnie krajowa, następnie rola. Zamknięta brama nigdy nie jest otwierana przez kraj ani rolę.",
+    "module": "Moduł",
+    "stage": "Etap",
+    "state": "Stan",
+    "countries": "Kraje",
+    "roles": "Role",
+    "switchKey": "Klucz środowiska",
+    "everywhere": "wszędzie",
+    "everyone": "wszystkim",
+    "open": "działa",
+    "gateClosed": "brama zamknięta",
+    "notBuilt": "jeszcze nie zbudowany",
+    "howTo": "Moduł jest ograniczony przez zmienne MODULE_<KEY>_COUNTRIES i MODULE_<KEY>_ROLES w środowisku serwera. Pusta lista oznacza brak ograniczeń.",
+    "names": {
+      "hubRoaming": "Roaming przez hub",
+      "listing": "Lista uczestników",
+      "tokenMinting": "Emitowanie tokenów kWh",
+      "plwtPayments": "Płatność w PLWT",
+      "cryptoAcquiring": "Krypto-pozyskiwanie",
+      "escrow": "Escrow infrastrukturalny",
+      "storage": "Magazyn (power banks)",
+      "gridSales": "Sprzedaż energii do sieci",
+      "householdFunding": "Finansowanie gospodarstw domowych",
+      "analytics": "Analiza energii"
+    }
   }
 }

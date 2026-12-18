@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "ジャーナル",
         "hint": "誰が、どこからサインインし、管理者が何を変えたか。"
+      },
+      "modules": {
+        "title": "モジュール",
+        "hint": "コアのどの部分がオンになっているか、どの国で、どの役割に対してか。"
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "該当アカウントなし：{length} 文字",
     "prev": "新しい",
     "next": "古い"
+  },
+  "adminModules": {
+    "nav": "モジュール",
+    "title": "コアモジュール",
+    "intro": "何がオンになっているか、どこで、誰に対してか。三層：グローバル、国、役割。閉じたゲートは国や役割によって開かれることはない。",
+    "module": "モジュール",
+    "stage": "ステージ",
+    "state": "状態",
+    "countries": "国",
+    "roles": "役割",
+    "switchKey": "環境キー",
+    "everywhere": "どこでも",
+    "everyone": "誰でも",
+    "open": "動作中",
+    "gateClosed": "ゲート閉鎖",
+    "notBuilt": "まだ構築されていない",
+    "howTo": "モジュールは、サーバー環境内のMODULE_<KEY>_COUNTRIESおよびMODULE_<KEY>_ROLESによって制限されます。空のリストは制限なしを意味します。",
+    "names": {
+      "hubRoaming": "ハブを通じたローミング",
+      "listing": "参加者のリスト",
+      "tokenMinting": "kWhトークンの発行",
+      "plwtPayments": "PLWTでの支払い",
+      "cryptoAcquiring": "暗号取得",
+      "escrow": "インフラストラクチャエスクロー",
+      "storage": "ストレージ（パワーバンク）",
+      "gridSales": "グリッドへのエネルギー販売",
+      "householdFunding": "家庭の資金調達",
+      "analytics": "エネルギー分析"
+    }
   }
 }

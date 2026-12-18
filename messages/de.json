@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Protokoll",
         "hint": "Wer sich angemeldet hat, von wo, und was Administratoren geändert haben."
+      },
+      "modules": {
+        "title": "Module",
+        "hint": "Welche Teile des Kerns aktiviert sind, in welchen Ländern und für welche Rollen."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "kein solches Konto: {length} Zeichen",
     "prev": "Neuer",
     "next": "Älter"
+  },
+  "adminModules": {
+    "nav": "Module",
+    "title": "Kernmodule",
+    "intro": "Was aktiviert ist, wo und für wen. Drei Ebenen: die globale, dann das Land, dann die Rolle. Ein geschlossener Zugang wird nie von einem Land oder einer Rolle geöffnet.",
+    "module": "Modul",
+    "stage": "Phase",
+    "state": "Zustand",
+    "countries": "Länder",
+    "roles": "Rollen",
+    "switchKey": "Umgebungsschlüssel",
+    "everywhere": "überall",
+    "everyone": "alle",
+    "open": "funktioniert",
+    "gateClosed": "Zugang geschlossen",
+    "notBuilt": "noch nicht gebaut",
+    "howTo": "Ein Modul wird durch die Variablen MODULE_<KEY>_COUNTRIES und MODULE_<KEY>_ROLES in der Serverumgebung eingeschränkt. Eine leere Liste bedeutet keine Einschränkung.",
+    "names": {
+      "hubRoaming": "Roaming über einen Hub",
+      "listing": "Teilnehmerliste",
+      "tokenMinting": "kWh-Token-Prägung",
+      "plwtPayments": "Zahlung in PLWT",
+      "cryptoAcquiring": "Krypto-Acquiring",
+      "escrow": "Infrastruktur-Escrow",
+      "storage": "Speicher (Powerbanks)",
+      "gridSales": "Energieverkauf an Netze",
+      "householdFunding": "Haushaltsfinanzierung",
+      "analytics": "Energieanalytik"
+    }
   }
 }

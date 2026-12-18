@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Registro",
         "hint": "Chi ha effettuato l’accesso, da dove, e cosa hanno cambiato gli amministratori."
+      },
+      "modules": {
+        "title": "Moduli",
+        "hint": "Quali parti del core sono attivate, in quali paesi e per quali ruoli."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "nessun account: {length} caratteri",
     "prev": "Più recenti",
     "next": "Meno recenti"
+  },
+  "adminModules": {
+    "nav": "Moduli",
+    "title": "Moduli core",
+    "intro": "Cosa è attivato, dove e per chi. Tre livelli: globale, poi il paese, poi il ruolo. Un cancello chiuso non viene mai aperto da un paese o un ruolo.",
+    "module": "Modulo",
+    "stage": "Fase",
+    "state": "Stato",
+    "countries": "Paesi",
+    "roles": "Ruoli",
+    "switchKey": "Chiave ambiente",
+    "everywhere": "ovunque",
+    "everyone": "tutti",
+    "open": "funziona",
+    "gateClosed": "cancello chiuso",
+    "notBuilt": "non ancora costruito",
+    "howTo": "Un modulo è limitato da MODULE_<KEY>_COUNTRIES e MODULE_<KEY>_ROLES nell'ambiente server. Un elenco vuoto significa nessun limite.",
+    "names": {
+      "hubRoaming": "Roaming tramite un hub",
+      "listing": "Elenco dei partecipanti",
+      "tokenMinting": "Emissione di token kWh",
+      "plwtPayments": "Pagamento in PLWT",
+      "cryptoAcquiring": "Acquisizione crypto",
+      "escrow": "Escrow infrastrutturale",
+      "storage": "Storage (power banks)",
+      "gridSales": "Vendita di energia alle reti",
+      "householdFunding": "Finanziamento delle famiglie",
+      "analytics": "Analisi dell'energia"
+    }
   }
 }

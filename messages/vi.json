@@ -2017,6 +2017,10 @@
       "journal": {
         "title": "Nhật ký",
         "hint": "Ai đã đăng nhập, từ đâu, và quản trị viên đã thay đổi gì."
+      },
+      "modules": {
+        "title": "Mô-đun",
+        "hint": "Các phần nào của lõi được bật, ở quốc gia nào và cho vai trò nào."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "không có tài khoản này: {length} ký tự",
     "prev": "Mới hơn",
     "next": "Cũ hơn"
+  },
+  "adminModules": {
+    "nav": "Mô-đun",
+    "title": "Mô-đun lõi",
+    "intro": "Những gì được bật, ở đâu và cho ai. Ba lớp: toàn cầu, sau đó là quốc gia, sau đó là vai trò. Một cánh cổng đóng không bao giờ được mở bởi một quốc gia hay một vai trò.",
+    "module": "Mô-đun",
+    "stage": "Giai đoạn",
+    "state": "Trạng thái",
+    "countries": "Quốc gia",
+    "roles": "Vai trò",
+    "switchKey": "Khóa môi trường",
+    "everywhere": "mọi nơi",
+    "everyone": "mọi người",
+    "open": "hoạt động",
+    "gateClosed": "cổng đóng",
+    "notBuilt": "chưa được xây dựng",
+    "howTo": "Một mô-đun bị giới hạn bởi MODULE_<KEY>_COUNTRIES và MODULE_<KEY>_ROLES trong môi trường máy chủ. Danh sách trống có nghĩa là không có giới hạn.",
+    "names": {
+      "hubRoaming": "Roaming qua một hub",
+      "listing": "Danh sách người tham gia",
+      "tokenMinting": "Đúc token kWh",
+      "plwtPayments": "Thanh toán bằng PLWT",
+      "cryptoAcquiring": "Tiếp nhận tiền điện tử",
+      "escrow": "Escrow hạ tầng",
+      "storage": "Lưu trữ (pin năng lượng)",
+      "gridSales": "Bán năng lượng cho lưới điện",
+      "householdFunding": "Tài trợ hộ gia đình",
+      "analytics": "Phân tích năng lượng"
+    }
   }
 }

@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Registro",
         "hint": "Quién inició sesión, desde dónde y qué cambiaron los administradores."
+      },
+      "modules": {
+        "title": "Módulos",
+        "hint": "Qué partes del núcleo están activadas, en qué países y para qué roles."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "no existe la cuenta: {length} caracteres",
     "prev": "Más recientes",
     "next": "Más antiguos"
+  },
+  "adminModules": {
+    "nav": "Módulos",
+    "title": "Módulos centrales",
+    "intro": "Qué está activado, dónde y para quién. Tres capas: la global, luego el país, luego el rol. Una puerta cerrada nunca se abre por un país o un rol.",
+    "module": "Módulo",
+    "stage": "Etapa",
+    "state": "Estado",
+    "countries": "Países",
+    "roles": "Roles",
+    "switchKey": "Clave de entorno",
+    "everywhere": "en todas partes",
+    "everyone": "todos",
+    "open": "funciona",
+    "gateClosed": "puerta cerrada",
+    "notBuilt": "no construido aún",
+    "howTo": "Un módulo está limitado por MODULE_<KEY>_COUNTRIES y MODULE_<KEY>_ROLES en el entorno del servidor. Una lista vacía significa sin límite.",
+    "names": {
+      "hubRoaming": "Roteo a través de un hub",
+      "listing": "Listado de participantes",
+      "tokenMinting": "Emisión de tokens kWh",
+      "plwtPayments": "Pago en PLWT",
+      "cryptoAcquiring": "Adquisición de criptomonedas",
+      "escrow": "Escrow de infraestructura",
+      "storage": "Almacenamiento (baterías)",
+      "gridSales": "Ventas de energía a redes",
+      "householdFunding": "Financiamiento de hogares",
+      "analytics": "Analítica de energía"
+    }
   }
 }

@@ -3449,6 +3449,10 @@
       "journal": {
         "title": "Žurnal",
         "hint": "Kim, nireden girdi we administratorlar näme üýtgetdi."
+      },
+      "modules": {
+        "title": "Modullar",
+        "hint": "Esasyň haýsy bölekleri açyk, haýsy ýurtlarda we haýsy rollarda."
       }
     }
   },
@@ -3606,5 +3610,34 @@
     "unknownLogin": "beýle hasap ýok: {length} belgi",
     "prev": "Täzeler",
     "next": "Köneler"
+  },
+  "adminModules": {
+    "nav": "Modullar",
+    "title": "Esasy modullar",
+    "intro": "Haýsy açyk, nirede we kim üçin. Üç gat: global, soňra ýurt, soňra rol. Aýna gapy hiç hili ýurt ýa-da rol tarapyndan açylmaýar.",
+    "module": "Modul",
+    "stage": "Basgançak",
+    "state": "Haly",
+    "countries": "Ştatlar",
+    "roles": "Rollar",
+    "switchKey": "Çevre açary",
+    "everywhere": "her ýerde",
+    "everyone": "herkes üçin",
+    "open": "işleýär",
+    "gateClosed": "gapylýan",
+    "notBuilt": "heniz gurlanok",
+    "howTo": "Modul SERVER ÇEVREDE MODULE_<KEY>_COUNTRIES we MODULE_<KEY>_ROLES bilen çäklendirilendir. Boş sanaw çäklendirme ýok diýmekdir.",
+    "names": {
+      "hubRoaming": "Hubb arkaly roýing",
+      "listing": "Iştirakçylaryň sanawy",
+      "tokenMinting": "kWh token öndürmek",
+      "plwtPayments": "PLWT bilen töleg",
+      "cryptoAcquiring": "Krypto-öwezlenme",
+      "escrow": "Infrastruktura eskrow",
+      "storage": "Saklaýjylar (power banks)",
+      "gridSales": "Tory satmak",
+      "householdFunding": "Aile maliýeleşdirmek",
+      "analytics": "Energiýa analitiki"
+    }
   }
 }

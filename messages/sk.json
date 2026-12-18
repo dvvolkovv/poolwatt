@@ -3466,6 +3466,10 @@
       "journal": {
         "title": "Denník",
         "hint": "Kto sa prihlásil, odkiaľ a čo menili administrátori."
+      },
+      "modules": {
+        "title": "Moduly",
+        "hint": "Ktoré časti jadra sú zapnuté, v ktorých krajinách a pre ktoré roly."
       }
     }
   },
@@ -3601,5 +3605,34 @@
     "unknownLogin": "taký účet neexistuje: {length} znakov",
     "prev": "Novšie",
     "next": "Staršie"
+  },
+  "adminModules": {
+    "nav": "Moduly",
+    "title": "Moduly jadra",
+    "intro": "Čo je zapnuté, kde a pre koho. Vrstvy sú tri: globálna, potom krajina, potom rola. Zatvorená brána sa neotvorí ani krajinou, ani rolou.",
+    "module": "Modul",
+    "stage": "Etapa",
+    "state": "Stav",
+    "countries": "Krajiny",
+    "roles": "Roly",
+    "switchKey": "Kľúč v prostredí",
+    "everywhere": "všade",
+    "everyone": "všetkým",
+    "open": "funguje",
+    "gateClosed": "brána je zatvorená",
+    "notBuilt": "ešte nie je postavený",
+    "howTo": "Modul obmedzujú premenné MODULE_<KĽÚČ>_COUNTRIES a MODULE_<KĽÚČ>_ROLES v prostredí servera. Prázdny zoznam znamená bez obmedzenia.",
+    "names": {
+      "hubRoaming": "Roaming cez hub",
+      "listing": "Listing účastníkov",
+      "tokenMinting": "Vydávanie kWh tokenov",
+      "plwtPayments": "Platba v PLWT",
+      "cryptoAcquiring": "Krypto-akvizícia platieb",
+      "escrow": "Infraštruktúrne escrow",
+      "storage": "Úložiská (power banky)",
+      "gridSales": "Predaj energie sieťam",
+      "householdFunding": "Financovanie domácností",
+      "analytics": "Analytika energie"
+    }
   }
 }

@@ -22,6 +22,7 @@ export default async function AdminLayout({
   const tFeePlans = await getTranslations("feePlans");
   const tRoaming = await getTranslations("adminRoaming");
   const tJournal = await getTranslations("adminJournal");
+  const tModules = await getTranslations("adminModules");
 
   return (
     <main className="bg-bg min-h-[calc(100vh-4rem)]">
@@ -121,6 +122,14 @@ export default async function AdminLayout({
                 className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
               >
                 🧾 {tNav("navReceiptClaims")}
+              </Link>
+              {/* Этап 0 единого ТЗ — какие модули ядра включены и где. */}
+              <Link
+                href={`/${locale}/admin/modules`}
+                prefetch={false}
+                className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
+              >
+                🧩 {tModules("nav")}
               </Link>
               {/* ред. 7 §4 — входы и действия администраторов. */}
               <Link

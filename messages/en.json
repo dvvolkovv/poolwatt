@@ -1132,6 +1132,10 @@
       "journal": {
         "title": "Journal",
         "hint": "Who signed in, from where, and what administrators changed."
+      },
+      "modules": {
+        "title": "Modules",
+        "hint": "Which parts of the core are switched on, in which countries and for which roles."
       }
     }
   },
@@ -3601,5 +3605,34 @@
     "unknownLogin": "no such account: {length} chars",
     "prev": "Newer",
     "next": "Older"
+  },
+  "adminModules": {
+    "nav": "Modules",
+    "title": "Core modules",
+    "intro": "What is switched on, where, and for whom. Three layers: the global one, then the country, then the role. A closed gate is never opened by a country or a role.",
+    "module": "Module",
+    "stage": "Stage",
+    "state": "State",
+    "countries": "Countries",
+    "roles": "Roles",
+    "switchKey": "Environment key",
+    "everywhere": "everywhere",
+    "everyone": "everyone",
+    "open": "works",
+    "gateClosed": "gate closed",
+    "notBuilt": "not built yet",
+    "howTo": "A module is limited by MODULE_<KEY>_COUNTRIES and MODULE_<KEY>_ROLES in the server environment. An empty list means no limit.",
+    "names": {
+      "hubRoaming": "Roaming through a hub",
+      "listing": "Listing of participants",
+      "tokenMinting": "kWh token minting",
+      "plwtPayments": "Payment in PLWT",
+      "cryptoAcquiring": "Crypto acquiring",
+      "escrow": "Infrastructure escrow",
+      "storage": "Storage (power banks)",
+      "gridSales": "Energy sales to grids",
+      "householdFunding": "Household funding",
+      "analytics": "Energy analytics"
+    }
   }
 }

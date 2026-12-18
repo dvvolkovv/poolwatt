@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Žurnalas",
         "hint": "Kas prisijungė, iš kur ir ką keitė administratoriai."
+      },
+      "modules": {
+        "title": "Moduliai",
+        "hint": "Kurios pagrindinės dalys yra įjungtos, kuriose šalyse ir kokioms rolėms."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "tokios paskyros nėra: {length} simb.",
     "prev": "Naujesni",
     "next": "Senesni"
+  },
+  "adminModules": {
+    "nav": "Moduliai",
+    "title": "Pagrindiniai moduliai",
+    "intro": "Kas įjungta, kur ir kam. Trys sluoksniai: globalus, tada šalis, tada rolė. Uždarytas vartai niekada neatsidaro nei šalies, nei rolės.",
+    "module": "Modulis",
+    "stage": "Etapas",
+    "state": "Būsena",
+    "countries": "Šalys",
+    "roles": "Rolės",
+    "switchKey": "Aplinkos raktas",
+    "everywhere": "visur",
+    "everyone": "visiems",
+    "open": "veikia",
+    "gateClosed": "vartai uždaryti",
+    "notBuilt": "dar nesukurtas",
+    "howTo": "Modulis ribojamas kintamaisiais MODULE_<KEY>_COUNTRIES ir MODULE_<KEY>_ROLES serverio aplinkoje. Tuščias sąrašas reiškia be apribojimų.",
+    "names": {
+      "hubRoaming": "Roaming per hub'ą",
+      "listing": "Dalyvių sąrašas",
+      "tokenMinting": "kWh žetonų leidimas",
+      "plwtPayments": "Mokėjimas PLWT",
+      "cryptoAcquiring": "Krypto-įsigijimas",
+      "escrow": "Infrastruktūros sąskaita",
+      "storage": "Saugyklos (power banks)",
+      "gridSales": "Energijos pardavimas tinklams",
+      "householdFunding": "Namų ūkių finansavimas",
+      "analytics": "Energijos analizė"
+    }
   }
 }

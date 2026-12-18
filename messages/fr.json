@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Journal",
         "hint": "Qui s’est connecté, d’où, et ce que les administrateurs ont modifié."
+      },
+      "modules": {
+        "title": "Modules",
+        "hint": "Quelles parties du noyau sont activées, dans quels pays et pour quels rôles."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "aucun compte : {length} caractères",
     "prev": "Plus récent",
     "next": "Plus ancien"
+  },
+  "adminModules": {
+    "nav": "Modules",
+    "title": "Modules de base",
+    "intro": "Ce qui est activé, où et pour qui. Trois couches : la globale, puis le pays, puis le rôle. Une porte fermée n'est jamais ouverte par un pays ou un rôle.",
+    "module": "Module",
+    "stage": "Étape",
+    "state": "État",
+    "countries": "Pays",
+    "roles": "Rôles",
+    "switchKey": "Clé d'environnement",
+    "everywhere": "partout",
+    "everyone": "tout le monde",
+    "open": "fonctionne",
+    "gateClosed": "porte fermée",
+    "notBuilt": "pas encore construit",
+    "howTo": "Un module est limité par MODULE_<KEY>_COUNTRIES et MODULE_<KEY>_ROLES dans l'environnement serveur. Une liste vide signifie pas de limite.",
+    "names": {
+      "hubRoaming": "Routage via un hub",
+      "listing": "Liste des participants",
+      "tokenMinting": "Création de jetons kWh",
+      "plwtPayments": "Paiement en PLWT",
+      "cryptoAcquiring": "Acquisition crypto",
+      "escrow": "Escrow d'infrastructure",
+      "storage": "Stockage (batteries externes)",
+      "gridSales": "Vente d'énergie aux réseaux",
+      "householdFunding": "Financement des ménages",
+      "analytics": "Analyse de l'énergie"
+    }
   }
 }

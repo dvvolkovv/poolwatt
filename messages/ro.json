@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Jurnal",
         "hint": "Cine s-a autentificat, de unde și ce au modificat administratorii."
+      },
+      "modules": {
+        "title": "Module",
+        "hint": "Care părți ale nucleului sunt activate, în ce țări și pentru ce roluri."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "nu există contul: {length} caractere",
     "prev": "Mai noi",
     "next": "Mai vechi"
+  },
+  "adminModules": {
+    "nav": "Module",
+    "title": "Module de bază",
+    "intro": "Ce este activat, unde și pentru cine. Trei straturi: global, apoi țara, apoi rolul. O poartă închisă nu este deschisă nici de o țară, nici de un rol.",
+    "module": "Modul",
+    "stage": "Etapă",
+    "state": "Stare",
+    "countries": "Țări",
+    "roles": "Roluri",
+    "switchKey": "Cheie de mediu",
+    "everywhere": "peste tot",
+    "everyone": "toată lumea",
+    "open": "funcționează",
+    "gateClosed": "poartă închisă",
+    "notBuilt": "încă neconstruit",
+    "howTo": "Un modul este limitat de MODULE_<KEY>_COUNTRIES și MODULE_<KEY>_ROLES în mediu server. O listă goală înseamnă fără limită.",
+    "names": {
+      "hubRoaming": "Roaming printr-un hub",
+      "listing": "Listarea participanților",
+      "tokenMinting": "Emiterea token-urilor kWh",
+      "plwtPayments": "Plata în PLWT",
+      "cryptoAcquiring": "Achiziționare crypto",
+      "escrow": "Escrow de infrastructură",
+      "storage": "Stocare (bănci de energie)",
+      "gridSales": "Vânzări de energie către rețele",
+      "householdFunding": "Finanțare pentru gospodării",
+      "analytics": "Analiza energiei"
+    }
   }
 }

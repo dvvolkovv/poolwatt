@@ -2017,6 +2017,10 @@
       "journal": {
         "title": "기록",
         "hint": "누가, 어디에서 로그인했고 관리자가 무엇을 바꿨는지."
+      },
+      "modules": {
+        "title": "모듈",
+        "hint": "핵심의 어떤 부분이 켜져 있는지, 어떤 국가에서, 어떤 역할을 위해."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "해당 계정 없음: {length}자",
     "prev": "최신",
     "next": "이전"
+  },
+  "adminModules": {
+    "nav": "모듈",
+    "title": "핵심 모듈",
+    "intro": "무엇이 켜져 있는지, 어디서, 누구를 위해. 세 가지 층: 글로벌, 국가, 역할. 닫힌 게이트는 국가나 역할에 의해 열리지 않습니다.",
+    "module": "모듈",
+    "stage": "단계",
+    "state": "상태",
+    "countries": "국가",
+    "roles": "역할",
+    "switchKey": "환경 키",
+    "everywhere": "어디서나",
+    "everyone": "모두",
+    "open": "작동",
+    "gateClosed": "게이트 닫힘",
+    "notBuilt": "아직 구축되지 않음",
+    "howTo": "모듈은 서버 환경에서 MODULE_<KEY>_COUNTRIES 및 MODULE_<KEY>_ROLES 변수로 제한됩니다. 빈 목록은 제한이 없음을 의미합니다.",
+    "names": {
+      "hubRoaming": "허브를 통한 로밍",
+      "listing": "참여자 목록",
+      "tokenMinting": "kWh 토큰 발행",
+      "plwtPayments": "PLWT로 결제",
+      "cryptoAcquiring": "암호화폐 수취",
+      "escrow": "인프라 에스크로",
+      "storage": "저장소 (파워 뱅크)",
+      "gridSales": "그리드에 대한 에너지 판매",
+      "householdFunding": "가정 자금 지원",
+      "analytics": "에너지 분석"
+    }
   }
 }

@@ -124,6 +124,47 @@ export function moduleEnabled(
   return true;
 }
 
+/** Состояние глобального слоя — то, что видит панель. */
+export type ModuleState = "open" | "gateClosed" | "notBuilt";
+
+export type ModuleStatus = {
+  key: ModuleKey;
+  stage: ModuleSpec["stage"];
+  title: string;
+  state: ModuleState;
+  /** Страны, которыми модуль ограничен. Пусто — ограничения нет. */
+  countries: string[];
+  /** Роли, которыми модуль ограничен. Пусто — ограничения нет. */
+  roles: string[];
+};
+
+/**
+ * Все модули ядра и их состояние — для панели оператора. Порядок: по этапу
+ * ТЗ, внутри этапа — как объявлены, то есть «где стоит работа», а не алфавит.
+ */
+export function moduleStatusList(env: Env = process.env): ModuleStatus[] {
+  const keys = Object.keys(CORE_MODULES) as ModuleKey[];
+  return keys
+    .map((key) => {
+      const spec: ModuleSpec = CORE_MODULES[key];
+      const state: ModuleState =
+        spec.global === "notBuilt"
+          ? "notBuilt"
+          : globalOpen(spec, env)
+            ? "open"
+            : "gateClosed";
+      return {
+        key,
+        stage: spec.stage,
+        title: spec.title,
+        state,
+        countries: listFrom(env, `MODULE_${envKey(key)}_COUNTRIES`),
+        roles: listFrom(env, `MODULE_${envKey(key)}_ROLES`),
+      };
+    })
+    .sort((a, b) => a.stage - b.stage);
+}
+
 /** Отказ ровно такой же, как у гейтов: маршрут отвечает 503, а не 400. */
 export function assertModuleEnabled(
   key: ModuleKey,

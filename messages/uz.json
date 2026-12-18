@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "Jurnal",
         "hint": "Kim, qayerdan kirgan va administratorlar nimani o‘zgartirgan."
+      },
+      "modules": {
+        "title": "Modullar",
+        "hint": "Asosiy qismning qaysi qismlari yoqilgan, qaysi mamlakatlarda va qaysi rollar uchun."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "bunday hisob yo‘q: {length} belgi",
     "prev": "Yangiroq",
     "next": "Eskiroq"
+  },
+  "adminModules": {
+    "nav": "Modullar",
+    "title": "Asosiy modullar",
+    "intro": "Nima yoqilgan, qayerda va kim uchun. Uchta qatlam: global, keyin mamlakat, keyin rol. Yopiq darvoza hech qachon mamlakat yoki rol tomonidan ochilmaydi.",
+    "module": "Modul",
+    "stage": "Bosqich",
+    "state": "Holat",
+    "countries": "Mamlakatlar",
+    "roles": "Rollar",
+    "switchKey": "Atrof-muhit kaliti",
+    "everywhere": "har joyda",
+    "everyone": "hamma uchun",
+    "open": "ishlaydi",
+    "gateClosed": "darvoza yopiq",
+    "notBuilt": "hali qurilmagan",
+    "howTo": "Modul SERVER_ATROFIDA MODULE_<KALIT>_MAMLAGATLAR va MODULE_<KALIT>_ROLLAR bilan cheklangan. Bo'sh ro'yxat cheklov yo'qligini anglatadi.",
+    "names": {
+      "hubRoaming": "Hubb orqali roaming",
+      "listing": "Ishtirokchilar ro'yxati",
+      "tokenMinting": "kWh tokenlarini chiqarish",
+      "plwtPayments": "PLWT da to'lov",
+      "cryptoAcquiring": "Krypto acquiring",
+      "escrow": "Infratuzilma escrow",
+      "storage": "Saqlash (quvvat banklari)",
+      "gridSales": "Tarmoqlarga energiya sotish",
+      "householdFunding": "Uy xo'jaliklarini moliyalashtirish",
+      "analytics": "Energiya tahlili"
+    }
   }
 }

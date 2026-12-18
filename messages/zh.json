@@ -3468,6 +3468,10 @@
       "journal": {
         "title": "日志",
         "hint": "谁登录过、从哪里登录，以及管理员改了什么。"
+      },
+      "modules": {
+        "title": "模块",
+        "hint": "核心的哪些部分已开启，在哪些国家以及针对哪些角色。"
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "无此账户：{length} 个字符",
     "prev": "较新",
     "next": "较旧"
+  },
+  "adminModules": {
+    "nav": "模块",
+    "title": "核心模块",
+    "intro": "什么已开启，在哪里，以及针对谁。三个层次：全球层次，然后是国家层次，再然后是角色层次。一个关闭的门永远不会被国家或角色打开。",
+    "module": "模块",
+    "stage": "阶段",
+    "state": "状态",
+    "countries": "国家",
+    "roles": "角色",
+    "switchKey": "环境密钥",
+    "everywhere": "到处",
+    "everyone": "每个人",
+    "open": "工作",
+    "gateClosed": "门关闭",
+    "notBuilt": "尚未建立",
+    "howTo": "模块受限于服务器环境中的 MODULE_<KEY>_COUNTRIES 和 MODULE_<KEY>_ROLES 变量。空列表意味着没有限制。",
+    "names": {
+      "hubRoaming": "通过中心漫游",
+      "listing": "参与者列表",
+      "tokenMinting": "kWh 代币铸造",
+      "plwtPayments": "PLWT 付款",
+      "cryptoAcquiring": "加密收购",
+      "escrow": "基础设施托管",
+      "storage": "存储（电源银行）",
+      "gridSales": "向电网销售能源",
+      "householdFunding": "家庭融资",
+      "analytics": "能源分析"
+    }
   }
 }

@@ -2017,6 +2017,10 @@
       "journal": {
         "title": "Jurnal",
         "hint": "Kim, haradan daxil olub və administratorlar nəyi dəyişib."
+      },
+      "modules": {
+        "title": "Modullar",
+        "hint": "Nüvə hissələrinin hansı ölkələrdə və hansı rollar üçün açıq olduğunu."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "belə hesab yoxdur: {length} simvol",
     "prev": "Daha yeni",
     "next": "Daha köhnə"
+  },
+  "adminModules": {
+    "nav": "Modullar",
+    "title": "Nüvə modulları",
+    "intro": "Nə açıqdır, harada və kim üçün. Üç qat: qlobal, sonra ölkə, sonra rol. Bağlı qapı heç bir ölkə və ya rol tərəfindən açılmır.",
+    "module": "Modul",
+    "stage": "Mərhələ",
+    "state": "Vəziyyət",
+    "countries": "Ölkələr",
+    "roles": "Rollar",
+    "switchKey": "Mühit açarı",
+    "everywhere": "hər yerdə",
+    "everyone": "hər kəs",
+    "open": "işləyir",
+    "gateClosed": "qapı bağlı",
+    "notBuilt": "hələ tikilməyib",
+    "howTo": "Bir modul SERVER mühitində MODULE_<AÇAR>_ÖLKƏLƏR və MODULE_<AÇAR>_ROLLAR ilə məhdudlaşır. Boş siyahı məhdudiyyətin olmaması deməkdir.",
+    "names": {
+      "hubRoaming": "Huba roaminq",
+      "listing": "İştirakçıların siyahısı",
+      "tokenMinting": "kWh token istehsalı",
+      "plwtPayments": "PLWT ilə ödəniş",
+      "cryptoAcquiring": "Kripto əldə etmə",
+      "escrow": "İnfrastruktur əmanəti",
+      "storage": "Saxlama (enerji bankları)",
+      "gridSales": "Şəbəkələrə enerji satışı",
+      "householdFunding": "Ev təsərrüfatlarının maliyyələşdirilməsi",
+      "analytics": "Enerji analitikası"
+    }
   }
 }

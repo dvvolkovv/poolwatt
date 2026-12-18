@@ -2017,6 +2017,10 @@
       "journal": {
         "title": "Günlük",
         "hint": "Kim, nereden giriş yaptı ve yöneticiler neyi değiştirdi."
+      },
+      "modules": {
+        "title": "Modüller",
+        "hint": "Temel bileşenlerin hangi ülkelerde ve hangi roller için açık olduğunu gösterir."
       }
     }
   },
@@ -3603,5 +3607,34 @@
     "unknownLogin": "böyle bir hesap yok: {length} karakter",
     "prev": "Daha yeni",
     "next": "Daha eski"
+  },
+  "adminModules": {
+    "nav": "Modüller",
+    "title": "Temel modüller",
+    "intro": "Nelerin açık olduğu, nerede ve kimler için. Üç katman: küresel, ardından ülke, ardından rol. Kapalı bir kapı asla bir ülke veya rol tarafından açılamaz.",
+    "module": "Modül",
+    "stage": "Aşama",
+    "state": "Durum",
+    "countries": "Ülkeler",
+    "roles": "Roller",
+    "switchKey": "Çevre anahtarı",
+    "everywhere": "her yerde",
+    "everyone": "herkes",
+    "open": "çalışıyor",
+    "gateClosed": "kapı kapalı",
+    "notBuilt": "henüz inşa edilmedi",
+    "howTo": "Bir modül, sunucu ortamında MODULE_<KEY>_COUNTRIES ve MODULE_<KEY>_ROLES değişkenleriyle sınırlıdır. Boş bir liste sınırlama yok anlamına gelir.",
+    "names": {
+      "hubRoaming": "Bir hub üzerinden dolaşım",
+      "listing": "Katılımcıların listesi",
+      "tokenMinting": "kWh token basımı",
+      "plwtPayments": "PLWT ile ödeme",
+      "cryptoAcquiring": "Kripto edinimi",
+      "escrow": "Altyapı escrow'u",
+      "storage": "Depolama (güç bankaları)",
+      "gridSales": "Ağlara enerji satışı",
+      "householdFunding": "Hanehalkı finansmanı",
+      "analytics": "Enerji analitiği"
+    }
   }
 }

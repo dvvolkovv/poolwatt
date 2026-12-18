@@ -6,6 +6,7 @@ import {
   CORE_MODULES,
   assertModuleEnabled,
   moduleEnabled,
+  moduleStatusList,
   type ModuleKey,
 } from "./modules";
 
@@ -135,6 +136,38 @@ describe("перечень модулей", () => {
     expect(() =>
       moduleEnabled("nothing" as ModuleKey, {}, {}),
     ).toThrow(/неизвестный модуль/i);
+  });
+});
+
+describe("moduleStatusList", () => {
+  it("непостроенное и закрытое гейтом различаются", () => {
+    const list = moduleStatusList({});
+    const byKey = Object.fromEntries(list.map((item) => [item.key, item]));
+    expect(byKey.hubRoaming.state).toBe("notBuilt");
+    expect(byKey.plwtPayments.state).toBe("gateClosed");
+    expect(byKey.listing.state).toBe("open");
+  });
+
+  it("открытый гейт меняет состояние, а не перечень", () => {
+    const before = moduleStatusList({});
+    const after = moduleStatusList(PLWT_OPEN);
+    expect(after.length).toBe(before.length);
+    expect(after.find((item) => item.key === "plwtPayments")?.state).toBe("open");
+  });
+
+  it("ограничения по стране и роли видны как есть", () => {
+    const list = moduleStatusList({
+      MODULE_STORAGE_COUNTRIES: " sk , lt ",
+      MODULE_STORAGE_ROLES: "network_owner",
+    });
+    const storage = list.find((item) => item.key === "storage");
+    expect(storage?.countries).toEqual(["SK", "LT"]);
+    expect(storage?.roles).toEqual(["NETWORK_OWNER"]);
+  });
+
+  it("порядок — по этапам ТЗ", () => {
+    const stages = moduleStatusList({}).map((item) => item.stage);
+    expect(stages).toEqual([...stages].sort((a, b) => a - b));
   });
 });
 
