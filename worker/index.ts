@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { closeInterval } from "@/lib/exchange/interval-close-service";
 import { dispatchZone, withdrawStaleOffers } from "@/lib/exchange/dispatch-service";
 import { dispatchStorage } from "@/lib/storage/release-service";
+import { closeLots, deliverLots } from "@/lib/storage/lot-service";
 import { detectLinkLoss, notifyPendingAlerts } from "@/lib/exchange/asset-alerts";
 import { evaluateRules, notifyPendingRuleEvents } from "@/lib/alerts/rule-service";
 import { refreshExpectations } from "@/lib/weather/expectation-service";
@@ -100,6 +101,21 @@ export async function runIntervalClose(now = new Date()): Promise<void> {
       }
     } catch (err) {
       console.error(`[worker] storage dispatch failed for ${zone.code}:`, err);
+    }
+
+    try {
+      // Этап 4 единого ТЗ: лот хранилища — обещание на окно, и исполняется оно
+      // долями, по интервалу за раз. Отдельным шагом от диспетчера: тот решает
+      // «отдавать ли вообще», а здесь энергия уже обещана покупателю.
+      const lots = await deliverLots(zone.id, endedStart);
+      const movedKwh = lots.reduce((sum, row) => sum + row.amountKwh, 0);
+      if (lots.length > 0) {
+        log(
+          `${zone.code} ${endedStart.toISOString()}: lots=${lots.length} delivered=${movedKwh} kWh`,
+        );
+      }
+    } catch (err) {
+      console.error(`[worker] lot delivery failed for ${zone.code}:`, err);
     }
 
     try {
@@ -425,6 +441,21 @@ export async function runLoginEventPurge(): Promise<void> {
   }
 }
 
+// Этап 4 единого ТЗ — закрытие окон лотов хранилищ. Доступ к деньгам это не
+// открывает и не закрывает: поставка идёт по интервалам, а здесь только
+// возвращается остаток резерва за непоставленное и лот перестаёт висеть
+// проданным. Поэтому раз в час, а не каждую минуту.
+export async function runLotClose(): Promise<void> {
+  try {
+    const { settled, expired } = await closeLots();
+    if (settled > 0 || expired > 0) {
+      log(`lots: ${settled} settled, ${expired} expired`);
+    }
+  } catch (err) {
+    console.error("[worker] lot close failed:", err);
+  }
+}
+
 // Этап 5 «в» — срок подписки на аналитику. Доступ закрывается не этой уборкой:
 // `activeSubscription` сверяет срок на каждом обращении, иначе час до уборки был
 // бы часом бесплатного доступа. Здесь только проставляется `EXPIRED`, чтобы
@@ -473,6 +504,11 @@ async function main() {
     void runAnalyticsExpiry();
   });
 
+  // Этап 4 — окна лотов хранилищ закрываются раз в час.
+  cron.schedule("40 * * * *", () => {
+    void runLotClose();
+  });
+
   // §42 — the birthday pass, at 06:05 local time.
   cron.schedule("5 6 * * *", () => {
     void runBirthdayGifts();
@@ -505,7 +541,7 @@ async function main() {
   await runIntervalClose();
   await runSpotRefresh();
   log(
-    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions every min, spot refresh :10, gift expiry :20, analytics expiry :35, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40",
+    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions every min, spot refresh :10, gift expiry :20, analytics expiry :35, lot close :40, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40",
   );
 }
 
