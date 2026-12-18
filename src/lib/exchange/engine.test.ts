@@ -31,7 +31,10 @@ async function cleanup() {
 /** Положить продавцу кВт·ч в кошелёк. */
 async function giveKwh(amountKwh: number) {
   await prisma.energyToken.deleteMany({ where: { zoneId } });
-  await prisma.wallet.update({ where: { id: sellerWalletId }, data: { kwhBalance: 0 } });
+  await prisma.wallet.update({
+    where: { id: sellerWalletId },
+    data: { kwhBalance: 0, heldKwh: 0 },
+  });
   if (amountKwh <= 0) return;
   await mintToken(prisma, {
     assetId,
@@ -101,11 +104,11 @@ beforeEach(async () => {
   await prisma.order.deleteMany({ where: { zoneId } });
   await prisma.wallet.update({
     where: { id: buyerWalletId },
-    data: { fiatBalance: 100, reservedFiat: 0, kwhBalance: 0 },
+    data: { fiatBalance: 100, reservedFiat: 0, kwhBalance: 0, heldKwh: 0 },
   });
   await prisma.wallet.update({
     where: { id: sellerWalletId },
-    data: { fiatBalance: 0, reservedFiat: 0 },
+    data: { fiatBalance: 0, reservedFiat: 0, heldKwh: 0 },
   });
   await giveKwh(50);
 });
@@ -240,7 +243,7 @@ describe("приём заявки", () => {
   });
 });
 
-describe("резервы матчера", () => {
+describe("удержания матчера", () => {
   it("продать больше, чем держишь, нельзя", async () => {
     await giveKwh(4);
     const engine = await ZoneEngine.boot(zoneId);
@@ -264,11 +267,11 @@ describe("резервы матчера", () => {
     await engine.close();
   });
 
-  it("снятая заявка возвращает резерв, и те же кВт·ч можно предложить снова", async () => {
+  it("снятая заявка возвращает удержание, и те же кВт·ч можно предложить снова", async () => {
     await giveKwh(5);
     const engine = await ZoneEngine.boot(zoneId);
     const first = await engine.accept(sell(5, 0.3));
-    expect(engine.cancel(first.orderId, sellerWalletId)).toBe(true);
+    expect(await engine.cancel(first.orderId, sellerWalletId)).toBe(true);
     expect(engine.book.size).toBe(0);
 
     const again = await engine.accept(sell(5, 0.3));
@@ -286,11 +289,12 @@ describe("резервы матчера", () => {
     await engine.close();
   });
 
-  it("покупатель держит деньги под стоящую заявку", async () => {
+  it("покупатель держит деньги под стоящую заявку — в самой базе", async () => {
     const engine = await ZoneEngine.boot(zoneId);
     await engine.accept(buy(100, 0.3));
     // 100 кВт·ч × 0,30 = 30 плюс комиссия; свободно было 100.
-    expect(engine.availableFiat(buyerWalletId)).toBeLessThan(70.1);
+    const wallet = await prisma.wallet.findUniqueOrThrow({ where: { id: buyerWalletId } });
+    expect(Number(wallet.reservedFiat)).toBeGreaterThanOrEqual(30);
     const second = await engine.accept(buy(300, 0.3));
     expect(second.status).toBe("REJECTED");
     await engine.close();

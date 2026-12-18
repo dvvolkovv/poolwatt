@@ -7,18 +7,24 @@
 // сделки копятся и отдаются расчёту (`drain`), который кладёт их в Postgres
 // пачками. Клиент получает ответ сразу после записи журнала.
 //
-// **Почему резервы здесь, а не в базе.** Как только матчинг ушёл из
-// транзакции, проверки «продавец держит эти кВт·ч» и «покупателю хватает
-// денег» перестали быть атомарными с расчётом. Значит их владелец — матчер:
-// он один считает свободные кВт·ч и свободные деньги и один их меняет. Отсюда
-// же главное ограничение: **пока гейт `matchingEngineOn` закрыт, остальные
-// пути (зарядка, перевод, лот хранилища) тратят те же кВт·ч мимо матчера.**
-// Открывать гейт, не переведя их на эти же резервы, нельзя — биржа продаст то,
-// чего уже нет. Это записано и в спецификации, и в реестре.
+// **Резервы матчер не держит у себя — он берёт удержание в строке кошелька**
+// (`wallet-holds.ts`, замысел `2026-12-18-wallet-holds-design.md`). Как только
+// матчинг ушёл из транзакции, проверки «продавец держит эти кВт·ч» и
+// «покупателю хватает денег» перестали быть атомарными с расчётом, а ответ
+// клиенту выдаётся до расчёта. Поэтому проверка обязана быть не мнением, а
+// удержанием, которое видит и уважает каждый другой путь расхода — зарядка,
+// перевод другу, поставка по лоту, подарок, уход к агрегатору. Своего мнения
+// о свободном запасе у матчера нет вовсе: есть `kwhBalance − heldKwh` и
+// `fiatBalance − reservedFiat` в базе.
+//
+// Отсюда порядок приёма: **все ожидания стоят до синхронного куска**.
+// Удержание — единственное ожидание; матчинг, номер журнала, правка книги и
+// очередь расчёту идут подряд без единого `await`, иначе вторая заявка,
+// пришедшая пока первая ждёт, увидит нетронутую книгу.
 
 import { randomUUID } from "node:crypto";
 
-import { OrderSide, OrderStatus, OrderType } from "@prisma/client";
+import { OrderSide, OrderStatus, OrderType, type Prisma } from "@prisma/client";
 
 import { corridorRejectReason } from "./corridor";
 import { zoneCorridor } from "./zone-service";
@@ -35,7 +41,19 @@ import {
   roundPrice,
 } from "./precision";
 import { prisma } from "@/lib/prisma";
-import { SPENDABLE_STATUSES } from "./token-registry";
+import { writeAudit } from "./audit";
+import {
+  freeFiat,
+  freeKwh,
+  holdFiat,
+  holdKwh,
+  lockWallets,
+  releaseFiat,
+  releaseKwh,
+} from "./wallet-holds";
+
+/** Та же причина, что у прежнего пути: продавец больше не держит предложенное. */
+const SELLER_SHORT = "Seller no longer holds the offered kWh";
 
 export interface AcceptInput {
   userId: string;
@@ -79,6 +97,10 @@ export interface PendingOrder {
   avgPrice: number | null;
   status: OrderStatus;
   reservedFiat: number;
+  /** Сколько денег удержано при приёме: расчёт вернёт разницу с `reservedFiat`. */
+  heldFiat: number;
+  /** Сколько кВт·ч удержано при приёме: расчёт вернёт всё, что не осталось стоять. */
+  heldKwh: number;
   idempotencyKey: string | null;
 }
 
@@ -94,14 +116,8 @@ export interface PendingFill {
   price: number;
 }
 
+/** Снятая заявка возвращает удержанное сразу; расчёту об этом знать нечего. */
 export type Pending = PendingOrder | PendingFill;
-
-interface Reserve {
-  /** Свободные кВт·ч: партии минус обещанное стоящими заявками и сделками. */
-  kwh: number;
-  /** Свободные деньги: баланс минус удержанное. */
-  fiat: number;
-}
 
 interface Resting {
   orderId: string;
@@ -113,8 +129,83 @@ interface Resting {
   fiatHeld: number;
 }
 
+interface OpenRow {
+  id: string;
+  side: string;
+  amountKwh: Prisma.Decimal;
+  filledKwh: Prisma.Decimal;
+  walletId: string;
+  createdAt: Date;
+}
+
+/**
+ * Выставить удержания под книгу, которую матчер принимает при подъёме, и
+ * назвать заявки, под которые кВт·ч уже нет.
+ *
+ * Зачем пересчёт, а не «добавить недостающее»: подъём — единственная точка,
+ * где состояние книги достоверно, и он же точка перехода со старого пути,
+ * который удержаний под стоящие продажи не создавал вовсе. Поэтому матчер
+ * ставит `heldKwh` зоны равным сумме остатков принятых продаж, и этим заодно
+ * убирает удержание, утёкшее после сбоя между удержанием и журналом.
+ *
+ * **Пересчёт верен ровно пока матчер — единственный, кто держит кВт·ч
+ * надолго.** Остальные пути проверяют свободное внутри своей транзакции и
+ * удержания за собой не оставляют (`takeExactly`). Появится путь, который
+ * держит кВт·ч между транзакциями, — пересчёт обязан считать и его;
+ * сторож `wallet-holds-guard.test.ts` не даст такому пути появиться молча.
+ *
+ * Правило отбора — «цена — время» наоборот: кто встал раньше, тот и держит.
+ */
+async function adoptHolds(zoneId: string, open: OpenRow[]): Promise<Set<string>> {
+  const rejected = new Set<string>();
+  const sells = open
+    .filter((row) => row.side === OrderSide.SELL)
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const walletIds = [...new Set(sells.map((row) => row.walletId))];
+
+  await prisma.$transaction(async (tx) => {
+    await lockWallets(tx, walletIds);
+    for (const walletId of walletIds) {
+      const wallet = await tx.wallet.findUniqueOrThrow({ where: { id: walletId } });
+      const balance = num(wallet.kwhBalance);
+      let held = 0;
+      for (const row of sells.filter((candidate) => candidate.walletId === walletId)) {
+        const remaining = roundKwh(num(row.amountKwh) - num(row.filledKwh));
+        if (isKwhDust(remaining)) continue;
+        if (roundKwh(held + remaining) <= balance + 0.0005) {
+          held = roundKwh(held + remaining);
+        } else {
+          rejected.add(row.id);
+        }
+      }
+      await tx.wallet.update({ where: { id: walletId }, data: { heldKwh: held } });
+    }
+
+    // Кошельки зоны без стоящих продаж держать нечего.
+    await tx.wallet.updateMany({
+      where: { zoneId, id: { notIn: walletIds.length > 0 ? walletIds : [""] } },
+      data: { heldKwh: 0 },
+    });
+
+    for (const id of rejected) {
+      await tx.order.update({
+        where: { id },
+        data: { status: OrderStatus.REJECTED, rejectReason: SELLER_SHORT },
+      });
+      await writeAudit(tx, {
+        actor: "system",
+        entity: "Order",
+        entityId: id,
+        action: "order.rejected",
+        after: { reason: "undeliverable", at: "engine.boot" },
+      });
+    }
+  });
+
+  return rejected;
+}
+
 export class ZoneEngine {
-  private readonly reserves = new Map<string, Reserve>();
   private readonly resting = new Map<string, Resting>();
   private readonly byKey = new Map<string, AcceptResult>();
   private pending: Pending[] = [];
@@ -157,6 +248,10 @@ export class ZoneEngine {
       },
     });
 
+    // Удержания под принятую книгу (см. `adoptHolds`). Заявки, под которые
+    // кВт·ч уже нет, в книгу не поднимаются.
+    const rejected = await adoptHolds(zoneId, open);
+
     const book = new OrderBook();
     const engine = new ZoneEngine(
       zoneId,
@@ -170,6 +265,7 @@ export class ZoneEngine {
     );
 
     for (const row of open) {
+      if (rejected.has(row.id)) continue;
       const remaining = roundKwh(num(row.amountKwh) - num(row.filledKwh));
       if (isKwhDust(remaining)) continue;
       book.insert({
@@ -180,9 +276,9 @@ export class ZoneEngine {
         createdAt: row.createdAt.getTime(),
         walletId: row.walletId,
       });
-      // Резервы уже учтены в базе: у кошелька стоит `reservedFiat`, а партии
-      // продавца лежат целыми. Матчер запоминает, кто что держит, чтобы при
-      // снятии вернуть ровно столько же.
+      // Удержания уже стоят в базе: деньги покупателя в `reservedFiat`, кВт·ч
+      // продавца в `heldKwh` (их только что выставил `adoptHolds`). Матчер
+      // запоминает, кто что держит, чтобы при снятии вернуть ровно столько же.
       engine.resting.set(row.id, {
         orderId: row.id,
         walletId: row.walletId,
@@ -193,40 +289,6 @@ export class ZoneEngine {
     }
 
     return engine;
-  }
-
-  /** Свободные кВт·ч кошелька по мнению матчера. */
-  availableKwh(walletId: string): number {
-    return this.reserves.get(walletId)?.kwh ?? 0;
-  }
-
-  /** Свободные деньги кошелька по мнению матчера. */
-  availableFiat(walletId: string): number {
-    return this.reserves.get(walletId)?.fiat ?? 0;
-  }
-
-  /** Прочитать кошелёк из базы один раз и дальше считать самому. */
-  private async reserveFor(walletId: string): Promise<Reserve> {
-    const known = this.reserves.get(walletId);
-    if (known) return known;
-
-    const wallet = await prisma.wallet.findUniqueOrThrow({ where: { id: walletId } });
-    const batches = await prisma.energyToken.aggregate({
-      where: { ownerWalletId: walletId, status: { in: SPENDABLE_STATUSES } },
-      _sum: { amountKwh: true },
-    });
-    const kwh = roundKwh(num(batches._sum.amountKwh ?? 0));
-    const fiat = roundMoney(num(wallet.fiatBalance) - num(wallet.reservedFiat));
-
-    // Заявки этого кошелька, поднятые из базы, уже обещали часть запаса.
-    let heldKwh = 0;
-    for (const row of this.resting.values()) {
-      if (row.walletId === walletId) heldKwh = roundKwh(heldKwh + row.kwhHeld);
-    }
-
-    const reserve: Reserve = { kwh: Math.max(0, roundKwh(kwh - heldKwh)), fiat };
-    this.reserves.set(walletId, reserve);
-    return reserve;
   }
 
   private rejected(orderId: string, input: AcceptInput, reason: string): AcceptResult {
@@ -274,19 +336,7 @@ export class ZoneEngine {
       if (reason) return this.rejected(orderId, input, reason);
     }
 
-    const reserve = await this.reserveFor(input.walletId);
     const feePct = DEFAULT_FEE_RATES.tradeFeePct;
-
-    if (input.side === OrderSide.SELL && reserve.kwh + 0.0005 < amountKwh) {
-      return this.rejected(
-        orderId,
-        input,
-        `Wallet holds ${reserve.kwh} kWh free, cannot sell ${amountKwh} kWh`,
-      );
-    }
-
-    // Примерка: сколько это будет стоить, если исполнить. Книгу она не трогает,
-    // поэтому отказ по деньгам ничего не съедает.
     const taker = {
       id: orderId,
       side: input.side,
@@ -295,25 +345,50 @@ export class ZoneEngine {
       amountKwh,
       walletId: input.walletId,
     };
-    const dry: MatchResult = this.book.match(taker, corridor, { commit: false });
 
-    let restingFiat = 0;
-    if (input.side === OrderSide.BUY) {
-      const restingKwh = roundKwh(amountKwh - dry.filledKwh);
-      const restingCost =
-        input.type === "LIMIT" && limitPrice != null ? notionalOf(restingKwh, limitPrice) : 0;
-      restingFiat = roundMoney(restingCost + tradeFee(restingCost, feePct));
-      const needed = roundMoney(dry.notional + tradeFee(dry.notional, feePct) + restingFiat);
-      if (needed > reserve.fiat) {
+    // ——— Единственное ожидание: удержание. Всё, что меняет книгу, идёт
+    // после него и подряд, без `await`.
+    let heldFiat = 0;
+    let budget: number | undefined;
+    if (input.side === OrderSide.SELL) {
+      if (!(await holdKwh(prisma, input.walletId, amountKwh))) {
+        const wallet = await prisma.wallet.findUniqueOrThrow({ where: { id: input.walletId } });
         return this.rejected(
           orderId,
           input,
-          `Insufficient funds: ${needed} ${this.zone.currency} needed, ${reserve.fiat} available`,
+          `Wallet holds ${freeKwh(wallet)} kWh free, cannot sell ${amountKwh} kWh`,
         );
+      }
+    } else {
+      // Сколько денег может понадобиться. У лимитной заявки потолок точен; у
+      // рыночной его даёт примерка по книге — она книгу не трогает, поэтому
+      // отказ по деньгам ничего не съедает.
+      const cost =
+        input.type === "LIMIT" && limitPrice != null
+          ? notionalOf(amountKwh, limitPrice)
+          : (this.book.match(taker, corridor, { commit: false }) as MatchResult).notional;
+      budget = cost;
+      const needed = roundMoney(cost + tradeFee(cost, feePct));
+      if (needed > 0) {
+        if (!(await holdFiat(prisma, input.walletId, needed))) {
+          const wallet = await prisma.wallet.findUniqueOrThrow({ where: { id: input.walletId } });
+          return this.rejected(
+            orderId,
+            input,
+            `Insufficient funds: ${needed} ${this.zone.currency} needed, ${freeFiat(wallet)} available`,
+          );
+        }
+        heldFiat = needed;
       }
     }
 
-    const match = this.book.match(taker, corridor);
+    // ——— Синхронный кусок. Бюджет покупателя не даёт исполниться сверх
+    // удержанного: между примеркой и матчингом книга могла подорожать.
+    const match = this.book.match(
+      taker,
+      corridor,
+      budget != null ? { budget } : {},
+    );
     const filledKwh = match.filledKwh;
     const remainingKwh = roundKwh(amountKwh - filledKwh);
 
@@ -326,7 +401,21 @@ export class ZoneEngine {
     } else {
       status = filledKwh > 0 ? OrderStatus.PARTIALLY_FILLED : OrderStatus.NEW;
     }
-    if (status !== OrderStatus.PARTIALLY_FILLED && status !== OrderStatus.NEW) restingFiat = 0;
+    // Сколько из удержанного остаётся стоять под остаток заявки. Остальное
+    // (потраченное и лишнее) снимет расчёт, сверяя `heldFiat` с этим числом.
+    let restingFiat = 0;
+    if (
+      input.side === OrderSide.BUY &&
+      limitPrice != null &&
+      (status === OrderStatus.NEW || status === OrderStatus.PARTIALLY_FILLED)
+    ) {
+      const restingCost = notionalOf(remainingKwh, limitPrice);
+      const spent = roundMoney(match.notional + tradeFee(match.notional, feePct));
+      restingFiat = Math.min(
+        roundMoney(restingCost + tradeFee(restingCost, feePct)),
+        Math.max(0, roundMoney(heldFiat - spent)),
+      );
+    }
 
     const entry: IntakeEntry = {
       side: input.side,
@@ -338,23 +427,16 @@ export class ZoneEngine {
       intervalStart: input.intervalStart ? input.intervalStart.toISOString() : null,
       idempotencyKey: input.idempotencyKey,
     };
-    // Номер берётся сразу, а запись ждёт в конце: всё, что меняет книгу и
-    // резервы, обязано произойти **одним синхронным куском**. Иначе вторая
-    // заявка, пришедшая пока первая ждёт диск, увидит нетронутые резервы и
-    // продаст те же кВт·ч второй раз — ровно та ошибка, которую нагрузочный
-    // тест нашёл на старом пути в ноябре.
+    // Номер берётся сразу, а запись ждёт в конце: всё, что меняет книгу,
+    // обязано произойти **одним синхронным куском**. Иначе вторая заявка,
+    // пришедшая пока первая ждёт диск, увидит нетронутую книгу и купит те же
+    // кВт·ч второй раз — ровно та ошибка, которую нагрузочный тест нашёл на
+    // старом пути в ноябре.
     const { seq, written } = this.journal.enqueue(entry);
 
-    if (input.side === OrderSide.SELL) {
-      reserve.kwh = roundKwh(reserve.kwh - amountKwh);
-    } else {
-      reserve.fiat = roundMoney(
-        reserve.fiat - match.notional - tradeFee(match.notional, feePct) - restingFiat,
-      );
-    }
-
-    // Мейкеры: исполненное перестаёт быть обещанным. Баланс у них уменьшится
-    // расчётом, поэтому свободных кВт·ч и денег от этого не прибавляется.
+    // Мейкеры: исполненное перестаёт быть обещанным этой заявкой. Само
+    // удержание снимет расчёт — той же транзакцией, что двигает партии и
+    // деньги, — поэтому здесь только счёт «сколько ещё обещано».
     for (const fill of match.fills) {
       const maker = this.resting.get(fill.makerOrderId);
       if (!maker) continue;
@@ -404,6 +486,8 @@ export class ZoneEngine {
       avgPrice: match.avgPrice,
       status,
       reservedFiat: restingFiat,
+      heldFiat,
+      heldKwh: input.side === OrderSide.SELL ? amountKwh : 0,
       idempotencyKey: input.idempotencyKey,
     });
     for (const fill of match.fills) {
@@ -447,18 +531,21 @@ export class ZoneEngine {
     return result;
   }
 
-  /** Снять свою стоящую заявку и вернуть всё, что она держала. */
-  cancel(orderId: string, walletId: string): boolean {
+  /**
+   * Снять свою стоящую заявку и вернуть удержанное.
+   *
+   * Возврат идёт сразу в базу, а не строкой в очередь расчёта: снявший заявку
+   * вправе тут же потратить эти кВт·ч — хоть зарядкой, хоть новым лотом, — а
+   * очередь расчёта могла бы дойти до возврата через несколько миллисекунд.
+   */
+  async cancel(orderId: string, walletId: string): Promise<boolean> {
     const held = this.resting.get(orderId);
     if (!held || held.walletId !== walletId) return false;
     if (!this.book.cancel(orderId)) return false;
-
-    const reserve = this.reserves.get(walletId);
-    if (reserve) {
-      reserve.kwh = roundKwh(reserve.kwh + held.kwhHeld);
-      reserve.fiat = roundMoney(reserve.fiat + held.fiatHeld);
-    }
     this.resting.delete(orderId);
+
+    if (held.kwhHeld > 0) await releaseKwh(prisma, walletId, held.kwhHeld);
+    if (held.fiatHeld > 0) await releaseFiat(prisma, walletId, held.fiatHeld);
     return true;
   }
 

@@ -102,11 +102,11 @@ beforeEach(async () => {
   await prisma.orderIntake.deleteMany({ where: { zoneId } });
   await prisma.wallet.update({
     where: { id: buyerWalletId },
-    data: { fiatBalance: 1000, reservedFiat: 0, kwhBalance: 0 },
+    data: { fiatBalance: 1000, reservedFiat: 0, kwhBalance: 0, heldKwh: 0 },
   });
   await prisma.wallet.update({
     where: { id: sellerWalletId },
-    data: { fiatBalance: 0, reservedFiat: 0 },
+    data: { fiatBalance: 0, reservedFiat: 0, heldKwh: 0 },
   });
   await giveKwh(500);
 });
@@ -118,6 +118,28 @@ const sell = (amountKwh: number, limitPrice: number) => ({
   type: "LIMIT" as const,
   amountKwh,
   limitPrice,
+  intervalStart: null,
+  idempotencyKey: null,
+});
+
+const buyLimit = (amountKwh: number, limitPrice: number) => ({
+  userId: buyerId,
+  walletId: buyerWalletId,
+  side: "BUY" as const,
+  type: "LIMIT" as const,
+  amountKwh,
+  limitPrice,
+  intervalStart: null,
+  idempotencyKey: null,
+});
+
+const sellMarket = (amountKwh: number) => ({
+  userId: sellerId,
+  walletId: sellerWalletId,
+  side: "SELL" as const,
+  type: "MARKET" as const,
+  amountKwh,
+  limitPrice: null,
   intervalStart: null,
   idempotencyKey: null,
 });
@@ -273,5 +295,71 @@ describe("расчёт пачками", () => {
 
     expect(result.trades).toBe(100);
     expect(result.trades / seconds).toBeGreaterThan(150);
+  });
+});
+
+// §17: удержание не может пережить свои кВт·ч и не может исчезнуть раньше них.
+// Проверяется не «расчёт прошёл», а то, что после него в кошельке стоит ровно
+// столько, сколько обещано книге, — ни больше, ни меньше.
+describe("расчёт снимает удержания", () => {
+  it("исполненное освобождается, остаток заявки — держится", async () => {
+    const engine = await ZoneEngine.boot(zoneId);
+    await engine.accept(sell(10, 0.2));
+
+    const held = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(num(held.heldKwh)).toBe(10);
+
+    await engine.accept(buyMarket(4));
+    await settleBatch(engine.drain());
+    await engine.close();
+
+    const seller = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(num(seller.kwhBalance)).toBe(496);
+    // Под стоящим остатком заявки — 6 кВт·ч, остальное свободно.
+    expect(num(seller.heldKwh)).toBe(6);
+  });
+
+  it("рыночная продажа без встречной ничего не держит", async () => {
+    const engine = await ZoneEngine.boot(zoneId);
+    const result = await engine.accept(sellMarket(7));
+    expect(result.status).toBe("EXPIRED");
+    await settleBatch(engine.drain());
+    await engine.close();
+
+    const seller = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(num(seller.heldKwh)).toBe(0);
+    expect(num(seller.kwhBalance)).toBe(500);
+  });
+
+  it("покупатель держит ровно столько, сколько стоит его остаток", async () => {
+    const engine = await ZoneEngine.boot(zoneId);
+    await engine.accept(sell(4, 0.2));
+    await engine.accept(buyLimit(10, 0.25));
+    await settleBatch(engine.drain());
+    await engine.close();
+
+    const buyer = await prisma.wallet.findUniqueOrThrow({ where: { id: buyerWalletId } });
+    // Исполнено 4 кВт·ч по 0,20 (0,80 + 0,01 комиссии), осталось стоять
+    // 6 кВт·ч по 0,25 — это 1,50 плюс комиссия 0,02.
+    expect(num(buyer.kwhBalance)).toBe(4);
+    expect(num(buyer.fiatBalance)).toBe(999.19);
+    expect(num(buyer.reservedFiat)).toBe(1.52);
+    const row = await prisma.order.findFirstOrThrow({ where: { zoneId, side: "BUY" } });
+    expect(num(row.reservedFiat)).toBe(1.52);
+  });
+
+  it("после полного круга свободное снова можно потратить", async () => {
+    const engine = await ZoneEngine.boot(zoneId);
+    await engine.accept(sell(500, 0.2));
+    await engine.accept(buyMarket(500));
+    await settleBatch(engine.drain());
+    await engine.close();
+
+    const seller = await prisma.wallet.findUniqueOrThrow({ where: { id: sellerWalletId } });
+    expect(num(seller.kwhBalance)).toBe(0);
+    expect(num(seller.heldKwh)).toBe(0);
+    const buyer = await prisma.wallet.findUniqueOrThrow({ where: { id: buyerWalletId } });
+    expect(num(buyer.reservedFiat)).toBe(0);
+    expect(num(buyer.kwhBalance)).toBe(500);
   });
 });

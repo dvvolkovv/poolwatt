@@ -274,6 +274,7 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
       // книге, и вторая заявка прошла бы по ним второй раз.
       const fiatDelta = new Map<string, number>();
       const reservedDelta = new Map<string, number>();
+      const heldDelta = new Map<string, number>();
       const makerFilled = new Map<string, number>();
       const orderReservedDelta = new Map<string, number>();
       const tradeRows: Prisma.TradeCreateManyInput[] = [];
@@ -289,11 +290,29 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
       }[] = [];
       const bump = (map: Map<string, number>, key: string, by: number) =>
         map.set(key, roundMoney((map.get(key) ?? 0) + by));
+      const bumpKwh = (map: Map<string, number>, key: string, by: number) =>
+        map.set(key, roundKwh((map.get(key) ?? 0) + by));
 
       let movedKwh = 0;
 
+      // Удержания, взятые при приёме, снимаются здесь — той же транзакцией,
+      // что двигает партии и деньги. Остаётся стоять ровно то, что обещано
+      // остатку заявки в книге; потраченное и лишнее возвращается.
+      //
+      // Порядок важен: удержание тайкера снимается строкой заявки, удержание
+      // мейкера — строкой сделки (ниже). Сделать и то, и другое по сделке
+      // значило бы вернуть одно удержание дважды.
       for (const order of freshOrders) {
-        if (order.reservedFiat > 0) bump(reservedDelta, order.walletId, order.reservedFiat);
+        const rests =
+          order.type === "LIMIT" &&
+          (order.status === OrderStatus.NEW || order.status === OrderStatus.PARTIALLY_FILLED);
+        const keepFiat = rests ? order.reservedFiat : 0;
+        const releaseFiat = roundMoney(order.heldFiat - keepFiat);
+        if (releaseFiat > 0) bump(reservedDelta, order.walletId, -releaseFiat);
+
+        const keepKwh = rests ? roundKwh(order.amountKwh - order.filledKwh) : 0;
+        const releaseKwh = roundKwh(order.heldKwh - keepKwh);
+        if (releaseKwh > 0) bumpKwh(heldDelta, order.walletId, -releaseKwh);
       }
 
       for (const fill of freshFills) {
@@ -328,6 +347,12 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
         }
         bump(fiatDelta, buyerWalletId, -buyerDebit);
         bump(fiatDelta, sellerWalletId, roundMoney(value - sellerFee));
+
+        // Продавец-мейкер держал под свою стоящую заявку её остаток: что
+        // ушло сделкой, то перестаёт быть обещанным.
+        if (maker.side === OrderSide.SELL) {
+          bumpKwh(heldDelta, maker.walletId, -fill.amountKwh);
+        }
 
         makerFilled.set(maker.id, roundKwh((makerFilled.get(maker.id) ?? 0) + fill.amountKwh));
         movedKwh = roundKwh(movedKwh + fill.amountKwh);
@@ -396,20 +421,25 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
       }
 
       // 4. Кошельки: одно обновление на кошелёк, сколько бы сделок ни было.
-      const walletIds = new Set([...fiatDelta.keys(), ...reservedDelta.keys()]);
+      const walletIds = new Set([
+        ...fiatDelta.keys(),
+        ...reservedDelta.keys(),
+        ...heldDelta.keys(),
+      ]);
       for (const walletId of walletIds) {
         const fiat = fiatDelta.get(walletId) ?? 0;
         const reserved = reservedDelta.get(walletId) ?? 0;
-        if (fiat === 0 && reserved === 0) continue;
-        await tx.wallet.update({
-          where: { id: walletId },
-          data: {
-            ...(fiat !== 0 ? { fiatBalance: { increment: new Prisma.Decimal(fiat) } } : {}),
-            ...(reserved !== 0
-              ? { reservedFiat: { increment: new Prisma.Decimal(reserved) } }
-              : {}),
-          },
-        });
+        const held = heldDelta.get(walletId) ?? 0;
+        if (fiat === 0 && reserved === 0 && held === 0) continue;
+        // Удержания через `GREATEST`: лишний возврат — это ноль, а не долг.
+        await tx.$executeRaw`
+          UPDATE "Wallet"
+          SET "fiatBalance" = "fiatBalance" + ${new Prisma.Decimal(fiat)}::numeric,
+              "reservedFiat" = GREATEST("reservedFiat" + ${new Prisma.Decimal(reserved)}::numeric, 0),
+              "heldKwh" = GREATEST("heldKwh" + ${new Prisma.Decimal(held)}::numeric, 0),
+              "updatedAt" = NOW()
+          WHERE id = ${walletId}
+        `;
       }
 
       // 5. Остатки мейкеров — одним запросом на всю пачку.
