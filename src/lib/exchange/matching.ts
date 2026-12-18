@@ -75,7 +75,12 @@ function counterparties(book: readonly RestingOrder[], takerSide: Side): Resting
   });
 }
 
-function crossesLimit(taker: TakerOrder, makerPrice: number): boolean {
+/**
+ * Переходит ли пришедшая заявка цену мейкера. Экспортируется ради книги в
+ * памяти (`book.ts`): правило должно быть записано один раз — два описания
+ * одних правил расходятся, и расходятся в деньгах.
+ */
+export function crossesLimit(taker: TakerOrder, makerPrice: number): boolean {
   if (taker.type === "MARKET") return true;
   const limit = taker.limitPrice as number;
   return taker.side === "BUY" ? makerPrice <= limit : makerPrice >= limit;
