@@ -81,15 +81,41 @@ export interface HourFlow extends EnergyFlow {
   hour: number;
 }
 
+export interface DayFlow extends EnergyFlow {
+  /** Начало суток в UTC. */
+  day: Date;
+}
+
+export interface KindFlow {
+  kind: string;
+  producedKwh: number;
+  assetCount: number;
+}
+
 export interface EnergyAnalytics {
   from: Date;
   to: Date;
-  days: Period;
+  /** Сколько суток охватывает окно. У открытой карты это `Period`. */
+  days: number;
   countries: CountryFlow[];
   zones: ZoneFlow[];
   hours: HourFlow[];
+  /** Ряд по суткам — только по просьбе: открытой карте он не нужен. */
+  daily: DayFlow[];
+  /** Разрез выработки по типу источника — тоже по просьбе. */
+  kinds: KindFlow[];
   /** Сколько зон не попало в почасовой разрез из-за правила выше. */
   hiddenZones: number;
+}
+
+/**
+ * Что посчитать сверх открытой карты. `from` — начало окна вместо «ровно
+ * столько суток назад»: подписке нужны целые сутки, а не половина первых.
+ */
+export interface AnalyticsOptions {
+  from?: Date;
+  daily?: boolean;
+  kinds?: boolean;
 }
 
 function emptyFlow(): EnergyFlow {
@@ -128,12 +154,13 @@ function amountOf(row: { after: unknown }): number {
  * коде, а не о сети.
  */
 export async function readEnergyAnalytics(
-  days: Period = 7,
+  days: number = 7,
   now = new Date(),
   db: Db = prisma,
+  opts: AnalyticsOptions = {},
 ): Promise<EnergyAnalytics> {
   const to = now;
-  const from = new Date(now.getTime() - days * DAY_MS);
+  const from = opts.from ?? new Date(now.getTime() - days * DAY_MS);
 
   const [zones, assets, readings, trades, payments] = await Promise.all([
     db.gridZone.findMany({
@@ -150,11 +177,17 @@ export async function readEnergyAnalytics(
     }),
     db.asset.findMany({
       where: { status: "ACTIVE" },
-      select: { id: true, gridZoneId: true, storedKwh: true, storageKwh: true },
+      select: {
+        id: true,
+        kind: true,
+        gridZoneId: true,
+        storedKwh: true,
+        storageKwh: true,
+      },
     }),
     db.meterReading.findMany({
       where: { validationStatus: "VALID", intervalStart: { gte: from, lt: to } },
-      select: { zoneId: true, intervalStart: true, energyKwh: true },
+      select: { zoneId: true, assetId: true, intervalStart: true, energyKwh: true },
     }),
     db.trade.findMany({
       where: { executedAt: { gte: from, lt: to } },
@@ -202,12 +235,26 @@ export async function readEnergyAnalytics(
 
   const zoneFlows = new Map<string, EnergyFlow>();
   const hourFlows = new Map<string, Map<number, EnergyFlow>>();
+  const dayFlows = new Map<string, Map<number, EnergyFlow>>();
+  const kindOfAsset = new Map(assets.map((a) => [a.id, String(a.kind)]));
+  const producedByKindZone = new Map<string, Map<string, number>>();
 
   const flowOf = (zoneId: string): EnergyFlow => {
     const existing = zoneFlows.get(zoneId);
     if (existing) return existing;
     const fresh = emptyFlow();
     zoneFlows.set(zoneId, fresh);
+    return fresh;
+  };
+  /** Сутки — ключом времени начала дня, чтобы ряд не зависел от часового пояса. */
+  const dayOf = (zoneId: string, at: Date): EnergyFlow => {
+    const byDay = dayFlows.get(zoneId) ?? new Map<number, EnergyFlow>();
+    dayFlows.set(zoneId, byDay);
+    const key = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+    const existing = byDay.get(key);
+    if (existing) return existing;
+    const fresh = emptyFlow();
+    byDay.set(key, fresh);
     return fresh;
   };
   const hourOf = (zoneId: string, hour: number): EnergyFlow => {
@@ -224,11 +271,21 @@ export async function readEnergyAnalytics(
     const kwh = num(row.energyKwh);
     flowOf(row.zoneId).producedKwh += kwh;
     hourOf(row.zoneId, row.intervalStart.getUTCHours()).producedKwh += kwh;
+    dayOf(row.zoneId, row.intervalStart).producedKwh += kwh;
+    if (opts.kinds) {
+      const kind = kindOfAsset.get(row.assetId);
+      if (kind) {
+        const byKind = producedByKindZone.get(row.zoneId) ?? new Map<string, number>();
+        producedByKindZone.set(row.zoneId, byKind);
+        byKind.set(kind, (byKind.get(kind) ?? 0) + kwh);
+      }
+    }
   }
   for (const row of trades) {
     const kwh = num(row.amountKwh);
     flowOf(row.zoneId).tradedKwh += kwh;
     hourOf(row.zoneId, row.executedAt.getUTCHours()).tradedKwh += kwh;
+    dayOf(row.zoneId, row.executedAt).tradedKwh += kwh;
   }
   for (const row of payments) {
     const kwh = num(row.requestedKwh);
@@ -236,6 +293,7 @@ export async function readEnergyAnalytics(
     if (!at) continue;
     flowOf(row.zoneId).consumedKwh += kwh;
     hourOf(row.zoneId, at.getUTCHours()).consumedKwh += kwh;
+    dayOf(row.zoneId, at).consumedKwh += kwh;
   }
   for (const row of moves) {
     const zoneId = zoneOfAsset.get(row.entityId);
@@ -244,6 +302,7 @@ export async function readEnergyAnalytics(
     const key = row.action === "storage.released" ? "releasedKwh" : "bankedKwh";
     flowOf(zoneId)[key] += kwh;
     hourOf(zoneId, row.at.getUTCHours())[key] += kwh;
+    dayOf(zoneId, row.at)[key] += kwh;
   }
 
   const zoneRows: ZoneFlow[] = [];
@@ -318,6 +377,53 @@ export async function readEnergyAnalytics(
     hours.push({ hour, ...sealed(total) });
   }
 
+  // Ряд по суткам — по тем же зонам, что и профиль суток: правило о малых
+  // зонах одно, и ряд по дням зоны с одним объектом тоже рассказывал бы, в
+  // какие дни дома никого не было.
+  const daily: DayFlow[] = [];
+  if (opts.daily) {
+    const first = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate());
+    for (let key = first; key <= to.getTime(); key += DAY_MS) {
+      const total = emptyFlow();
+      for (const zone of open) {
+        const slot = dayFlows.get(zone.zoneId)?.get(key);
+        if (!slot) continue;
+        total.producedKwh += slot.producedKwh;
+        total.consumedKwh += slot.consumedKwh;
+        total.tradedKwh += slot.tradedKwh;
+        total.bankedKwh += slot.bankedKwh;
+        total.releasedKwh += slot.releasedKwh;
+      }
+      daily.push({ day: new Date(key), ...sealed(total) });
+    }
+  }
+
+  const kinds: KindFlow[] = [];
+  if (opts.kinds) {
+    const produced = new Map<string, number>();
+    const counted = new Map<string, number>();
+    const openIds = new Set(open.map((zone) => zone.zoneId));
+    for (const asset of assets) {
+      if (!openIds.has(asset.gridZoneId)) continue;
+      const kind = String(asset.kind);
+      counted.set(kind, (counted.get(kind) ?? 0) + 1);
+    }
+    for (const [zoneId, byKind] of producedByKindZone) {
+      if (!openIds.has(zoneId)) continue;
+      for (const [kind, kwh] of byKind) {
+        produced.set(kind, (produced.get(kind) ?? 0) + kwh);
+      }
+    }
+    for (const [kind, kwh] of produced) {
+      kinds.push({
+        kind,
+        producedKwh: roundKwh(kwh),
+        assetCount: counted.get(kind) ?? 0,
+      });
+    }
+    kinds.sort((a, b) => b.producedKwh - a.producedKwh || a.kind.localeCompare(b.kind));
+  }
+
   return {
     from,
     to,
@@ -325,6 +431,8 @@ export async function readEnergyAnalytics(
     countries: countryRows,
     zones: zoneRows,
     hours,
+    daily,
+    kinds,
     hiddenZones: zoneRows.length - open.length,
   };
 }

@@ -49,6 +49,8 @@ const MAP: EnergyAnalytics = {
     hour,
     ...flow(hour === 10 ? 100 : 0, hour === 10 ? 25 : 0),
   })),
+  daily: [],
+  kinds: [],
   hiddenZones: 1,
 };
 
