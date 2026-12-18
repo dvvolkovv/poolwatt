@@ -101,24 +101,26 @@ model User {
   apiTokens               UserApiToken[]
 
   // Exchange core (ТЗ §4–§8).
-  ownedCompanies     Company[]            @relation("CompanyOwner")
-  reviewedListings   ListingApplication[] @relation("ListingReviewer")
-  screeningChecks    ScreeningCheck[]     @relation("ScreeningChecker")
-  wallets            Wallet[]
-  settlementAccount  SettlementAccount?   @relation("UserSettlementAccount")
-  coopMemberships    CoopMember[]         @relation("CoopMembership")
-  promoGrants        PromoGrant[]         @relation("PromoGrantHolder")
-  roamingSessions    RoamingSettlement[]  @relation("RoamingDriver")
-  dashboards         Dashboard[]          @relation("DashboardOwner")
-  contentViews       ContentEvent[]       @relation("ContentViewer")
-  chargeSessions     ChargeSession[]      @relation("ChargeSessionDriver")
-  pointReviews       PointReview[]
-  deviceKeys         DeviceKey[]
-  webauthnChallenges WebAuthnChallenge[]
+  ownedCompanies         Company[]               @relation("CompanyOwner")
+  reviewedListings       ListingApplication[]    @relation("ListingReviewer")
+  screeningChecks        ScreeningCheck[]        @relation("ScreeningChecker")
+  wallets                Wallet[]
+  settlementAccount      SettlementAccount?      @relation("UserSettlementAccount")
+  coopMemberships        CoopMember[]            @relation("CoopMembership")
+  promoGrants            PromoGrant[]            @relation("PromoGrantHolder")
+  roamingSessions        RoamingSettlement[]     @relation("RoamingDriver")
+  dashboards             Dashboard[]             @relation("DashboardOwner")
+  contentViews           ContentEvent[]          @relation("ContentViewer")
+  chargeSessions         ChargeSession[]         @relation("ChargeSessionDriver")
+  pointReviews           PointReview[]
+  deviceKeys             DeviceKey[]
+  webauthnChallenges     WebAuthnChallenge[]
   // Этап 5 единого ТЗ, часть «в» — подписка на аналитику энергии.
   analyticsSubscriptions AnalyticsSubscription[] @relation("AnalyticsSubscriber")
   analyticsDecisions     AnalyticsSubscription[] @relation("AnalyticsDecider")
   // ред. 7 §1 — журнал попыток входа.
+  storageLotsSold        StorageLot[]            @relation("LotSeller")
+  storageLotsBought      StorageLot[]            @relation("LotBuyer")
 }
 
 // V1: user picked an email and we sent them a verification link. Token is
@@ -1853,6 +1855,7 @@ model GridZone {
   roamingAsVisitedZone RoamingAgreement[] @relation("RoamingVisitedZone")
   marketingContents    MarketingContent[]
   chargeSessions       ChargeSession[]
+  storageLots          StorageLot[]
 }
 
 // §6, §16.5 — the external spot reference per interval, kept as history.
@@ -1986,7 +1989,7 @@ model Asset {
   // Значения полей шаблона карточки (`CardTemplate`) по типу источника:
   // панели и их ориентация у солнца, число турбин у ветра, сырьё у биогаза.
   // Биржа, оракул и диспетчер сюда не смотрят.
-  attributes       Json     @default("{}")
+  attributes Json @default("{}")
 
   // §4: token minting stays off until documents pass AND telemetry has run
   // clean for the probation window. telemetryCleanSince is reset by any
@@ -1996,7 +1999,7 @@ model Asset {
   suspendedReason     String?
 
   // §30 "Правила продажи" — the dispatcher splits each validated interval.
-  minSalePrice      Decimal? @db.Decimal(12, 4)
+  minSalePrice Decimal? @db.Decimal(12, 4)
 
   // Этап 4 единого ТЗ — диспетчер хранилища: «ночью заряжаем дёшево, днём
   // отдаём дорого». Пока правило выключено, хранилище ведёт себя как прежде:
@@ -2012,10 +2015,10 @@ model Asset {
   // of a storage asset's capacity that is never offered to the market.
   maxSocPct           Int      @default(100)
 
-  reserveSocPct     Int      @default(0)
-  shareToMarketPct  Int      @default(100)
-  shareToStoragePct Int      @default(0)
-  shareToSelfPct    Int      @default(0)
+  reserveSocPct     Int @default(0)
+  shareToMarketPct  Int @default(100)
+  shareToStoragePct Int @default(0)
+  shareToSelfPct    Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3975,4 +3978,78 @@ model AnalyticsUsage {
   requests       Int                   @default(0)
 
   @@unique([subscriptionId, day])
+}
+
+// Этап 4 единого ТЗ, шаг 1 и 2: «энергия из power banks выставляется лотами на
+// энергетической бирже… сетевые и сбытовые компании покупают энергию из
+// хранилищ в нужные им часы через API биржи».
+//
+// Лот — обязательство, а не склад: продавец обещает отдать `offeredKwh` из
+// своих хранилищ этой зоны в окне `windowStart..windowEnd` по цене
+// `pricePerKwh`. Платят за фактически поставленное, поэтому `deliveredKwh`
+// растёт по мере поставки, а деньги покупателя держатся в резерве его кошелька
+// и списываются долями.
+model StorageLot {
+  id           String           @id @default(cuid())
+  sellerUserId String
+  seller       User             @relation("LotSeller", fields: [sellerUserId], references: [id], onDelete: Cascade)
+  zoneId       String
+  zone         GridZone         @relation(fields: [zoneId], references: [id])
+  windowStart  DateTime
+  windowEnd    DateTime
+  offeredKwh   Decimal          @db.Decimal(18, 3)
+  deliveredKwh Decimal          @default(0) @db.Decimal(18, 3)
+  pricePerKwh  Decimal          @db.Decimal(12, 4)
+  currency     String           @default("EUR")
+  status       StorageLotStatus @default(OPEN)
+
+  buyerUserId  String?
+  buyer        User?     @relation("LotBuyer", fields: [buyerUserId], references: [id], onDelete: SetNull)
+  boughtAt     DateTime?
+  /// Слово покупателя о том, зачем он берёт объём: «пик», «балансировка».
+  /// Записывается как заметка и ничего не обещает: продажа в сеть закрыта
+  /// гейтом `gridSalesOpen`, пока нет статуса агрегатора.
+  purpose      String?
+  /// Сколько денег покупателя ещё держится под этот лот.
+  reservedFiat Decimal   @default(0) @db.Decimal(18, 2)
+  /// §15 — ключ идемпотентности покупки.
+  buyKey       String?   @unique
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  cancelledAt DateTime?
+  settledAt   DateTime?
+
+  deliveries StorageLotDelivery[]
+
+  /// Доска открытых лотов: по зоне и окну.
+  @@index([zoneId, status, windowStart])
+  /// Свободная ёмкость продавца считается по пересечению окон.
+  @@index([sellerUserId, status, windowEnd])
+  @@index([buyerUserId, status])
+}
+
+enum StorageLotStatus {
+  OPEN
+  SOLD
+  SETTLED
+  CANCELLED
+  EXPIRED
+}
+
+// Одна поставка по лоту — доля окна на одном интервале. Пара «лот + интервал»
+// уникальна: повторный проход того же интервала второй поставки не делает.
+model StorageLotDelivery {
+  id            String     @id @default(cuid())
+  lotId         String
+  lot           StorageLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  intervalStart DateTime
+  amountKwh     Decimal    @db.Decimal(18, 3)
+  price         Decimal    @db.Decimal(12, 4)
+  fiatAmount    Decimal    @db.Decimal(18, 2)
+  sellerFee     Decimal    @default(0) @db.Decimal(18, 2)
+  buyerFee      Decimal    @default(0) @db.Decimal(18, 2)
+  createdAt     DateTime   @default(now())
+
+  @@unique([lotId, intervalStart])
 }
