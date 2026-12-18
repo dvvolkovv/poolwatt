@@ -14,6 +14,7 @@ import {
   type ReservationPolicy,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { holdFiat } from "@/lib/exchange/wallet-holds";
 import { writeAudit } from "@/lib/exchange/audit";
 import { num } from "@/lib/exchange/decimal";
 import { spendFreeBookingGift } from "@/lib/marketing/grant-spend";
@@ -262,19 +263,22 @@ export async function createReservation(
     });
     const fee = freeBooking ? 0 : listedFee;
 
-    const walletRow = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
-    const available = roundMoney(num(walletRow.fiatBalance) - num(walletRow.reservedFiat));
-    if (available < roundMoney(fee + guarantee)) {
+    // Удержать сразу и плату, и залог — одним оператором с условием внутри:
+    // две брони подряд иначе обе прочитали бы одно «свободно». Плата тут же
+    // списывается с баланса и снимается с удержания, залог остаётся стоять.
+    const needed = roundMoney(fee + guarantee);
+    if (needed > 0 && !(await holdFiat(tx, wallet.id, needed))) {
       throw new ReservationError("Not enough funds for the fee and the guarantee");
     }
-
-    await tx.wallet.update({
-      where: { id: wallet.id },
-      data: {
-        fiatBalance: { decrement: new Prisma.Decimal(fee) },
-        reservedFiat: { increment: new Prisma.Decimal(guarantee) },
-      },
-    });
+    if (fee > 0) {
+      await tx.wallet.update({
+        where: { id: wallet.id },
+        data: {
+          fiatBalance: { decrement: new Prisma.Decimal(fee) },
+          reservedFiat: { decrement: new Prisma.Decimal(fee) },
+        },
+      });
+    }
 
     const reservation = await tx.reservation.create({
       data: {

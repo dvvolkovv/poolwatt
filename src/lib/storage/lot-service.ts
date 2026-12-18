@@ -28,6 +28,7 @@ import { DEFAULT_FEE_RATES, tradeFee } from "@/lib/exchange/fees";
 import { resolveFeeRates } from "@/lib/pricing/fee-plan-service";
 import { floorKwh, isKwhDust, roundKwh, roundMoney } from "@/lib/exchange/precision";
 import { transferTokens } from "@/lib/exchange/token-registry";
+import { freeFiat, holdFiat } from "@/lib/exchange/wallet-holds";
 import { getOrCreateWallet } from "@/lib/exchange/wallet-service";
 import { prisma } from "@/lib/prisma";
 
@@ -225,13 +226,14 @@ export async function buyLot(buyerUserId: string, lotId: string, args: BuyLotArg
 
   try {
     return await prisma.$transaction(async (tx) => {
-      // Резерв ставится по строке кошелька, прочитанной в этой же транзакции:
-      // два покупателя, пришедшие разом, встают в очередь на эту строку.
-      const fresh = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
-      const available = roundMoney(num(fresh.fiatBalance) - num(fresh.reservedFiat));
-      if (available < cost) {
+      // Удержание ставится одним оператором с условием внутри (`holdFiat`).
+      // Чтения строки с последующим обновлением не хватало: READ COMMITTED
+      // показывает обоим покупателям одно и то же «свободно», и два лота
+      // уходили за деньги, которых хватало на один.
+      if (!(await holdFiat(tx, wallet.id, cost))) {
+        const fresh = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
         throw new LotError(
-          `Не хватает средств: лот стоит ${cost} ${lot.currency}, свободно ${available}`,
+          `Не хватает средств: лот стоит ${cost} ${lot.currency}, свободно ${freeFiat(fresh)}`,
         );
       }
 
@@ -248,10 +250,6 @@ export async function buyLot(buyerUserId: string, lotId: string, args: BuyLotArg
       });
       if (taken.count === 0) throw new LotError("Лот уже не продаётся");
 
-      await tx.wallet.update({
-        where: { id: wallet.id },
-        data: { reservedFiat: { increment: new Prisma.Decimal(cost) } },
-      });
       await writeAudit(tx, {
         actor: buyerUserId,
         entity: "StorageLot",

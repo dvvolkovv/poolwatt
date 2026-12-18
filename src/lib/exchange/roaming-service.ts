@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import type { Db } from "./audit";
 import { writeAudit } from "./audit";
 import { num, numOrNull } from "./decimal";
+import { freeKwh } from "./wallet-holds";
 import { roamingAffordableKwh, roamingQuote, type RoamingQuote } from "./roaming";
 import { roundKwh, roundPrice } from "./precision";
 import { requireZone } from "./zone-service";
@@ -125,7 +126,9 @@ export async function resolveRoamingLeg(
     where: { ownerUserId: input.userId, zoneId: { not: visited.id } },
     include: { zone: true },
   });
-  const funded = wallets.filter((w) => num(w.kwhBalance) > 0);
+  // §17 — «есть чем платить» значит свободные кВт·ч: обещанное книге биржи
+  // роуминг списать не сможет.
+  const funded = wallets.filter((w) => freeKwh(w) > 0);
   if (funded.length === 0) return null;
 
   const agreements = await db.roamingAgreement.findMany({
@@ -147,7 +150,7 @@ export async function resolveRoamingLeg(
 
     const conversionRate = roundPrice(visitedSpot / homeSpot);
     const feePct = num(agreement.feePct);
-    const homeBalanceKwh = num(wallet.kwhBalance);
+    const homeBalanceKwh = freeKwh(wallet);
     const affordableKwh = roamingAffordableKwh(homeBalanceKwh, conversionRate, feePct);
 
     const limitKwh = numOrNull(agreement.dailyLimitKwh);
@@ -264,7 +267,8 @@ export async function quoteRoaming(
     throw new Error(`No roaming agreement from ${home.code} to ${visited.code}`);
   }
 
-  const homeBalanceKwh = num(wallets.find((w) => w.zoneId === home.id)?.kwhBalance ?? 0);
+  const homeWallet = wallets.find((w) => w.zoneId === home.id);
+  const homeBalanceKwh = homeWallet ? freeKwh(homeWallet) : 0;
   const quote = roamingQuote({
     amountKwh: input.amountKwh,
     homeSpotPrice: numOrNull(home.spotPrice),
@@ -510,7 +514,7 @@ export async function readMyRoamingCorridors(
         : null;
 
     const feePct = num(a.feePct);
-    const homeBalanceKwh = num(wallet.kwhBalance);
+    const homeBalanceKwh = freeKwh(wallet);
     const limitKwh = numOrNull(a.dailyLimitKwh);
     const allowanceKwh =
       limitKwh == null

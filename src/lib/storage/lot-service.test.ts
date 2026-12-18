@@ -344,6 +344,24 @@ describe("покупка лота", () => {
     );
   });
 
+  // Денег хватает ровно на один лот. До удержания одним оператором оба
+  // чтения видели одно и то же «свободно», и покупатель уносил два лота за
+  // деньги, которых хватало на один.
+  it("два лота разом на деньги под один — уходит один", async () => {
+    await prisma.wallet.update({ where: { id: buyerWalletId }, data: { fiatBalance: 1.5 } });
+    const first = await openLot(4, 0.3);
+    const second = await openLot(4, 0.3);
+
+    const results = await Promise.allSettled([
+      buyLot(buyerId, first.id, { purpose: null, idempotencyKey: "two-a" }),
+      buyLot(buyerId, second.id, { purpose: null, idempotencyKey: "two-b" }),
+    ]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+
+    const wallet = await prisma.wallet.findUniqueOrThrow({ where: { id: buyerWalletId } });
+    expect(num(wallet.reservedFiat)).toBe(1.2);
+  });
+
   it("свой же лот купить нельзя", async () => {
     const lot = await openLot(9, 0.3);
     await expect(

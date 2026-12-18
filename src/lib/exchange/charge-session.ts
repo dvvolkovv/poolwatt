@@ -18,6 +18,7 @@ import {
   ReservationStatus,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { freeFiat, holdFiat } from "./wallet-holds";
 import { open } from "@/lib/crypto-box";
 import { num } from "./decimal";
 import { roundKwh, roundMoney } from "./precision";
@@ -254,17 +255,15 @@ export async function authorizeSession(args: AuthorizeArgs): Promise<SessionView
     if (live) throw new ChargeSessionError("You already have a charging session running");
 
     if (authorizedFiat > 0) {
-      const w = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
-      const free = roundMoney(num(w.fiatBalance) - num(w.reservedFiat));
-      if (free + 0.005 < authorizedFiat) {
+      // Проверка и удержание — одним оператором (`holdFiat`): два нажатия
+      // подряд иначе оба прочитали бы одно и то же «свободно» и удержали бы
+      // деньги дважды.
+      if (!(await holdFiat(tx, wallet.id, authorizedFiat))) {
+        const w = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
         throw new ChargeSessionError(
-          `Money balance is ${free.toFixed(2)} ${w.currency}, the session needs ${authorizedFiat.toFixed(2)}`,
+          `Money balance is ${freeFiat(w).toFixed(2)} ${w.currency}, the session needs ${authorizedFiat.toFixed(2)}`,
         );
       }
-      await tx.wallet.update({
-        where: { id: wallet.id },
-        data: { reservedFiat: { increment: new Prisma.Decimal(authorizedFiat) } },
-      });
     }
 
     await setConnectorStatus(tx, connector.id, ConnectorStatus.BUSY, "session-start");
