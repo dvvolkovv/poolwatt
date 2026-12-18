@@ -1856,6 +1856,7 @@ model GridZone {
   marketingContents    MarketingContent[]
   chargeSessions       ChargeSession[]
   storageLots          StorageLot[]
+  orderIntake          OrderIntake[]
 }
 
 // §6, §16.5 — the external spot reference per interval, kept as history.
@@ -4052,4 +4053,29 @@ model StorageLotDelivery {
   createdAt     DateTime   @default(now())
 
   @@unique([lotId, intervalStart])
+}
+
+// Журнал приёма заявок — §17. Матчинг ушёл из транзакции в память, и
+// долговечность заявки обеспечивает этот журнал: заявка не считается принятой,
+// пока её пачка не записана. Пачками же он и пишется (групповая фиксация), иначе
+// одна строка на заявку вернула бы ту же транзакцию на заявку, от которой
+// уходим.
+//
+// Только дописывается. `seq` — номер в своей зоне: по нему расчёт знает, что
+// уже применено, и повтор после сбоя не удваивает сделку.
+model OrderIntake {
+  id         String    @id @default(cuid())
+  zoneId     String
+  zone       GridZone  @relation(fields: [zoneId], references: [id])
+  seq        Int
+  /// Что просили: сторона, тип, объём, цена, кошелёк, интервал, ключ.
+  payload    Json
+  /// Чем кончился матчинг в памяти: сделки, остаток, отказ.
+  outcome    Json?
+  acceptedAt DateTime  @default(now())
+  /// Проставляется расчётом, когда пачка этой заявки легла в базу.
+  settledAt  DateTime?
+
+  @@unique([zoneId, seq])
+  @@index([zoneId, settledAt])
 }
