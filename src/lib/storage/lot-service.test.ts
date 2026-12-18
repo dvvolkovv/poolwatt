@@ -15,6 +15,7 @@ import {
   freeCapacityKwh,
   readMyLots,
   readOpenLots,
+  readSellerZones,
   sellerReliability,
   usableStorageKwh,
 } from "./lot-service";
@@ -198,6 +199,18 @@ describe("сколько можно обещать", () => {
     const lot = await openLot(9);
     await cancelLot(sellerId, lot.id);
     expect(await freeCapacityKwh(sellerId, zoneId, WINDOW_START, WINDOW_END)).toBe(16);
+  });
+});
+
+describe("где продавцу есть чем торговать", () => {
+  it("зона с действующим хранилищем видна с её полезной ёмкостью", async () => {
+    const zones = await readSellerZones(sellerId);
+    expect(zones).toHaveLength(1);
+    expect(zones[0]).toMatchObject({ zoneId, usableKwh: 16, currency: "EUR" });
+  });
+
+  it("у кого хранилищ нет, тому и зон не предлагается", async () => {
+    expect(await readSellerZones(buyerId)).toHaveLength(0);
   });
 });
 

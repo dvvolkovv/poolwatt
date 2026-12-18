@@ -1276,7 +1276,8 @@
         "staff": "Işçiler: iş buýurtylary, ammaryň, topar söhbetdeşligi",
         "coop": "Kooperatiw: kooperatiw meseleleri boýunça ses bermek",
         "account": "Hesap: parol, email adresi, hesabı silmek",
-        "analytics": "Analitika: abonnemente görä energiýa kartasyny okamak"
+        "analytics": "Analitika: abonnemente görä energiýa kartasyny okamak",
+        "wholesale": "Bölek: saklaýyş lotlaryny bir wagt üçin satyn almak"
       }
     }
   },
@@ -3477,7 +3478,8 @@
       "adminPanel": "Operator paneli",
       "household": "Menim öýüm",
       "energyMap": "Energiýa kartasy",
-      "analytics": "Energiýa analitikasyny"
+      "analytics": "Energiýa analitikasyny",
+      "wholesale": "Saklaýyş lotlary"
     }
   },
   "install": {
@@ -3538,7 +3540,8 @@
       "apiTokens": "Giriş tokenleri",
       "adminOverview": "Paneliň gözden geçirişi",
       "household": "Menim öýüm",
-      "analytics": "Energiýa analitikasyny"
+      "analytics": "Energiýa analitikasyny",
+      "lots": "Saklaýyş lotlary"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4043,6 +4046,80 @@
       "ACTIVE": "işleýär",
       "REJECTED": "ret edildi",
       "EXPIRED": "müri geçdi"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Saklaýyş lotlary — gerek wagtyňyz üçin batereýalardan kWh satyn alyň | Poolwatt",
+      "description": "Şebeke we söwda kompaniýalary Poolwatt saklaýyşyndan saýlanan wagt üçin energiýa satyn alýarlar: göwrümi, bahasy we sagat başyna ýetirilmegi, API arkaly."
+    },
+    "title": "Saklaýyş lotlary",
+    "lead": "Lot — wada: öý ýa-da şebeke batereýalaryndan birnäçe sagat üçin kWh berýär, berk bahadan. Siz diňe berlenini töleýärsiňiz.",
+    "how": {
+      "title": "Bu nädip işleýär",
+      "window": "Lot bir wagt ady berýär — «ertir 18:00–21:00» — kWh göwrümi we kWh başyna bahasy.",
+      "pay": "Satyn almak pulny saklaýar; batereýalar berlen wagtynda bölek-bölek çykarylýar, galan pul bolsa wagt tamamlananda gaýtarylýar.",
+      "reliability": "Her satuwçynyň berjaý ediş derejesi bar: ýapylan lotlar boýunça berlen paý. Taryh ýok bolsa, taryh ýok diýilýär, «doly 100%» diýilmeýär.",
+      "registry": "Lot satuwçynyň batereýalarynyň peýdaly kuwwatyndan, üst üste gelen lotlaryň öňünden berlenini çykarmak bilen hasaplanýar.",
+      "gridClosed": "Berlen energiýa satyn alyjynyň Poolwatt weýjine kWh bölekleri hökmünde ýetirilýär. Şebekä ýa-da balans bazaryna satmak üçin şebeke operatoryndan agregator derejesi gerek, we Poolwatt henizem ýok.",
+      "gridOpen": "Poolwatt agregator derejesine eýe bolan ýurtlarda, lot şebekä hem ýetirilip bilner."
+    },
+    "board": {
+      "title": "Açyk lotlar",
+      "empty": "Häzirki wagtda açyk lot ýok. Saklaýyş eýeleri, artykmaçlyk boljak wagty üçin olaryň üstüne goýýarlar.",
+      "zone": "Zon",
+      "window": "Wagt",
+      "volume": "Göwrüm",
+      "price": "Bahasy",
+      "cost": "Bahasy",
+      "seller": "Satuwçy",
+      "noHistory": "henizem ýapylan lot ýok",
+      "reliability": "berlenini {pct}% ýerine ýetirýär",
+      "buy": "Satyn almak",
+      "working": "Satyn alýarys…",
+      "purpose": "yüksek, balans…",
+      "signIn": "Satyn almak üçin giriň"
+    },
+    "api": {
+      "title": "API arkaly",
+      "intro": "«bölek» hukugy bolan şahsy token, tablisany okap we lot satyn alýar. Satyn almak pul hereketidir, şonuň üçin Idempotency-Key başlygy zerurdyr.",
+      "keys": "Parametrleri döredin",
+      "sell": "Öz lotyňyzy goýuň"
+    },
+    "mine": {
+      "title": "Meniň lotlarym",
+      "lead": "Siziň batereýalaryňyzdan berlen we beýleki adamlardan satyn alnan.",
+      "selling": "Men satýaryn",
+      "noSelling": "Siz henizem lot goýmadyňyz.",
+      "buying": "Men satyn aldym",
+      "noBuying": "Siz henizem lot satyn almadyňyz.",
+      "toBoard": "Tablisany aç",
+      "board": "Hemmesi açyk lotlar",
+      "delivered": "Berildi",
+      "status": "Status",
+      "progress": "Berildi {delivered} dan {offered} kWh, bahasy {price} {currency} kWh başyna."
+    },
+    "form": {
+      "title": "Lot hödürle",
+      "intro": "Batereýalaryň berip biljek zady diňe wada beriň: wagty geljekde bolmaly we zonanyň aralyklaryna düşmeli.",
+      "noStorage": "Heniz hiç hili zona boýunça işjeň saklaýjy ýok.",
+      "household": "Batereýa bilen öýi hasaba al",
+      "zone": "Zona",
+      "date": "Gün",
+      "fromHour": "Başlangyç",
+      "toHour": "Soňky",
+      "volume": "Hajm, kWh",
+      "price": "kWh başyna bahasy",
+      "submit": "Lot hödürle",
+      "sending": "Ýatda sakla…",
+      "usable": "Işjeň mümkinçilik"
+    },
+    "status": {
+      "OPEN": "döşekde",
+      "SOLD": "satylan, berilýär",
+      "SETTLED": "wagt ýapyk",
+      "CANCELLED": "gaýtaryldy",
+      "EXPIRED": "öten, satylmady"
     }
   }
 }

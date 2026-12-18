@@ -1276,7 +1276,8 @@
         "coop": "Spółdzielnia: głosować w sprawach spółdzielni",
         "staff": "Personel: zlecenia robocze, magazyn, czat zespołowy",
         "account": "Konto: hasło, adres e-mail, usunięcie konta",
-        "analytics": "Analityka: odczyt mapy energii na podstawie subskrypcji"
+        "analytics": "Analityka: odczyt mapy energii na podstawie subskrypcji",
+        "wholesale": "Hurtowy: kupuj partie magazynowe na okno"
       }
     }
   },
@@ -3474,7 +3475,8 @@
       "adminPanel": "Panel operatora",
       "household": "Mój dom",
       "energyMap": "Mapa energii",
-      "analytics": "Analityka energii"
+      "analytics": "Analityka energii",
+      "wholesale": "Partie magazynowe"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "Tokeny dostępu",
       "adminOverview": "Przegląd panelu",
       "household": "Mój dom",
-      "analytics": "Analityka energii"
+      "analytics": "Analityka energii",
+      "lots": "Partie magazynowe"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "aktywny",
       "REJECTED": "odmówiono",
       "EXPIRED": "wygasł"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Partie magazynowe — kupuj kWh z baterii na potrzebne godziny | Poolwatt",
+      "description": "Firmy sieciowe i detaliczne kupują energię z magazynów Poolwatt na wybrane okno: wolumen, cena i dostawa na godzinę, przez API."
+    },
+    "title": "Partie magazynowe",
+    "lead": "Partia to obietnica: gospodarstwo domowe lub sieć oferuje kWh z swoich baterii na okno godzinowe, po stałej cenie. Płacisz za to, co faktycznie dostarczono.",
+    "how": {
+      "title": "Jak to działa",
+      "window": "Partia określa okno — „jutro od 18:00 do 21:00” — wolumen w kWh i cenę za kWh.",
+      "pay": "Zakup zatrzymuje pieniądze; są one pobierane w częściach w miarę dostarczania przez baterie, a reszta wraca po zamknięciu okna.",
+      "reliability": "Każdy sprzedawca ma wskaźnik niezawodności: udział dostarczony w zamkniętych partiach. Brak historii oznacza brak historii, a nie idealny wynik.",
+      "registry": "Partia może obiecać nie więcej niż użyteczna pojemność baterii sprzedawcy, minus to, co już obiecały partie z nakładającym się oknem.",
+      "gridClosed": "Dostawa kończy się w portfelu kupującego na Poolwatt jako partie kWh. Sprzedaż do sieci lub na rynek bilansujący wymaga statusu agregatora od operatora sieci, a Poolwatt go jeszcze nie ma.",
+      "gridOpen": "W krajach, gdzie Poolwatt ma status agregatora, partia może być również dostarczana do sieci."
+    },
+    "board": {
+      "title": "Otwarte partie",
+      "empty": "Obecnie brak otwartych partii. Właściciele magazynów oferują je na godziny, kiedy spodziewają się nadwyżki.",
+      "zone": "Strefa",
+      "window": "Okno",
+      "volume": "Wolumen",
+      "price": "Cena",
+      "cost": "Koszt",
+      "seller": "Sprzedawca",
+      "noHistory": "jeszcze brak zamkniętych partii",
+      "reliability": "dostarcza {pct}% tego, co obiecuje",
+      "buy": "Kup",
+      "working": "Kupujemy…",
+      "purpose": "szczyt, bilansowanie…",
+      "signIn": "Zaloguj się, aby kupić"
+    },
+    "api": {
+      "title": "Przez API",
+      "intro": "Osobisty token z prawem „hurtowym” odczytuje tablicę i kupuje partię. Zakup to ruch pieniędzy, więc nagłówek Idempotency-Key jest wymagany.",
+      "keys": "Wydaj klucz w ustawieniach",
+      "sell": "Oferuj swoją partię"
+    },
+    "mine": {
+      "title": "Moje partie",
+      "lead": "Co obiecałeś z własnych baterii i co kupiłeś od innych.",
+      "selling": "Sprzedaję",
+      "noSelling": "Jeszcze nie wystawiłeś partii.",
+      "buying": "Kupiłem",
+      "noBuying": "Jeszcze nie kupiłeś partii.",
+      "toBoard": "Otwórz tablicę",
+      "board": "Wszystkie otwarte partie",
+      "delivered": "Dostarczono",
+      "status": "Status",
+      "progress": "Dostarczono {delivered} z {offered} kWh po {price} {currency} za kWh."
+    },
+    "form": {
+      "title": "Złóż ofertę",
+      "intro": "Obiecuj tylko to, co baterie naprawdę mogą dać: okno musi być w przyszłości i pokrywać się z interwałami strefy.",
+      "noStorage": "Nie masz jeszcze aktywnych magazynów w żadnej strefie.",
+      "household": "Zarejestruj dom z baterią",
+      "zone": "Strefa",
+      "date": "Dzień",
+      "fromHour": "Od",
+      "toHour": "Do",
+      "volume": "Objętość, kWh",
+      "price": "Cena za kWh",
+      "submit": "Złóż ofertę",
+      "sending": "Zapisujemy…",
+      "usable": "Użyteczna pojemność"
+    },
+    "status": {
+      "OPEN": "na tablicy",
+      "SOLD": "sprzedany, w dostawie",
+      "SETTLED": "okno zamknięte",
+      "CANCELLED": "odwołany",
+      "EXPIRED": "wygasł niesprzedany"
     }
   }
 }

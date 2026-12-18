@@ -1276,7 +1276,8 @@
         "coop": "Cooperativa: votare sulle questioni della cooperativa",
         "staff": "Personale: ordini di lavoro, magazzino, chat di squadra",
         "account": "Account: password, email address, deleting the account",
-        "analytics": "Analitica: leggi la mappa energetica per abbonamento"
+        "analytics": "Analitica: leggi la mappa energetica per abbonamento",
+        "wholesale": "All'ingrosso: acquisto di lotti di stoccaggio per una finestra"
       }
     }
   },
@@ -3474,7 +3475,8 @@
       "adminPanel": "Pannello operatore",
       "household": "La mia casa",
       "energyMap": "Mappa energetica",
-      "analytics": "Analitica energetica"
+      "analytics": "Analitica energetica",
+      "wholesale": "Lotti di stoccaggio"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "Token di accesso",
       "adminOverview": "Panoramica del pannello",
       "household": "La mia casa",
-      "analytics": "Analitica energetica"
+      "analytics": "Analitica energetica",
+      "lots": "Lotti di stoccaggio"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "attivo",
       "REJECTED": "rifiutato",
       "EXPIRED": "scaduto"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Lotti di stoccaggio — acquista kWh da batterie per le ore di cui hai bisogno | Poolwatt",
+      "description": "Le aziende di rete e al dettaglio acquistano energia dallo stoccaggio Poolwatt per una finestra scelta: volume, prezzo e consegna per ora, tramite API."
+    },
+    "title": "Lotti di stoccaggio",
+    "lead": "Un lotto è una promessa: un'abitazione o una rete offre kWh dalle proprie batterie per una finestra di ore, a un prezzo fisso. Paghi per ciò che viene effettivamente consegnato.",
+    "how": {
+      "title": "Come funziona",
+      "window": "Un lotto indica una finestra — «domani dalle 18:00 alle 21:00» — un volume in kWh e un prezzo per kWh.",
+      "pay": "L'acquisto trattiene i soldi; vengono addebitati a rate man mano che le batterie forniscono, e il resto viene restituito quando la finestra si chiude.",
+      "reliability": "Ogni venditore ha un valore di affidabilità: la quota consegnata attraverso i lotti chiusi. Nessuna storia significa nessuna storia, non un punteggio perfetto.",
+      "registry": "Un lotto può promettere non più della capacità utile delle batterie del venditore, meno ciò che i lotti sovrapposti hanno già promesso.",
+      "gridClosed": "La consegna termina nel portafoglio Poolwatt dell'acquirente come lotti di kWh. Vendere nella rete o nel mercato di bilanciamento richiede lo status di aggregatore dall'operatore di rete, e Poolwatt non lo detiene ancora.",
+      "gridOpen": "Nei paesi in cui Poolwatt ha lo status di aggregatore, un lotto può anche essere consegnato nella rete."
+    },
+    "board": {
+      "title": "Lotti aperti",
+      "empty": "Non ci sono lotti aperti al momento. I proprietari di stoccaggio li offrono per le ore in cui si aspettano un surplus.",
+      "zone": "Zona",
+      "window": "Finestra",
+      "volume": "Volume",
+      "price": "Prezzo",
+      "cost": "Costo",
+      "seller": "Venditore",
+      "noHistory": "ancora nessun lotto chiuso",
+      "reliability": "fornisce {pct}% di ciò che promette",
+      "buy": "Compra",
+      "working": "Acquistando…",
+      "purpose": "picco, bilanciamento…",
+      "signIn": "Accedi per acquistare"
+    },
+    "api": {
+      "title": "Attraverso l'API",
+      "intro": "Un token personale con il diritto «all'ingrosso» legge la bacheca e acquista un lotto. L'acquisto è un movimento di denaro, quindi l'intestazione Idempotency-Key è obbligatoria.",
+      "keys": "Crea una chiave nelle impostazioni",
+      "sell": "Offri un lotto tuo"
+    },
+    "mine": {
+      "title": "I miei lotti",
+      "lead": "Cosa hai promesso dalle tue batterie e cosa hai comprato da quelle degli altri.",
+      "selling": "Sto vendendo",
+      "noSelling": "Non hai ancora offerto un lotto.",
+      "buying": "Ho comprato",
+      "noBuying": "Non hai ancora comprato un lotto.",
+      "toBoard": "Apri la bacheca",
+      "board": "Tutti i lotti aperti",
+      "delivered": "Consegnato",
+      "status": "Stato",
+      "progress": "Consegnato {delivered} di {offered} kWh a {price} {currency} per kWh."
+    },
+    "form": {
+      "title": "Offrire un lotto",
+      "intro": "Prometti solo ciò che le batterie possono realmente dare: la finestra deve essere nel futuro e cadere sugli intervalli della zona.",
+      "noStorage": "Non hai ancora alcun accumulo attivo in nessuna zona.",
+      "household": "Registrare una casa con una batteria",
+      "zone": "Zona",
+      "date": "Giorno",
+      "fromHour": "Da",
+      "toHour": "A",
+      "volume": "Volume, kWh",
+      "price": "Prezzo per kWh",
+      "submit": "Offrire il lotto",
+      "sending": "Salvataggio…",
+      "usable": "Capacità utilizzabile"
+    },
+    "status": {
+      "OPEN": "sulla bacheca",
+      "SOLD": "venduto, in consegna",
+      "SETTLED": "finestra chiusa",
+      "CANCELLED": "annullato",
+      "EXPIRED": "scaduto non venduto"
     }
   }
 }

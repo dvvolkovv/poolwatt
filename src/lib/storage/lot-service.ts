@@ -539,6 +539,40 @@ export async function sellerReliability(sellerUserId: string): Promise<number | 
   return Math.round((delivered / promised) * 1000) / 10;
 }
 
+/**
+ * Зоны, где продавцу есть чем торговать: действующие хранилища с полезной
+ * ёмкостью. Без этого форма лота предлагала бы зоны, в которых обещать нечем.
+ */
+export async function readSellerZones(sellerUserId: string): Promise<
+  { zoneId: string; code: string; name: string; currency: string; usableKwh: number }[]
+> {
+  const assets = await prisma.asset.findMany({
+    where: {
+      status: AssetStatus.ACTIVE,
+      kind: { in: [AssetKind.STORAGE, AssetKind.MIXED] },
+      company: { ownerUserId: sellerUserId },
+    },
+    select: { gridZoneId: true },
+    distinct: ["gridZoneId"],
+  });
+
+  const zones = await prisma.gridZone.findMany({
+    where: { id: { in: assets.map((asset) => asset.gridZoneId) } },
+    select: { id: true, code: true, name: true, currency: true },
+    orderBy: { code: "asc" },
+  });
+
+  return Promise.all(
+    zones.map(async (zone) => ({
+      zoneId: zone.id,
+      code: zone.code,
+      name: zone.name,
+      currency: zone.currency,
+      usableKwh: await usableStorageKwh(sellerUserId, zone.id),
+    })),
+  );
+}
+
 export type LotView = {
   id: string;
   zoneCode: string;

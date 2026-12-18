@@ -96,6 +96,8 @@ export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
     // Этап 5 «в» единого ТЗ: витрина аналитики стоит у всех — через неё
     // подписка и запрашивается, а без подписки страница честно это говорит.
     { key: "analytics", target: page("/me/analytics") },
+    // Этап 4 единого ТЗ: свои лоты хранилищ — что обещано и что куплено.
+    { key: "lots", target: page("/me/lots") },
     { key: "company", target: page("/me/listing"), needs: "hasCompany" },
     { key: "producer", target: page("/me/producer"), needs: "hasProducer" },
     {

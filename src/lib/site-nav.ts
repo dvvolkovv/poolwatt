@@ -46,6 +46,9 @@ export const SITE_NAV: NavGroup[] = [
       { key: "energyMap", href: "/energy-map", audience: "anyone" },
       // Этап 5-в: продукт аналитики — витрина в кабинете, вход по подписке.
       { key: "analytics", href: "/me/analytics", audience: "signedIn" },
+      // Этап 4: доска лотов хранилищ — покупка объёма на окно. Открыта всем:
+      // сбытовая компания смотрит, что есть, до всякой учётки.
+      { key: "wholesale", href: "/wholesale", audience: "anyone" },
     ],
   },
   {

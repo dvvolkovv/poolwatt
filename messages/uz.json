@@ -1276,7 +1276,8 @@
         "staff": "Xodimlar: ish buyurtmalari, ombor, jamoa chat",
         "coop": "Kooperativ: kooperativ masalalari bo'yicha ovoz berish",
         "account": "Hisob: parol, elektron pochta manzili, hisobni o'chirish",
-        "analytics": "Tahlil: obuna orqali energiya xaritasini o'qish"
+        "analytics": "Tahlil: obuna orqali energiya xaritasini o'qish",
+        "wholesale": "Opt: saqlash lotlarini oynaga sotib olish"
       }
     }
   },
@@ -3474,7 +3475,8 @@
       "adminPanel": "Operator paneli",
       "household": "Mening uyim",
       "energyMap": "Energiyaning xaritasi",
-      "analytics": "Energiya tahlili"
+      "analytics": "Energiya tahlili",
+      "wholesale": "Saqlash lotlari"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "Kirish tokenlari",
       "adminOverview": "Panel ko'rinishi",
       "household": "Mening uyim",
-      "analytics": "Energiya tahlili"
+      "analytics": "Energiya tahlili",
+      "lots": "Saqlash lotlari"
     },
     "units": {
       "walletBalance": "kVt·s",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "faol",
       "REJECTED": "rad etildi",
       "EXPIRED": "muddat o'tdi"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Saqlash lotlari — kerakli soatlar uchun batareyalardan kWh sotib oling | Poolwatt",
+      "description": "Tarmoq va chakana kompaniyalar Poolwatt saqlashidan tanlangan oynada energiya sotib oladi: hajmi, narxi va soatlik yetkazib berish, API orqali."
+    },
+    "title": "Saqlash lotlari",
+    "lead": "Lot — bu va'da: uy xo'jaligi yoki tarmoq kWh ni batareyalaridan bir necha soatlik oynada, belgilangan narxda taklif qiladi. Siz faqat haqiqatan yetkazib berilgan narsalar uchun to'laysiz.",
+    "how": {
+      "title": "Qanday ishlaydi",
+      "window": "Lot bir oynani belgilaydi — «ertaga 18:00–21:00» — kWh hajmi va kWh narxi.",
+      "pay": "Sotib olish pulni ushlab turadi; bu batareyalar yetkazib berilganda bo'lak-bo'lak hisobdan olinadi, qolgan qismi esa oynaning yopilishi bilan qaytariladi.",
+      "reliability": "Har bir sotuvchi ishonchlilik ko'rsatkichiga ega: yopilgan lotlar bo'yicha yetkazib berilgan ulush. Tarix yo'q — shunchaki tarix yo'q, mukammal ball emas.",
+      "registry": "Lot sotuvchining batareyalarining foydali sig'imidan, kesishgan lotlar allaqachon va'da bergan narsalarni chiqarib tashlagan holda, ko'proq va'da bera olmaydi.",
+      "gridClosed": "Yetkazib berish xaridorning Poolwatt hamyonida kWh partiyalari sifatida tugaydi. Tarmoq yoki muvozanat bozoriga sotish tarmoq operatoridan agregator statusini talab qiladi, va Poolwatt hali bunday statusga ega emas.",
+      "gridOpen": "Poolwatt agregator statusiga ega bo'lgan mamlakatlarda, lot tarmoqqa ham yetkazilishi mumkin."
+    },
+    "board": {
+      "title": "Ochiq lotlar",
+      "empty": "Hozirda ochiq lotlar yo'q. Saqlovchilar ularni ortiqcha bo'lishini kutayotgan soatlar uchun taklif qiladilar.",
+      "zone": "Zona",
+      "window": "Oyna",
+      "volume": "Hajm",
+      "price": "Narx",
+      "cost": "Xarajat",
+      "seller": "Sotuvchi",
+      "noHistory": "yopilgan lotlar hali yo'q",
+      "reliability": "{pct}% va'da qilingan narsalarni yetkazib beradi",
+      "buy": "Sotib olish",
+      "working": "Sotib olinmoqda…",
+      "purpose": "pik, muvozanat…",
+      "signIn": "Sotib olish uchun kirish"
+    },
+    "api": {
+      "title": "API orqali",
+      "intro": "«Opt» huquqiga ega shaxsiy token doskadan o'qiydi va lot sotib oladi. Sotib olish — pul harakati, shuning uchun Idempotency-Key sarlavhasi talab qilinadi.",
+      "keys": "Sozlamalarda kalitni chiqarish",
+      "sell": "O'z lotingizni taklif qiling"
+    },
+    "mine": {
+      "title": "Mening lotlarim",
+      "lead": "Sizning batareyalaringizdan va boshqa odamlarning batareyalaridan va'da berganingiz.",
+      "selling": "Men sotyapman",
+      "noSelling": "Siz hali lot taklif qilmagansiz.",
+      "buying": "Men sotib oldim",
+      "noBuying": "Siz hali lot sotib olmadingiz.",
+      "toBoard": "Doskani oching",
+      "board": "Barcha ochiq lotlar",
+      "delivered": "Yetkazib berildi",
+      "status": "Holat",
+      "progress": "{delivered} {offered} kWh yetkazib berildi, narxi {price} {currency} kWh uchun."
+    },
+    "form": {
+      "title": "Lot taklif qilish",
+      "intro": "Batareyalar haqiqatan ham bera oladigan narsalarni va'da qiling: oynalar kelajakda bo'lishi va zonaning intervaliga to'g'ri kelishi kerak.",
+      "noStorage": "Hali hech qanday zonada faol saqlash joyingiz yo'q.",
+      "household": "Batareyali uy ro'yxatdan o'tkazish",
+      "zone": "Zona",
+      "date": "Kun",
+      "fromHour": "Dan",
+      "toHour": "Gacha",
+      "volume": "Hajmi, kWh",
+      "price": "Narxi kWh uchun",
+      "submit": "Lotni taklif qilish",
+      "sending": "Saqlanmoqda…",
+      "usable": "Foydali sig'im"
+    },
+    "status": {
+      "OPEN": "taxtada",
+      "SOLD": "sotilgan, yetkazib berilmoqda",
+      "SETTLED": "oyna yopiq",
+      "CANCELLED": "bekor qilingan",
+      "EXPIRED": "amal qilish muddati o'tgan, sotilmagan"
     }
   }
 }

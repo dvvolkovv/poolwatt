@@ -1443,7 +1443,8 @@
         "coop": "Kooperatyvas: balsuoti kooperatyvo klausimais",
         "staff": "Personalas: darbo užsakymai, sandėlis, komandos pokalbis",
         "account": "Paskyra: slaptažodis, el. pašto adresas, paskyros naikinimas",
-        "analytics": "Analizė: skaityti energijos žemėlapį pagal prenumeratą"
+        "analytics": "Analizė: skaityti energijos žemėlapį pagal prenumeratą",
+        "wholesale": "Didmeninė: pirkti saugojimo lotus langui"
       }
     }
   },
@@ -3474,7 +3475,8 @@
       "adminPanel": "Operatoriaus pultas",
       "household": "Mano namai",
       "energyMap": "Energijos žemėlapis",
-      "analytics": "Energijos analizė"
+      "analytics": "Energijos analizė",
+      "wholesale": "Saugos lotai"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "Prieigos žetonai",
       "adminOverview": "Pulto apžvalga",
       "household": "Mano namai",
-      "analytics": "Energijos analizė"
+      "analytics": "Energijos analizė",
+      "lots": "Saugos lotai"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "aktyvus",
       "REJECTED": "atmestas",
       "EXPIRED": "galiojimas pasibaigė"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Saugos lotai — pirkti kWh iš baterijų reikalingoms valandoms | Poolwatt",
+      "description": "Tinklo ir mažmeninės prekybos įmonės perka energiją iš Poolwatt saugyklų pasirinktam langui: kiekis, kaina ir pristatymas pagal valandas, per API."
+    },
+    "title": "Saugos lotai",
+    "lead": "Lotai yra pažadas: namų ūkis arba tinklas siūlo kWh iš savo baterijų kelioms valandoms, už fiksuotą kainą. Mokate už tai, kas iš tikrųjų pristatoma.",
+    "how": {
+      "title": "Kaip tai veikia",
+      "window": "Lotai nurodo langą — „rytoj 18:00–21:00“ — kiekį kWh ir kainą už kWh.",
+      "pay": "Pirkimas laiko pinigus; jie yra nurašomi dalimis, kai baterijos pristato, o likusi suma grąžinama, kai langas užsidaro.",
+      "reliability": "Kiekvienas pardavėjas turi patikimumo rodiklį: dalis pristatyta uždarytų lotų. Nėra istorijos — tai ir parašyta, o ne „šimtas procentų“.",
+      "registry": "Lotai gali pažadėti ne daugiau kaip pardavėjo baterijų naudingą talpą, atėmus tai, ką jau pažadėjo persidengiantys lotai.",
+      "gridClosed": "Pristatymas baigiasi pirkėjo Poolwatt piniginėje kaip kWh partijomis. Pardavimas į tinklą ar balansavimo rinką reikalauja agregatoriaus statuso iš tinklo operatoriaus, o Poolwatt jo dar neturi.",
+      "gridOpen": "Šalyse, kur Poolwatt turi agregatoriaus statusą, lotai taip pat gali būti pristatomi į tinklą."
+    },
+    "board": {
+      "title": "Atviri lotai",
+      "empty": "Šiuo metu nėra atvirų lotų. Saugojimo savininkai juos siūlo toms valandoms, kai tikisi turėti perteklių.",
+      "zone": "Zona",
+      "window": "Langas",
+      "volume": "Kiekis",
+      "price": "Kaina",
+      "cost": "Kaina",
+      "seller": "Pardavėjas",
+      "noHistory": "dar nėra uždarytų lotų",
+      "reliability": "pristato {pct}% to, ką pažadėjo",
+      "buy": "Pirkti",
+      "working": "Perkame…",
+      "purpose": "pikas, balansavimas…",
+      "signIn": "Prisijunkite, kad pirktumėte"
+    },
+    "api": {
+      "title": "Per API",
+      "intro": "Asmeninis raktas su „didmeninės“ teise skaito lentą ir perka lotą. Pirkimas yra pinigų judėjimas, todėl Idempotency-Key antraštė yra privaloma.",
+      "keys": "Išleisti raktą nustatymuose",
+      "sell": "Siūlyti savo lotą"
+    },
+    "mine": {
+      "title": "Mano lotai",
+      "lead": "Ką pažadėjote iš savo baterijų ir ką nusipirkote iš kitų.",
+      "selling": "Aš parduodu",
+      "noSelling": "Jūs dar nesate pasiūlę lotą.",
+      "buying": "Aš pirkau",
+      "noBuying": "Jūs dar nepirkote loto.",
+      "toBoard": "Atidaryti lentą",
+      "board": "Visi atviri lotai",
+      "delivered": "Pristatyta",
+      "status": "Būsena",
+      "progress": "Pristatyta {delivered} iš {offered} kWh po {price} {currency} už kWh."
+    },
+    "form": {
+      "title": "Pasiūlyti lotą",
+      "intro": "Žadėkite tik tai, ką baterijos iš tikrųjų gali duoti: langas turi būti ateityje ir atitikti zonos intervalus.",
+      "noStorage": "Jūs dar neturite aktyvių saugyklų jokioje zonoje.",
+      "household": "Registruoti namą su baterija",
+      "zone": "Zona",
+      "date": "Diena",
+      "fromHour": "Nuo",
+      "toHour": "Iki",
+      "volume": "Tūris, kWh",
+      "price": "Kaina už kWh",
+      "submit": "Pasiūlyti lotą",
+      "sending": "Išsaugoma…",
+      "usable": "Naudojama talpa"
+    },
+    "status": {
+      "OPEN": "ant lentos",
+      "SOLD": "parduota, pristatoma",
+      "SETTLED": "langas uždarytas",
+      "CANCELLED": "atšauktas",
+      "EXPIRED": "pasibaigęs neparduotas"
     }
   }
 }

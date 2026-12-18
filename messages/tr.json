@@ -1276,7 +1276,8 @@
         "coop": "Kooperatif: kooperatif konularında oy ver",
         "staff": "Personel: iş emirleri, depo, ekip sohbeti",
         "account": "Hesap: şifre, e-posta adresi, hesabı silme",
-        "analytics": "Analitik: abonelikle enerji haritasını oku"
+        "analytics": "Analitik: abonelikle enerji haritasını oku",
+        "wholesale": "Toptan: bir pencere için depolama lotları satın al"
       }
     }
   },
@@ -3538,7 +3539,8 @@
       "adminPanel": "Operatör paneli",
       "household": "Evim",
       "energyMap": "Enerji haritası",
-      "analytics": "Enerji analitiği"
+      "analytics": "Enerji analitiği",
+      "wholesale": "Depolama lotları"
     }
   },
   "install": {
@@ -3599,7 +3601,8 @@
       "twoFactor": "İki faktörlü giriş",
       "apiTokens": "Erişim tokenleri",
       "household": "Evim",
-      "analytics": "Enerji analitiği"
+      "analytics": "Enerji analitiği",
+      "lots": "Depolama lotları"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "aktif",
       "REJECTED": "reddedildi",
       "EXPIRED": "süresi dolmuş"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Depolama lotları — ihtiyaç duyduğunuz saatler için pillerden kWh satın alın | Poolwatt",
+      "description": "Şebeke ve perakende şirketleri, seçilen bir pencere için Poolwatt depolarından enerji satın alır: hacim, fiyat ve saatlik teslimat, API üzerinden."
+    },
+    "title": "Depolama lotları",
+    "lead": "Bir lot, bir vaattir: bir hane veya ağ, belirli saatler için pillerinden kWh sunar, sabit bir fiyatla. Gerçekten teslim edilen için ödeme yaparsınız.",
+    "how": {
+      "title": "Nasıl çalışır",
+      "window": "Bir lot, bir pencereyi adlandırır — «yarın 18:00–21:00» — kWh cinsinden bir hacim ve kWh başına bir fiyat.",
+      "pay": "Satın alma, parayı tutar; piller teslim ettikçe dilim dilim tahsil edilir ve pencere kapandığında geri kalan iade edilir.",
+      "reliability": "Her satıcının bir güvenilirlik oranı vardır: kapatılan lotlar üzerinden teslim edilen pay. Geçmiş yoksa, geçmiş yoktur, mükemmel bir puan değil.",
+      "registry": "Bir lot, satıcının pillerinin kullanılabilir kapasitesinden, zaten çakışan lotların vaad ettiği miktar çıkarılarak daha fazlasını vaat edemez.",
+      "gridClosed": "Teslimat, alıcının Poolwatt cüzdanında kWh partileri olarak sona erer. Şebekeye veya dengeleme pazarına satış, şebeke operatöründen agregatör statüsü gerektirir ve Poolwatt henüz buna sahip değildir.",
+      "gridOpen": "Poolwatt'ın agregatör statüsüne sahip olduğu ülkelerde, bir lot aynı zamanda şebekeye de teslim edilebilir."
+    },
+    "board": {
+      "title": "Açık lotlar",
+      "empty": "Şu anda açık lot yok. Depo sahipleri, fazlalık bekledikleri saatler için bunları sunar.",
+      "zone": "Bölge",
+      "window": "Pencere",
+      "volume": "Hacim",
+      "price": "Fiyat",
+      "cost": "Maliyet",
+      "seller": "Satıcı",
+      "noHistory": "henüz kapatılan lot yok",
+      "reliability": "{pct}% vaat ettiğini teslim ediyor",
+      "buy": "Satın al",
+      "working": "Satın alınıyor…",
+      "purpose": "zirve, dengeleme…",
+      "signIn": "Satın almak için giriş yap"
+    },
+    "api": {
+      "title": "API üzerinden",
+      "intro": "«toptan» hakkına sahip bir kişisel token, panoyu okur ve bir lot satın alır. Satın alma, bir para hareketidir, bu nedenle Idempotency-Key başlığı gereklidir.",
+      "keys": "Ayarlar bölümünde bir anahtar oluştur",
+      "sell": "Kendi lotunuzu sunun"
+    },
+    "mine": {
+      "title": "Benim lotlarım",
+      "lead": "Pillerinizden vaat ettiğiniz ve başkalarından satın aldığınız şeyler.",
+      "selling": "Satıyorum",
+      "noSelling": "Henüz bir lot sunmadınız.",
+      "buying": "Satın aldım",
+      "noBuying": "Henüz bir lot satın almadınız.",
+      "toBoard": "Pano aç",
+      "board": "Tüm açık lotlar",
+      "delivered": "Teslim Edildi",
+      "status": "Durum",
+      "progress": "{delivered} kWh teslim edildi, {offered} kWh teklif edildi, fiyat {price} {currency} kWh başına."
+    },
+    "form": {
+      "title": "Bir lot teklif et",
+      "intro": "Pillerin gerçekten verebileceği şeyleri vaat edin: pencere gelecekte olmalı ve bölgenin aralıklarına denk gelmelidir.",
+      "noStorage": "Henüz hiçbir bölgede aktif depolamanız yok.",
+      "household": "Bir bataryalı ev kaydedin",
+      "zone": "Bölge",
+      "date": "Gün",
+      "fromHour": "Başlangıç",
+      "toHour": "Bitiş",
+      "volume": "Hacim, kWh",
+      "price": "kWh başına fiyat",
+      "submit": "Lot teklif et",
+      "sending": "Kaydediliyor…",
+      "usable": "Kullanılabilir kapasite"
+    },
+    "status": {
+      "OPEN": "panoda",
+      "SOLD": "satıldı, teslimat yapılıyor",
+      "SETTLED": "pencere kapandı",
+      "CANCELLED": "iptal edildi",
+      "EXPIRED": "süresi dolmuş, satılmamış"
     }
   }
 }

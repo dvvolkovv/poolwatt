@@ -29,6 +29,7 @@ export class TokenError extends Error {}
 // выгрузки данных не мог заодно тратить деньги и управлять зарядкой.
 export const SCOPES = [
   "read", "charge", "trade", "book", "coop", "account", "staff", "analytics",
+  "wholesale",
 ] as const;
 export type Scope = (typeof SCOPES)[number];
 

@@ -1276,7 +1276,8 @@
         "coop": "Genossenschaft: über Angelegenheiten der Genossenschaft abstimmen",
         "staff": "Personal: Arbeitsaufträge, Lager, Team-Chat",
         "account": "Konto: Passwort, E-Mail-Adresse, Konto löschen",
-        "analytics": "Analytik: Energiekarte nach Abonnement lesen"
+        "analytics": "Analytik: Energiekarte nach Abonnement lesen",
+        "wholesale": "Großhandel: Speicherlots für ein Fenster kaufen"
       }
     }
   },
@@ -3474,7 +3475,8 @@
       "adminPanel": "Betriebspanel",
       "household": "Mein Zuhause",
       "energyMap": "Energiekarte",
-      "analytics": "Energieanalytik"
+      "analytics": "Energieanalytik",
+      "wholesale": "Speicherlots"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "Zugriffs-Token",
       "adminOverview": "Übersicht des Panels",
       "household": "Mein Zuhause",
-      "analytics": "Energieanalytik"
+      "analytics": "Energieanalytik",
+      "lots": "Speicherlots"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "aktiv",
       "REJECTED": "abgelehnt",
       "EXPIRED": "abgelaufen"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Speicherlots — kWh aus Batterien für die benötigten Stunden kaufen | Poolwatt",
+      "description": "Netz- und Einzelhandelsunternehmen kaufen Energie aus Poolwatt-Speichern für ein gewähltes Fenster: Volumen, Preis und Lieferung nach Stunden, über die API."
+    },
+    "title": "Speicherlots",
+    "lead": "Ein Lot ist ein Versprechen: Ein Haushalt oder ein Netzwerk bietet kWh aus seinen Batterien für ein Stundenfenster zu einem festen Preis an. Sie zahlen für das, was tatsächlich geliefert wird.",
+    "how": {
+      "title": "Wie es funktioniert",
+      "window": "Ein Lot benennt ein Fenster — „morgen 18:00–21:00“ — ein Volumen in kWh und einen Preis pro kWh.",
+      "pay": "Der Kauf hält das Geld; es wird stückweise abgebucht, während die Batterien liefern, und der Rest wird zurückgegeben, wenn das Fenster schließt.",
+      "reliability": "Jeder Verkäufer hat eine Zuverlässigkeitszahl: den Anteil, der über geschlossene Lots geliefert wurde. Keine Geschichte bedeutet keine Geschichte, nicht eine perfekte Punktzahl.",
+      "registry": "Ein Lot kann nicht mehr versprechen als die nutzbare Kapazität der Batterien des Verkäufers, abzüglich dessen, was bereits von sich überschneidenden Lots versprochen wurde.",
+      "gridClosed": "Die Lieferung endet im Poolwatt-Wallet des Käufers als kWh-Partien. Der Verkauf ins Netz oder auf den Ausgleichsmarkt erfordert den Aggregator-Status vom Netzbetreiber, und Poolwatt hat diesen noch nicht.",
+      "gridOpen": "In Ländern, in denen Poolwatt den Aggregator-Status hat, kann ein Lot auch ins Netz geliefert werden."
+    },
+    "board": {
+      "title": "Offene Lots",
+      "empty": "Momentan keine offenen Lots. Speicherbesitzer bieten sie für die Stunden an, in denen sie mit einem Überschuss rechnen.",
+      "zone": "Zone",
+      "window": "Fenster",
+      "volume": "Volumen",
+      "price": "Preis",
+      "cost": "Kosten",
+      "seller": "Verkäufer",
+      "noHistory": "noch keine geschlossenen Lots",
+      "reliability": "liefert {pct}% von dem, was versprochen wurde",
+      "buy": "Kaufen",
+      "working": "Kaufen…",
+      "purpose": "Spitze, Ausgleich…",
+      "signIn": "Einloggen, um zu kaufen"
+    },
+    "api": {
+      "title": "Über die API",
+      "intro": "Ein persönlicher Token mit dem Recht „Großhandel“ liest das Board und kauft ein Lot. Der Kauf ist eine Geldbewegung, daher ist der Idempotency-Key-Header erforderlich.",
+      "keys": "Einen Schlüssel in den Einstellungen erstellen",
+      "sell": "Ein eigenes Lot anbieten"
+    },
+    "mine": {
+      "title": "Meine Lots",
+      "lead": "Was Sie aus Ihren Batterien versprochen haben und was Sie von anderen gekauft haben.",
+      "selling": "Ich verkaufe",
+      "noSelling": "Sie haben noch kein Lot angeboten.",
+      "buying": "Ich habe gekauft",
+      "noBuying": "Sie haben noch kein Lot gekauft.",
+      "toBoard": "Das Board öffnen",
+      "board": "Alle offenen Lots",
+      "delivered": "Geliefert",
+      "status": "Status",
+      "progress": "Geliefert {delivered} von {offered} kWh zu {price} {currency} pro kWh."
+    },
+    "form": {
+      "title": "Lot anbieten",
+      "intro": "Versprechen Sie nur, was die Batterien wirklich geben können: das Fenster muss in der Zukunft liegen und in die Intervalle der Zone fallen.",
+      "noStorage": "Sie haben noch keine aktiven Speicher in einer Zone.",
+      "household": "Ein Zuhause mit Batterie registrieren",
+      "zone": "Zone",
+      "date": "Tag",
+      "fromHour": "Von",
+      "toHour": "Bis",
+      "volume": "Volumen, kWh",
+      "price": "Preis pro kWh",
+      "submit": "Lot anbieten",
+      "sending": "Speichern…",
+      "usable": "Nutzbare Kapazität"
+    },
+    "status": {
+      "OPEN": "auf der Tafel",
+      "SOLD": "verkauft, Lieferung läuft",
+      "SETTLED": "Fenster geschlossen",
+      "CANCELLED": "storniert",
+      "EXPIRED": "abgelaufen, unverkauft"
     }
   }
 }

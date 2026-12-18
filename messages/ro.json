@@ -1276,7 +1276,8 @@
         "staff": "Personal: comenzi de lucru, depozit, chat de echipă",
         "coop": "Cooperativă: votați pe problemele cooperativei",
         "account": "Cont: parolă, adresă de email, ștergerea contului",
-        "analytics": "Analitică: citirea hărții energetice prin abonament"
+        "analytics": "Analitică: citirea hărții energetice prin abonament",
+        "wholesale": "Angroază: cumpără loturi de stocare pentru o fereastră"
       }
     }
   },
@@ -3474,7 +3475,8 @@
       "adminPanel": "Panoul operatorului",
       "household": "Casa mea",
       "energyMap": "Harta energiei",
-      "analytics": "Analiza energiei"
+      "analytics": "Analiza energiei",
+      "wholesale": "Loturi de stocare"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "Token-uri de acces",
       "adminOverview": "Prezentare generală a panoului",
       "household": "Acasă",
-      "analytics": "Analiza energiei"
+      "analytics": "Analiza energiei",
+      "lots": "Loturi de stocare"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "activ",
       "REJECTED": "refuzat",
       "EXPIRED": "expirat"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Loturi de stocare — cumpără kWh din baterii pentru orele de care ai nevoie | Poolwatt",
+      "description": "Companiile de rețea și de retail cumpără energie din stocarea Poolwatt pentru o fereastră aleasă: volum, preț și livrare pe oră, prin API."
+    },
+    "title": "Loturi de stocare",
+    "lead": "Un lot este o promisiune: un gospodărie sau o rețea oferă kWh din bateriile sale pentru o fereastră de ore, la un preț fix. Plătești pentru ceea ce este livrat efectiv.",
+    "how": {
+      "title": "Cum funcționează",
+      "window": "Un lot numește o fereastră — «mâine de la 18:00 la 21:00» — un volum în kWh și un preț pe kWh.",
+      "pay": "Cumpărarea reține banii; aceștia sunt taxați treptat pe măsură ce bateriile livrează, iar restul se întoarce când fereastra se închide.",
+      "reliability": "Fiecare vânzător are o cifră de fiabilitate: cota livrată din loturile închise. Fără istoric înseamnă fără istoric, nu un scor perfect.",
+      "registry": "Un lot poate promite nu mai mult decât capacitatea utilizabilă a bateriilor vânzătorului, minus ceea ce loturile suprapuse au promis deja.",
+      "gridClosed": "Livrarea se încheie în portofelul Poolwatt al cumpărătorului ca loturi de kWh. Vânzarea în rețea sau pe piața de echilibrare necesită statut de agregator de la operatorul rețelei, iar Poolwatt nu deține încă.",
+      "gridOpen": "În țările în care Poolwatt deține statut de agregator, un lot poate fi livrat și în rețea."
+    },
+    "board": {
+      "title": "Loturi deschise",
+      "empty": "Nu sunt loturi deschise în acest moment. Proprietarii de stocare le oferă pentru orele în care se așteaptă să aibă un surplus.",
+      "zone": "Zonă",
+      "window": "Fereastră",
+      "volume": "Volum",
+      "price": "Preț",
+      "cost": "Cost",
+      "seller": "Vânzător",
+      "noHistory": "încă nu sunt loturi închise",
+      "reliability": "livrează {pct}% din ceea ce promite",
+      "buy": "Cumpără",
+      "working": "Cumpărăm…",
+      "purpose": "vârf, echilibrare…",
+      "signIn": "Conectează-te pentru a cumpăra"
+    },
+    "api": {
+      "title": "Prin API",
+      "intro": "Un token personal cu dreptul «angro» citește tabloul și cumpără un lot. Cumpărarea este o mișcare de bani, așa că antetul Idempotency-Key este necesar.",
+      "keys": "Emite un cheie în setări",
+      "sell": "Oferă un lot al tău"
+    },
+    "mine": {
+      "title": "Loturile mele",
+      "lead": "Ce ai promis din bateriile tale și ce ai cumpărat din ale altora.",
+      "selling": "Vând",
+      "noSelling": "Încă nu ai oferit un lot.",
+      "buying": "Am cumpărat",
+      "noBuying": "Încă nu ai cumpărat un lot.",
+      "toBoard": "Deschide tabloul",
+      "board": "Toate loturile deschise",
+      "delivered": "Livrat",
+      "status": "Stare",
+      "progress": "Livrat {delivered} din {offered} kWh la {price} {currency} pe kWh."
+    },
+    "form": {
+      "title": "Oferă un lot",
+      "intro": "Promite doar ceea ce bateriile pot oferi cu adevărat: fereastra trebuie să fie în viitor și să se încadreze în intervalele zonei.",
+      "noStorage": "Nu ai încă stocuri active în nicio zonă.",
+      "household": "Înregistrează o casă cu o baterie",
+      "zone": "Zonă",
+      "date": "Zi",
+      "fromHour": "De la",
+      "toHour": "Până la",
+      "volume": "Volum, kWh",
+      "price": "Preț pe kWh",
+      "submit": "Oferă lotul",
+      "sending": "Salvăm…",
+      "usable": "Capacitate utilizabilă"
+    },
+    "status": {
+      "OPEN": "pe tablă",
+      "SOLD": "vândut, livrare în curs",
+      "SETTLED": "fereastra închisă",
+      "CANCELLED": "anulat",
+      "EXPIRED": "expirat, nesold"
     }
   }
 }

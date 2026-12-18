@@ -1276,7 +1276,8 @@
         "coop": "Hợp tác xã: bỏ phiếu về các vấn đề hợp tác",
         "staff": "Nhân viên: đơn hàng, kho, trò chuyện nhóm",
         "account": "Tài khoản: mật khẩu, địa chỉ email, xóa tài khoản",
-        "analytics": "Phân tích: đọc bản đồ năng lượng theo đăng ký"
+        "analytics": "Phân tích: đọc bản đồ năng lượng theo đăng ký",
+        "wholesale": "Bán buôn: mua lô lưu trữ cho một khoảng thời gian"
       }
     }
   },
@@ -3538,7 +3539,8 @@
       "adminPanel": "Bảng điều khiển nhà điều hành",
       "household": "Nhà của tôi",
       "energyMap": "Bản đồ năng lượng",
-      "analytics": "Phân tích năng lượng"
+      "analytics": "Phân tích năng lượng",
+      "wholesale": "Lô lưu trữ"
     }
   },
   "install": {
@@ -3599,7 +3601,8 @@
       "twoFactor": "Đăng nhập hai yếu tố",
       "apiTokens": "Mã truy cập",
       "household": "Nhà của tôi",
-      "analytics": "Phân tích năng lượng"
+      "analytics": "Phân tích năng lượng",
+      "lots": "Lô lưu trữ"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "đang hoạt động",
       "REJECTED": "đã từ chối",
       "EXPIRED": "hết hạn"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Lô lưu trữ — mua kWh từ pin cho những giờ bạn cần | Poolwatt",
+      "description": "Các công ty lưới và bán lẻ mua năng lượng từ lưu trữ Poolwatt cho một khoảng thời gian đã chọn: khối lượng, giá cả và giao hàng theo giờ, qua API."
+    },
+    "title": "Lô lưu trữ",
+    "lead": "Một lô là một lời hứa: một hộ gia đình hoặc một mạng lưới cung cấp kWh từ pin của mình cho một khoảng thời gian, với giá cố định. Bạn trả tiền cho những gì thực sự được giao.",
+    "how": {
+      "title": "Cách hoạt động",
+      "window": "Một lô chỉ định một khoảng thời gian — «18:00–21:00 ngày mai» — một khối lượng kWh và một giá mỗi kWh.",
+      "pay": "Mua hàng giữ tiền; nó được tính từng phần khi pin giao hàng, và phần còn lại sẽ được hoàn lại khi khoảng thời gian kết thúc.",
+      "reliability": "Mỗi người bán có một chỉ số độ tin cậy: tỷ lệ giao hàng qua các lô đã đóng. Không có lịch sử có nghĩa là không có lịch sử, không phải là điểm số hoàn hảo.",
+      "registry": "Một lô không thể hứa nhiều hơn khả năng sử dụng của pin của người bán, trừ đi những gì mà các lô chồng chéo đã hứa.",
+      "gridClosed": "Giao hàng kết thúc trong ví Poolwatt của người mua dưới dạng các lô kWh. Bán vào lưới hoặc thị trường cân bằng cần có trạng thái nhà phân phối từ nhà điều hành lưới, và Poolwatt hiện chưa có.",
+      "gridOpen": "Tại các quốc gia mà Poolwatt có trạng thái nhà phân phối, một lô cũng có thể được giao vào lưới."
+    },
+    "board": {
+      "title": "Các lô mở",
+      "empty": "Hiện không có lô mở nào. Các chủ sở hữu lưu trữ cung cấp chúng cho những giờ họ dự đoán sẽ có thặng dư.",
+      "zone": "Khu vực",
+      "window": "Khoảng thời gian",
+      "volume": "Khối lượng",
+      "price": "Giá",
+      "cost": "Chi phí",
+      "seller": "Người bán",
+      "noHistory": "chưa có lô đã đóng nào",
+      "reliability": "cung cấp {pct}% những gì đã hứa",
+      "buy": "Mua",
+      "working": "Đang mua…",
+      "purpose": "đỉnh, cân bằng…",
+      "signIn": "Đăng nhập để mua"
+    },
+    "api": {
+      "title": "Qua API",
+      "intro": "Một mã thông báo cá nhân với quyền «bán buôn» đọc bảng và mua một lô. Mua hàng là một động thái tiền, vì vậy tiêu đề Idempotency-Key là bắt buộc.",
+      "keys": "Tạo một khóa trong cài đặt",
+      "sell": "Đưa ra một lô của riêng bạn"
+    },
+    "mine": {
+      "title": "Các lô của tôi",
+      "lead": "Những gì bạn đã hứa từ pin của mình và những gì bạn đã mua từ người khác.",
+      "selling": "Tôi đang bán",
+      "noSelling": "Bạn chưa đưa ra lô nào.",
+      "buying": "Tôi đã mua",
+      "noBuying": "Bạn chưa mua lô nào.",
+      "toBoard": "Mở bảng",
+      "board": "Tất cả các lô mở",
+      "delivered": "Đã giao",
+      "status": "Trạng thái",
+      "progress": "Đã giao {delivered} trong số {offered} kWh với giá {price} {currency} mỗi kWh."
+    },
+    "form": {
+      "title": "Đề xuất một lô",
+      "intro": "Hứa chỉ những gì pin thực sự có thể cung cấp: khoảng thời gian phải ở tương lai và phù hợp với các khoảng thời gian của khu vực.",
+      "noStorage": "Bạn chưa có kho lưu trữ nào hoạt động trong bất kỳ khu vực nào.",
+      "household": "Đăng ký một ngôi nhà có pin",
+      "zone": "Khu vực",
+      "date": "Ngày",
+      "fromHour": "Từ",
+      "toHour": "Đến",
+      "volume": "Khối lượng, kWh",
+      "price": "Giá mỗi kWh",
+      "submit": "Đề xuất lô",
+      "sending": "Đang lưu…",
+      "usable": "Dung lượng sử dụng được"
+    },
+    "status": {
+      "OPEN": "trên bảng",
+      "SOLD": "đã bán, đang giao hàng",
+      "SETTLED": "cửa sổ đã đóng",
+      "CANCELLED": "đã hủy",
+      "EXPIRED": "hết hạn chưa bán"
     }
   }
 }

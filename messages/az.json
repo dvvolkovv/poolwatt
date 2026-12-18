@@ -1276,7 +1276,8 @@
         "coop": "Kooperativ: kooperativ məsələlərdə səs verin",
         "staff": "Ştat: iş sifarişləri, anbar, komanda söhbəti",
         "account": "Hesab: şifrə, e-poçt ünvanı, hesabı silmək",
-        "analytics": "Analitika: abunəliklə enerji xəritəsini oxumaq"
+        "analytics": "Analitika: abunəliklə enerji xəritəsini oxumaq",
+        "wholesale": "Topdanışma: saxlama lotlarını bir pəncərə üçün satın alın"
       }
     }
   },
@@ -3538,7 +3539,8 @@
       "adminPanel": "Operator paneli",
       "household": "Evim",
       "energyMap": "Enerji xəritəsi",
-      "analytics": "Enerji analitikası"
+      "analytics": "Enerji analitikası",
+      "wholesale": "Saxlama lotları"
     }
   },
   "install": {
@@ -3599,7 +3601,8 @@
       "twoFactor": "İki faktorlu giriş",
       "apiTokens": "Erişim tokenleri",
       "household": "Evim",
-      "analytics": "Enerji analitikası"
+      "analytics": "Enerji analitikası",
+      "lots": "Saxlama lotları"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "aktiv",
       "REJECTED": "rədd edilib",
       "EXPIRED": "müddət bitib"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Saxlama lotları — lazım olan saatlar üçün batareyalardan kWh satın alın | Poolwatt",
+      "description": "Şəbəkə və pərakəndə şirkətlər seçilmiş pəncərə üçün Poolwatt saxlama sistemlərindən enerji alır: həcmi, qiyməti və saat üzrə çatdırılma, API vasitəsilə."
+    },
+    "title": "Saxlama lotları",
+    "lead": "Lot — bir vəd: bir ev və ya şəbəkə batareyalarından kWh-ni müəyyən saatlar üçün sabit qiymətə təklif edir. Siz yalnız faktiki çatdırılan üçün ödəniş edirsiniz.",
+    "how": {
+      "title": "Necə işləyir",
+      "window": "Lot bir pəncərəni adlandırır — «sabah 18:00–21:00» — kWh-də həcmi və kWh başına qiyməti.",
+      "pay": "Alış pulun saxlanmasını təmin edir; batareyalar çatdırıldıqca hissə-hissə ödənilir, qalan məbləğ pəncərə bağlandıqda geri qaytarılır.",
+      "reliability": "Hər bir satıcının etibarlılıq göstəricisi var: bağlanmış lotlar üzrə çatdırılan hissə. Tarix yoxdur, deməli, tarix yoxdur, mükəmməl bal deyil.",
+      "registry": "Lot yalnız satıcının batareyalarının istifadə oluna bilən tutumundan, üst-üstə düşən lotların artıq verdiyi vəd çıxılmaqla vəd edə bilər.",
+      "gridClosed": "Çatdırılma alıcının Poolwatt pul kisəsində kWh partiyaları kimi başa çatır. Şəbəkəyə və ya balanslaşdırma bazarına satış şəbəkə operatorundan aggregator statusu tələb edir və Poolwatt hələ belə bir statusa malik deyil.",
+      "gridOpen": "Poolwatt-ın aggregator statusu olduğu ölkələrdə, lot şəbəkəyə də çatdırıla bilər."
+    },
+    "board": {
+      "title": "Açıq lotlar",
+      "empty": "Hazırda açıq lot yoxdur. Saxlama sahibləri artıqlığı gözlədikləri saatlar üçün onları təklif edirlər.",
+      "zone": "Zona",
+      "window": "Pəncərə",
+      "volume": "Həcmi",
+      "price": "Qiymət",
+      "cost": "Məbləğ",
+      "seller": "Satıcı",
+      "noHistory": "hələ bağlanmış lot yoxdur",
+      "reliability": "{pct}% verdiyi vədi yerinə yetirir",
+      "buy": "Al",
+      "working": "Alınır…",
+      "purpose": "pik, balanslaşdırma…",
+      "signIn": "Almaq üçün daxil olun"
+    },
+    "api": {
+      "title": "API vasitəsilə",
+      "intro": "«topdan» hüququ olan şəxsi token lövhəni oxuyur və lot alır. Alış pul hərəkətidir, buna görə Idempotency-Key başlığı tələb olunur.",
+      "keys": "Ayarlar bölməsində açar yaradın",
+      "sell": "Öz lotunuzu təklif edin"
+    },
+    "mine": {
+      "title": "Mənim lotlarım",
+      "lead": "Sizin batareyalarınızdan verdiyiniz və başqalarından satın aldığınız.",
+      "selling": "Mən satıram",
+      "noSelling": "Hələ lot təklif etməmisiniz.",
+      "buying": "Mən aldım",
+      "noBuying": "Hələ lot almamısınız.",
+      "toBoard": "Lövhəni aç",
+      "board": "Bütün açıq lotlar",
+      "delivered": "Təhvil verildi",
+      "status": "Status",
+      "progress": "{delivered} {offered} kWh təhvil verildi, qiymət {price} {currency} kWh üçün."
+    },
+    "form": {
+      "title": "Lot təklif et",
+      "intro": "Batareyaların gerçəkdən verə biləcəyi şeyləri vəd edin: pəncərə gələcəkdə olmalı və zonanın intervallarına düşməlidir.",
+      "noStorage": "Hələ heç bir zonada aktiv saxlama yoxdur.",
+      "household": "Batareyası olan ev qeydiyyatdan keçirin",
+      "zone": "Zona",
+      "date": "Gün",
+      "fromHour": "Saatdan",
+      "toHour": "Saatadək",
+      "volume": "Həcmi, kWh",
+      "price": "kWh başına qiymət",
+      "submit": "Lotu təklif et",
+      "sending": "Saxlanılır…",
+      "usable": "İstifadə oluna bilən tutum"
+    },
+    "status": {
+      "OPEN": "açıq",
+      "SOLD": "satılıb, təhvil verilir",
+      "SETTLED": "pəncərə bağlandı",
+      "CANCELLED": "ləğv edildi",
+      "EXPIRED": "vaxtı bitmiş, satılmamış"
     }
   }
 }

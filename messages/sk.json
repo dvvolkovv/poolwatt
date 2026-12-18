@@ -135,13 +135,13 @@
       },
       "utilities": {
         "title": "Distribučné a obchodné spoločnosti",
-        "benefit": "Nakupujte energiu z domácich úložísk v hodinách, keď chýba. Kniha objednávok podľa zón funguje už dnes; samostatné API a status agregátora si vyžadujú zmluvu.",
-        "cta": "Pozrieť knihu objednávok"
+        "benefit": "Kupujte energiu z domácich skladov na hodiny, keď vám chýba: lot má okno, objem aj cenu a platíte za dodané. Aj cez API. Na predaj do samotnej siete je stále potrebný štatút agregátora.",
+        "cta": "Pozrieť skladovacie loty"
       },
       "investors": {
         "title": "Firmy a investori",
-        "benefit": "Analytika prebytku pre dátové centrá a výrobu: kde je energia lacnejšia, v ktorých hodinách a na ako dlho prebytok vystačí. Predplatné pripravujeme.",
-        "cta": "Pozrieť mapu energie"
+        "benefit": "Analytika prebytku pre dátové centrá a výrobu: kde je energia lacnejšia, v ktorých hodinách a ako dlho prebytok vydrží. Rad po dňoch a rozpad podľa zdrojov sú v predplatnom.",
+        "cta": "Pozrieť analytiku"
       }
     },
     "audienceAwaiting": "Potrebná zmluva",
@@ -1443,7 +1443,8 @@
         "coop": "Družstvo: hlasovať o veciach družstva",
         "staff": "Personál: pracovné príkazy, sklad, tímový chat",
         "account": "Účet: heslo, e-mailová adresa, zmazanie účtu",
-        "analytics": "Analytika: čítanie mapy energie na predplatné"
+        "analytics": "Analytika: čítanie mapy energie na predplatné",
+        "wholesale": "Veľkoobchod: nákup skladovacích lotov na okno"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "adminPanel": "Panel operátora",
       "household": "Môj dom",
       "energyMap": "Mapa energie",
-      "analytics": "Analytika energie"
+      "analytics": "Analytika energie",
+      "wholesale": "Skladovacie loty"
     }
   },
   "install": {
@@ -3533,7 +3535,8 @@
       "apiTokens": "Prístupové tokeny",
       "adminOverview": "Prehľad panela",
       "household": "Môj dom",
-      "analytics": "Analytika energie"
+      "analytics": "Analytika energie",
+      "lots": "Skladovacie loty"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4038,6 +4041,80 @@
       "ACTIVE": "platí",
       "REJECTED": "odmietnuté",
       "EXPIRED": "platnosť vypršala"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Skladovacie loty — nákup kWh z batérií na potrebné hodiny | Poolwatt",
+      "description": "Sieťové a dodávateľské spoločnosti kupujú energiu zo skladov Poolwatt na zvolené okno: objem, cena a dodávka po hodinách, cez API."
+    },
+    "title": "Skladovacie loty",
+    "lead": "Lot je sľub: domácnosť alebo sieť ponúka kWh zo svojich batérií na okno niekoľkých hodín za pevnú cenu. Platí sa za skutočne dodané.",
+    "how": {
+      "title": "Ako to funguje",
+      "window": "Lot má okno — «zajtra od 18:00 do 21:00» —, objem v kWh a cenu za kWh.",
+      "pay": "Nákup drží peniaze v rezerve; odpisujú sa po častiach podľa dodávky a zvyšok sa vracia pri uzavretí okna.",
+      "reliability": "Každý predajca má spoľahlivosť — podiel dodaného z uzavretých lotov. Bez histórie to tak aj píšeme, nie «sto percent».",
+      "registry": "Sľúbiť možno najviac využiteľnú kapacitu batérií predajcu mínus to, čo už sľúbili loty s prekrývajúcim sa oknom.",
+      "gridClosed": "Dodávka končí v peňaženke kupujúceho na Poolwatt, v dávkach kWh. Predaj do siete a na vyrovnávací trh vyžaduje štatút agregátora od prevádzkovateľa siete a Poolwatt ho zatiaľ nemá.",
+      "gridOpen": "V krajinách, kde má Poolwatt štatút agregátora, môže byť lot dodaný aj do siete."
+    },
+    "board": {
+      "title": "Otvorené loty",
+      "empty": "Teraz nie sú otvorené žiadne loty. Majitelia skladov ich vystavujú na hodiny, keď čakajú prebytok.",
+      "zone": "Zóna",
+      "window": "Okno",
+      "volume": "Objem",
+      "price": "Cena",
+      "cost": "Suma",
+      "seller": "Predajca",
+      "noHistory": "zatiaľ žiadne uzavreté loty",
+      "reliability": "dodáva {pct}% sľúbeného",
+      "buy": "Kúpiť",
+      "working": "Kupujeme…",
+      "purpose": "špička, vyrovnávanie…",
+      "signIn": "Prihláste sa na nákup"
+    },
+    "api": {
+      "title": "Cez API",
+      "intro": "Osobný token s právom «veľkoobchod» číta tabuľu a kupuje lot. Nákup je pohyb peňazí, preto je hlavička Idempotency-Key povinná.",
+      "keys": "Vydať kľúč v nastaveniach",
+      "sell": "Vystaviť vlastný lot"
+    },
+    "mine": {
+      "title": "Moje loty",
+      "lead": "Čo ste sľúbili zo svojich batérií a čo ste kúpili z cudzích.",
+      "selling": "Predávam",
+      "noSelling": "Zatiaľ ste nevystavili lot.",
+      "buying": "Kúpil som",
+      "noBuying": "Zatiaľ ste nekúpili lot.",
+      "toBoard": "Otvoriť tabuľu",
+      "board": "Všetky otvorené loty",
+      "delivered": "Dodané",
+      "status": "Stav",
+      "progress": "Dodané {delivered} z {offered} kWh za {price} {currency} za kWh."
+    },
+    "form": {
+      "title": "Vystaviť lot",
+      "intro": "Sľubujte len to, čo batérie naozaj dajú: okno musí byť v budúcnosti a padnúť na intervaly zóny.",
+      "noStorage": "Zatiaľ nemáte aktívny sklad v žiadnej zóne.",
+      "household": "Založiť dom s batériou",
+      "zone": "Zóna",
+      "date": "Deň",
+      "fromHour": "Od",
+      "toHour": "Do",
+      "volume": "Objem, kWh",
+      "price": "Cena za kWh",
+      "submit": "Vystaviť lot",
+      "sending": "Ukladáme…",
+      "usable": "Využiteľná kapacita"
+    },
+    "status": {
+      "OPEN": "na tabuli",
+      "SOLD": "predaný, dodáva sa",
+      "SETTLED": "okno uzavreté",
+      "CANCELLED": "zrušený",
+      "EXPIRED": "vypršal nepredaný"
     }
   }
 }

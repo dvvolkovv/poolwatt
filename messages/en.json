@@ -135,13 +135,13 @@
       },
       "utilities": {
         "title": "Grid and retail companies",
-        "benefit": "Buy energy out of household storage in the hours you are short. The zone order book runs today; a dedicated API and aggregator status need an agreement.",
-        "cta": "See the order book"
+        "benefit": "Buy energy out of household storage for the hours you are short: a lot names the window, the volume and the price, and you pay for what is delivered. Over the API too. Selling into the grid itself still needs aggregator status.",
+        "cta": "See storage lots"
       },
       "investors": {
         "title": "Business and investors",
-        "benefit": "Surplus analytics for data centres and plants: where power is cheap, in which hours, and how long the surplus lasts. Subscription is in the works.",
-        "cta": "See the energy map"
+        "benefit": "Surplus analytics for data centres and plants: where power is cheap, in which hours, and how long the surplus lasts. A daily series and source breakdown come with a subscription.",
+        "cta": "See the analytics"
       }
     },
     "audienceAwaiting": "Needs an agreement",
@@ -1507,7 +1507,8 @@
         "coop": "Cooperative: vote on cooperative matters",
         "account": "Account: password, email address, deleting the account",
         "staff": "Staff: work orders, warehouse, team chat",
-        "analytics": "Analytics: read the energy map by subscription"
+        "analytics": "Analytics: read the energy map by subscription",
+        "wholesale": "Wholesale: buy storage lots for a window"
       }
     }
   },
@@ -3536,7 +3537,8 @@
       "adminPanel": "Operator panel",
       "household": "My home",
       "energyMap": "Energy map",
-      "analytics": "Energy analytics"
+      "analytics": "Energy analytics",
+      "wholesale": "Storage lots"
     }
   },
   "install": {
@@ -3597,7 +3599,8 @@
       "twoFactor": "Two-factor sign-in",
       "apiTokens": "Access tokens",
       "household": "My home",
-      "analytics": "Energy analytics"
+      "analytics": "Energy analytics",
+      "lots": "Storage lots"
     },
     "units": {
       "walletBalance": "kWh",
@@ -4038,6 +4041,80 @@
       "ACTIVE": "active",
       "REJECTED": "refused",
       "EXPIRED": "expired"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "Storage lots — buy kWh from batteries for the hours you need | Poolwatt",
+      "description": "Grid and retail companies buy energy from Poolwatt storage for a chosen window: volume, price and delivery by the hour, over the API."
+    },
+    "title": "Storage lots",
+    "lead": "A lot is a promise: a household or a network offers kWh from its batteries for a window of hours, at a fixed price. You pay for what is actually delivered.",
+    "how": {
+      "title": "How it works",
+      "window": "A lot names a window — «18:00–21:00 tomorrow» — a volume in kWh and a price per kWh.",
+      "pay": "Buying holds the money; it is charged slice by slice as the batteries deliver, and the rest comes back when the window closes.",
+      "reliability": "Every seller carries a reliability figure: the share delivered across closed lots. No history means no history, not a perfect score.",
+      "registry": "A lot can promise no more than the usable capacity of the seller's batteries, minus what overlapping lots already promised.",
+      "gridClosed": "Delivery ends in the buyer's Poolwatt wallet as kWh batches. Selling into the grid or the balancing market needs aggregator status from the grid operator, and Poolwatt holds none yet.",
+      "gridOpen": "In countries where Poolwatt holds aggregator status, a lot may also be delivered into the grid."
+    },
+    "board": {
+      "title": "Open lots",
+      "empty": "No open lots right now. Storage owners offer them for the hours they expect to have a surplus.",
+      "zone": "Zone",
+      "window": "Window",
+      "volume": "Volume",
+      "price": "Price",
+      "cost": "Cost",
+      "seller": "Seller",
+      "noHistory": "no closed lots yet",
+      "reliability": "delivers {pct}% of what it promises",
+      "buy": "Buy",
+      "working": "Buying…",
+      "purpose": "peak, balancing…",
+      "signIn": "Sign in to buy"
+    },
+    "api": {
+      "title": "Over the API",
+      "intro": "A personal token with the «wholesale» right reads the board and buys a lot. Buying is a money move, so the Idempotency-Key header is required.",
+      "keys": "Mint a key in settings",
+      "sell": "Offer a lot of your own"
+    },
+    "mine": {
+      "title": "My lots",
+      "lead": "What you promised from your batteries and what you bought from other people's.",
+      "selling": "I am selling",
+      "noSelling": "You have not offered a lot yet.",
+      "buying": "I bought",
+      "noBuying": "You have not bought a lot yet.",
+      "toBoard": "Open the board",
+      "board": "All open lots",
+      "delivered": "Delivered",
+      "status": "Status",
+      "progress": "Delivered {delivered} of {offered} kWh at {price} {currency} per kWh."
+    },
+    "form": {
+      "title": "Offer a lot",
+      "intro": "Promise only what the batteries can really give: the window must be in the future and fall on the zone's intervals.",
+      "noStorage": "You have no active storage in any zone yet.",
+      "household": "Register a home with a battery",
+      "zone": "Zone",
+      "date": "Day",
+      "fromHour": "From",
+      "toHour": "To",
+      "volume": "Volume, kWh",
+      "price": "Price per kWh",
+      "submit": "Offer the lot",
+      "sending": "Saving…",
+      "usable": "Usable capacity"
+    },
+    "status": {
+      "OPEN": "on the board",
+      "SOLD": "sold, delivering",
+      "SETTLED": "window closed",
+      "CANCELLED": "cancelled",
+      "EXPIRED": "expired unsold"
     }
   }
 }

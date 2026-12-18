@@ -1275,7 +1275,8 @@
         "staff": "员工：工作订单、仓库、团队聊天",
         "coop": "合作社：对合作社事务投票",
         "account": "账户：密码，电子邮件地址，删除账户",
-        "analytics": "分析：按订阅读取能源地图"
+        "analytics": "分析：按订阅读取能源地图",
+        "wholesale": "批发：购买存储批次以供使用"
       },
       "expiryLabel": "过期时间，天"
     }
@@ -3474,7 +3475,8 @@
       "adminPanel": "操作面板",
       "household": "我的家",
       "energyMap": "能源地图",
-      "analytics": "能源分析"
+      "analytics": "能源分析",
+      "wholesale": "存储批次"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "apiTokens": "访问令牌",
       "adminOverview": "面板概览",
       "household": "我的家",
-      "analytics": "能源分析"
+      "analytics": "能源分析",
+      "lots": "存储批次"
     },
     "units": {
       "walletBalance": "千瓦时",
@@ -4040,6 +4043,80 @@
       "ACTIVE": "活跃",
       "REJECTED": "已拒绝",
       "EXPIRED": "已过期"
+    }
+  },
+  "lots": {
+    "seo": {
+      "title": "存储批次 — 购买所需小时的电池kWh | Poolwatt",
+      "description": "电网和零售公司从Poolwatt存储中购买能量，选择窗口：数量、价格和按小时交付，通过API。"
+    },
+    "title": "存储批次",
+    "lead": "批次是一个承诺：家庭或网络在固定价格下提供其电池的kWh，供几个小时使用。您支付实际交付的部分。",
+    "how": {
+      "title": "如何运作",
+      "window": "批次指定一个窗口 — «明天18:00–21:00» — 一个kWh的数量和每kWh的价格。",
+      "pay": "购买时资金被保留；随着电池的交付，资金按部分扣除，窗口关闭时剩余部分会退还。",
+      "reliability": "每个卖家都有一个可靠性指标：在已关闭批次中交付的份额。没有历史记录意味着没有历史，而不是完美的分数。",
+      "registry": "批次承诺的数量不能超过卖方电池的可用容量，减去已经承诺的重叠批次。",
+      "gridClosed": "交付以kWh批次的形式结束于买方的Poolwatt钱包。向电网或平衡市场销售需要电网运营商的聚合商状态，而Poolwatt尚未获得。",
+      "gridOpen": "在Poolwatt拥有聚合商状态的国家，批次也可以交付到电网。"
+    },
+    "board": {
+      "title": "开放批次",
+      "empty": "目前没有开放的批次。存储所有者在他们预计有盈余的小时提供这些批次。",
+      "zone": "区域",
+      "window": "窗口",
+      "volume": "数量",
+      "price": "价格",
+      "cost": "成本",
+      "seller": "卖家",
+      "noHistory": "尚无已关闭批次",
+      "reliability": "交付{pct}%的承诺",
+      "buy": "购买",
+      "working": "购买中…",
+      "purpose": "高峰，平衡…",
+      "signIn": "登录以购买"
+    },
+    "api": {
+      "title": "通过API",
+      "intro": "具有«批发»权限的个人令牌读取板并购买批次。购买是资金移动，因此需要Idempotency-Key头。",
+      "keys": "在设置中生成密钥",
+      "sell": "提供自己的批次"
+    },
+    "mine": {
+      "title": "我的批次",
+      "lead": "您从电池承诺的内容和您从他人那里购买的内容。",
+      "selling": "我正在出售",
+      "noSelling": "您尚未提供批次。",
+      "buying": "我已购买",
+      "noBuying": "您尚未购买批次。",
+      "toBoard": "打开板",
+      "board": "所有开放批次",
+      "delivered": "已交付",
+      "status": "状态",
+      "progress": "已交付 {delivered} 的 {offered} kWh，价格为每 kWh {price} {currency}。"
+    },
+    "form": {
+      "title": "提供一个批次",
+      "intro": "只承诺电池真正能提供的：时间窗口必须在未来，并符合区域的时间间隔。",
+      "noStorage": "您在任何区域还没有活跃的存储。",
+      "household": "注册一个有电池的家庭",
+      "zone": "区域",
+      "date": "日期",
+      "fromHour": "从",
+      "toHour": "到",
+      "volume": "容量，kWh",
+      "price": "每 kWh 价格",
+      "submit": "提供批次",
+      "sending": "保存中…",
+      "usable": "可用容量"
+    },
+    "status": {
+      "OPEN": "在板上",
+      "SOLD": "已售出，正在交付",
+      "SETTLED": "窗口已关闭",
+      "CANCELLED": "已取消",
+      "EXPIRED": "过期未售出"
     }
   }
 }
