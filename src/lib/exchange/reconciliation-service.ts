@@ -21,7 +21,14 @@
 // check 4 is shaped as the per-asset daily total precisely so that feed can
 // be dropped in beside it.
 
-import { Prisma, ReadingKind, ReadingValidationStatus } from "@prisma/client";
+import {
+  OrderSide,
+  OrderStatus,
+  OrderType,
+  Prisma,
+  ReadingKind,
+  ReadingValidationStatus,
+} from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendReconciliationDrift } from "@/lib/resend-reconciliation";
 import { writeAudit } from "./audit";
@@ -34,6 +41,7 @@ const TOLERANCE_KWH = 0.0005;
 
 export type CheckName =
   | "wallet-balances"
+  | "kwh-holds"
   | "readings-minted"
   | "orphan-batches"
   | "asset-daily-totals"
@@ -106,6 +114,58 @@ async function checkWalletBalances(walletIds?: string[]): Promise<CheckOutcome> 
     note: "cached wallet balance disagrees with the batches it holds",
   }));
   return { name: "wallet-balances", checked, drifts };
+}
+
+/**
+ * 1b. §17 — удержание кВт·ч против того, что реально обещано книге.
+ *
+ * Удержание ставит матчер и снимает расчёт; между ними лежит сбой, который
+ * ничем иным не виден: удержание взято, а записи в журнал не случилось — и
+ * кВт·ч стоят запертыми навсегда. Сверка об этом сообщает и ничего не чинит:
+ * удержание — это чужие кВт·ч, и молча их отпускать нельзя.
+ *
+ * Обещанным считается остаток стоящих лимитных заявок на продажу. Если в
+ * будущем кВт·ч начнёт держать ещё кто-нибудь (например, авторизованный сеанс
+ * зарядки), его доля обязана попасть в это же место — иначе сверка объявит
+ * расхождением работающий случай.
+ */
+async function checkKwhHolds(walletIds?: string[]): Promise<CheckOutcome> {
+  const wallets = await prisma.wallet.findMany({
+    where: walletIds ? { id: { in: walletIds } } : undefined,
+    select: { id: true, heldKwh: true },
+  });
+
+  const open = await prisma.order.groupBy({
+    by: ["walletId"],
+    where: {
+      side: OrderSide.SELL,
+      type: OrderType.LIMIT,
+      status: { in: [OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED] },
+      ...(walletIds ? { walletId: { in: walletIds } } : {}),
+    },
+    _sum: { amountKwh: true, filledKwh: true },
+  });
+  const promised = new Map(
+    open.map((row) => [
+      row.walletId,
+      roundKwh(num(row._sum.amountKwh ?? 0) - num(row._sum.filledKwh ?? 0)),
+    ]),
+  );
+
+  const drifts: Drift[] = [];
+  for (const wallet of wallets) {
+    const expected = promised.get(wallet.id) ?? 0;
+    const actual = num(wallet.heldKwh);
+    if (differs(expected, actual)) {
+      drifts.push({
+        subject: wallet.id,
+        expected,
+        actual,
+        note: "held kWh disagree with the kWh promised to open sell orders",
+      });
+    }
+  }
+  return { name: "kwh-holds", checked: wallets.length, drifts };
 }
 
 /** 2. One valid reading, one batch, same size (§16.2). */
@@ -297,6 +357,7 @@ export async function reconcileRegistry(
 
   const checks: CheckOutcome[] = [
     await checkWalletBalances(options.walletIds),
+    await checkKwhHolds(options.walletIds),
     await checkReadingsMinted(from, to, options.assetIds),
     await checkOrphanBatches(from, to, options.assetIds),
     await checkAssetDailyTotals(from, to, options.assetIds),

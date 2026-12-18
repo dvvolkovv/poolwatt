@@ -156,6 +156,7 @@ describe("reconcileRegistry — a clean registry", () => {
     expect(outcome.driftCount).toBe(0);
     expect(outcome.checks.map((c) => c.name)).toEqual([
       "wallet-balances",
+      "kwh-holds",
       "readings-minted",
       "orphan-batches",
       "asset-daily-totals",
@@ -373,5 +374,23 @@ describe("reconcileRegistry — the operator is told", () => {
 
     const wallet = await prisma.wallet.findUniqueOrThrow({ where: { id: walletId } });
     expect(Number(wallet.kwhBalance)).toBe(99);
+  });
+});
+
+// §17 — запертые кВт·ч видны сверкой: удержание стоит, а обещать его нечему.
+describe("сверка удержаний кВт·ч", () => {
+  it("удержание без стоящей заявки — расхождение, а не тишина", async () => {
+    await prisma.wallet.update({ where: { id: walletId }, data: { heldKwh: 3 } });
+    const outcome = await run();
+    const check = outcome.checks.find((c) => c.name === "kwh-holds");
+    expect(check?.drifts).toEqual([
+      {
+        subject: walletId,
+        expected: 0,
+        actual: 3,
+        note: "held kWh disagree with the kWh promised to open sell orders",
+      },
+    ]);
+    await prisma.wallet.update({ where: { id: walletId }, data: { heldKwh: 0 } });
   });
 });
