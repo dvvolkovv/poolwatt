@@ -2041,6 +2041,10 @@
       "modules": {
         "title": "Modullar",
         "hint": "Nüvə hissələrinin hansı ölkələrdə və hansı rollar üçün açıq olduğunu."
+      },
+      "cardTemplates": {
+        "title": "Kart sahələri",
+        "hint": "Hər bir mənbə növünü təsvir edən sahələr: külək, biogaz, geotermal, saxlama, ev."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Şəbəkələrə enerji satışı",
       "householdFunding": "Ev təsərrüfatlarının maliyyələşdirilməsi",
       "analytics": "Enerji analitikası"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Kart sahələri",
+    "title": "Obyekt kart sahələri",
+    "intro": "Hər bir mənbə növünü təsvir edən sahələr. Burada əlavə olunan bir sahə istehsalçının obyekt kartında yayımlanmadan görünür; mübadilə, oracle və dispatcher bu sahələri oxumur.",
+    "add": "Sahə əlavə et",
+    "adding": "Əlavə edilir…",
+    "remove": "Sil",
+    "key": "Açar",
+    "label": "Etiket",
+    "valueType": "Dəyər",
+    "unit": "Vahid",
+    "options": "Seçimlər",
+    "optionsHint": "vergül ilə ayrılmış",
+    "required": "Tələb olunur",
+    "empty": "Bu mənbə növü üçün hələ sahə yoxdur.",
+    "type": {
+      "TEXT": "mətn",
+      "NUMBER": "rəqəm",
+      "INTEGER": "tam ədəd",
+      "BOOLEAN": "bəli / xeyr",
+      "SELECT": "seçim"
     }
   }
 }

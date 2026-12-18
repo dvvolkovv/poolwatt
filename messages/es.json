@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Módulos",
         "hint": "Qué partes del núcleo están activadas, en qué países y para qué roles."
+      },
+      "cardTemplates": {
+        "title": "Campos de tarjeta",
+        "hint": "Campos que describen cada tipo de fuente: viento, biogás, geotermia, almacenamiento, hogar."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Ventas de energía a redes",
       "householdFunding": "Financiamiento de hogares",
       "analytics": "Analítica de energía"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Campos de tarjeta",
+    "title": "Campos de tarjeta de objeto",
+    "intro": "Campos que describen cada tipo de fuente. Un campo añadido aquí aparece en la tarjeta de objeto del productor sin publicación; la bolsa, el oráculo y el despachador nunca los leen.",
+    "add": "Añadir campo",
+    "adding": "Añadiendo…",
+    "remove": "Eliminar",
+    "key": "Clave",
+    "label": "Etiqueta",
+    "valueType": "Valor",
+    "unit": "Unidad",
+    "options": "Opciones",
+    "optionsHint": "separados por comas",
+    "required": "Requerido",
+    "empty": "Aún no hay campos para este tipo de fuente.",
+    "type": {
+      "TEXT": "texto",
+      "NUMBER": "número",
+      "INTEGER": "entero",
+      "BOOLEAN": "sí / no",
+      "SELECT": "elección"
     }
   }
 }

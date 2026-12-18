@@ -1156,6 +1156,10 @@
       "modules": {
         "title": "Modules",
         "hint": "Which parts of the core are switched on, in which countries and for which roles."
+      },
+      "cardTemplates": {
+        "title": "Card fields",
+        "hint": "Fields each source type is described by: wind, biogas, geothermal, storage, household."
       }
     }
   },
@@ -3653,6 +3657,29 @@
       "gridSales": "Energy sales to grids",
       "householdFunding": "Household funding",
       "analytics": "Energy analytics"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Card fields",
+    "title": "Object card fields",
+    "intro": "Fields each source type is described by. A field added here shows up in the producer's object card without a release; the exchange, the oracle and the dispatcher never read them.",
+    "add": "Add field",
+    "adding": "Adding…",
+    "remove": "Remove",
+    "key": "Key",
+    "label": "Label",
+    "valueType": "Value",
+    "unit": "Unit",
+    "options": "Options",
+    "optionsHint": "comma separated",
+    "required": "Required",
+    "empty": "No fields for this source type yet.",
+    "type": {
+      "TEXT": "text",
+      "NUMBER": "number",
+      "INTEGER": "whole number",
+      "BOOLEAN": "yes / no",
+      "SELECT": "choice"
     }
   }
 }

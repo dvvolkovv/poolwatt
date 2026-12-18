@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Modullar",
         "hint": "Asosiy qismning qaysi qismlari yoqilgan, qaysi mamlakatlarda va qaysi rollar uchun."
+      },
+      "cardTemplates": {
+        "title": "Karta maydonlari",
+        "hint": "Har bir manba turi qanday tavsiflanadi: shamol, biogaz, geotermal, saqlash, uy."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Tarmoqlarga energiya sotish",
       "householdFunding": "Uy xo'jaliklarini moliyalashtirish",
       "analytics": "Energiya tahlili"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Karta maydonlari",
+    "title": "Obyekt karta maydonlari",
+    "intro": "Har bir manba turi qanday tavsiflanadi. Bu yerda qo'shilgan maydon ishlab chiqaruvchining obyekt kartasida chiqarishsiz ko'rinadi; birja, orakul va dispatcher bu maydonlarni o'qimaydi.",
+    "add": "Maydon qo'shish",
+    "adding": "Qo'shayapman…",
+    "remove": "O'chirish",
+    "key": "Kalit",
+    "label": "Yozuv",
+    "valueType": "Qiymat",
+    "unit": "Birlik",
+    "options": "Variantlar",
+    "optionsHint": "vergul bilan ajratilgan",
+    "required": "Majburiy",
+    "empty": "Bu manba turi uchun hali maydonlar yo'q.",
+    "type": {
+      "TEXT": "matn",
+      "NUMBER": "raqam",
+      "INTEGER": "butun raqam",
+      "BOOLEAN": "ha / yo'q",
+      "SELECT": "tanlov"
     }
   }
 }

@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Module",
         "hint": "Welche Teile des Kerns aktiviert sind, in welchen Ländern und für welche Rollen."
+      },
+      "cardTemplates": {
+        "title": "Kartenelemente",
+        "hint": "Felder, durch die jeder Quelltyp beschrieben wird: Wind, Biogas, Geothermie, Speicher, Haushalt."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Energieverkauf an Netze",
       "householdFunding": "Haushaltsfinanzierung",
       "analytics": "Energieanalytik"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Kartenelemente",
+    "title": "Objektkartenelemente",
+    "intro": "Felder, durch die jeder Quelltyp beschrieben wird. Ein hier hinzugefügtes Feld erscheint in der Objektkarte des Produzenten ohne Veröffentlichung; die Börse, das Orakel und der Dispatcher lesen diese Felder nie.",
+    "add": "Feld hinzufügen",
+    "adding": "Füge hinzu…",
+    "remove": "Entfernen",
+    "key": "Schlüssel",
+    "label": "Bezeichnung",
+    "valueType": "Wert",
+    "unit": "Einheit",
+    "options": "Optionen",
+    "optionsHint": "durch Kommas getrennt",
+    "required": "Erforderlich",
+    "empty": "Für diesen Quelltyp gibt es noch keine Felder.",
+    "type": {
+      "TEXT": "Text",
+      "NUMBER": "Zahl",
+      "INTEGER": "Ganzzahl",
+      "BOOLEAN": "ja / nein",
+      "SELECT": "Auswahl"
     }
   }
 }

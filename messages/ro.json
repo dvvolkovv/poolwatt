@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Module",
         "hint": "Care părți ale nucleului sunt activate, în ce țări și pentru ce roluri."
+      },
+      "cardTemplates": {
+        "title": "Câmpuri card",
+        "hint": "Câmpuri prin care este descris fiecare tip de sursă: vânt, biogaz, geotermal, stocare, gospodărie."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Vânzări de energie către rețele",
       "householdFunding": "Finanțare pentru gospodării",
       "analytics": "Analiza energiei"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Câmpuri card",
+    "title": "Câmpuri card obiect",
+    "intro": "Câmpuri prin care este descris fiecare tip de sursă. Un câmp adăugat aici apare în cardul obiectului producătorului fără o publicare; schimbul, oracolul și dispecerul nu le citesc niciodată.",
+    "add": "Adaugă câmp",
+    "adding": "Adaug adăugând…",
+    "remove": "Elimină",
+    "key": "Cheie",
+    "label": "Etichetă",
+    "valueType": "Valoare",
+    "unit": "Unitate",
+    "options": "Opțiuni",
+    "optionsHint": "separate prin virgulă",
+    "required": "Obligatoriu",
+    "empty": "Nu există câmpuri pentru acest tip de sursă încă.",
+    "type": {
+      "TEXT": "text",
+      "NUMBER": "număr",
+      "INTEGER": "număr întreg",
+      "BOOLEAN": "da / nu",
+      "SELECT": "alegere"
     }
   }
 }

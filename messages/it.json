@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Moduli",
         "hint": "Quali parti del core sono attivate, in quali paesi e per quali ruoli."
+      },
+      "cardTemplates": {
+        "title": "Campi della scheda",
+        "hint": "Campi descrittivi per ogni tipo di fonte: vento, biogas, geotermico, stoccaggio, domestico."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Vendita di energia alle reti",
       "householdFunding": "Finanziamento delle famiglie",
       "analytics": "Analisi dell'energia"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Campi della scheda",
+    "title": "Campi della scheda oggetto",
+    "intro": "Campi descrittivi per ogni tipo di fonte. Un campo aggiunto qui appare nella scheda oggetto del produttore senza rilascio; l'exchange, l'oracolo e il dispatcher non li leggono mai.",
+    "add": "Aggiungi campo",
+    "adding": "Aggiungendo…",
+    "remove": "Rimuovi",
+    "key": "Chiave",
+    "label": "Etichetta",
+    "valueType": "Valore",
+    "unit": "Unità",
+    "options": "Opzioni",
+    "optionsHint": "separati da virgola",
+    "required": "Obbligatorio",
+    "empty": "Nessun campo per questo tipo di fonte ancora.",
+    "type": {
+      "TEXT": "testo",
+      "NUMBER": "numero",
+      "INTEGER": "numero intero",
+      "BOOLEAN": "sì / no",
+      "SELECT": "scelta"
     }
   }
 }

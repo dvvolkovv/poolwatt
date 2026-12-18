@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "模块",
         "hint": "核心的哪些部分已开启，在哪些国家以及针对哪些角色。"
+      },
+      "cardTemplates": {
+        "title": "卡片字段",
+        "hint": "每种来源类型的描述字段：风能、沼气、地热、储存、家庭。"
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "向电网销售能源",
       "householdFunding": "家庭融资",
       "analytics": "能源分析"
+    }
+  },
+  "cardTemplates": {
+    "nav": "卡片字段",
+    "title": "对象卡片字段",
+    "intro": "描述每种来源类型的字段。这里添加的字段会在生产者的对象卡片中显示，无需发布；交易所、预言机和调度员不会读取这些字段。",
+    "add": "添加字段",
+    "adding": "正在添加…",
+    "remove": "移除",
+    "key": "键",
+    "label": "标签",
+    "valueType": "值",
+    "unit": "单位",
+    "options": "选项",
+    "optionsHint": "用逗号分隔",
+    "required": "必填",
+    "empty": "该来源类型尚无字段。",
+    "type": {
+      "TEXT": "文本",
+      "NUMBER": "数字",
+      "INTEGER": "整数",
+      "BOOLEAN": "是 / 否",
+      "SELECT": "选择"
     }
   }
 }

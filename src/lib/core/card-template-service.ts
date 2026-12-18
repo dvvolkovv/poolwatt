@@ -93,6 +93,24 @@ export async function seedCardTemplates(
   return { created };
 }
 
+/** Строки шаблона с их id — для админки, которой нужно убрать поле. */
+export async function readCardTemplateRows(kind: AssetKind, db: Db = prisma) {
+  return db.cardTemplate.findMany({
+    where: { kind },
+    orderBy: [{ position: "asc" }, { key: "asc" }],
+    select: {
+      id: true,
+      key: true,
+      label: true,
+      valueType: true,
+      unit: true,
+      options: true,
+      required: true,
+      position: true,
+    },
+  });
+}
+
 export type NewCardField = {
   key: string;
   label: string;

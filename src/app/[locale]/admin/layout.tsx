@@ -23,6 +23,7 @@ export default async function AdminLayout({
   const tRoaming = await getTranslations("adminRoaming");
   const tJournal = await getTranslations("adminJournal");
   const tModules = await getTranslations("adminModules");
+  const tCardTemplates = await getTranslations("cardTemplates");
 
   return (
     <main className="bg-bg min-h-[calc(100vh-4rem)]">
@@ -122,6 +123,14 @@ export default async function AdminLayout({
                 className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
               >
                 🧾 {tNav("navReceiptClaims")}
+              </Link>
+              {/* Этап 0 единого ТЗ — чем описывается каждый тип источника. */}
+              <Link
+                href={`/${locale}/admin/card-templates`}
+                prefetch={false}
+                className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
+              >
+                🗂 {tCardTemplates("nav")}
               </Link>
               {/* Этап 0 единого ТЗ — какие модули ядра включены и где. */}
               <Link

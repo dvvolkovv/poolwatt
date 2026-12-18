@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Moduliai",
         "hint": "Kurios pagrindinės dalys yra įjungtos, kuriose šalyse ir kokioms rolėms."
+      },
+      "cardTemplates": {
+        "title": "Kortelės laukai",
+        "hint": "Kiekvieno šaltinio tipo aprašymo laukai: vėjas, biogas, geotermija, saugykla, namų ūkis."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Energijos pardavimas tinklams",
       "householdFunding": "Namų ūkių finansavimas",
       "analytics": "Energijos analizė"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Kortelės laukai",
+    "title": "Objekto kortelės laukai",
+    "intro": "Kiekvieno šaltinio tipo aprašymo laukai. Čia pridėtas laukas pasirodo gamintojo objekto kortelėje be išleidimo; birža, orakulas ir dispečeris šių laukų neskaito.",
+    "add": "Pridėti lauką",
+    "adding": "Pridedama…",
+    "remove": "Pašalinti",
+    "key": "Raktas",
+    "label": "Žymė",
+    "valueType": "Vertė",
+    "unit": "Vienetas",
+    "options": "Pasirinkimai",
+    "optionsHint": "atskirtas kableliais",
+    "required": "Privalomas",
+    "empty": "Šiam šaltinio tipui laukų dar nėra.",
+    "type": {
+      "TEXT": "tekstas",
+      "NUMBER": "skaičius",
+      "INTEGER": "viso skaičiaus",
+      "BOOLEAN": "taip / ne",
+      "SELECT": "pasirinkimas"
     }
   }
 }

@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Moduły",
         "hint": "Które części rdzenia są włączone, w jakich krajach i dla jakich ról."
+      },
+      "cardTemplates": {
+        "title": "Pola kart",
+        "hint": "Pola, którymi opisany jest każdy typ źródła: wiatr, biogaz, geotermia, magazyn, gospodarstwo domowe."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Sprzedaż energii do sieci",
       "householdFunding": "Finansowanie gospodarstw domowych",
       "analytics": "Analiza energii"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Pola kart",
+    "title": "Pola kart obiektów",
+    "intro": "Pola, którymi opisany jest każdy typ źródła. Pole dodane tutaj pojawia się w karcie obiektu producenta bez publikacji; giełda, wróżbita i dyspozytor ich nie odczytują.",
+    "add": "Dodaj pole",
+    "adding": "Dodawanie…",
+    "remove": "Usuń",
+    "key": "Klucz",
+    "label": "Etykieta",
+    "valueType": "Wartość",
+    "unit": "Jednostka",
+    "options": "Opcje",
+    "optionsHint": "oddzielone przecinkami",
+    "required": "Wymagane",
+    "empty": "Brak pól dla tego typu źródła.",
+    "type": {
+      "TEXT": "tekst",
+      "NUMBER": "liczba",
+      "INTEGER": "liczba całkowita",
+      "BOOLEAN": "tak / nie",
+      "SELECT": "wybór"
     }
   }
 }

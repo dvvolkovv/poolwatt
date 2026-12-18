@@ -3490,6 +3490,10 @@
       "modules": {
         "title": "Moduly",
         "hint": "Ktoré časti jadra sú zapnuté, v ktorých krajinách a pre ktoré roly."
+      },
+      "cardTemplates": {
+        "title": "Polia kariet",
+        "hint": "Čím sa popisuje každý typ zdroja: vietor, bioplyn, geotermia, úložisko, domácnosť."
       }
     }
   },
@@ -3653,6 +3657,29 @@
       "gridSales": "Predaj energie sieťam",
       "householdFunding": "Financovanie domácností",
       "analytics": "Analytika energie"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Polia kariet",
+    "title": "Polia kariet objektov",
+    "intro": "Polia, ktorými sa popisuje každý typ zdroja. Pole zavedené tu sa objaví v karte objektu u výrobcu bez nasadenia; burza, orákulum ani dispečing tieto polia nečítajú.",
+    "add": "Pridať pole",
+    "adding": "Pridávam…",
+    "remove": "Odobrať",
+    "key": "Kľúč",
+    "label": "Popis",
+    "valueType": "Hodnota",
+    "unit": "Jednotka",
+    "options": "Možnosti",
+    "optionsHint": "oddelené čiarkou",
+    "required": "Povinné",
+    "empty": "Tento typ zdroja zatiaľ nemá polia.",
+    "type": {
+      "TEXT": "text",
+      "NUMBER": "číslo",
+      "INTEGER": "celé číslo",
+      "BOOLEAN": "áno / nie",
+      "SELECT": "výber"
     }
   }
 }

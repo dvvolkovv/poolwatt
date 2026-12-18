@@ -2041,6 +2041,10 @@
       "modules": {
         "title": "Mô-đun",
         "hint": "Các phần nào của lõi được bật, ở quốc gia nào và cho vai trò nào."
+      },
+      "cardTemplates": {
+        "title": "Trường thông tin thẻ",
+        "hint": "Các trường mô tả từng loại nguồn: gió, biogas, địa nhiệt, lưu trữ, hộ gia đình."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Bán năng lượng cho lưới điện",
       "householdFunding": "Tài trợ hộ gia đình",
       "analytics": "Phân tích năng lượng"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Trường thông tin thẻ",
+    "title": "Trường thông tin đối tượng",
+    "intro": "Các trường mô tả từng loại nguồn. Một trường được thêm vào đây sẽ xuất hiện trong thẻ đối tượng của nhà sản xuất mà không cần phát hành; sàn giao dịch, oracle và dispatcher không bao giờ đọc chúng.",
+    "add": "Thêm trường",
+    "adding": "Đang thêm…",
+    "remove": "Xóa",
+    "key": "Khóa",
+    "label": "Nhãn",
+    "valueType": "Giá trị",
+    "unit": "Đơn vị",
+    "options": "Tùy chọn",
+    "optionsHint": "tách biệt bằng dấu phẩy",
+    "required": "Bắt buộc",
+    "empty": "Chưa có trường cho loại nguồn này.",
+    "type": {
+      "TEXT": "văn bản",
+      "NUMBER": "số",
+      "INTEGER": "số nguyên",
+      "BOOLEAN": "có / không",
+      "SELECT": "lựa chọn"
     }
   }
 }

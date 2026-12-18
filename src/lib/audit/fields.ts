@@ -37,6 +37,15 @@ export const AUDIT_FIELDS = {
     "bookingFeePct", "subscriptionFiat", "subscriptionPeriod", "currency",
     "includedInvoices", "includedCampaigns", "isDefault", "active",
   ],
+  // Поле карточки объекта (этап 0 единого ТЗ): что завели или убрали в
+  // шаблоне. `options` — список вариантов, он короткий и не секрет.
+  // `key` в белый список не попадает: сторож запрещает любое поле, чьё имя
+  // похоже на секрет, и правило это ослаблять нельзя ради удобства. Сам ключ
+  // поля идёт в `details` действия — там он не поле сущности.
+  CardTemplate: [
+    "id", "kind", "label", "valueType", "unit", "options", "required",
+    "position",
+  ],
   // `overrides` — JSON-объект, он бы всё равно стал null; ставки поверх плана
   // пишутся в `details` числами.
   PartnerPlan: ["id", "companyId", "operatorId", "planId", "note", "activeFrom"],

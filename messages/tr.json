@@ -2041,6 +2041,10 @@
       "modules": {
         "title": "Modüller",
         "hint": "Temel bileşenlerin hangi ülkelerde ve hangi roller için açık olduğunu gösterir."
+      },
+      "cardTemplates": {
+        "title": "Kart alanları",
+        "hint": "Her kaynak türünün tanımlandığı alanlar: rüzgar, biyogaz, jeotermal, depolama, hane."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Ağlara enerji satışı",
       "householdFunding": "Hanehalkı finansmanı",
       "analytics": "Enerji analitiği"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Kart alanları",
+    "title": "Nesne kart alanları",
+    "intro": "Her kaynak türünün tanımlandığı alanlar. Buraya eklenen bir alan, üreticinin nesne kartında yayın olmadan görünür; borsa, oracle ve dağıtıcı bu alanları okumaz.",
+    "add": "Alan ekle",
+    "adding": "Ekleniyor…",
+    "remove": "Kaldır",
+    "key": "Anahtar",
+    "label": "Etiket",
+    "valueType": "Değer",
+    "unit": "Birim",
+    "options": "Seçenekler",
+    "optionsHint": "virgülle ayrılmış",
+    "required": "Zorunlu",
+    "empty": "Bu kaynak türü için henüz alan yok.",
+    "type": {
+      "TEXT": "metin",
+      "NUMBER": "sayı",
+      "INTEGER": "tam sayı",
+      "BOOLEAN": "evet / hayır",
+      "SELECT": "seçim"
     }
   }
 }

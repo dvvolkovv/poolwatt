@@ -3473,6 +3473,10 @@
       "modules": {
         "title": "Modullar",
         "hint": "Esasyň haýsy bölekleri açyk, haýsy ýurtlarda we haýsy rollarda."
+      },
+      "cardTemplates": {
+        "title": "Kartanyň meýdanlary",
+        "hint": "Her çeşme görnüşiniň beýan edilýän meýdanlary: şemal, biogaz, geotermal, saklaýyş, öý."
       }
     }
   },
@@ -3658,6 +3662,29 @@
       "gridSales": "Tory satmak",
       "householdFunding": "Aile maliýeleşdirmek",
       "analytics": "Energiýa analitiki"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Kartanyň meýdanlary",
+    "title": "Obýekt kartasynyň meýdanlary",
+    "intro": "Her çeşme görnüşiniň beýan edilýän meýdanlary. Bu ýerde goşulan meýdan öndürijiniň obýekt kartasynda çykmazdan görkezilýär; birja, orakl we dispeçer bu meýdanlary okamaýar.",
+    "add": "Meýdan goş",
+    "adding": "Goşulýar…",
+    "remove": "Aşak",
+    "key": "Klýuç",
+    "label": "Belgi",
+    "valueType": "Bahasy",
+    "unit": "Birlik",
+    "options": "Wariantlar",
+    "optionsHint": "gürrüňdeşlik bilen bölünen",
+    "required": "Talap edilýär",
+    "empty": "Bu çeşme görnüşi üçin heniz meýdan ýok.",
+    "type": {
+      "TEXT": "tekst",
+      "NUMBER": "sanj",
+      "INTEGER": "doly san",
+      "BOOLEAN": "hawa / ýok",
+      "SELECT": " saýlaw"
     }
   }
 }

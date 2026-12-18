@@ -3492,6 +3492,10 @@
       "modules": {
         "title": "Modules",
         "hint": "Quelles parties du noyau sont activées, dans quels pays et pour quels rôles."
+      },
+      "cardTemplates": {
+        "title": "Champs de carte",
+        "hint": "Champs décrivant chaque type de source : vent, biogaz, géothermie, stockage, ménage."
       }
     }
   },
@@ -3655,6 +3659,29 @@
       "gridSales": "Vente d'énergie aux réseaux",
       "householdFunding": "Financement des ménages",
       "analytics": "Analyse de l'énergie"
+    }
+  },
+  "cardTemplates": {
+    "nav": "Champs de carte",
+    "title": "Champs de carte d'objet",
+    "intro": "Champs décrivant chaque type de source. Un champ ajouté ici apparaît dans la carte d'objet du producteur sans publication ; l'échange, l'oracle et le répartiteur ne les lisent jamais.",
+    "add": "Ajouter un champ",
+    "adding": "Ajout en cours…",
+    "remove": "Supprimer",
+    "key": "Clé",
+    "label": "Étiquette",
+    "valueType": "Valeur",
+    "unit": "Unité",
+    "options": "Options",
+    "optionsHint": "séparés par des virgules",
+    "required": "Obligatoire",
+    "empty": "Pas encore de champs pour ce type de source.",
+    "type": {
+      "TEXT": "texte",
+      "NUMBER": "nombre",
+      "INTEGER": "nombre entier",
+      "BOOLEAN": "oui / non",
+      "SELECT": "choix"
     }
   }
 }
