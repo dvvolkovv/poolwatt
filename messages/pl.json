@@ -42,7 +42,128 @@
         "policy": "Polityka",
         "general": "Ogólne"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt to nowy rodzaj dostaw energii: inteligentna energia, bilansowanie i biznes oparty na energii. Gospodarstwa domowe i stacje ją generują, giełda i dyspozytor ją przesuwają, kierowcy i przemysł z niej korzystają. Każdy kilowatogodzina w sieci jest odnawialny i można to udowodnić.",
+    "seo": {
+      "title": "Poolwatt — inteligentna energia: generacja, bilansowanie i biznes oparty na energii",
+      "description": "Producenci i stacje ładowania zasilają giełdę i dyspozytora Poolwatt; kierowcy, gospodarstwa domowe, firmy sieciowe i biznesy kupują potrzebne kilowatogodziny. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Inteligentna energia",
+        "lead": "Nowy rodzaj dostaw energii: generacja, bilansowanie i biznes oparty na energii."
+      },
+      "how-it-works": {
+        "title": "Jak to działa",
+        "lead": "Trzy kroki od dachu do samochodu, fabryki lub sieci."
+      },
+      "energy-map": {
+        "title": "Mapa energii",
+        "lead": "Gdzie energia jest produkowana, gdzie jest przechowywana i gdzie obecnie jest nadwyżka."
+      },
+      "participants": {
+        "title": "Twoja droga wejścia",
+        "lead": "Siedem rodzajów uczestników, każdy z własnym zyskiem i własnymi drzwiami."
+      },
+      "mobile-app": {
+        "title": "W twojej kieszeni",
+        "lead": "Mapa stacji, płatności i portfel PLWT w jednej aplikacji."
+      },
+      "trust": {
+        "title": "Liczby i zaufanie",
+        "lead": "Tylko to, co może potwierdzić baza."
+      },
+      "act": {
+        "title": "Zacznij teraz",
+        "lead": "Cztery drzwi, wybierz swoje."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Producenci i stacje",
+        "text": "Panele na dachu, wiatr, woda, biomasa i domowe powerbanki. Odczyty z liczników są podpisywane przez urządzenia i weryfikowane przed wydaniem czegokolwiek."
+      },
+      "middle": {
+        "title": "Giełda i dyspozytor Poolwatt",
+        "text": "Każda zweryfikowana kilowatogodzina staje się tokenem. Książka zamówień dopasowuje ją według strefy handlowej; dyspozytor decyduje, co sprzedać teraz, a co przechować na drogi godzinę."
+      },
+      "right": {
+        "title": "Konsumenci, ładowanie i sieci",
+        "text": "Kierowcy ładują się w całej sieci, gospodarstwa domowe pokrywają swoje zużycie, firmy sieciowe i detaliczne kupują z magazynów w potrzebnych im godzinach."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Strefa",
+        "produced": "Wyprodukowano, 24 h",
+        "stored": "W magazynach",
+        "surplus": "Nadwyżka",
+        "price": "Cena strefy"
+      },
+      "storageOf": "z {capacity} kWh",
+      "assets": "{count} aktywnych obiektów",
+      "empty": "Brak aktywnych obiektów, więc mapa nie ma nic potwierdzonego do pokazania. Wypełni się sama, gdy producenci przejdą listing i zacznie napływać telemetria.",
+      "note": "Liczone są tylko zweryfikowane odczyty i aktywne obiekty z ostatnich 24 godzin. Nadwyżka godzinowa według regionów to następny krok."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Producenci zielonej energii",
+        "benefit": "Sprzedawaj każdą zweryfikowaną kilowatogodzinę na giełdzie lub firmom sieciowym, po swojej minimalnej cenie, z gwarancją pochodzenia.",
+        "cta": "Złóż wniosek o listing"
+      },
+      "households": {
+        "title": "Gospodarstwa domowe",
+        "benefit": "Panele słoneczne i powerbank w domu — za własne pieniądze lub z finansowaniem Poolwatt. Pokrywaj swoje zużycie, magazynuj tanią godzinę, sprzedawaj nadwyżki.",
+        "cta": "Otwórz domowy kabinet"
+      },
+      "stationOwners": {
+        "title": "Właściciele stacji ładowania",
+        "benefit": "Wystaw swoje punkty, zdobądź kierowców Poolwatt, wydawaj PLWT na swoją stację i rozwijaj sieć.",
+        "cta": "Otwórz kabinet operatora"
+      },
+      "installers": {
+        "title": "Producenci sprzętu i monterzy",
+        "benefit": "Zlecenia z zdjęciami, protokołami i podpisami; płatność za przyjęte prace.",
+        "cta": "Otwórz kabinet wykonawcy"
+      },
+      "drivers": {
+        "title": "Kierowcy i konsumenci",
+        "benefit": "Jedna aplikacja do ładowania, cashback za każdą sesję i kilowatogodziny kupione z wyprzedzeniem po preferowanej cenie.",
+        "cta": "Znajdź ładowarkę"
+      },
+      "utilities": {
+        "title": "Firmy sieciowe i handlowe",
+        "benefit": "Kupuj energię z domowych magazynów w godzinach, gdy jej brakuje. Książka zamówień strefowych działa już dzisiaj; dedykowane API i status agregatora wymagają umowy.",
+        "cta": "Zobacz książkę zamówień"
+      },
+      "investors": {
+        "title": "Biznes i inwestorzy",
+        "benefit": "Analiza nadwyżek dla centrów danych i zakładów: gdzie energia jest tańsza, w jakich godzinach i jak długo trwa nadwyżka. Subskrypcja w przygotowaniu.",
+        "cta": "Zobacz mapę energii"
+      }
+    },
+    "audienceAwaiting": "Wymagana umowa",
+    "mobileApp": {
+      "map": "Mapa każdej stacji z aktualną dostępnością",
+      "pay": "Rozpocznij sesję za pomocą QR i zapłać z salda",
+      "wallet": "Portfel PLWT, paragony i historia ładowania",
+      "cta": "Zainstaluj aplikację"
+    },
+    "trust": {
+      "points": "Punkty ładowania",
+      "countries": "Kraje",
+      "minted": "wydane kWh",
+      "approved": "Zweryfikowani uczestnicy",
+      "missing": "Żaden smart kontrakt nie został wdrożony i nie ma jeszcze kapitału rezerwowego — emisja, escrow, wykup i rezerwa są następnym etapem. Wolimy to powiedzieć niż podać liczbę."
+    },
+    "act": {
+      "download": "Zainstaluj aplikację",
+      "listing": "Aplikuj o listing",
+      "connect": "Podłącz stację lub generację",
+      "analytics": "Poproś o analitykę"
+    },
+    "topProducers": "Najlepsi producenci"
   },
   "stats": {
     "totalCapacity": "Całkowita pojemność",

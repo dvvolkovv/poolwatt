@@ -15,8 +15,41 @@ import type { NewsTheme } from "@/lib/news";
 import { auth } from "@/lib/auth";
 import { readFavoriteProducerHandles } from "@/lib/favorites";
 import { ContractorsBlock } from "@/components/contractor/contractors-block";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { EnergyMapBlock } from "@/components/landing/energy-map-block";
+import { ParticipantsBlock } from "@/components/landing/participants-block";
+import { MobileAppBlock } from "@/components/landing/mobile-app-block";
+import { TrustBlock } from "@/components/landing/trust-block";
+import { ActBlock } from "@/components/landing/act-block";
+import { SUPPORTED_LOCALES } from "@/lib/locales";
 
 export const revalidate = 60;
+
+const SITE = "https://poolwatt.com";
+
+/**
+ * Этап 5 единого ТЗ, «SEO-заголовки». До этого у лендинга своих метаданных не
+ * было вовсе: все тридцать языков наследовали одно английское описание из
+ * корневой разметки, и поисковику было нечем отличить `/ru` от `/sk`.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "home" });
+  return {
+    title: t("seo.title"),
+    description: t("seo.description"),
+    alternates: {
+      canonical: `${SITE}/${locale}`,
+      languages: Object.fromEntries(
+        SUPPORTED_LOCALES.map((l) => [l, `${SITE}/${l}`]),
+      ),
+    },
+  };
+}
 
 export default async function Home({
   params,
@@ -56,8 +89,8 @@ export default async function Home({
   return (
     <main className="bg-bg">
       <div className="max-w-[1600px] mx-auto px-4 md:px-12 xl:px-20">
-        {/* HERO */}
-        <section className="py-12 md:py-28">
+        {/* БЛОК 1 ТЗ — миссия: умная энергетика, балансировка, бизнес. */}
+        <section id="mission" className="py-12 md:py-28 scroll-mt-24">
           <div className="grid gap-8 items-end lg:grid-cols-12">
             <div className="lg:col-span-8">
               <div className="num text-[11px] uppercase tracking-[0.3em] text-up mb-6 inline-flex items-center gap-2">
@@ -134,13 +167,18 @@ export default async function Home({
           </section>
         )}
 
+        <HowItWorks />
+
+        <EnergyMapBlock />
+
+        <ParticipantsBlock locale={locale} />
+
         {/* PRODUCER TABLE */}
         <section id="producers" className="py-12 scroll-mt-24">
-          <div className="num text-[11px] uppercase tracking-[0.3em] text-muted mb-2">
-            Section · I
-          </div>
-          <h2 className="text-[32px] md:text-[40px] font-bold tracking-[-0.03em] mb-8">
-            Top producers.
+          {/* Заголовок был английским на всех тридцати языках, а номер
+              «Section · I» спорил с нумерацией семи блоков ТЗ. */}
+          <h2 className="text-[28px] md:text-[40px] font-bold tracking-[-0.03em] mb-8">
+            {th("topProducers")}
           </h2>
           {rows.length > 0 ? (
             <ProducerListClient
@@ -157,6 +195,12 @@ export default async function Home({
         </section>
 
         <ContractorsBlock locale={locale} />
+
+        <MobileAppBlock locale={locale} />
+
+        <TrustBlock />
+
+        <ActBlock locale={locale} />
       </div>
     </main>
   );

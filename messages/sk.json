@@ -162,7 +162,8 @@
       "listing": "Prejsť listingom",
       "connect": "Pripojiť stanicu alebo výrobu",
       "analytics": "Vyžiadať analytiku"
-    }
+    },
+    "topProducers": "Najlepší výrobcovia"
   },
   "stats": {
     "totalCapacity": "Celková kapacita",

@@ -42,7 +42,128 @@
         "policy": "Policy",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt yeni bir enerji təchizatı növüdür: ağıllı enerji, balanslaşdırma və enerji üzərində qurulmuş biznes. Evlər və stansiyalar onu istehsal edir, mübadilə və dispeçer onu hərəkət etdirir, sürücülər və sənaye onu istifadə edir. Şəbəkədəki hər kilovat-saat bərpa olunan enerjidır və bunu sübut etmək mümkündür.",
+    "seo": {
+      "title": "Poolwatt — ağıllı enerji: istehsal, balanslaşdırma və enerji üzərində qurulmuş biznes",
+      "description": "İstehsalçılar və şarj stansiyaları Poolwatt mübadiləsinə və dispeçerə enerji verir; sürücülər, evlər, şəbəkə şirkətləri və bizneslər lazım olan kilovat-saatları alır. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Ağıllı enerji",
+        "lead": "Yeni bir enerji təchizatı növü: istehsal, balanslaşdırma və enerji üzərində qurulmuş biznes."
+      },
+      "how-it-works": {
+        "title": "Necə işləyir",
+        "lead": "Bir damdan avtomobilə, fabrikinə və ya şəbəkəyə üç addım."
+      },
+      "energy-map": {
+        "title": "Enerji xəritəsi",
+        "lead": "Enerjinin istehsal edildiyi, saxlandığı və hazırda artıqlığı olduğu yerlər."
+      },
+      "participants": {
+        "title": "Sizin giriş yolunuz",
+        "lead": "Hər biri öz qazancı və öz qapısı olan yeddi iştirakçı növü."
+      },
+      "mobile-app": {
+        "title": "Cibinizdə",
+        "lead": "Stansiya xəritəsi, ödəniş və PLWT cüzdanı bir tətbiqdə."
+      },
+      "trust": {
+        "title": "Rəqəmlər və etibar",
+        "lead": "Yalnız verilənlər bazası tərəfindən təsdiqlənənlər."
+      },
+      "act": {
+        "title": "İndi başlayın",
+        "lead": "Dörd qapı, özünüzü seçin."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "İstehsalçılar və stansiyalar",
+        "text": "Dam panelləri, külək, su, biokütlə və ev enerji bankları. Sayğac oxumaları avadanlıq tərəfindən imzalanır və hər hansı bir şey buraxılmadan əvvəl təsdiqlənir."
+      },
+      "middle": {
+        "title": "Poolwatt mübadiləsi və dispeçer",
+        "text": "Hər təsdiqlənmiş kilovat-saat tokenə çevrilir. Sifariş kitabı onu ticarət zonasına görə uyğunlaşdırır; dispeçer indi nə satılacağını və bahalı saat üçün nəyi saxlamağı qərarlaşdırır."
+      },
+      "right": {
+        "title": "İstehlakçılar, şarj və şəbəkələr",
+        "text": "Sürücülər şəbəkə boyunca şarj olurlar, evlər öz yükünü qarşılayır, şəbəkə və pərakəndə şirkətlər lazım olan saatlarda saxlamadan alırlar."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zona",
+        "produced": "İstehsal edilmiş, 24 saat",
+        "stored": "Saxlanılır",
+        "surplus": "Artıq",
+        "price": "Zona qiyməti"
+      },
+      "storageOf": "{capacity} kWh-dan",
+      "assets": "{count} aktiv obyekt",
+      "empty": "Hələ aktiv obyekt yoxdur, buna görə xəritədə göstəriləcək təsdiqlənmiş heç nə yoxdur. İstehsalçılar siyahıya alınarkən və telemetriya gəlməyə başladıqca, o öz-özünə dolacaq.",
+      "note": "Yalnız təsdiqlənmiş oxumalar və aktiv obyektlər son 24 saat ərzində hesablanır. Saat-ba-saat artıq bölgələr üzrə növbəti addımdır."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Yaşıl enerji istehsalçıları",
+        "benefit": "Hər təsdiqlənmiş kilovat-saatı mübadilədə və ya şəbəkə şirkətlərinə, öz minimum qiymətinizlə, mənşəyi təsdiqlənmiş şəkildə satmaq.",
+        "cta": "Siyahıya alınmaq üçün müraciət edin"
+      },
+      "households": {
+        "title": "Evlər",
+        "benefit": "Evdə günəş panelləri və enerji bankı — öz pulunuzla və ya Poolwatt maliyyələşdirməsi ilə. Öz istehlakınızı qarşılayın, ucuz saatı saxlayın, artıqı satın.",
+        "cta": "Evin kabinetini açın"
+      },
+      "stationOwners": {
+        "title": "Şarj stansiyası sahibləri",
+        "benefit": "Nöqtələrinizi siyahıya alın, Poolwatt sürücülərini əldə edin, stansiyanız üçün PLWT buraxın və şəbəkəni genişləndirin.",
+        "cta": "Operator kabinetini açın"
+      },
+      "installers": {
+        "title": "Avadanlıq istehsalçıları və quraşdırıcılar",
+        "benefit": "Şəkillərlə iş sifarişləri, aktlar və imzalar; qəbul edilmiş işlərə görə ödəniş.",
+        "cta": "Podratçı kabinetini açın"
+      },
+      "drivers": {
+        "title": "Sürücülər və istehlakçılar",
+        "benefit": "Zarj etmə üçün bir tətbiq, hər seansda cashback və bəyəndiyiniz qiymətə əvvəlcədən alınmış kilovat-saatlar.",
+        "cta": "Zarj cihazı tapın"
+      },
+      "utilities": {
+        "title": "Şəbəkə və pərakəndə şirkətlər",
+        "benefit": "Enerjini ev anbarından çatışmadığı saatlarda satın alın. Zona sifariş kitabı bu gün işləyir; xüsusi API və aggregator statusu razılaşma tələb edir.",
+        "cta": "Sifariş kitabını görün"
+      },
+      "investors": {
+        "title": "Biznes və investorlar",
+        "benefit": "Məlumat mərkəzləri və istehsalatlar üçün artıq analiz: harada enerji ucuzdur, hansı saatlarda və artıq nə qədər davam edir. Abunəlik hazırlanır.",
+        "cta": "Enerji xəritəsini görün"
+      }
+    },
+    "audienceAwaiting": "Razılaşma tələb olunur",
+    "mobileApp": {
+      "map": "Hər stansiyanın canlı mövcudluğu ilə xəritəsi",
+      "pay": "QR ilə seansı başlayın və balansınızdan ödəniş edin",
+      "wallet": "PLWT cüzdanı, çeklər və zarj tarixçəsi",
+      "cta": "Tətbiqi quraşdırın"
+    },
+    "trust": {
+      "points": "Zarj nöqtələri",
+      "countries": "Ölkələr",
+      "minted": "buraxılan kWh",
+      "approved": "Təsdiqlənmiş iştirakçılar",
+      "missing": "Heç bir smart müqavilə yerləşdirilməyib və hələ rezerv kapital yoxdur — buraxılış, eskro, geri ödəmə və rezerv növbəti mərhələdir. Biz bunu birbaşa deməyi üstün tuturuq, rəqəm çəkmək əvəzinə."
+    },
+    "act": {
+      "download": "Tətbiqi quraşdırın",
+      "listing": "Siyahıya almaq üçün müraciət edin",
+      "connect": "Stansiyanı və ya istehsalı qoşun",
+      "analytics": "Analitikaları tələb edin"
+    },
+    "topProducers": "Ən yaxşı istehsalçılar"
   },
   "stats": {
     "totalCapacity": "Ümumi tutum",

@@ -42,7 +42,128 @@
         "policy": "Policy",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt este un nou tip de furnizare de energie: energie inteligentă, echilibrare și afaceri bazate pe energie. Gospodăriile și stațiile o generează, schimbul și dispeceratul o transportă, șoferii și industria o folosesc. Fiecare kilowatt-oră de pe rețea este regenerabil și poate fi dovedit.",
+    "seo": {
+      "title": "Poolwatt — energie inteligentă: generare, echilibrare și afaceri bazate pe energie",
+      "description": "Producătorii și stațiile de încărcare alimentează schimbul și dispeceratul Poolwatt; șoferii, gospodăriile, companiile de rețea și afacerile cumpără kilowatt-orile de care au nevoie. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Energie inteligentă",
+        "lead": "Un nou tip de furnizare de energie: generare, echilibrare și afaceri bazate pe energie."
+      },
+      "how-it-works": {
+        "title": "Cum funcționează",
+        "lead": "Trei pași de la acoperiș la o mașină, o fabrică sau rețea."
+      },
+      "energy-map": {
+        "title": "Hartă energetică",
+        "lead": "Unde este produsă energia, unde este stocată și unde este surplusul în acest moment."
+      },
+      "participants": {
+        "title": "Calea ta de intrare",
+        "lead": "Șapte tipuri de participanți, fiecare cu propriul câștig și propria ușă."
+      },
+      "mobile-app": {
+        "title": "În buzunarul tău",
+        "lead": "Harta stațiilor, plată și portofelul PLWT într-o singură aplicație."
+      },
+      "trust": {
+        "title": "Numere și încredere",
+        "lead": "Numai ceea ce poate confirma baza de date."
+      },
+      "act": {
+        "title": "Începe acum",
+        "lead": "Patru uși, alege-o pe a ta."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Producători și stații",
+        "text": "Panouri pe acoperiș, vânt, apă, biomasă și bănci de energie acasă. Citirile măsurătorului sunt semnate de echipament și validate înainte ca ceva să fie emis."
+      },
+      "middle": {
+        "title": "Schimbul și dispeceratul Poolwatt",
+        "text": "Fiecare kilowatt-oră validat devine un token. Cartea de comenzi îl potrivește după zona de tranzacționare; dispeceratul decide ce să vândă acum și ce să stocheze pentru ora scumpă."
+      },
+      "right": {
+        "title": "Consumatori, încărcare și rețele",
+        "text": "Șoferii se încarcă în întreaga rețea, gospodăriile își acoperă propriul consum, companiile de rețea și retail cumpără din stocuri în orele de care au nevoie."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zona",
+        "produced": "Produs, 24 h",
+        "stored": "În stoc",
+        "surplus": "Excedent",
+        "price": "Prețul zonei"
+      },
+      "storageOf": "din {capacity} kWh",
+      "assets": "{count} active",
+      "empty": "Încă nu există active, așa că harta nu are nimic confirmat de arătat. Se va umple singură pe măsură ce producătorii trec prin listare și telemetria începe să sosească.",
+      "note": "Se iau în considerare doar citirile validate și activele active din ultimele 24 de ore. Surplusul pe ore și regiuni este următorul pas."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Producători de energie verde",
+        "benefit": "Vindeți fiecare kilowatt-oră validat pe schimb sau companiilor de rețea, la prețul vostru minim, cu o garanție de origine atașată.",
+        "cta": "Aplică pentru listare"
+      },
+      "households": {
+        "title": "Gospodării",
+        "benefit": "Panouri solare și o bancă de energie acasă — banii tăi sau finanțarea Poolwatt. Acoperiți-vă propriul consum, stocați ora ieftină, vindeți surplusul.",
+        "cta": "Deschide cabinetul de acasă"
+      },
+      "stationOwners": {
+        "title": "Proprietarii stațiilor de încărcare",
+        "benefit": "Listează-ți punctele, obține șoferi Poolwatt, emite PLWT pentru stația ta și dezvoltă rețeaua.",
+        "cta": "Deschide cabinetul operatorului"
+      },
+      "installers": {
+        "title": "Producători de echipamente și instalatori",
+        "benefit": "Comenzi de lucru cu fotografii, acte și semnături; plată pentru lucrările acceptate.",
+        "cta": "Deschide cabinetul contractorului"
+      },
+      "drivers": {
+        "title": "Șoferi și consumatori",
+        "benefit": "O aplicație pentru încărcare, cashback pentru fiecare sesiune și kilowatt-oră cumpărată în avans la prețul dorit.",
+        "cta": "Găsește o stație de încărcare"
+      },
+      "utilities": {
+        "title": "Companii de rețea și retail",
+        "benefit": "Cumpără energie din stocurile gospodăriilor în orele în care îți lipsește. Cartea de comenzi pe zone funcționează deja; un API dedicat și statutul de agregator necesită un acord.",
+        "cta": "Vezi cartea de comenzi"
+      },
+      "investors": {
+        "title": "Afaceri și investitori",
+        "benefit": "Analiza surplusului pentru centre de date și fabrici: unde energia este ieftină, în ce ore și cât durează surplusul. Abonamentul este în lucru.",
+        "cta": "Vezi harta energiei"
+      }
+    },
+    "audienceAwaiting": "Necesită un acord",
+    "mobileApp": {
+      "map": "Harta fiecărei stații cu disponibilitate în timp real",
+      "pay": "Începe o sesiune prin QR și plătește din soldul tău",
+      "wallet": "Portofel PLWT, chitanțe și istoric de încărcări",
+      "cta": "Instalează aplicația"
+    },
+    "trust": {
+      "points": "Puncte de încărcare",
+      "countries": "Țări",
+      "minted": "kWh emise",
+      "approved": "Participanți verificați",
+      "missing": "Niciun contract smart nu este desfășurat și nu există capital de rezervă încă — emiterea, escrow, răscumpărarea și rezerva sunt următoarea etapă. Preferăm să spunem asta decât să desenăm un număr."
+    },
+    "act": {
+      "download": "Instalează aplicația",
+      "listing": "Aplică pentru listare",
+      "connect": "Conectează o stație sau o generație",
+      "analytics": "Solicită analize"
+    },
+    "topProducers": "Cei mai buni producători"
   },
   "stats": {
     "totalCapacity": "Capacitate totală",

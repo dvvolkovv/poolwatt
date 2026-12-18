@@ -42,7 +42,128 @@
         "policy": "Politika",
         "general": "Bendra"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt yra naujas energijos tiekimo tipas: protinga energija, balansavimas ir verslas, pagrįstas energija. Namai ir stotys ją generuoja, birža ir dispečeris ją perkelia, vairuotojai ir pramonė ją naudoja. Kiekviena kilovatvalandė tinkle yra atsinaujinanti, ir tai galima įrodyti.",
+    "seo": {
+      "title": "Poolwatt — protinga energija: generavimas, balansavimas ir verslas, pagrįstas energija",
+      "description": "Gamintojai ir įkrovimo stotys tiekią Poolwatt biržai ir dispečeriui; vairuotojai, namų ūkiai, tinklo įmonės ir verslai perka reikalingas kilovatvalandes. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Protinga energija",
+        "lead": "Naujas energijos tiekimo tipas: generavimas, balansavimas ir verslas, pagrįstas energija."
+      },
+      "how-it-works": {
+        "title": "Kaip tai veikia",
+        "lead": "Trys žingsniai nuo stogo iki automobilio, gamyklos ar tinklo."
+      },
+      "energy-map": {
+        "title": "Energijos žemėlapis",
+        "lead": "Kur energija gaminama, kur ji saugoma ir kur šiuo metu yra perteklius."
+      },
+      "participants": {
+        "title": "Jūsų kelias į vidų",
+        "lead": "Septynios dalyvių rūšys, kiekviena su savo nauda ir savo durimis."
+      },
+      "mobile-app": {
+        "title": "Jūsų kišenėje",
+        "lead": "Stotelių žemėlapis, mokėjimai ir PLWT piniginė vienoje programėlėje."
+      },
+      "trust": {
+        "title": "Skaičiai ir pasitikėjimas",
+        "lead": "Tik tai, ką gali patvirtinti duomenų bazė."
+      },
+      "act": {
+        "title": "Pradėkite dabar",
+        "lead": "Ketverios durys, pasirinkite savo."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Gamintojai ir stotys",
+        "text": "Stogo panelės, vėjas, vanduo, biomasė ir namų energijos bankai. Skaitiklio rodmenys yra pasirašyti įrenginio ir patvirtinami prieš išleidžiant."
+      },
+      "middle": {
+        "title": "Poolwatt birža ir dispečeris",
+        "text": "Kiekviena patvirtinta kilovatvalandė tampa žetonu. Užsakymų knyga ją suderina pagal prekybos zoną; dispečeris nusprendžia, ką parduoti dabar ir ką saugoti brangiuoju metu."
+      },
+      "right": {
+        "title": "Vartotojai, įkrovimas ir tinklai",
+        "text": "Vairuotojai įsikrauna visoje tinkle, namų ūkiai padengia savo vartojimą, tinklo ir mažmeninės prekybos įmonės perka iš saugyklų joms reikalingais valandomis."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zona",
+        "produced": "Pagaminta, 24 h",
+        "stored": "Saugoma",
+        "surplus": "Perteklius",
+        "price": "Zonos kaina"
+      },
+      "storageOf": "iš {capacity} kWh",
+      "assets": "{count} aktyvūs objektai",
+      "empty": "Dar nėra aktyvių objektų, todėl žemėlapis neturi ką patvirtinti. Jis užsipildys, kai gamintojai pereis sąrašą ir pradės gauti telemetriją.",
+      "note": "Apskaičiuojami tik patvirtinti rodmenys ir aktyvūs objektai per pastarąsias 24 valandas. Perteklius pagal valandas ir regionus — kitas žingsnis."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Žalios energijos gamintojai",
+        "benefit": "Parduokite kiekvieną patvirtintą kilovatvalandę biržoje arba tinklo įmonėms, už savo nustatytą kainą, su kilmės garantija.",
+        "cta": "Prašyti sąrašo"
+      },
+      "households": {
+        "title": "Namų ūkiai",
+        "benefit": "Saulės panelės ir energijos bankas namuose — jūsų pačių lėšos arba Poolwatt finansavimas. Padengti savo vartojimą, saugoti pigų laiką, parduoti perteklių.",
+        "cta": "Atidaryti namų kabinetą"
+      },
+      "stationOwners": {
+        "title": "Įkrovimo stotelių savininkai",
+        "benefit": "Surašykite savo taškus, gaukite Poolwatt vairuotojus, išduokite PLWT savo stotiai ir plėskite tinklą.",
+        "cta": "Atidaryti operatoriaus kabinetą"
+      },
+      "installers": {
+        "title": "Įrangos gamintojai ir montuotojai",
+        "benefit": "Darbo užsakymai su nuotraukomis, aktais ir parašais; apmokėjimas už priimtus darbus.",
+        "cta": "Atidaryti rangovo kabinetą"
+      },
+      "drivers": {
+        "title": "Vairuotojai ir vartotojai",
+        "benefit": "Viena programa įkrovimui, grąžinimas už kiekvieną sesiją ir iš anksto nupirkti kilovatvalandžiai už jums patikusią kainą.",
+        "cta": "Rasti įkroviklį"
+      },
+      "utilities": {
+        "title": "Tinklo ir mažmeninės prekybos įmonės",
+        "benefit": "Pirkite energiją iš namų saugyklų tomis valandomis, kai jos trūksta. Zonos užsakymų knyga veikia jau šiandien; atskiram API ir agregatoriaus statusui reikia sutarties.",
+        "cta": "Peržiūrėti užsakymų knygą"
+      },
+      "investors": {
+        "title": "Verslas ir investuotojai",
+        "benefit": "Pertekliaus analizė duomenų centrams ir gamykloms: kur energija pigi, kuriomis valandomis ir kiek laiko trunka perteklius. Prenumerata yra ruošiamoje stadijoje.",
+        "cta": "Peržiūrėti energijos žemėlapį"
+      }
+    },
+    "audienceAwaiting": "Reikia sutarties",
+    "mobileApp": {
+      "map": "Kiekvienos stoties žemėlapis su gyva prieinamumu",
+      "pay": "Pradėti sesiją pagal QR ir apmokėti iš savo balanso",
+      "wallet": "PLWT piniginė, kvitai ir įkrovimo istorija",
+      "cta": "Įdiegti programėlę"
+    },
+    "trust": {
+      "points": "Įkrovimo punktai",
+      "countries": "Šalys",
+      "minted": "išduotų kWh",
+      "approved": "Patvirtinti dalyviai",
+      "missing": "Nėra išdėstyto išmaniojo kontrakto ir rezervinio kapitalo — emisija, užstatas, išpirkimas ir rezervas yra kitas etapas. Mes mieliau tai pasakytume tiesiai, nei nupieštume skaičių."
+    },
+    "act": {
+      "download": "Įdiegti programėlę",
+      "listing": "Pateikti paraišką sąrašui",
+      "connect": "Prijungti stotį arba generaciją",
+      "analytics": "Prašyti analizės"
+    },
+    "topProducers": "Geriausi gamintojai"
   },
   "stats": {
     "totalCapacity": "Bendra talpa",

@@ -42,7 +42,128 @@
         "policy": "Policy",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt là một loại cung cấp điện mới: năng lượng thông minh, cân bằng và kinh doanh dựa trên năng lượng. Các hộ gia đình và trạm sản xuất ra nó, sàn giao dịch và người điều phối chuyển nó, các tài xế và ngành công nghiệp sử dụng nó. Mỗi kilowatt-giờ trên lưới là tái tạo, và điều đó có thể được chứng minh.",
+    "seo": {
+      "title": "Poolwatt — năng lượng thông minh: sản xuất, cân bằng và kinh doanh dựa trên năng lượng",
+      "description": "Các nhà sản xuất và trạm sạc cung cấp năng lượng cho sàn giao dịch và người điều phối Poolwatt; các tài xế, hộ gia đình, công ty lưới điện và doanh nghiệp mua những kilowatt-giờ họ cần. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Năng lượng thông minh",
+        "lead": "Một loại cung cấp điện mới: sản xuất, cân bằng và kinh doanh dựa trên năng lượng."
+      },
+      "how-it-works": {
+        "title": "Cách thức hoạt động",
+        "lead": "Ba bước từ mái nhà đến xe hơi, nhà máy hoặc lưới điện."
+      },
+      "energy-map": {
+        "title": "Bản đồ năng lượng",
+        "lead": "Nơi sản xuất điện, nơi lưu trữ và nơi thặng dư ngay bây giờ."
+      },
+      "participants": {
+        "title": "Cách tham gia",
+        "lead": "Bảy loại người tham gia, mỗi người có lợi ích và cánh cửa riêng."
+      },
+      "mobile-app": {
+        "title": "Trong túi của bạn",
+        "lead": "Bản đồ trạm, thanh toán và ví PLWT trong một ứng dụng."
+      },
+      "trust": {
+        "title": "Số liệu và sự tin cậy",
+        "lead": "Chỉ những gì cơ sở dữ liệu có thể xác nhận."
+      },
+      "act": {
+        "title": "Bắt đầu ngay",
+        "lead": "Bốn cánh cửa, chọn cánh cửa của bạn."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Nhà sản xuất và trạm",
+        "text": "Các tấm pin trên mái, gió, nước, sinh khối và các bộ lưu điện gia đình. Các chỉ số đo được ký bởi thiết bị và được xác thực trước khi bất cứ điều gì được phát hành."
+      },
+      "middle": {
+        "title": "Sàn giao dịch và người điều phối Poolwatt",
+        "text": "Mỗi kilowatt-giờ đã xác thực trở thành một token. Sổ đặt hàng khớp nó theo khu vực giao dịch; người điều phối quyết định cái gì nên bán ngay bây giờ và cái gì nên lưu trữ cho giờ đắt đỏ."
+      },
+      "right": {
+        "title": "Người tiêu dùng, sạc và lưới điện",
+        "text": "Các tài xế sạc qua mạng, hộ gia đình tự đáp ứng nhu cầu của mình, các công ty lưới điện và bán lẻ mua từ kho trong những giờ họ cần."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Khu vực",
+        "produced": "Sản xuất, 24 giờ",
+        "stored": "Trong kho",
+        "surplus": "Thặng dư",
+        "price": "Giá khu vực"
+      },
+      "storageOf": "của {capacity} kWh",
+      "assets": "{count} tài sản hoạt động",
+      "empty": "Chưa có tài sản hoạt động nào, vì vậy bản đồ không có gì được xác nhận để hiển thị. Nó sẽ tự động lấp đầy khi các nhà sản xuất hoàn thành việc niêm yết và dữ liệu bắt đầu được gửi đến.",
+      "note": "Chỉ tính các chỉ số đã được xác thực và tài sản hoạt động trong 24 giờ qua. Thặng dư theo giờ và khu vực là bước tiếp theo."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Nhà sản xuất năng lượng xanh",
+        "benefit": "Bán mỗi kilowatt-giờ đã xác thực trên sàn giao dịch hoặc cho các công ty lưới điện, với giá sàn của riêng bạn, kèm theo chứng nhận nguồn gốc.",
+        "cta": "Đăng ký niêm yết"
+      },
+      "households": {
+        "title": "Hộ gia đình",
+        "benefit": "Các tấm pin mặt trời và bộ lưu điện tại nhà — tiền của bạn hoặc tài trợ từ Poolwatt. Đáp ứng nhu cầu của bạn, lưu trữ giờ rẻ, bán thặng dư.",
+        "cta": "Mở tủ nhà"
+      },
+      "stationOwners": {
+        "title": "Chủ sở hữu trạm sạc",
+        "benefit": "Liệt kê các điểm của bạn, nhận tài xế Poolwatt, phát hành PLWT cho trạm của bạn và phát triển mạng lưới.",
+        "cta": "Mở cabinet của nhà điều hành"
+      },
+      "installers": {
+        "title": "Nhà sản xuất và lắp đặt thiết bị",
+        "benefit": "Đơn hàng với hình ảnh, biên bản và chữ ký; thanh toán cho công việc đã chấp nhận.",
+        "cta": "Mở cabinet của nhà thầu"
+      },
+      "drivers": {
+        "title": "Tài xế và người tiêu dùng",
+        "benefit": "Một ứng dụng cho việc sạc, hoàn tiền cho mỗi phiên và kilowatt-giờ đã mua trước với giá bạn thích.",
+        "cta": "Tìm một trạm sạc"
+      },
+      "utilities": {
+        "title": "Công ty lưới điện và bán lẻ",
+        "benefit": "Mua năng lượng từ kho gia đình trong những giờ bạn thiếu. Sổ đặt hàng theo vùng hoạt động hôm nay; API chuyên dụng và trạng thái aggregator cần có thỏa thuận.",
+        "cta": "Xem sổ đặt hàng"
+      },
+      "investors": {
+        "title": "Doanh nghiệp và nhà đầu tư",
+        "benefit": "Phân tích thặng dư cho trung tâm dữ liệu và nhà máy: nơi nào điện rẻ, trong những giờ nào, và thặng dư kéo dài bao lâu. Đăng ký đang được thực hiện.",
+        "cta": "Xem bản đồ năng lượng"
+      }
+    },
+    "audienceAwaiting": "Cần có thỏa thuận",
+    "mobileApp": {
+      "map": "Bản đồ của mọi trạm với tình trạng sẵn có trực tiếp",
+      "pay": "Bắt đầu phiên bằng QR và thanh toán từ số dư của bạn",
+      "wallet": "Ví PLWT, biên lai và lịch sử sạc",
+      "cta": "Cài đặt ứng dụng"
+    },
+    "trust": {
+      "points": "Điểm sạc",
+      "countries": "Quốc gia",
+      "minted": "kWh đã phát hành",
+      "approved": "Thành viên đã xác minh",
+      "missing": "Chưa có hợp đồng thông minh nào được triển khai và chưa có vốn dự trữ — phát hành, ký quỹ, thanh lý và dự trữ là giai đoạn tiếp theo. Chúng tôi thích nói như vậy hơn là đưa ra một con số."
+    },
+    "act": {
+      "download": "Cài đặt ứng dụng",
+      "listing": "Đăng ký để niêm yết",
+      "connect": "Kết nối một trạm hoặc phát điện",
+      "analytics": "Yêu cầu phân tích"
+    },
+    "topProducers": "Nhà sản xuất hàng đầu"
   },
   "stats": {
     "totalCapacity": "Tổng dung lượng",

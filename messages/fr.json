@@ -42,7 +42,128 @@
         "policy": "Politique",
         "general": "Général"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt est un nouveau type d'approvisionnement en énergie : énergie intelligente, équilibrage et affaires basées sur l'énergie. Les ménages et les stations la génèrent, l'échange et le dispatcher la déplacent, les conducteurs et l'industrie l'utilisent. Chaque kilowatt-heure sur le réseau est renouvelable, et cela peut être prouvé.",
+    "seo": {
+      "title": "Poolwatt — énergie intelligente : génération, équilibrage et affaires basées sur l'énergie",
+      "description": "Les producteurs et les stations de recharge alimentent l'échange et le dispatcher Poolwatt ; les conducteurs, les ménages, les entreprises de réseau et les entreprises achètent les kilowatt-heures dont ils ont besoin. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Énergie intelligente",
+        "lead": "Un nouveau type d'approvisionnement en énergie : génération, équilibrage et affaires basées sur l'énergie."
+      },
+      "how-it-works": {
+        "title": "Comment ça fonctionne",
+        "lead": "Trois étapes d'un toit à une voiture, une usine ou le réseau."
+      },
+      "energy-map": {
+        "title": "Carte de l'énergie",
+        "lead": "Où l'énergie est produite, où elle est stockée, et où le surplus se trouve en ce moment."
+      },
+      "participants": {
+        "title": "Votre chemin d'accès",
+        "lead": "Sept types de participants, chacun avec son propre gain et sa propre porte."
+      },
+      "mobile-app": {
+        "title": "Dans votre poche",
+        "lead": "Carte des stations, paiement et le portefeuille PLWT dans une seule application."
+      },
+      "trust": {
+        "title": "Chiffres et confiance",
+        "lead": "Seulement ce que la base de données peut confirmer."
+      },
+      "act": {
+        "title": "Commencez maintenant",
+        "lead": "Quatre portes, choisissez la vôtre."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Producteurs et stations",
+        "text": "Panneaux sur le toit, vent, eau, biomasse et batteries domestiques. Les relevés sont signés par l'équipement et validés avant toute émission."
+      },
+      "middle": {
+        "title": "Échange et dispatcher Poolwatt",
+        "text": "Chaque kilowatt-heure validé devient un jeton. Le carnet de commandes le fait correspondre par zone de commerce ; le dispatcher décide quoi vendre maintenant et quoi stocker pour l'heure chère."
+      },
+      "right": {
+        "title": "Consommateurs, recharge et réseaux",
+        "text": "Les conducteurs se rechargent sur le réseau, les ménages couvrent leur propre consommation, les entreprises de réseau et de détail achètent depuis le stockage aux heures dont elles ont besoin."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zone",
+        "produced": "Produit, 24 h",
+        "stored": "En stockage",
+        "surplus": "Surplus",
+        "price": "Prix de la zone"
+      },
+      "storageOf": "de {capacity} kWh",
+      "assets": "{count} actifs actifs",
+      "empty": "Pas encore d'actifs actifs, donc la carte n'a rien de confirmé à montrer. Elle se remplira au fur et à mesure que les producteurs passeront le listing et que la télémétrie commencera à arriver.",
+      "note": "Seules les lectures validées et les actifs actifs sont prises en compte, dernières 24 heures. Le surplus heure par heure par région est la prochaine étape."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Producteurs d'énergie verte",
+        "benefit": "Vendez chaque kilowatt-heure validé sur l'échange ou aux entreprises de réseau, à votre propre prix de plancher, avec une garantie d'origine jointe.",
+        "cta": "Demandez à être listé"
+      },
+      "households": {
+        "title": "Ménages",
+        "benefit": "Panneaux solaires et une batterie à domicile — vos propres fonds ou un financement Poolwatt. Couvrez votre propre consommation, stockez l'heure bon marché, vendez le surplus.",
+        "cta": "Ouvrir le cabinet à domicile"
+      },
+      "stationOwners": {
+        "title": "Propriétaires de stations de recharge",
+        "benefit": "Listez vos points, attirez des conducteurs Poolwatt, émettez des PLWT contre votre station et développez le réseau.",
+        "cta": "Ouvrir le cabinet d'opérateur"
+      },
+      "installers": {
+        "title": "Fabricants et installateurs d'équipements",
+        "benefit": "Ordres de travail avec photos, actes et signatures ; paiement contre travaux acceptés.",
+        "cta": "Ouvrir le cabinet de l'entrepreneur"
+      },
+      "drivers": {
+        "title": "Conducteurs et consommateurs",
+        "benefit": "Une application pour charger, cashback sur chaque session et kilowattheures achetés à l'avance au prix que vous aimez.",
+        "cta": "Trouver un chargeur"
+      },
+      "utilities": {
+        "title": "Entreprises de réseau et de détail",
+        "benefit": "Achetez de l'énergie à partir de stockage domestique aux heures où vous en avez besoin. Le carnet de commandes par zone fonctionne déjà aujourd'hui ; un API dédié et le statut d'agrégateur nécessitent un accord.",
+        "cta": "Voir le carnet de commandes"
+      },
+      "investors": {
+        "title": "Entreprises et investisseurs",
+        "benefit": "Analytique de surplus pour centres de données et usines : où l'énergie est moins chère, à quelles heures et combien de temps dure le surplus. L'abonnement est en cours.",
+        "cta": "Voir la carte de l'énergie"
+      }
+    },
+    "audienceAwaiting": "Nécessite un accord",
+    "mobileApp": {
+      "map": "Carte de chaque station avec disponibilité en temps réel",
+      "pay": "Démarrer une session par QR et payer depuis votre solde",
+      "wallet": "Portefeuille PLWT, reçus et historique de chargement",
+      "cta": "Installer l'application"
+    },
+    "trust": {
+      "points": "Points de charge",
+      "countries": "Pays",
+      "minted": "kWh émis",
+      "approved": "Participants vérifiés",
+      "missing": "Aucun contrat intelligent n'est déployé et aucun capital de réserve n'existe encore — l'émission, l'entiercement, le remboursement et la réserve sont la prochaine étape. Nous préférons le dire ainsi plutôt que de donner un chiffre."
+    },
+    "act": {
+      "download": "Installer l'application",
+      "listing": "Demander un référencement",
+      "connect": "Connecter une station ou une génération",
+      "analytics": "Demander une analyse"
+    },
+    "topProducers": "Meilleurs producteurs"
   },
   "stats": {
     "totalCapacity": "Capacité totale",

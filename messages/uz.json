@@ -42,7 +42,128 @@
         "policy": "Policy",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt yangi turdagi energiya ta'minoti: aqlli energiya, muvozanat va energiya asosida qurilgan biznes. Xonadonlar va stansiyalar uni ishlab chiqaradi, birja va dispatcher uni harakatga keltiradi, haydovchilar va sanoat uni ishlatadi. Tarmoqdagi har bir kilovatt-soat qayta tiklanadigan va bu isbotlanishi mumkin.",
+    "seo": {
+      "title": "Poolwatt — aqlli energiya: ishlab chiqarish, muvozanat va energiya asosida qurilgan biznes",
+      "description": "Ishlab chiqaruvchilar va zaryadlash stansiyalari Poolwatt birjasiga va dispatcherga energiya taqdim etadi; haydovchilar, xonadonlar, tarmoq kompaniyalari va bizneslar kerakli kilovatt-soatlarni sotib oladi. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Aqlli energiya",
+        "lead": "Yangi turdagi energiya ta'minoti: ishlab chiqarish, muvozanat va energiya asosida qurilgan biznes."
+      },
+      "how-it-works": {
+        "title": "Qanday ishlaydi",
+        "lead": "Uch qadam: tomdan mashinaga, zavodga yoki tarmoqqa."
+      },
+      "energy-map": {
+        "title": "Energiya xaritasi",
+        "lead": "Qayerda energiya ishlab chiqariladi, qayerda saqlanadi va qayerda ortiqcha mavjud."
+      },
+      "participants": {
+        "title": "Sizning kirish yo'lingiz",
+        "lead": "Yetti turdagi ishtirokchi, har biri o'z foydasi va o'z eshigi bilan."
+      },
+      "mobile-app": {
+        "title": "Cho'ntagingizda",
+        "lead": "Stansiya xaritasi, to'lov va PLWT hamyon bir ilovada."
+      },
+      "trust": {
+        "title": "Raqamlar va ishonch",
+        "lead": "Faqat ma'lumotlar bazasi tasdiqlagan narsalar."
+      },
+      "act": {
+        "title": "Hozir boshlang",
+        "lead": "To'rt eshik, o'z eshigingizni tanlang."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Ishlab chiqaruvchilar va stansiyalar",
+        "text": "Tomda panellar, shamol, suv, biomassa va uy energiya banklari. O'lchov ko'rsatkichlari uskunalar tomonidan imzolangan va biron narsa chiqarilishidan oldin tasdiqlangan."
+      },
+      "middle": {
+        "title": "Poolwatt birjasi va dispatcher",
+        "text": "Har bir tasdiqlangan kilovatt-soat tokenga aylanadi. Buyurtma kitobi uni savdo zonasiga moslashtiradi; dispatcher hozir nima sotishni va qaysi qimmat soat uchun saqlashni hal qiladi."
+      },
+      "right": {
+        "title": "Iste'molchilar, zaryadlash va tarmoqlar",
+        "text": "Haydovchilar tarmoq bo'ylab zaryadlanadi, xonadonlar o'z iste'molini qoplaydi, tarmoq va chakana kompaniyalari kerakli soatlarda saqlashdan sotib oladi."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zona",
+        "produced": "Ishlab chiqarilgan, 24 soat",
+        "stored": "Saqlashda",
+        "surplus": "Ortiqcha",
+        "price": "Zona narxi"
+      },
+      "storageOf": "{capacity} kWh dan",
+      "assets": "{count} faol aktivlar",
+      "empty": "Hozircha faol aktivlar yo'q, shuning uchun xaritada ko'rsatish uchun tasdiqlangan narsa yo'q. U o'z-o'zidan to'ldiriladi, ishlab chiqaruvchilar ro'yxatdan o'tganda va telemetriya kelishi boshlanganda.",
+      "note": "Faqat tasdiqlangan ko'rsatkichlar va faol aktivlar, so'nggi 24 soat. Soat-bilan ortiqcha har bir mintaqa bo'yicha keyingi qadam."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Yashil energiya ishlab chiqaruvchilari",
+        "benefit": "Har bir tasdiqlangan kilovatt-soatni birjada yoki tarmoq kompaniyalariga, o'z narxingiz bilan, kelib chiqishi kafolati bilan sotishingiz mumkin.",
+        "cta": "Ro'yxatdan o'tish uchun murojaat qiling"
+      },
+      "households": {
+        "title": "Xonadonlar",
+        "benefit": "Uyda quyosh panellari va energiya banki — o'z mablag'laringiz yoki Poolwatt moliyalash. O'z iste'molingizni qoplang, arzon soatni saqlang, ortiqchani sotib oling.",
+        "cta": "Uy kabinetini oching"
+      },
+      "stationOwners": {
+        "title": "Zaryadlash stansiyalari egalari",
+        "benefit": "O'z nuqtalaringizni ro'yxatga oling, Poolwatt haydovchilarini oling, stantsiyangizga PLWT chiqarib, tarmoqni kengaytiring.",
+        "cta": "Operator kabinetini oching"
+      },
+      "installers": {
+        "title": "Uskuna ishlab chiqaruvchilar va o'rnatuvchilar",
+        "benefit": "Rasm, akt va imzolar bilan ish buyurtmalari; qabul qilingan ishlar uchun to'lov.",
+        "cta": "Podratchik kabinetini oching"
+      },
+      "drivers": {
+        "title": "Haydovchilar va iste'molchilar",
+        "benefit": "Zaruriyat uchun bitta ilova, har bir sessiya uchun keshbek va oldindan yoqtirgan narxda sotib olingan kilovatt-soat.",
+        "cta": "Zarjlovchini toping"
+      },
+      "utilities": {
+        "title": "Tarmoq va chakana kompaniyalar",
+        "benefit": "Energiya yetishmayotgan soatlarda uy saqlovlaridan energiya sotib oling. Zona buyurtma kitobi bugun ishlaydi; alohida API va agregator holati kelishuvni talab qiladi.",
+        "cta": "Buyurtma kitobini ko'ring"
+      },
+      "investors": {
+        "title": "Biznes va investorlar",
+        "benefit": "Ma'lumot markazlari va ishlab chiqarishlar uchun ortiqcha tahlil: qayerda energiya arzon, qaysi soatlarda va ortiqcha qancha davom etadi. Obuna ustida ishlamoqda.",
+        "cta": "Energiya xaritasini ko'ring"
+      }
+    },
+    "audienceAwaiting": "Kelishuv kerak",
+    "mobileApp": {
+      "map": "Har bir stantsiyaning jonli mavjudligi xaritasi",
+      "pay": "QR orqali sessiyani boshlang va balansingizdan to'lang",
+      "wallet": "PLWT hamyon, chek va zaryad tarixini ko'ring",
+      "cta": "Ilovani o'rnating"
+    },
+    "trust": {
+      "points": "Zarjlash nuqtalari",
+      "countries": "Davlatlar",
+      "minted": "chiqarilgan kWh",
+      "approved": "Tasdiqlangan ishtirokchilar",
+      "missing": "Hech qanday aqlli shartnoma joylashtirilmagan va hali zaxira kapitali mavjud emas — chiqarish, eskrou, qaytarish va zaxira keyingi bosqichdir. Biz raqamni chizishdan ko'ra, buni to'g'ridan-to'g'ri aytishni afzal ko'ramiz."
+    },
+    "act": {
+      "download": "Ilovani o'rnating",
+      "listing": "Ro'yxatdan o'tish uchun murojaat qiling",
+      "connect": "Stantsiya yoki ishlab chiqarishni ulash",
+      "analytics": "Tahlil so'rang"
+    },
+    "topProducers": "Eng yaxshi ishlab chiqaruvchilar"
   },
   "stats": {
     "totalCapacity": "Umumiy sigʻim",

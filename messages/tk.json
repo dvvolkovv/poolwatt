@@ -42,7 +42,128 @@
         "policy": "Policy",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt täze görnüş energiýa üpjünçiligi: akylly energiýa, deňleşdirmek we energiýa esasynda işewürlik. Aýak basýanlar we stansiýalar ony öndürýärler, alyş-çalyş we dispeçer ony geçirýärler, sürüjiler we senagat ony ulanýarlar. Toruň üstündäki her kilowatt-saat täzelenip bilner we bu subut edilip bilner.",
+    "seo": {
+      "title": "Poolwatt — akylly energiýa: öndürmek, deňleşdirmek we energiýa esasynda işewürlik",
+      "description": "Öndürijiler we ýükleme stansiýalary Poolwatt alyş-çalyş we dispeçere energiýa berýär; sürüjiler, öýler, tor kompaniýalary we işewürlikler zerur kilowatt-saatlaryny satyn alýarlar. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Akylly energiýa",
+        "lead": "Energiýa esasynda täze görnüş energiýa üpjünçiligi: öndürmek, deňleşdirmek we işewürlik."
+      },
+      "how-it-works": {
+        "title": "Nädip işleýär",
+        "lead": "Bir öýüň çüýşesinden, maşyn, zawod ýa-da toruň üstüne üç ädim."
+      },
+      "energy-map": {
+        "title": "Energiýa kartasy",
+        "lead": "Energiýanyň öndürilýän ýeri, saklanýan ýeri we häzirki wagtda artykmaçlygyň bar ýeri."
+      },
+      "participants": {
+        "title": "Siziň ýoluňyz",
+        "lead": "Her biri öz peýdasyna we öz gapysyna eýe bolan ýedi görnüş gatnaşýan."
+      },
+      "mobile-app": {
+        "title": "Jübiňizde",
+        "lead": "Stansiýa kartasy, töleg we PLWT jaýy bir programmada."
+      },
+      "trust": {
+        "title": "Sanjylar we ynam",
+        "lead": "Diňe maglumatlar bazasy tarapyndan tassyklanan zatlar."
+      },
+      "act": {
+        "title": "Indi başlaň",
+        "lead": "Dört gapy, özüňizi saýlaň."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Öndürijiler we stansiýalar",
+        "text": "Çüýşedäki paneller, şemal, suw, biomassa we öý energiýa banklary. Hasaplaýyş görkezmeleri enjamlara ýazylýar we hiç hili çykmazdan ozal tassyklanylýar."
+      },
+      "middle": {
+        "title": "Poolwatt alyş-çalyş we dispeçer",
+        "text": "Her tassyklanan kilowatt-saat token bolýar. Sargyt kitaby ony söwda zyňy bilen deňeşdirýär; dispeçer häzir näme satmalydygyny we gymmat sagatda näme saklamalydygyny kesgitleýär."
+      },
+      "right": {
+        "title": "Işleýjiler, ýükleme we torlar",
+        "text": "Sürüjiler tor boýunça ýüklenýärler, öýler öz sarp edişini üpjün edýär, tor we satyş kompaniýalary zerur sagatlarynda saklamadan satyn alýarlar."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zonanyň",
+        "produced": "Öndürilen, 24 sagat",
+        "stored": "Saklanýan",
+        "surplus": "Artykmaçlyk",
+        "price": "Zonanyň bahasy"
+      },
+      "storageOf": "{capacity} kWh-den",
+      "assets": "{count} işjeň serişdeler",
+      "empty": "Heniz işjeň serişdeler ýok, şonuň üçin kartada görkezmäge tassyklanan hiç zat ýok. Ol öz-özüni doldurýar, öndürijiler sanawdan geçende we telemetriýa gelende.",
+      "note": "Diňe tassyklanan görkezmeler we işjeň serişdeler, soňky 24 sagat. Sagat başyna we sebitlere görä artykmaçlyk — indiki ädim."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Ýaşyl energiýa öndürijileri",
+        "benefit": "Her tassyklanan kilowatt-saady alyş-çalyşda ýa-da tor kompaniýalaryna, özüňiziň bellemek bahasy bilen, kök subutnamasy bilen satuw ediň.",
+        "cta": "Sanaw üçin ýüz tutuň"
+      },
+      "households": {
+        "title": "Öýler",
+        "benefit": "Güne panelleri we öýde energiýa banky — özüňiziň serişdeleriňiz ýa-da Poolwatt maliýeleşdirmesi. Öz sarp edişiňizi üpjün ediň, arzan sagady saklaň, artykmaçlygy satuw ediň.",
+        "cta": "Öý kabinetini açyň"
+      },
+      "stationOwners": {
+        "title": "Ýükleme stansiýalarynyň eýeleri",
+        "benefit": "Punktlaryňyzy sanawlaň, Poolwatt sürüjilerini alyň, stansiýaňyz üçin PLWT çykaryň we toruňyzy giňeldiň.",
+        "cta": "Operator kabinetini açyň"
+      },
+      "installers": {
+        "title": "Enjam öndürijiler we montajçylar",
+        "benefit": "Suratlar, aktlar we gol ýazyşlary bilen iş buýurmalary; kabul edilen işlere görä töleg.",
+        "cta": "Podratçy kabinetini açyň"
+      },
+      "drivers": {
+        "title": "Sürüjiler we isteýijiler",
+        "benefit": "Zarýad üçin bir programma, her sessiýa üçin keshbek we öňünden islegiňize görä satyn alnan kilowatt-saatlar.",
+        "cta": "Zarýad tapyň"
+      },
+      "utilities": {
+        "title": "Tor we satyş kompaniýalary",
+        "benefit": "Energiýany öý depolamasyndan, ýetmezçilik bolan wagtlarda satyn alyň. Zona sargyt kitaby häzirki wagtda işleýär; aýratyn API we agregator derejesi şertnama talap edýär.",
+        "cta": "Sargyt kitaby görüň"
+      },
+      "investors": {
+        "title": "Işewürlik we maýa goýujylar",
+        "benefit": "Data merkezleri we önümçilikler üçin artykmaçlyk analitikalary: energiýa haýsy ýerde, haýsy sagatlarda we artykmaçlygyň näçe wagt dowam etjekdigi. Abunalyk işlenýär.",
+        "cta": "Energiýa kartasyna göz ýetiriň"
+      }
+    },
+    "audienceAwaiting": "Şertnama gerek",
+    "mobileApp": {
+      "map": "Her stansiýanyň ýaşaýyş elýeterliligi bilen kartasy",
+      "pay": "QR arkaly sessiýany başlaň we balansyňyzdan töleň",
+      "wallet": "PLWT ýakyn, çeki we zarýad taryhy",
+      "cta": "Programmany gurup alyň"
+    },
+    "trust": {
+      "points": "Zarýad noktalary",
+      "countries": "Ştatlar",
+      "minted": "kWh berlen",
+      "approved": "Tassyklenen gatnaşyjylar",
+      "missing": "Hiç hili akylly şertnama ýerleşdirilmedi we henizem rezerv kapital ýok — çykaryş, eskrow, gaýtaryş we rezerv geljek ädimdir. Biz bu barada aýtmagy has gowy görýäris, san bermegi däl."
+    },
+    "act": {
+      "download": "Programmany gurup alyň",
+      "listing": "Sanaw üçin ýüz tutuň",
+      "connect": "Stansiýany ýa-da öndürişi baglanyşyň",
+      "analytics": "Analitika talap ediň"
+    },
+    "topProducers": "Iň gowy öndürijiler"
   },
   "stats": {
     "totalCapacity": "Umumy kuwwat",

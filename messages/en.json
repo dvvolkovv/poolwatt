@@ -162,7 +162,8 @@
       "listing": "Apply for listing",
       "connect": "Connect a station or generation",
       "analytics": "Request analytics"
-    }
+    },
+    "topProducers": "Top producers"
   },
   "stats": {
     "totalCapacity": "Total capacity",

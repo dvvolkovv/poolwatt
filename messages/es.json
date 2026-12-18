@@ -42,7 +42,128 @@
         "policy": "Política",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt es un nuevo tipo de suministro de energía: energía inteligente, equilibrio y negocio basado en la energía. Los hogares y las estaciones la generan, la bolsa y el despachador la mueven, los conductores y la industria la utilizan. Cada kilovatio-hora en la red es renovable y se puede demostrar.",
+    "seo": {
+      "title": "Poolwatt — energía inteligente: generación, equilibrio y negocio basado en la energía",
+      "description": "Los productores y las estaciones de carga alimentan la bolsa y el despachador de Poolwatt; los conductores, los hogares, las empresas de red y los negocios compran los kilovatios-hora que necesitan. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Energía inteligente",
+        "lead": "Un nuevo tipo de suministro de energía: generación, equilibrio y negocio basado en la energía."
+      },
+      "how-it-works": {
+        "title": "Cómo funciona",
+        "lead": "Tres pasos desde un techo hasta un coche, una fábrica o la red."
+      },
+      "energy-map": {
+        "title": "Mapa de energía",
+        "lead": "Dónde se produce energía, dónde se almacena y dónde está el excedente ahora."
+      },
+      "participants": {
+        "title": "Tu camino de entrada",
+        "lead": "Siete tipos de participantes, cada uno con su propia ganancia y su propia puerta."
+      },
+      "mobile-app": {
+        "title": "En tu bolsillo",
+        "lead": "Mapa de estaciones, pago y la billetera PLWT en una sola app."
+      },
+      "trust": {
+        "title": "Números y confianza",
+        "lead": "Solo lo que la base de datos puede confirmar."
+      },
+      "act": {
+        "title": "Comienza ahora",
+        "lead": "Cuatro puertas, elige la tuya."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Productores y estaciones",
+        "text": "Paneles en el techo, viento, agua, biomasa y bancos de energía en casa. Las lecturas medidas son firmadas por el equipo y validadas antes de que se emita algo."
+      },
+      "middle": {
+        "title": "Bolsa y despachador de Poolwatt",
+        "text": "Cada kilovatio-hora validado se convierte en un token. El libro de órdenes lo empareja por zona comercial; el despachador decide qué vender ahora y qué almacenar para la hora cara."
+      },
+      "right": {
+        "title": "Consumidores, carga y redes",
+        "text": "Los conductores cargan a través de la red, los hogares cubren su propia carga, las empresas de red y de venta al por menor compran de almacenamiento en las horas que necesitan."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zona",
+        "produced": "Producido, 24 h",
+        "stored": "En almacenamiento",
+        "surplus": "Excedente",
+        "price": "Precio de zona"
+      },
+      "storageOf": "de {capacity} kWh",
+      "assets": "{count} activos activos",
+      "empty": "Aún no hay activos activos, por lo que el mapa no tiene nada confirmado para mostrar. Se llenará a medida que los productores pasen el listado y comience a llegar la telemetría.",
+      "note": "Solo se consideran lecturas validadas y activos activos, últimas 24 horas. El excedente por hora y región es el siguiente paso."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Productores de energía verde",
+        "benefit": "Vende cada kilovatio-hora validado en la bolsa o a empresas de red, a tu propio precio mínimo, con un certificado de origen adjunto.",
+        "cta": "Solicitar listado"
+      },
+      "households": {
+        "title": "Hogares",
+        "benefit": "Paneles solares y un banco de energía en casa: tu propio dinero o financiamiento de Poolwatt. Cubre tu propia carga, almacena la hora barata, vende el excedente.",
+        "cta": "Abrir el gabinete de casa"
+      },
+      "stationOwners": {
+        "title": "Propietarios de estaciones de carga",
+        "benefit": "Enumere sus puntos, obtenga conductores de Poolwatt, emita PLWT contra su estación y haga crecer la red.",
+        "cta": "Abrir el gabinete del operador"
+      },
+      "installers": {
+        "title": "Fabricantes e instaladores de equipos",
+        "benefit": "Órdenes de trabajo con fotos, actas y firmas; pago por trabajos aceptados.",
+        "cta": "Abrir el gabinete del contratista"
+      },
+      "drivers": {
+        "title": "Conductores y consumidores",
+        "benefit": "Una app para cargar, reembolso en cada sesión y kilovatios-hora comprados por adelantado al precio que le gustó.",
+        "cta": "Encontrar un cargador"
+      },
+      "utilities": {
+        "title": "Empresas de red y retail",
+        "benefit": "Compre energía de almacenamiento doméstico en las horas que le falte. El libro de órdenes por zonas funciona hoy; un API dedicado y el estado de agregador requieren un acuerdo.",
+        "cta": "Ver el libro de órdenes"
+      },
+      "investors": {
+        "title": "Negocios e inversores",
+        "benefit": "Análisis de excedentes para centros de datos y plantas: dónde la energía es barata, en qué horas y cuánto dura el excedente. La suscripción está en proceso.",
+        "cta": "Ver el mapa de energía"
+      }
+    },
+    "audienceAwaiting": "Necesita un acuerdo",
+    "mobileApp": {
+      "map": "Mapa de cada estación con disponibilidad en tiempo real",
+      "pay": "Iniciar una sesión por QR y pagar desde su saldo",
+      "wallet": "Billetera PLWT, recibos e historial de carga",
+      "cta": "Instalar la app"
+    },
+    "trust": {
+      "points": "Puntos de carga",
+      "countries": "Países",
+      "minted": "kWh emitidos",
+      "approved": "Participantes verificados",
+      "missing": "No se ha desplegado ningún contrato inteligente y aún no existe capital de reserva — la emisión, el escrow, el redención y la reserva son la siguiente etapa. Preferimos decirlo así que dibujar un número."
+    },
+    "act": {
+      "download": "Instalar la app",
+      "listing": "Solicitar listado",
+      "connect": "Conectar una estación o generación",
+      "analytics": "Solicitar análisis"
+    },
+    "topProducers": "Principales productores"
   },
   "stats": {
     "totalCapacity": "Capacidad total",

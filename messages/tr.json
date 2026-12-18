@@ -42,7 +42,128 @@
         "policy": "Policy",
         "general": "General"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt, yeni bir enerji tedarik şeklidir: akıllı enerji, dengeleme ve enerjiye dayalı iş. Haneler ve istasyonlar bunu üretir, borsa ve dağıtıcı bunu taşır, sürücüler ve sanayi bunu kullanır. Şebekedeki her kilovat-saat yenilenebilir ve kanıtlanabilir.",
+    "seo": {
+      "title": "Poolwatt — akıllı enerji: üretim, dengeleme ve enerjiye dayalı iş",
+      "description": "Üreticiler ve şarj istasyonları Poolwatt borsa ve dağıtıcıya enerji sağlar; sürücüler, haneler, şebeke şirketleri ve işletmeler ihtiyaç duydukları kilovat-saatleri satın alır. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Akıllı enerji",
+        "lead": "Yeni bir enerji tedarik şekli: üretim, dengeleme ve enerjiye dayalı iş."
+      },
+      "how-it-works": {
+        "title": "Nasıl çalışır",
+        "lead": "Bir çatıdan bir araca, bir fabrikaya veya şebekeye üç adım."
+      },
+      "energy-map": {
+        "title": "Enerji haritası",
+        "lead": "Enerjinin üretildiği, depolandığı ve şu anda fazlasının bulunduğu yer."
+      },
+      "participants": {
+        "title": "Giriş yolunuz",
+        "lead": "Her biri kendi kazancı ve kendi kapısıyla yedi tür katılımcı."
+      },
+      "mobile-app": {
+        "title": "Cebinizde",
+        "lead": "İstasyon haritası, ödeme ve PLWT cüzdanı tek bir uygulamada."
+      },
+      "trust": {
+        "title": "Sayılar ve güven",
+        "lead": "Sadece veritabanının onaylayabileceği şeyler."
+      },
+      "act": {
+        "title": "Şimdi başlayın",
+        "lead": "Dört kapı, kendi kapınızı seçin."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Üreticiler ve istasyonlar",
+        "text": "Çatı panelleri, rüzgar, su, biyokütle ve ev güç bankaları. Ölçüm verileri ekipman tarafından imzalanır ve herhangi bir şey verilmeden önce doğrulanır."
+      },
+      "middle": {
+        "title": "Poolwatt borsa ve dağıtıcı",
+        "text": "Her doğrulanmış kilovat-saat bir token haline gelir. Emir defteri, ticaret bölgesine göre eşleştirir; dağıtıcı neyi şimdi satacağına ve hangi saat için depolayacağına karar verir."
+      },
+      "right": {
+        "title": "Tüketiciler, şarj ve şebekeler",
+        "text": "Sürücüler ağ boyunca şarj olur, haneler kendi tüketimlerini karşılar, şebeke ve perakende şirketleri ihtiyaç duydukları saatlerde depolamadan satın alır."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Bölge",
+        "produced": "Üretilen, 24 saat",
+        "stored": "Depoda",
+        "surplus": "Fazla",
+        "price": "Bölge fiyatı"
+      },
+      "storageOf": "{capacity} kWh'lik",
+      "assets": "{count} aktif varlık",
+      "empty": "Henüz aktif varlık yok, bu yüzden haritada gösterilecek onaylı bir şey yok. Üreticiler listeleme geçtikçe ve telemetri gelmeye başladıkça kendiliğinden dolacaktır.",
+      "note": "Sadece doğrulanmış ölçümler ve aktif varlıklar, son 24 saat. Bölgeye göre saatlik fazlalık bir sonraki adım."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Yeşil enerji üreticileri",
+        "benefit": "Her doğrulanmış kilovat-saatinizi borsa veya şebeke şirketlerine, kendi taban fiyatınızla, köken garantisi ile birlikte satın.",
+        "cta": "Listeleme için başvur"
+      },
+      "households": {
+        "title": "Haneler",
+        "benefit": "Evde güneş panelleri ve bir güç bankası — kendi paranız veya Poolwatt finansmanı. Kendi tüketiminizi karşılayın, ucuz saati depolayın, fazlayı satın.",
+        "cta": "Ev cabinetini aç"
+      },
+      "stationOwners": {
+        "title": "Şarj istasyonu sahipleri",
+        "benefit": "Puanlarınızı listeleyin, Poolwatt sürücüleri alın, istasyonunuza PLWT verin ve ağı büyütün.",
+        "cta": "Operatör kabinetini aç"
+      },
+      "installers": {
+        "title": "Ekipman üreticileri ve montajcılar",
+        "benefit": "Fotoğraflı iş emirleri, belgeler ve imzalar; kabul edilen işler için ödeme.",
+        "cta": "Yüklenici kabinetini aç"
+      },
+      "drivers": {
+        "title": "Sürücüler ve tüketiciler",
+        "benefit": "Şarj için tek uygulama, her oturumda nakit iade ve önceden beğendiğiniz fiyattan satın alınan kilovat-saat.",
+        "cta": "Şarj cihazı bul"
+      },
+      "utilities": {
+        "title": "Şebeke ve perakende şirketleri",
+        "benefit": "Enerjiyi ev depolarından, ihtiyaç duyduğunuz saatlerde satın alın. Bölge emir defteri bugün çalışıyor; özel bir API ve toplayıcı durumu için bir anlaşma gereklidir.",
+        "cta": "Emir defterini gör"
+      },
+      "investors": {
+        "title": "İşletmeler ve yatırımcılar",
+        "benefit": "Veri merkezleri ve tesisler için fazlalık analitiği: nerede enerji ucuz, hangi saatlerde ve fazlalığın ne kadar sürdüğü. Abonelik üzerinde çalışılıyor.",
+        "cta": "Enerji haritasını gör"
+      }
+    },
+    "audienceAwaiting": "Anlaşma gerekiyor",
+    "mobileApp": {
+      "map": "Canlı erişim ile her istasyonun haritası",
+      "pay": "QR ile oturumu başlat ve bakiyenden öde",
+      "wallet": "PLWT cüzdanı, makbuzlar ve şarj geçmişi",
+      "cta": "Uygulamayı yükle"
+    },
+    "trust": {
+      "points": "Şarj noktaları",
+      "countries": "Ülkeler",
+      "minted": "Çıkarılan kWh",
+      "approved": "Doğrulanmış katılımcılar",
+      "missing": "Henüz hiçbir akıllı sözleşme dağıtılmadı ve rezerv sermaye yok — ihraç, emanet, geri alma ve rezerv bir sonraki aşama. Sayı vermektense bunu söylemeyi tercih ediyoruz."
+    },
+    "act": {
+      "download": "Uygulamayı yükle",
+      "listing": "Listeleme için başvur",
+      "connect": "Bir istasyon veya jeneratör bağla",
+      "analytics": "Analitik talep et"
+    },
+    "topProducers": "En iyi üreticiler"
   },
   "stats": {
     "totalCapacity": "Toplam kapasite",

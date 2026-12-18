@@ -41,3 +41,42 @@ test("landing /ru also renders (i18n smoke)", async ({ page }) => {
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1").first()).toBeVisible();
 });
+
+// Этап 5 единого ТЗ: лендинг собран из семи блоков, и каждый обязан быть на
+// странице. Якоря проверяются как якоря, а не по тексту: тексты переводятся,
+// а на них ссылаются кнопки аудиторий и призывы.
+const LANDING_SECTIONS = [
+  "mission",
+  "how-it-works",
+  "energy-map",
+  "participants",
+  "mobile-app",
+  "trust",
+  "act",
+];
+
+test("landing /ru carries all seven concept sections", async ({ page }) => {
+  const response = await page.goto("/ru", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+
+  for (const id of LANDING_SECTIONS) {
+    await expect(page.locator(`#${id}`)).toHaveCount(1);
+  }
+
+  // Семь карточек участников, у каждой — кнопка входа.
+  const cards = page.locator("#participants article");
+  await expect(cards).toHaveCount(7);
+  for (let i = 0; i < 7; i += 1) {
+    await expect(cards.nth(i).locator("a")).toHaveCount(1);
+  }
+});
+
+test("landing titles differ by locale (SEO)", async ({ page }) => {
+  await page.goto("/ru", { waitUntil: "domcontentloaded" });
+  const ru = await page.title();
+  await page.goto("/sk", { waitUntil: "domcontentloaded" });
+  const sk = await page.title();
+  expect(ru).not.toBe(sk);
+  expect(ru.length).toBeGreaterThan(10);
+  expect(sk.length).toBeGreaterThan(10);
+});

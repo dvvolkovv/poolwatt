@@ -42,7 +42,128 @@
         "policy": "Politik",
         "general": "Allgemein"
       }
-    }
+    },
+    "heroSubtitle": "Poolwatt ist eine neue Art der Energieversorgung: intelligente Energie, Ausgleich und Geschäft auf Basis von Energie. Haushalte und Stationen erzeugen sie, die Börse und der Dispatcher bewegen sie, Fahrer und Industrie nutzen sie. Jede Kilowattstunde im Netz ist erneuerbar und kann nachgewiesen werden.",
+    "seo": {
+      "title": "Poolwatt — intelligente Energie: Erzeugung, Ausgleich und Geschäft auf Energiebasis",
+      "description": "Produzenten und Ladestationen speisen die Poolwatt-Börse und den Dispatcher; Fahrer, Haushalte, Netzunternehmen und Unternehmen kaufen die benötigten Kilowattstunden. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Intelligente Energie",
+        "lead": "Eine neue Art der Energieversorgung: Erzeugung, Ausgleich und Geschäft auf Energiebasis."
+      },
+      "how-it-works": {
+        "title": "Wie es funktioniert",
+        "lead": "Drei Schritte von einem Dach zu einem Auto, einer Fabrik oder dem Netz."
+      },
+      "energy-map": {
+        "title": "Energiekarte",
+        "lead": "Wo Energie produziert wird, wo sie gespeichert wird und wo der Überschuss gerade ist."
+      },
+      "participants": {
+        "title": "Ihr Zugang",
+        "lead": "Sieben Arten von Teilnehmern, jeder mit seinem eigenen Gewinn und seiner eigenen Tür."
+      },
+      "mobile-app": {
+        "title": "In Ihrer Tasche",
+        "lead": "Stationskarte, Zahlung und das PLWT-Wallet in einer App."
+      },
+      "trust": {
+        "title": "Zahlen und Vertrauen",
+        "lead": "Nur das, was die Datenbank bestätigen kann."
+      },
+      "act": {
+        "title": "Jetzt starten",
+        "lead": "Vier Türen, wählen Sie Ihre."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Produzenten und Stationen",
+        "text": "Dachpaneele, Wind, Wasser, Biomasse und Heim-Powerbanks. Die Zählerstände werden vom Gerät signiert und validiert, bevor etwas ausgegeben wird."
+      },
+      "middle": {
+        "title": "Poolwatt-Börse und Dispatcher",
+        "text": "Jede validierte Kilowattstunde wird zu einem Token. Das Orderbuch ordnet sie nach Handelszone; der Dispatcher entscheidet, was jetzt verkauft und was für die teure Stunde gespeichert wird."
+      },
+      "right": {
+        "title": "Verbraucher, Laden und Netze",
+        "text": "Fahrer laden über das Netzwerk, Haushalte decken ihren eigenen Bedarf, Netz- und Einzelhandelsunternehmen kaufen aus dem Speicher in den Stunden, die sie benötigen."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zone",
+        "produced": "Produziert, 24 h",
+        "stored": "In Speicher",
+        "surplus": "Überschuss",
+        "price": "Zonenpreis"
+      },
+      "storageOf": "von {capacity} kWh",
+      "assets": "{count} aktive Objekte",
+      "empty": "Noch keine aktiven Objekte, daher hat die Karte nichts Bestätigtes zu zeigen. Sie füllt sich selbst, wenn Produzenten gelistet werden und Telemetrie eintrifft.",
+      "note": "Es werden nur validierte Messwerte und aktive Objekte der letzten 24 Stunden berücksichtigt. Der stündliche Überschuss nach Regionen ist der nächste Schritt."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Produzenten grüner Energie",
+        "benefit": "Verkaufen Sie jede validierte Kilowattstunde an der Börse oder an Netzunternehmen, zu Ihrem eigenen Mindestpreis, mit Herkunftsnachweis.",
+        "cta": "Für die Listung bewerben"
+      },
+      "households": {
+        "title": "Haushalte",
+        "benefit": "Solarmodule und ein Powerbank zu Hause — mit eigenen Mitteln oder mit Poolwatt-Finanzierung. Decken Sie Ihren eigenen Bedarf, speichern Sie die günstige Stunde, verkaufen Sie den Überschuss.",
+        "cta": "Öffnen Sie den Haushaltsbereich"
+      },
+      "stationOwners": {
+        "title": "Besitzer von Ladestationen",
+        "benefit": "Listen Sie Ihre Punkte, gewinnen Sie Poolwatt-Fahrer, geben Sie PLWT gegen Ihre Station aus und erweitern Sie das Netzwerk.",
+        "cta": "Öffnen Sie das Betreiber-Cabinet"
+      },
+      "installers": {
+        "title": "Ausrüstungshersteller und Installateure",
+        "benefit": "Arbeitsaufträge mit Fotos, Protokollen und Unterschriften; Zahlung gegen akzeptierte Arbeiten.",
+        "cta": "Öffnen Sie das Auftragnehmer-Cabinet"
+      },
+      "drivers": {
+        "title": "Fahrer und Verbraucher",
+        "benefit": "Eine App zum Laden, Cashback für jede Sitzung und im Voraus gekaufte Kilowattstunden zum gewünschten Preis.",
+        "cta": "Ladegerät finden"
+      },
+      "utilities": {
+        "title": "Netz- und Handelsunternehmen",
+        "benefit": "Kaufen Sie Energie aus Haushaltspeichern in den Stunden, in denen Sie einen Engpass haben. Das Zonen-Orderbuch läuft bereits heute; eine dedizierte API und Aggregator-Status benötigen eine Vereinbarung.",
+        "cta": "Bestellbuch ansehen"
+      },
+      "investors": {
+        "title": "Unternehmen und Investoren",
+        "benefit": "Überschussanalysen für Rechenzentren und Anlagen: wo Strom günstig ist, in welchen Stunden und wie lange der Überschuss anhält. Ein Abonnement ist in Arbeit.",
+        "cta": "Energiekarte ansehen"
+      }
+    },
+    "audienceAwaiting": "Benötigt eine Vereinbarung",
+    "mobileApp": {
+      "map": "Karte jeder Station mit aktueller Verfügbarkeit",
+      "pay": "Sitzung per QR starten und von Ihrem Guthaben bezahlen",
+      "wallet": "PLWT-Wallet, Quittungen und Ladehistorie",
+      "cta": "App installieren"
+    },
+    "trust": {
+      "points": "Ladepunkte",
+      "countries": "Länder",
+      "minted": "kWh ausgegeben",
+      "approved": "Verifizierte Teilnehmer",
+      "missing": "Kein Smart Contract ist bereitgestellt und kein Reservenkapital existiert bisher — Emission, Treuhand, Rückzahlung und die Reserve sind die nächsten Schritte. Wir ziehen es vor, das direkt zu sagen, anstatt eine Zahl zu zeichnen."
+    },
+    "act": {
+      "download": "App installieren",
+      "listing": "Für das Listing bewerben",
+      "connect": "Station oder Erzeugung anschließen",
+      "analytics": "Analytik anfordern"
+    },
+    "topProducers": "Top-Produzenten"
   },
   "stats": {
     "totalCapacity": "Gesamtkapazität",
