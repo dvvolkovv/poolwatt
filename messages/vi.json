@@ -2323,7 +2323,8 @@
       "rejected": "Bị từ chối",
       "loginRequired": "Đăng nhập để giao dịch trên sàn.",
       "login": "Đăng nhập",
-      "reserve": "Quỹ đã được giữ"
+      "reserve": "Quỹ đã được giữ",
+      "availableKwh": "kWh miễn phí"
     },
     "myOrders": {
       "title": "Lệnh của tôi",
@@ -2362,7 +2363,9 @@
       "live": "Trực tiếp",
       "offline": "Không trực tiếp — hiển thị số dư đã tải gần nhất",
       "quickBuy": "Một cú nhấp, theo giá thị trường",
-      "noLiquidity": "không có sẵn"
+      "noLiquidity": "không có sẵn",
+      "heldKwh": "Đã hứa với sổ sách",
+      "availableKwh": "kWh miễn phí"
     },
     "ladder": {
       "title": "Khoảng thời gian phía trước",

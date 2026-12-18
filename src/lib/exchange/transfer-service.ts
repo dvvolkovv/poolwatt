@@ -16,6 +16,7 @@ import { shareCooperative } from "./membership";
 import { isKwhDust, roundKwh } from "./precision";
 import { notifyWallets } from "./realtime-notify";
 import { transferTokens } from "./token-registry";
+import { freeKwh } from "./wallet-holds";
 import { getOrCreateWallet } from "./wallet-service";
 import type { AuthenticationResponseJSON } from "@simplewebauthn/types";
 import { hasDeviceKey, verifyAssertion } from "@/lib/webauthn/device-keys";
@@ -141,9 +142,11 @@ export async function transferKwh(input: TransferInput): Promise<TransferResult>
   // settlement, not a transfer.
   const toWallet = await getOrCreateWallet(recipient.id, input.zoneId);
 
-  if (num(fromWallet.kwhBalance) + 0.0005 < amount) {
+  // §17 — переводится только свободное: кВт·ч, обещанные книге биржи, у
+  // отправителя ещё лежат, но они уже не его, чтобы их дарить.
+  if (freeKwh(fromWallet) + 0.0005 < amount) {
     throw new TransferError(
-      `Balance is ${num(fromWallet.kwhBalance)} kWh, cannot transfer ${amount} kWh`,
+      `Balance is ${freeKwh(fromWallet)} kWh, cannot transfer ${amount} kWh`,
     );
   }
 

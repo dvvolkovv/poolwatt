@@ -2262,7 +2262,8 @@
       "rejected": "Ret edildi",
       "loginRequired": "Biržada söwda etmek üçin girmegiňiz gerek.",
       "login": "Gir",
-      "reserve": "Maliýet rezerv edildi"
+      "reserve": "Maliýet rezerv edildi",
+      "availableKwh": "Erkin kWt·s"
     },
     "myOrders": {
       "title": "Meniň ýüzlenmelerim",
@@ -2301,7 +2302,9 @@
       "live": "Häzirki wagtda",
       "offline": "Onlaýn däl — soňky ýüklenen balanslar görkezilýär",
       "quickBuy": "Bir basyş bilen, bazar bahasy bilen",
-      "noLiquidity": "teklipde ýok"
+      "noLiquidity": "teklipde ýok",
+      "heldKwh": "Kitap üçin wada berildi",
+      "availableKwh": "Erkin kWt·s"
     },
     "ladder": {
       "title": "Öňki aralyklar",

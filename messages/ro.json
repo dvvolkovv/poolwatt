@@ -2259,7 +2259,8 @@
       "rejected": "Respins",
       "loginRequired": "Conectează-te pentru a tranzacționa pe bursă.",
       "login": "Conectare",
-      "reserve": "Fonduri rezervate"
+      "reserve": "Fonduri rezervate",
+      "availableKwh": "kWh disponibile"
     },
     "myOrders": {
       "title": "Comenzile mele",
@@ -2298,7 +2299,9 @@
       "live": "În timp real",
       "offline": "Fără conexiune — arată soldurile ultimei încărcări",
       "quickBuy": "Un clic, la prețul de piață",
-      "noLiquidity": "nu este la ofertă"
+      "noLiquidity": "nu este la ofertă",
+      "heldKwh": "Promis către bursă",
+      "availableKwh": "kWh disponibile"
     },
     "ladder": {
       "title": "Intervale înainte",

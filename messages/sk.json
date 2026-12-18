@@ -1588,7 +1588,8 @@
       "rejected": "Zamietnuté",
       "loginRequired": "Na obchodovanie sa prihláste.",
       "login": "Prihlásiť sa",
-      "reserve": "Rezervované prostriedky"
+      "reserve": "Rezervované prostriedky",
+      "availableKwh": "Voľné kWh"
     },
     "myOrders": {
       "title": "Moje príkazy",
@@ -1627,7 +1628,9 @@
       "live": "V reálnom čase",
       "offline": "Bez spojenia — zobrazené zostatky z načítania",
       "quickBuy": "Jedným kliknutím, za trhovú cenu",
-      "noLiquidity": "nie je v ponuke"
+      "noLiquidity": "nie je v ponuke",
+      "heldKwh": "Prisľúbené burze",
+      "availableKwh": "Voľné kWh"
     },
     "ladder": {
       "title": "Intervaly vpred",

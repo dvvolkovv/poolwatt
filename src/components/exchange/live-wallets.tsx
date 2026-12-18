@@ -15,6 +15,8 @@ export type WalletRow = {
   zoneCode: string;
   currency: string;
   kwhBalance: number;
+  heldKwh: number;
+  availableKwh: number;
   fiatBalance: number;
   reservedFiat: number;
   availableFiat: number;
@@ -23,6 +25,8 @@ export type WalletRow = {
 export type LiveWalletsLabels = {
   zone: string;
   kwhBalance: string;
+  heldKwh: string;
+  availableKwh: string;
   fiatBalance: string;
   reserved: string;
   available: string;
@@ -93,6 +97,24 @@ export function LiveWallets({
                 testId={`wallet-kwh-${w.zoneCode}`}
                 big
               />
+              {/* §17 — пока ничего не обещано книге, лишних цифр не рисуем:
+                  баланс и есть свободное. */}
+              {w.heldKwh > 0 ? (
+                <>
+                  <Figure
+                    label={labels.heldKwh}
+                    value={w.heldKwh.toFixed(3)}
+                    unit="kWh"
+                    testId={`wallet-held-kwh-${w.zoneCode}`}
+                  />
+                  <Figure
+                    label={labels.availableKwh}
+                    value={w.availableKwh.toFixed(3)}
+                    unit="kWh"
+                    testId={`wallet-free-kwh-${w.zoneCode}`}
+                  />
+                </>
+              ) : null}
               <Figure label={labels.fiatBalance} value={w.fiatBalance.toFixed(2)} unit={w.currency} />
               <Figure label={labels.reserved} value={w.reservedFiat.toFixed(2)} unit={w.currency} />
               <Figure

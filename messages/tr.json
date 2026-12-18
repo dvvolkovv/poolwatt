@@ -2323,7 +2323,8 @@
       "rejected": "Reddedildi",
       "loginRequired": "Borsa işlemleri için giriş yapın.",
       "login": "Giriş yap",
-      "reserve": "Fonlar ayrıldı"
+      "reserve": "Fonlar ayrıldı",
+      "availableKwh": "Ücretsiz kWh"
     },
     "myOrders": {
       "title": "Siparişlerim",
@@ -2362,7 +2363,9 @@
       "live": "Canlı",
       "offline": "Canlı değil — son yüklü bakiyeleri gösteriyor",
       "quickBuy": "Tek tıkla, piyasa fiyatıyla",
-      "noLiquidity": "satışta yok"
+      "noLiquidity": "satışta yok",
+      "heldKwh": "Kitaba vaadedildi",
+      "availableKwh": "Ücretsiz kWh"
     },
     "ladder": {
       "title": "İlerideki aralıklar",

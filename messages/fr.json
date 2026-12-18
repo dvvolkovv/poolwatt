@@ -2259,7 +2259,8 @@
       "rejected": "Rejeté",
       "loginRequired": "Connectez-vous pour trader sur l'échange.",
       "login": "Se connecter",
-      "reserve": "Fonds réservés"
+      "reserve": "Fonds réservés",
+      "availableKwh": "kWh disponibles"
     },
     "myOrders": {
       "title": "Mes commandes",
@@ -2298,7 +2299,9 @@
       "live": "En direct",
       "offline": "Hors ligne — affichage des derniers soldes chargés",
       "quickBuy": "Un clic, au prix du marché",
-      "noLiquidity": "pas en vente"
+      "noLiquidity": "pas en vente",
+      "heldKwh": "Promis à la bourse",
+      "availableKwh": "kWh disponibles"
     },
     "ladder": {
       "title": "Intervalles à venir",

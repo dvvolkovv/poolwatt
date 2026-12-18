@@ -2259,7 +2259,8 @@
       "rejected": "Rad etilgan",
       "loginRequired": "Birjada savdo qilish uchun tizimga kiring.",
       "login": "Kirish",
-      "reserve": "Mablag' ajratildi"
+      "reserve": "Mablag' ajratildi",
+      "availableKwh": "Bepul kWh"
     },
     "myOrders": {
       "title": "Mening buyurtmalarim",
@@ -2298,7 +2299,9 @@
       "live": "Jonli",
       "offline": "Jonli emas — oxirgi yuklangan balanslar ko'rsatilmoqda",
       "quickBuy": "Bir bosishda, bozor narxida",
-      "noLiquidity": "taklifda yo'q"
+      "noLiquidity": "taklifda yo'q",
+      "heldKwh": "Hisobga va'da qilingan",
+      "availableKwh": "Bepul kWh"
     },
     "ladder": {
       "title": "Oldinda intervallar",

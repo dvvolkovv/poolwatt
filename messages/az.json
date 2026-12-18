@@ -2323,7 +2323,8 @@
       "rejected": "Redd edildi",
       "loginRequired": "Birjada ticarət etmək üçün daxil olun.",
       "login": "Daxil olun",
-      "reserve": "Vəsaitlər ayrılıb"
+      "reserve": "Vəsaitlər ayrılıb",
+      "availableKwh": "Pulsuz kWh"
     },
     "myOrders": {
       "title": "Mənim sifarişlərim",
@@ -2362,7 +2363,9 @@
       "live": "Canlı",
       "offline": "Canlı deyil — yüklənmiş son balansları göstərir",
       "quickBuy": "Bir kliklə, bazar qiymətində",
-      "noLiquidity": "təklifdə deyil"
+      "noLiquidity": "təklifdə deyil",
+      "heldKwh": "Kitaba vəd edilmiş",
+      "availableKwh": "Pulsuz kWh"
     },
     "ladder": {
       "title": "İrəlidəki intervallar",

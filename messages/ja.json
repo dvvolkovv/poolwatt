@@ -2259,7 +2259,8 @@
       "rejected": "拒否されました",
       "loginRequired": "取引所で取引するにはサインインしてください。",
       "login": "サインイン",
-      "reserve": "資金が予約されました"
+      "reserve": "資金が予約されました",
+      "availableKwh": "無料kWh"
     },
     "myOrders": {
       "title": "私の注文",
@@ -2298,7 +2299,9 @@
       "live": "リアルタイム",
       "offline": "オフライン — 最後に読み込まれた残高を表示",
       "quickBuy": "ワンクリックで、市場価格で",
-      "noLiquidity": "販売中ではありません"
+      "noLiquidity": "販売中ではありません",
+      "heldKwh": "ブックに約束された",
+      "availableKwh": "無料kWh"
     },
     "ladder": {
       "title": "今後のインターバル",

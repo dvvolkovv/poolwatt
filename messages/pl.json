@@ -2259,7 +2259,8 @@
       "rejected": "Odrzucone",
       "loginRequired": "Zaloguj się, aby handlować na giełdzie.",
       "login": "Zaloguj się",
-      "reserve": "Środki zarezerwowane"
+      "reserve": "Środki zarezerwowane",
+      "availableKwh": "Dostępne kWh"
     },
     "myOrders": {
       "title": "Moje zamówienia",
@@ -2298,7 +2299,9 @@
       "live": "Na żywo",
       "offline": "Nie na żywo — pokazano ostatnio załadowane salda",
       "quickBuy": "Jednym kliknięciem, po cenie rynkowej",
-      "noLiquidity": "nie w ofercie"
+      "noLiquidity": "nie w ofercie",
+      "heldKwh": "Obiecane giełdzie",
+      "availableKwh": "Dostępne kWh"
     },
     "ladder": {
       "title": "Interwały do przodu",

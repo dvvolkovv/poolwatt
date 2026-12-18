@@ -2259,7 +2259,8 @@
       "rejected": "被拒绝",
       "loginRequired": "请登录以在交易所进行交易。",
       "login": "登录",
-      "reserve": "资金已保留"
+      "reserve": "资金已保留",
+      "availableKwh": "可用的kWh"
     },
     "myOrders": {
       "title": "我的订单",
@@ -2298,7 +2299,9 @@
       "live": "实时",
       "offline": "不在线 — 显示最后加载的余额",
       "quickBuy": "一键，按市场价格",
-      "noLiquidity": "未提供"
+      "noLiquidity": "未提供",
+      "heldKwh": "承诺给书籍",
+      "availableKwh": "可用的kWh"
     },
     "ladder": {
       "title": "未来时间段",

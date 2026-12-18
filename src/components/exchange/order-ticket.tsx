@@ -34,7 +34,7 @@ export type TicketLabels = {
   interval: string;
   estimate: string;
   reserve: string;
-  balanceKwh: string;
+  availableKwh: string;
   availableFiat: string;
   submit: string;
   corridorHint: string;
@@ -197,7 +197,9 @@ export function OrderTicket(props: Props) {
           label={side === "BUY" && type === "LIMIT" ? TEXT.reserve : TEXT.estimate}
           value={estimate == null ? "—" : `${estimate.toFixed(2)} ${props.currency}`}
         />
-        <Row label={TEXT.balanceKwh} value={`${props.kwhBalance.toFixed(3)} kWh`} />
+        {/* §17 — продать можно только свободное: то, что уже обещано книге
+            или сеансу зарядки, второй раз не продаётся. */}
+        <Row label={TEXT.availableKwh} value={`${props.kwhBalance.toFixed(3)} kWh`} />
         <Row label={TEXT.availableFiat} value={`${props.availableFiat.toFixed(2)} ${props.currency}`} />
       </dl>
 

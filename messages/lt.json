@@ -1588,7 +1588,8 @@
       "rejected": "Atmesta",
       "loginRequired": "Prisijunkite, kad galėtumėte prekiauti biržoje.",
       "login": "Prisijungti",
-      "reserve": "Lėšos rezervuotos"
+      "reserve": "Lėšos rezervuotos",
+      "availableKwh": "Laisvi kWh"
     },
     "myOrders": {
       "title": "Mano užsakymai",
@@ -1627,7 +1628,9 @@
       "live": "Gyvai",
       "offline": "Ne gyvai — rodomi paskutiniai įkelti balansai",
       "quickBuy": "Vienu paspaudimu, rinkos kaina",
-      "noLiquidity": "nėra pasiūloje"
+      "noLiquidity": "nėra pasiūloje",
+      "heldKwh": "Pažadėta knygai",
+      "availableKwh": "Laisvi kWh"
     },
     "ladder": {
       "title": "Intervalai į priekį",

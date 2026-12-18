@@ -6,6 +6,7 @@ import type { Db } from "./audit";
 import { writeAudit } from "./audit";
 import { num } from "./decimal";
 import { roundMoney } from "./precision";
+import { freeKwh } from "./wallet-holds";
 
 /**
  * One wallet per (user, zone) — created on first use. A user charging in a new
@@ -30,6 +31,9 @@ export interface WalletView {
   zoneCode: string;
   currency: string;
   kwhBalance: number;
+  /** §17 — кВт·ч, обещанные книге биржи или сеансу зарядки. */
+  heldKwh: number;
+  availableKwh: number;
   fiatBalance: number;
   reservedFiat: number;
   availableFiat: number;
@@ -47,6 +51,8 @@ export async function readWallets(userId: string, db: Db = prisma): Promise<Wall
     zoneCode: w.zone.code,
     currency: w.currency,
     kwhBalance: num(w.kwhBalance),
+    heldKwh: num(w.heldKwh),
+    availableKwh: freeKwh(w),
     fiatBalance: num(w.fiatBalance),
     reservedFiat: num(w.reservedFiat),
     availableFiat: roundMoney(num(w.fiatBalance) - num(w.reservedFiat)),

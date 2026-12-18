@@ -2323,7 +2323,8 @@
       "rejected": "נדחה",
       "loginRequired": "התחבר כדי לסחור בבורסה.",
       "login": "התחבר",
-      "reserve": "קרן שמורה"
+      "reserve": "קרן שמורה",
+      "availableKwh": "קוט\"ש חופשי"
     },
     "myOrders": {
       "title": "ההזמנות שלי",
@@ -2362,7 +2363,9 @@
       "live": "חי",
       "offline": "לא חי — מציג את היתרות האחרונות שהוטענו",
       "quickBuy": "בלחיצה אחת, במחיר השוק",
-      "noLiquidity": "לא מוצע"
+      "noLiquidity": "לא מוצע",
+      "heldKwh": "הובטח לספר",
+      "availableKwh": "קוט\"ש חופשי"
     },
     "ladder": {
       "title": "פרקי זמן קדימה",

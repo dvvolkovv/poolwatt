@@ -55,7 +55,7 @@ POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 
 ## Шаг 6 — сторож и сверка
 
-- [ ] `wallet-holds-guard.test.ts` со списком исключений и причинами
+- [x] `wallet-holds-guard.test.ts` со списком исключений и причинами
 - [ ] суточная сверка сообщает о расхождении `heldKwh`
 
 ## Шаг 7 — замер и отчёт

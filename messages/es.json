@@ -2259,7 +2259,8 @@
       "rejected": "Rechazada",
       "loginRequired": "Inicia sesión para operar en el intercambio.",
       "login": "Iniciar sesión",
-      "reserve": "Fondos reservados"
+      "reserve": "Fondos reservados",
+      "availableKwh": "kWh libres"
     },
     "myOrders": {
       "title": "Mis órdenes",
@@ -2298,7 +2299,9 @@
       "live": "En tiempo real",
       "offline": "Sin conexión — mostrando los últimos saldos cargados",
       "quickBuy": "Un clic, al precio de mercado",
-      "noLiquidity": "no en oferta"
+      "noLiquidity": "no en oferta",
+      "heldKwh": "Prometido a la bolsa",
+      "availableKwh": "kWh libres"
     },
     "ladder": {
       "title": "Intervalos por delante",

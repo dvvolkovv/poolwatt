@@ -108,6 +108,8 @@ export default async function WalletPage({
           labels={{
             zone: t("zone"),
             kwhBalance: t("kwhBalance"),
+            heldKwh: t("heldKwh"),
+            availableKwh: t("availableKwh"),
             fiatBalance: t("fiatBalance"),
             reserved: t("reserved"),
             available: t("available"),

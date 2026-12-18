@@ -2308,7 +2308,8 @@
       "rejected": "Abgelehnt",
       "loginRequired": "Melden Sie sich an, um an der Börse zu handeln.",
       "login": "Anmelden",
-      "reserve": "Mittel reserviert"
+      "reserve": "Mittel reserviert",
+      "availableKwh": "Freie kWh"
     },
     "myOrders": {
       "title": "Meine Bestellungen",
@@ -2347,7 +2348,9 @@
       "live": "Echtzeit",
       "offline": "Nicht live — zeigt die zuletzt geladenen Salden",
       "quickBuy": "Mit einem Klick, zum Marktpreis",
-      "noLiquidity": "nicht im Angebot"
+      "noLiquidity": "nicht im Angebot",
+      "heldKwh": "Für die Buchung versprochen",
+      "availableKwh": "Freie kWh"
     },
     "ladder": {
       "title": "Intervalle voraus",

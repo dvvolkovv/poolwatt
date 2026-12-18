@@ -21,6 +21,7 @@ import { type Db, writeAudit } from "@/lib/exchange/audit";
 import { num, numOrNull } from "@/lib/exchange/decimal";
 import { isKwhDust, roundKwh } from "@/lib/exchange/precision";
 import { burnTokens } from "@/lib/exchange/token-registry";
+import { freeKwh } from "@/lib/exchange/wallet-holds";
 import { chooseGifts, giftShare, totalGiftKwh, type GiftCandidate } from "./gift-rules";
 
 export interface GrantSpend {
@@ -200,13 +201,11 @@ export async function spendGrants(
       where: {
         ownerUserId_zoneId: { ownerUserId: fundingUserId, zoneId: candidate.campaign.zoneId },
       },
-      select: { id: true, kwhBalance: true },
+      select: { id: true, kwhBalance: true, heldKwh: true },
     });
-    // There is no reserve on kWh the way there is on money: a batch is either
-    // in the wallet or sold.
-    const covered = fundingWallet
-      ? roundKwh(Math.min(take, Math.max(0, num(fundingWallet.kwhBalance))))
-      : 0;
+    // §17 — подарок платится свободными кВт·ч партнёра: обещанное книге биржи
+    // подарить нельзя, иначе биржа продаст то, чего уже нет.
+    const covered = fundingWallet ? roundKwh(Math.min(take, freeKwh(fundingWallet))) : 0;
 
     if (isKwhDust(covered)) {
       await pauseCampaign(

@@ -1652,7 +1652,8 @@
       "rejected": "Rejected",
       "loginRequired": "Sign in to trade on the exchange.",
       "login": "Sign in",
-      "reserve": "Funds reserved"
+      "reserve": "Funds reserved",
+      "availableKwh": "Free kWh"
     },
     "myOrders": {
       "title": "My orders",
@@ -1691,7 +1692,9 @@
       "live": "Live",
       "offline": "Not live — showing the last loaded balances",
       "quickBuy": "One click, at the market price",
-      "noLiquidity": "not on offer"
+      "noLiquidity": "not on offer",
+      "heldKwh": "Promised to the book",
+      "availableKwh": "Free kWh"
     },
     "ladder": {
       "title": "Intervals ahead",

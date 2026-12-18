@@ -2323,7 +2323,8 @@
       "rejected": "거부됨",
       "loginRequired": "거래를 하려면 로그인하세요.",
       "login": "로그인",
-      "reserve": "자금 예약됨"
+      "reserve": "자금 예약됨",
+      "availableKwh": "무료 kWh"
     },
     "myOrders": {
       "title": "내 주문",
@@ -2362,7 +2363,9 @@
       "live": "실시간",
       "offline": "비실시간 — 마지막으로 로드된 잔액 표시",
       "quickBuy": "한 번의 클릭, 시장 가격으로",
-      "noLiquidity": "판매 중 아님"
+      "noLiquidity": "판매 중 아님",
+      "heldKwh": "장부에 약속됨",
+      "availableKwh": "무료 kWh"
     },
     "ladder": {
       "title": "앞으로의 간격",

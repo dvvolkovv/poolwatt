@@ -230,7 +230,7 @@ export default async function MobileExchange({
         bestBid={book.bestBid}
         bestAsk={book.bestAsk}
         corridor={book.corridor}
-        kwhBalance={wallet?.kwhBalance ?? 0}
+        kwhBalance={wallet?.availableKwh ?? 0}
         availableFiat={wallet?.availableFiat ?? 0}
         labels={{
           title: t("ticket.title"),
@@ -243,7 +243,7 @@ export default async function MobileExchange({
           interval: t("ticket.interval"),
           estimate: t("ticket.estimate"),
           reserve: t("ticket.reserve"),
-          balanceKwh: t("ticket.balanceKwh"),
+          availableKwh: t("ticket.availableKwh"),
           availableFiat: t("ticket.availableFiat"),
           submit: t("ticket.submit"),
           corridorHint: t("ticket.corridorHint"),

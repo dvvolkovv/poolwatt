@@ -2323,7 +2323,8 @@
       "rejected": "رد شوی",
       "loginRequired": "د سوداګرۍ لپاره ننه وتل.",
       "login": "ننه وتل",
-      "reserve": "پیسې محفوظ شوې"
+      "reserve": "پیسې محفوظ شوې",
+      "availableKwh": "وړیا kWh"
     },
     "myOrders": {
       "title": "زما غوښتنې",
@@ -2362,7 +2363,9 @@
       "live": "ژوندی",
       "offline": "غیر ژوندی — د وروستي بار شوي توازنونه ښودل کیږي",
       "quickBuy": "یو کلیک، په بازار قیمت",
-      "noLiquidity": "په وړاندیز کې نه دی"
+      "noLiquidity": "په وړاندیز کې نه دی",
+      "heldKwh": "کتاب ته ژمن",
+      "availableKwh": "وړیا kWh"
     },
     "ladder": {
       "title": "مخکې وختونه",

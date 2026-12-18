@@ -2281,7 +2281,8 @@
       "rejected": "Rifiutata",
       "loginRequired": "Accedi per fare trading sulla borsa.",
       "login": "Accedi",
-      "reserve": "Fondi riservati"
+      "reserve": "Fondi riservati",
+      "availableKwh": "kWh disponibili"
     },
     "myOrders": {
       "title": "I miei ordini",
@@ -2320,7 +2321,9 @@
       "live": "In tempo reale",
       "offline": "Non in tempo reale — mostra i saldi caricati più recenti",
       "quickBuy": "Un clic, al prezzo di mercato",
-      "noLiquidity": "non in offerta"
+      "noLiquidity": "non in offerta",
+      "heldKwh": "Promesso alla borsa",
+      "availableKwh": "kWh disponibili"
     }
   },
   "points": {
