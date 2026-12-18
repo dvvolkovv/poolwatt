@@ -949,6 +949,42 @@
           "notInOptions": "Alege una dintre opțiuni",
           "tooLong": "Prea lung"
         }
+      },
+      "storage": {
+        "title": "Dispecer de stocare",
+        "intro": "Stochează când ora este ieftină, eliberează când este scumpă. Încărcarea din rețea este o recomandare pentru moment — nu există un canal de comandă către invertor; ceea ce face cu adevărat dispecerul este să-ți depoziteze propria generație într-o oră ieftină și să ofere kWh stocați pe bursă într-o oră scumpă.",
+        "stored": "În stoc",
+        "releasable": "Poate fi eliberat",
+        "room": "Loc pentru încărcare",
+        "banked": "Depozitat, 30 de zile",
+        "released": "Eliberat, 30 de zile",
+        "revenue": "Venit, 30 de zile",
+        "expected": "Așteptat conform planului",
+        "planOn": "Permite dispecerului să lucreze",
+        "chargeBelow": "Stochează sub",
+        "dischargeAbove": "Eliberează la sau peste",
+        "maxSoc": "Plafon de încărcare",
+        "save": "Salvează regula",
+        "saving": "Salvez…",
+        "saved": "Salvat",
+        "planTitle": "Plan pentru următoarele 24 de ore",
+        "hour": "Oră",
+        "price": "Preț",
+        "action": "Acțiune",
+        "kwh": "kWh",
+        "soc": "În stoc după",
+        "noPlan": "Nu există serii de prețuri pentru zonă, așa că nu există plan — nu unul gol, ci niciunul.",
+        "source": {
+          "forecast": "Prețuri: prognoza pe o zi a zonei.",
+          "history": "Prețuri: tranzacțiile noastre proprii pe orele zilei în ultimele 30 de zile — cu cât platforma funcționează mai mult, cu atât este mai adevărat acest lucru.",
+          "flat": "Prețuri: un preț al zonei pentru fiecare oră — nu există prognoză și nici istoric de tranzacții încă.",
+          "none": "Zona nu are deloc preț, așa că nu se poate construi un plan."
+        },
+        "actions": {
+          "charge": "stochează",
+          "hold": "ține",
+          "discharge": "eliberează"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Ce nu folosește casa merge la bursă conform împărțirii stabilite pe obiect: pe piață, în stocare sau pentru uz propriu.",
       "exchange": "Bursă",
       "wallet": "Portofel"
+    },
+    "storage": {
+      "title": "Depozitare",
+      "help": "Ce a acumulat casa și ce a câștigat eliberându-l în orele scumpe. Regula în sine este setată pe obiect.",
+      "stored": "În depozit",
+      "released": "Eliberat, 30 de zile",
+      "revenue": "Venit, 30 de zile",
+      "expected": "Așteptat din plan",
+      "rule": "Dispecer",
+      "on": "funcționează",
+      "off": "oprit"
     }
   }
 }

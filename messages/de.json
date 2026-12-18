@@ -949,6 +949,42 @@
           "notInOptions": "Wählen Sie eine der Optionen",
           "tooLong": "Zu lang"
         }
+      },
+      "storage": {
+        "title": "Speicherdisponent",
+        "intro": "Speichern, solange die Stunde günstig ist, freigeben, solange sie teuer ist. Das Laden aus dem Netz ist vorerst eine Empfehlung — es gibt keinen Steuerkanal zum Wechselrichter; was der Disponent wirklich tut, ist, Ihre eigene Erzeugung in einer günstigen Stunde zu speichern und die gespeicherten kWh in einer teuren anzubieten.",
+        "stored": "Im Speicher",
+        "releasable": "Kann freigegeben werden",
+        "room": "Platz zum Laden",
+        "banked": "Gespeichert, 30 Tage",
+        "released": "Freigegeben, 30 Tage",
+        "revenue": "Einnahmen, 30 Tage",
+        "expected": "Erwartet nach Plan",
+        "planOn": "Den Disponenten arbeiten lassen",
+        "chargeBelow": "Günstiger speichern",
+        "dischargeAbove": "Freigeben ab",
+        "maxSoc": "Ladeobergrenze",
+        "save": "Regel speichern",
+        "saving": "Speichere…",
+        "saved": "Gespeichert",
+        "planTitle": "Plan für die nächsten 24 Stunden",
+        "hour": "Stunde",
+        "price": "Preis",
+        "action": "Aktion",
+        "kwh": "kWh",
+        "soc": "Im Speicher nach",
+        "noPlan": "Es gibt keine Preisserie für die Zone, daher gibt es keinen Plan — nicht leer, sondern keinen.",
+        "source": {
+          "forecast": "Preise: der Tagesvorhersage der Zone.",
+          "history": "Preise: unsere eigenen Geschäfte nach Stunden des Tages in den letzten 30 Tagen — je länger die Plattform arbeitet, desto wahrer ist dies.",
+          "flat": "Preise: ein Preis der Zone für jede Stunde — es gibt noch keine Vorhersage und keine Handelshistorie.",
+          "none": "Die Zone hat überhaupt keinen Preis, daher kann kein Plan erstellt werden."
+        },
+        "actions": {
+          "charge": "speichern",
+          "hold": "halten",
+          "discharge": "freigeben"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Was das Zuhause nicht nutzt, geht entsprechend der am Objekt festgelegten Aufteilung an die Börse: zum Markt, zur Speicherung oder zur eigenen Nutzung.",
       "exchange": "Börse",
       "wallet": "Wallet"
+    },
+    "storage": {
+      "title": "Speicher",
+      "help": "Was das Zuhause gespeichert hat und was es durch Freigabe in teuren Stunden verdient hat. Die Regel selbst wird am Objekt festgelegt.",
+      "stored": "Im Speicher",
+      "released": "Freigegeben, 30 Tage",
+      "revenue": "Einnahmen, 30 Tage",
+      "expected": "Erwartet nach Plan",
+      "rule": "Dispatcher",
+      "on": "läuft",
+      "off": "aus"
     }
   }
 }

@@ -949,6 +949,42 @@
           "notInOptions": "Choose one of the options",
           "tooLong": "Too long"
         }
+      },
+      "storage": {
+        "title": "Storage dispatcher",
+        "intro": "Store while the hour is cheap, release while it is dear. Charging from the grid is a recommendation for now — there is no command channel to the inverter; what the dispatcher really does is bank your own generation in a cheap hour and offer the stored kWh on the exchange in a dear one.",
+        "stored": "In storage",
+        "releasable": "Can be released",
+        "room": "Room to charge",
+        "banked": "Banked, 30 days",
+        "released": "Released, 30 days",
+        "revenue": "Revenue, 30 days",
+        "expected": "Expected from the plan",
+        "planOn": "Let the dispatcher work",
+        "chargeBelow": "Store below",
+        "dischargeAbove": "Release at or above",
+        "maxSoc": "Charge ceiling",
+        "save": "Save the rule",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "planTitle": "Plan for the next 24 hours",
+        "hour": "Hour",
+        "price": "Price",
+        "action": "Action",
+        "kwh": "kWh",
+        "soc": "In storage after",
+        "noPlan": "No price series for the zone, so there is no plan — not an empty one, none.",
+        "source": {
+          "forecast": "Prices: the day-ahead forecast of the zone.",
+          "history": "Prices: our own trades by hour of day over the last 30 days — the longer the platform works, the truer this is.",
+          "flat": "Prices: one price of the zone for every hour — there is no forecast and no trade history yet.",
+          "none": "The zone has no price at all, so a plan cannot be built."
+        },
+        "actions": {
+          "charge": "store",
+          "hold": "hold",
+          "discharge": "release"
+        }
       }
     }
   },
@@ -3736,6 +3772,17 @@
       "help": "What the home does not use goes to the exchange by the split set on the object: to the market, to the storage, or to own use.",
       "exchange": "Exchange",
       "wallet": "Wallet"
+    },
+    "storage": {
+      "title": "Storage",
+      "help": "What the home has banked and what it earned by releasing it in dear hours. The rule itself is set on the object.",
+      "stored": "In storage",
+      "released": "Released, 30 days",
+      "revenue": "Revenue, 30 days",
+      "expected": "Expected from the plan",
+      "rule": "Dispatcher",
+      "on": "working",
+      "off": "off"
     }
   }
 }

@@ -2,6 +2,7 @@
 
 // Assets and monitoring in the producer cabinet — ТЗ §4, §12 US-03, §30.
 
+import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -16,6 +17,7 @@ import {
   CardTemplateError,
   saveAssetCard,
 } from "@/lib/core/card-template-service";
+import { writeAudit } from "@/lib/exchange/audit";
 import { prisma } from "@/lib/prisma";
 
 export type AssetActionResult = {
@@ -53,6 +55,13 @@ const rulesSchema = z.object({
 });
 
 export type SaleRulesInput = z.input<typeof rulesSchema>;
+
+const storageRuleSchema = z.object({
+  storagePlanOn: z.boolean(),
+  chargeBelowPrice: z.number().min(0).max(100).nullable(),
+  dischargeAbovePrice: z.number().min(0).max(100).nullable(),
+  maxSocPct: z.number().int().min(1).max(100),
+});
 
 function fieldErrorsOf(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
@@ -217,4 +226,89 @@ export async function saveCard(
     if (err instanceof CardTemplateError) return { ok: false, formError: err.message };
     return { ok: false, formError: err instanceof Error ? err.message : "Card save failed." };
   }
+}
+
+/**
+ * Этап 4 единого ТЗ — правило диспетчера хранилища: при какой цене запасать,
+ * при какой отдавать и докуда заряжать. Пороги не проверяются на «дёшево
+ * меньше дорогого» специально: владелец вправе задать узкую полосу, а план
+ * честно покажет, что получится.
+ */
+export async function saveStorageRule(
+  assetId: string,
+  input: {
+    storagePlanOn: boolean;
+    chargeBelowPrice: number | null;
+    dischargeAbovePrice: number | null;
+    maxSocPct: number;
+  },
+): Promise<AssetActionResult> {
+  const guard = await ownedAsset(assetId);
+  if ("error" in guard) return { ok: false, formError: guard.error };
+
+  const parsed = storageRuleSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) };
+
+  const asset = await prisma.asset.findUnique({
+    where: { id: assetId },
+    select: { kind: true, storageKwh: true },
+  });
+  if (!asset || (asset.kind !== "STORAGE" && asset.kind !== "MIXED")) {
+    return { ok: false, formError: "У этого объекта нет хранилища." };
+  }
+
+  const before = await prisma.asset.findUniqueOrThrow({
+    where: { id: assetId },
+    select: {
+      storagePlanOn: true,
+      chargeBelowPrice: true,
+      dischargeAbovePrice: true,
+      maxSocPct: true,
+    },
+  });
+
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.asset.update({
+      where: { id: assetId },
+      data: {
+        storagePlanOn: parsed.data.storagePlanOn,
+        chargeBelowPrice:
+          parsed.data.chargeBelowPrice != null
+            ? new Prisma.Decimal(parsed.data.chargeBelowPrice)
+            : null,
+        dischargeAbovePrice:
+          parsed.data.dischargeAbovePrice != null
+            ? new Prisma.Decimal(parsed.data.dischargeAbovePrice)
+            : null,
+        maxSocPct: parsed.data.maxSocPct,
+      },
+      select: {
+        storagePlanOn: true,
+        chargeBelowPrice: true,
+        dischargeAbovePrice: true,
+        maxSocPct: true,
+      },
+    });
+    await writeAudit(tx, {
+      actor: guard.userId,
+      entity: "Asset",
+      entityId: assetId,
+      action: "storage.rule.saved",
+      before: {
+        storagePlanOn: before.storagePlanOn,
+        chargeBelowPrice: before.chargeBelowPrice?.toString() ?? null,
+        dischargeAbovePrice: before.dischargeAbovePrice?.toString() ?? null,
+        maxSocPct: before.maxSocPct,
+      },
+      after: {
+        storagePlanOn: updated.storagePlanOn,
+        chargeBelowPrice: updated.chargeBelowPrice?.toString() ?? null,
+        dischargeAbovePrice: updated.dischargeAbovePrice?.toString() ?? null,
+        maxSocPct: updated.maxSocPct,
+      },
+    });
+  });
+
+  refreshAssets();
+  return { ok: true, assetId };
 }

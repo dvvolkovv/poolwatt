@@ -949,6 +949,42 @@
           "notInOptions": "Pasirinkite vieną iš variantų",
           "tooLong": "Per ilgas"
         }
+      },
+      "storage": {
+        "title": "Saugojimo dispečeris",
+        "intro": "Saugojame, kol valanda pigi, atiduodame, kol brangi. Įkrovimas iš tinklo kol kas yra rekomendacija — neturime komandinio kanalo inverteriui; ką dispečeris iš tikrųjų daro, tai bankuoja jūsų pačių generaciją pigioje valandoje ir siūlo saugomus kWh biržoje brangioje.",
+        "stored": "Saugojime",
+        "releasable": "Galima atiduoti",
+        "room": "Vieta įkrovimui",
+        "banked": "Bankuota, 30 dienų",
+        "released": "Atiduota, 30 dienų",
+        "revenue": "Pajamos, 30 dienų",
+        "expected": "O laukiamas pagal planą",
+        "planOn": "Leisti dispečeriui dirbti",
+        "chargeBelow": "Saugojame pigiau",
+        "dischargeAbove": "Atiduoti nuo",
+        "maxSoc": "Įkrovimo lubos",
+        "save": "Išsaugoti taisyklę",
+        "saving": "Išsaugoma…",
+        "saved": "Išsaugota",
+        "planTitle": "Planas artimiausioms 24 valandoms",
+        "hour": "Valanda",
+        "price": "Kaina",
+        "action": "Veiksmas",
+        "kwh": "kWh",
+        "soc": "Saugojime po",
+        "noPlan": "Zonai nėra kainų serijos, todėl plano nėra — ne tuščio, o jokio.",
+        "source": {
+          "forecast": "Kainos: zonos dienos prognozė.",
+          "history": "Kainos: mūsų pačių sandoriai pagal dienos valandas per pastarąsias 30 dienų — kuo ilgiau platforma veikia, tuo tikslesnis šis duomuo.",
+          "flat": "Kainos: viena zonos kaina kiekvienai valandai — kol kas nėra prognozės ir sandorių istorijos.",
+          "none": "Zona visai neturi kainos, todėl plano negalima sukurti."
+        },
+        "actions": {
+          "charge": "saugoti",
+          "hold": "laikyti",
+          "discharge": "atiduoti"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Kas namas nenaudoja, patenka į biržą pagal nustatytą dalį: į rinką, į saugyklą arba asmeniniam naudojimui.",
       "exchange": "Birža",
       "wallet": "Piniginė"
+    },
+    "storage": {
+      "title": "Saugykla",
+      "help": "Ką namas sukaupė ir ką uždirbo atiduodamas brangiais valandomis. Taisyklė nustatoma objekte.",
+      "stored": "Sukaupta",
+      "released": "Atiduota, 30 dienų",
+      "revenue": "Pajamos, 30 dienų",
+      "expected": "O laukiamas pagal planą",
+      "rule": "Dispečeris",
+      "on": "veikia",
+      "off": "išjungtas"
     }
   }
 }

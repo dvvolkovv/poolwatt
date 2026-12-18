@@ -949,6 +949,42 @@
           "notInOptions": "Elija una de las opciones",
           "tooLong": "Demasiado largo"
         }
+      },
+      "storage": {
+        "title": "Despachador de almacenamiento",
+        "intro": "Almacena mientras la hora es barata, libera mientras es cara. Cargar desde la red es una recomendación por ahora; no hay un canal de comando al inversor; lo que realmente hace el despachador es almacenar tu propia generación en una hora barata y ofrecer los kWh almacenados en la bolsa en una cara.",
+        "stored": "En almacenamiento",
+        "releasable": "Puede ser liberado",
+        "room": "Espacio para cargar",
+        "banked": "Almacenado, 30 días",
+        "released": "Liberado, 30 días",
+        "revenue": "Ingresos, 30 días",
+        "expected": "Esperado del plan",
+        "planOn": "Dejar trabajar al despachador",
+        "chargeBelow": "Almacenar por debajo",
+        "dischargeAbove": "Liberar a o por encima",
+        "maxSoc": "Techo de carga",
+        "save": "Guardar la regla",
+        "saving": "Guardando…",
+        "saved": "Guardado",
+        "planTitle": "Plan para las próximas 24 horas",
+        "hour": "Hora",
+        "price": "Precio",
+        "action": "Acción",
+        "kwh": "kWh",
+        "soc": "En almacenamiento después",
+        "noPlan": "No hay serie de precios para la zona, por lo que no hay plan — no uno vacío, ninguno.",
+        "source": {
+          "forecast": "Precios: pronóstico diario de la zona.",
+          "history": "Precios: nuestras propias transacciones por hora del día durante los últimos 30 días; cuanto más tiempo funcione la plataforma, más cierto es esto.",
+          "flat": "Precios: un precio de la zona para cada hora — no hay pronóstico ni historial de transacciones aún.",
+          "none": "La zona no tiene precio en absoluto, por lo que no se puede construir un plan."
+        },
+        "actions": {
+          "charge": "almacenar",
+          "hold": "mantener",
+          "discharge": "liberar"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Lo que el hogar no utiliza va al intercambio según la división establecida en el objeto: al mercado, al almacenamiento o al uso propio.",
       "exchange": "Intercambio",
       "wallet": "Billetera"
+    },
+    "storage": {
+      "title": "Almacenamiento",
+      "help": "Lo que el hogar ha almacenado y lo que ganó al liberarlo en horas caras. La regla en sí se establece en el objeto.",
+      "stored": "En almacenamiento",
+      "released": "Liberado, 30 días",
+      "revenue": "Ingresos, 30 días",
+      "expected": "Esperado del plan",
+      "rule": "Despachador",
+      "on": "funcionando",
+      "off": "apagado"
     }
   }
 }

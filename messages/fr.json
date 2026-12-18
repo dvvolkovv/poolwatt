@@ -949,6 +949,42 @@
           "notInOptions": "Choisissez l'une des options",
           "tooLong": "Trop long"
         }
+      },
+      "storage": {
+        "title": "Dispatcheur de stockage",
+        "intro": "Stockez pendant que l'heure est bon marché, libérez pendant qu'elle est chère. La charge depuis le réseau est pour l'instant une recommandation — il n'y a pas de canal de commande vers l'onduleur ; ce que fait vraiment le dispatcheur, c'est stocker votre propre production à une heure bon marché et offrir les kWh stockés sur l'échange à une heure chère.",
+        "stored": "En stockage",
+        "releasable": "Peut être libéré",
+        "room": "Espace de charge",
+        "banked": "Stocké, 30 jours",
+        "released": "Libéré, 30 jours",
+        "revenue": "Revenu, 30 jours",
+        "expected": "Attendu selon le plan",
+        "planOn": "Laissez le dispatcheur travailler",
+        "chargeBelow": "Stocker en dessous",
+        "dischargeAbove": "Libérer à ou au-dessus",
+        "maxSoc": "Plafond de charge",
+        "save": "Enregistrer la règle",
+        "saving": "Enregistrement…",
+        "saved": "Enregistré",
+        "planTitle": "Plan pour les prochaines 24 heures",
+        "hour": "Heure",
+        "price": "Prix",
+        "action": "Action",
+        "kwh": "kWh",
+        "soc": "En stockage après",
+        "noPlan": "Aucune série de prix pour la zone, donc il n'y a pas de plan — pas un vide, aucun.",
+        "source": {
+          "forecast": "Prix : prévision d'une journée à l'avance de la zone.",
+          "history": "Prix : nos propres transactions par heure de la journée au cours des 30 derniers jours — plus la plateforme fonctionne longtemps, plus cela est vrai.",
+          "flat": "Prix : un prix de la zone pour chaque heure — il n'y a pas encore de prévision ni d'historique de transactions.",
+          "none": "La zone n'a pas de prix du tout, donc un plan ne peut pas être construit."
+        },
+        "actions": {
+          "charge": "stocker",
+          "hold": "maintenir",
+          "discharge": "libérer"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Ce que le foyer n'utilise pas va à l'échange selon la répartition définie sur l'objet : au marché, au stockage ou à l'usage propre.",
       "exchange": "Échange",
       "wallet": "Portefeuille"
+    },
+    "storage": {
+      "title": "Stockage",
+      "help": "Ce que le foyer a stocké et ce qu'il a gagné en le libérant pendant les heures de pointe. La règle elle-même est définie sur l'objet.",
+      "stored": "En stockage",
+      "released": "Libéré, 30 jours",
+      "revenue": "Revenu, 30 jours",
+      "expected": "Attendu selon le plan",
+      "rule": "Dispatcheur",
+      "on": "fonctionne",
+      "off": "éteint"
     }
   }
 }

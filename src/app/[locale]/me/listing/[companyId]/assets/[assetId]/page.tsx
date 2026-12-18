@@ -14,9 +14,11 @@ import { readAssetTokens } from "@/lib/exchange/telemetry-service";
 import { readSpotForecast } from "@/lib/exchange/spot-service";
 import { readActiveLayout, readLayouts } from "@/lib/dashboard/dashboard-service";
 import { readAssetCard } from "@/lib/core/card-template-service";
+import { readStorageReport } from "@/lib/storage/report-service";
 import { WIDGET_KEYS, WIDGET_SIZES, isStorageWidget, type WidgetKey } from "@/lib/dashboard/widgets";
 import { AssetAlerts } from "@/components/listing/asset-alerts";
 import { AssetCardFields } from "@/components/listing/asset-card-fields";
+import { StoragePanel } from "@/components/storage/storage-panel";
 import { ThresholdAlerts } from "@/components/listing/threshold-alerts";
 import { listRules } from "@/lib/alerts/rule-service";
 import { DashboardEditor } from "@/components/listing/dashboard-editor";
@@ -102,6 +104,13 @@ export default async function StationConsole({
     // Этап 0 единого ТЗ — поля карточки по типу источника и их значения.
     readAssetCard(assetId),
   ]);
+
+  // Этап 4 единого ТЗ: у объекта с хранилищем — что в нём, что оно принесло и
+  // что собирается сделать в ближайшие сутки.
+  const storage =
+    asset.kind === "STORAGE" || asset.kind === "MIXED"
+      ? await readStorageReport(assetId, now)
+      : null;
 
   const currency = asset.gridZone.currency;
   const hasStorage = asset.storageKwh != null && num(asset.storageKwh) > 0;
@@ -350,6 +359,78 @@ export default async function StationConsole({
           newName: t("panel.newName"),
         }}
       />
+
+      {storage && (
+        <section className="mt-10">
+          <StoragePanel
+            data={{
+              assetId,
+              currency: storage.currency,
+              planOn: storage.planOn,
+              chargeBelowPrice: storage.chargeBelowPrice,
+              dischargeAbovePrice: storage.dischargeAbovePrice,
+              maxSocPct: storage.maxSocPct,
+              reserveSocPct: storage.reserveSocPct,
+              capacityKwh: storage.capacityKwh,
+              storedKwh: storage.storedKwh,
+              socPct: storage.socPct,
+              releasableKwh: storage.releasableKwh,
+              roomKwh: storage.roomKwh,
+              bankedKwh: storage.bankedKwh,
+              releasedKwh: storage.releasedKwh,
+              soldKwh: storage.soldKwh,
+              revenueNet: storage.revenueNet,
+              expectedProfit: storage.plan.expectedProfit,
+              chargeKwh: storage.plan.chargeKwh,
+              dischargeKwh: storage.plan.dischargeKwh,
+              priceSource: storage.priceSource,
+              steps: storage.plan.steps.map((step) => ({
+                at: step.at.toISOString(),
+                price: step.price,
+                action: step.action,
+                kwh: step.kwh,
+                socKwh: step.socKwh,
+              })),
+            }}
+            labels={{
+              title: t("storage.title"),
+              intro: t("storage.intro"),
+              stored: t("storage.stored"),
+              releasable: t("storage.releasable"),
+              room: t("storage.room"),
+              banked: t("storage.banked"),
+              released: t("storage.released"),
+              revenue: t("storage.revenue"),
+              expected: t("storage.expected"),
+              planOn: t("storage.planOn"),
+              chargeBelow: t("storage.chargeBelow"),
+              dischargeAbove: t("storage.dischargeAbove"),
+              maxSoc: t("storage.maxSoc"),
+              save: t("storage.save"),
+              saving: t("storage.saving"),
+              saved: t("storage.saved"),
+              planTitle: t("storage.planTitle"),
+              hour: t("storage.hour"),
+              price: t("storage.price"),
+              action: t("storage.action"),
+              kwh: t("storage.kwh"),
+              soc: t("storage.soc"),
+              noPlan: t("storage.noPlan"),
+              source: {
+                forecast: t("storage.source.forecast"),
+                history: t("storage.source.history"),
+                flat: t("storage.source.flat"),
+                none: t("storage.source.none"),
+              },
+              actions: {
+                charge: t("storage.actions.charge"),
+                hold: t("storage.actions.hold"),
+                discharge: t("storage.actions.discharge"),
+              },
+            }}
+          />
+        </section>
+      )}
 
       <section className="mt-10">
         <AssetCardFields

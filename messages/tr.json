@@ -949,6 +949,42 @@
           "notInOptions": "Seçeneklerden birini seçin",
           "tooLong": "Çok uzun"
         }
+      },
+      "storage": {
+        "title": "Depo yöneticisi",
+        "intro": "Ucuzken depola, pahalıyken bırak. Şu an için şebekeden şarj öneridir — invertere komut kanalı yok; yöneticinin gerçekten yaptığı, ucuz bir saatte kendi üretimini depolamak ve pahalı bir saatte depolanan kWh'yi borsa üzerinde sunmaktır.",
+        "stored": "Depoda",
+        "releasable": "Bırakılabilir",
+        "room": "Şarj yeri",
+        "banked": "30 gün içinde depolandı",
+        "released": "30 gün içinde bırakıldı",
+        "revenue": "30 gün içinde gelir",
+        "expected": "Plandan beklenen",
+        "planOn": "Yöneticinin çalışmasına izin ver",
+        "chargeBelow": "Ucuzdan depola",
+        "dischargeAbove": "Pahalıdan bırak",
+        "maxSoc": "Şarj tavanı",
+        "save": "Kuralı kaydet",
+        "saving": "Kaydediliyor…",
+        "saved": "Kaydedildi",
+        "planTitle": "Sonraki 24 saat için plan",
+        "hour": "Saat",
+        "price": "Fiyat",
+        "action": "Eylem",
+        "kwh": "kWh",
+        "soc": "Depoda sonrası",
+        "noPlan": "Bölge için fiyat serisi yok, bu yüzden plan yok — boş değil, hiç yok.",
+        "source": {
+          "forecast": "Fiyatlar: bölgenin bir gün öncesi tahmini.",
+          "history": "Fiyatlar: son 30 günde günün saatine göre kendi işlemlerimiz — platform ne kadar uzun süre çalışırsa, bu dizi o kadar doğru olur.",
+          "flat": "Fiyatlar: her saat için bölgenin tek fiyatı — henüz tahmin ve işlem geçmişi yok.",
+          "none": "Bölgenin hiç fiyatı yok, bu yüzden plan yapılamaz."
+        },
+        "actions": {
+          "charge": "depo",
+          "hold": "tut",
+          "discharge": "bırak"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Evde kullanılmayan, nesnede belirlenen paya göre borsa, pazara, depolamaya veya kendi kullanıma gider.",
       "exchange": "Borsa",
       "wallet": "Cüzdan"
+    },
+    "storage": {
+      "title": "Depolama",
+      "help": "Evin ne kadar enerji depoladığı ve bunu değerli saatlerde serbest bırakarak ne kazandığı. Kural, nesnede ayarlanır.",
+      "stored": "Depoda",
+      "released": "Serbest bırakıldı, 30 gün",
+      "revenue": "Gelir, 30 gün",
+      "expected": "Plandan beklenen",
+      "rule": "Dispatcher",
+      "on": "çalışıyor",
+      "off": "kapalı"
     }
   }
 }

@@ -949,6 +949,42 @@
           "notInOptions": "Variantlardan birini seçin",
           "tooLong": "Çox uzun"
         }
+      },
+      "storage": {
+        "title": "Saxlama dispetçeri",
+        "intro": "Ucuz saatdə saxlayın, bahalı saatdə buraxın. Şəbəkədən yükləmə indiki üçün tövsiyədir — inverterə komanda kanalı yoxdur; dispetçerin həqiqətən etdiyi, ucuz saatda sizin istehsalınızı banklamaq və bahalı saatda saxlanılan kWh-ni birjaya təqdim etməkdir.",
+        "stored": "Saxlanılır",
+        "releasable": "Buraxıla bilər",
+        "room": "Yükləmə yeri",
+        "banked": "Banklanmış, 30 gün",
+        "released": "Buraxılmış, 30 gün",
+        "revenue": "Gəlir, 30 gün",
+        "expected": "Plan üzrə gözlənilir",
+        "planOn": "Dispetçerin işləməsinə icazə verin",
+        "chargeBelow": "Ucuz yükləyin",
+        "dischargeAbove": "Buraxın və ya yuxarıda",
+        "maxSoc": "Yükləmə tavanı",
+        "save": "Qaydanı saxla",
+        "saving": "Saxlanılır…",
+        "saved": "Saxlanıldı",
+        "planTitle": "Sonrakı 24 saat üçün plan",
+        "hour": "Saat",
+        "price": "Qiymət",
+        "action": "Fəaliyyət",
+        "kwh": "kWh",
+        "soc": "Saxlama sonrası",
+        "noPlan": "Zonada qiymət seriyası yoxdur, buna görə də plan yoxdur — boş deyil, heç biri.",
+        "source": {
+          "forecast": "Qiymətlər: zonanın bir gün əvvəlki proqnozu.",
+          "history": "Qiymətlər: son 30 gündə günün saatlarına görə bizim öz ticarətlərimiz — platforma nə qədər uzun müddət işləyirsə, bu sıra o qədər dəqiqdir.",
+          "flat": "Qiymətlər: hər saat üçün zonanın bir qiyməti — hələ proqnoz və ticarət tarixi yoxdur.",
+          "none": "Zonanın heç bir qiyməti yoxdur, buna görə də plan qurmaq mümkün deyil."
+        },
+        "actions": {
+          "charge": "saxlamaq",
+          "hold": "saxlamaq",
+          "discharge": "buraxmaq"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Evin istifadə etmədiyi, obyektin təyin etdiyi bölünmə ilə mübadiləyə gedir: bazara, anbara və ya şəxsi istifadəyə.",
       "exchange": "Mübadilə",
       "wallet": "Cüzdan"
+    },
+    "storage": {
+      "title": "Saxlama",
+      "help": "Evin bankda saxladığı və qiymətli saatlarda buraxaraq qazandığı. Qayda obyekt üzərində təyin olunur.",
+      "stored": "Saxlanılır",
+      "released": "Buraxıldı, 30 gün",
+      "revenue": "Gəlir, 30 gün",
+      "expected": "Plan üzrə gözlənilir",
+      "rule": "İdarəçi",
+      "on": "işləyir",
+      "off": "söndürüldü"
     }
   }
 }

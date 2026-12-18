@@ -949,6 +949,42 @@
           "notInOptions": "Vyberte jednu z možností",
           "tooLong": "Príliš dlhé"
         }
+      },
+      "storage": {
+        "title": "Dispečing úložiska",
+        "intro": "Ukladať, kým je hodina lacná, vydávať, kým je drahá. Nabíjanie zo siete je zatiaľ odporúčanie — príkaz pre menič nemáme; dispečing naozaj robí iné: v lacnej hodine uloží vašu vlastnú výrobu do batérie a v drahej ponúkne zásobu na burze.",
+        "stored": "V úložisku",
+        "releasable": "Možno vydať",
+        "room": "Miesto na nabitie",
+        "banked": "Uložené za 30 dní",
+        "released": "Vydané za 30 dní",
+        "revenue": "Tržby za 30 dní",
+        "expected": "Očakávané podľa plánu",
+        "planOn": "Povoliť dispečingu pracovať",
+        "chargeBelow": "Ukladať pod cenu",
+        "dischargeAbove": "Vydávať od ceny",
+        "maxSoc": "Strop nabitia",
+        "save": "Uložiť pravidlo",
+        "saving": "Ukladám…",
+        "saved": "Uložené",
+        "planTitle": "Plán na najbližších 24 hodín",
+        "hour": "Hodina",
+        "price": "Cena",
+        "action": "Akcia",
+        "kwh": "kWh",
+        "soc": "V úložisku potom",
+        "noPlan": "Zóna nemá rad cien, takže plán neexistuje — nie prázdny, ale žiadny.",
+        "source": {
+          "forecast": "Ceny: burzová predpoveď zóny na deň dopredu.",
+          "history": "Ceny: naše vlastné obchody podľa hodín dňa za posledných 30 dní — čím dlhšie platforma funguje, tým vernejší je tento rad.",
+          "flat": "Ceny: jedna cena zóny pre všetky hodiny — predpoveď ani história obchodov zatiaľ nie sú.",
+          "none": "Zóna nemá cenu vôbec, plán sa nedá zostaviť."
+        },
+        "actions": {
+          "charge": "ukladať",
+          "hold": "držať",
+          "discharge": "vydávať"
+        }
       }
     }
   },
@@ -3736,6 +3772,17 @@
       "help": "To, čo dom sám nespotrebuje, ide na burzu podľa podielov nastavených pri objekte: na trh, do úložiska alebo na vlastnú spotrebu.",
       "exchange": "Burza",
       "wallet": "Peňaženka"
+    },
+    "storage": {
+      "title": "Úložisko",
+      "help": "Koľko dom uložil a čo zarobil vydávaním zásoby v drahých hodinách. Samotné pravidlo sa nastavuje pri objekte.",
+      "stored": "V úložisku",
+      "released": "Vydané za 30 dní",
+      "revenue": "Tržby za 30 dní",
+      "expected": "Očakávané podľa plánu",
+      "rule": "Dispečing",
+      "on": "funguje",
+      "off": "vypnutý"
     }
   }
 }

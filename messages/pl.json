@@ -949,6 +949,42 @@
           "notInOptions": "Wybierz jedną z opcji",
           "tooLong": "Za długo"
         }
+      },
+      "storage": {
+        "title": "Dispatcher magazynu",
+        "intro": "Przechowuj, gdy godzina jest tania, uwalniaj, gdy jest droga. Ładowanie z sieci to na razie rekomendacja — nie mamy kanału komend do inwertera; to, co naprawdę robi dyspozytor, to gromadzenie własnej produkcji w taniej godzinie i oferowanie zgromadzonych kWh na giełdzie w drogiej.",
+        "stored": "W magazynie",
+        "releasable": "Można uwolnić",
+        "room": "Miejsce na ładowanie",
+        "banked": "Zgromadzone, 30 dni",
+        "released": "Uwolnione, 30 dni",
+        "revenue": "Przychód, 30 dni",
+        "expected": "Oczekiwane według planu",
+        "planOn": "Pozwól dyspozytorowi działać",
+        "chargeBelow": "Przechowuj poniżej",
+        "dischargeAbove": "Uwalniaj od",
+        "maxSoc": "Sufit ładowania",
+        "save": "Zapisz regułę",
+        "saving": "Zapisuję…",
+        "saved": "Zapisano",
+        "planTitle": "Plan na następne 24 godziny",
+        "hour": "Godzina",
+        "price": "Cena",
+        "action": "Działanie",
+        "kwh": "kWh",
+        "soc": "W magazynie po",
+        "noPlan": "Brak serii cen dla strefy, więc nie ma planu — nie pustego, żadnego.",
+        "source": {
+          "forecast": "Ceny: prognoza strefy na dzień przed.",
+          "history": "Ceny: nasze własne transakcje według godzin doby z ostatnich 30 dni — im dłużej działa platforma, tym bardziej to prawdziwe.",
+          "flat": "Ceny: jedna cena strefy na każdą godzinę — nie ma jeszcze prognozy ani historii transakcji.",
+          "none": "Strefa nie ma ceny w ogóle, więc plan nie może być zbudowany."
+        },
+        "actions": {
+          "charge": "przechowuj",
+          "hold": "trzymaj",
+          "discharge": "uwolnij"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "To, czego dom nie wykorzystuje, trafia na giełdę według podziału ustawionego na obiekcie: na rynek, do magazynu lub do własnego użytku.",
       "exchange": "Giełda",
       "wallet": "Portfel"
+    },
+    "storage": {
+      "title": "Magazyn",
+      "help": "Co dom zgromadził i co zarobił, oddając to w drogich godzinach. Zasada jest ustawiana na obiekcie.",
+      "stored": "W magazynie",
+      "released": "Oddano, 30 dni",
+      "revenue": "Przychód, 30 dni",
+      "expected": "Oczekiwane zgodnie z planem",
+      "rule": "Dyspozytor",
+      "on": "działa",
+      "off": "wyłączony"
     }
   }
 }

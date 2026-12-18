@@ -949,6 +949,42 @@
           "notInOptions": "Scegli una delle opzioni",
           "tooLong": "Troppo lungo"
         }
+      },
+      "storage": {
+        "title": "Dispatore di stoccaggio",
+        "intro": "Conserva mentre l'ora è economica, rilascia mentre è costosa. La ricarica dalla rete è per ora una raccomandazione — non c'è un canale di comando per l'inverter; ciò che il dispatore fa realmente è accumulare la tua generazione in un'ora economica e offrire i kWh stoccati sul mercato in un'ora costosa.",
+        "stored": "In stoccaggio",
+        "releasable": "Può essere rilasciato",
+        "room": "Spazio per ricaricare",
+        "banked": "Accumulato, 30 giorni",
+        "released": "Rilasciato, 30 giorni",
+        "revenue": "Entrate, 30 giorni",
+        "expected": "Atteso dal piano",
+        "planOn": "Consenti al dispatore di lavorare",
+        "chargeBelow": "Conserva sotto",
+        "dischargeAbove": "Rilascia a o sopra",
+        "maxSoc": "Soglia di carica",
+        "save": "Salva la regola",
+        "saving": "Salvataggio…",
+        "saved": "Salvato",
+        "planTitle": "Piano per le prossime 24 ore",
+        "hour": "Ora",
+        "price": "Prezzo",
+        "action": "Azione",
+        "kwh": "kWh",
+        "soc": "In stoccaggio dopo",
+        "noPlan": "Nessuna serie di prezzi per la zona, quindi non c'è piano — non uno vuoto, nessuno.",
+        "source": {
+          "forecast": "Prezzi: la previsione del giorno successivo per la zona.",
+          "history": "Prezzi: i nostri scambi per ora del giorno negli ultimi 30 giorni — più a lungo funziona la piattaforma, più vero è.",
+          "flat": "Prezzi: un prezzo della zona per ogni ora — non ci sono ancora previsioni e storie di scambi.",
+          "none": "La zona non ha prezzo, quindi non può essere costruito un piano."
+        },
+        "actions": {
+          "charge": "conservare",
+          "hold": "tenere",
+          "discharge": "rilasciare"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Ciò che la casa non utilizza va all'exchange secondo la suddivisione impostata sull'oggetto: al mercato, allo stoccaggio o per uso personale.",
       "exchange": "Exchange",
       "wallet": "Wallet"
+    },
+    "storage": {
+      "title": "Magazzino",
+      "help": "Cosa ha accumulato la casa e cosa ha guadagnato rilasciandolo nelle ore costose. La regola stessa è impostata sull'oggetto.",
+      "stored": "In magazzino",
+      "released": "Rilasciato, 30 giorni",
+      "revenue": "Entrate, 30 giorni",
+      "expected": "Atteso dal piano",
+      "rule": "Dispatciatore",
+      "on": "in funzione",
+      "off": "spento"
     }
   }
 }

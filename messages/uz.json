@@ -949,6 +949,42 @@
           "notInOptions": "Variantlardan birini tanlang",
           "tooLong": "Juda uzun"
         }
+      },
+      "storage": {
+        "title": "Saqlash dispeçeri",
+        "intro": "Arzon vaqt ichida saqlang, qimmat vaqt ichida chiqarib oling. Hozirda tarmoqdan zaryad olish tavsiya etiladi — inverterga buyruq kanali yo'q; dispeçer aslida arzon vaqtda o'z ishlab chiqarishingizni saqlaydi va qimmat vaqtda saqlangan kWhni birjaga taklif qiladi.",
+        "stored": "Saqlangan",
+        "releasable": "Chiqishi mumkin",
+        "room": "Zaryad olish joyi",
+        "banked": "Saqlangan, 30 kun",
+        "released": "Chiqilgan, 30 kun",
+        "revenue": "Daromad, 30 kun",
+        "expected": "Rejadan kutilyapti",
+        "planOn": "Dispeçer ishlashiga ruxsat berish",
+        "chargeBelow": "Arzonroq saqlang",
+        "dischargeAbove": "Qimmat yoki undan yuqori narxda chiqarish",
+        "maxSoc": "Zaryad yuqori chegarasi",
+        "save": "Qoidani saqlash",
+        "saving": "Saqlanmoqda…",
+        "saved": "Saqlangan",
+        "planTitle": "Keyingi 24 soat uchun reja",
+        "hour": "Soat",
+        "price": "Narx",
+        "action": "Harakat",
+        "kwh": "kWh",
+        "soc": "Saqlashdan keyin",
+        "noPlan": "Zona uchun narx qatorlari yo'q, shuning uchun reja yo'q — bo'sh emas, umuman yo'q.",
+        "source": {
+          "forecast": "Narxlar: zonaning bir kun oldindan prognozi.",
+          "history": "Narxlar: soat bo'yicha oxirgi 30 kun ichida o'zimizning savdolarimiz — platforma qancha uzoq ishlasa, bu qator shuncha aniqroq.",
+          "flat": "Narxlar: har bir soat uchun zonaning bitta narxi — hali prognoz va savdo tarixi yo'q.",
+          "none": "Zonada umuman narx yo'q, shuning uchun reja tuzish mumkin emas."
+        },
+        "actions": {
+          "charge": "saqlash",
+          "hold": "ushlab turish",
+          "discharge": "chiqarish"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Uy foydalanmaydigan narsa ob'ektdagi belgilangan ulush bo'yicha birjaga o'tadi: bozor, saqlash yoki o'z foydalanishi uchun.",
       "exchange": "Birja",
       "wallet": "Hamyon"
+    },
+    "storage": {
+      "title": "Saqlash",
+      "help": "Uyda saqlangan va qimmat soatlarda chiqarish orqali olingan daromad. Qoidalar ob'ektda o'rnatiladi.",
+      "stored": "Saqlashda",
+      "released": "Chiqdi, 30 kun",
+      "revenue": "Daromad, 30 kun",
+      "expected": "Rejadan kutilyapti",
+      "rule": "Dispecher",
+      "on": "ishlayapti",
+      "off": "o'chirilgan"
     }
   }
 }

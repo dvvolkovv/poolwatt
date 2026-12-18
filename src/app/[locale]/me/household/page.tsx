@@ -18,6 +18,7 @@ import {
 } from "@/components/household/household-forms";
 import { auth } from "@/lib/auth";
 import { readHousehold } from "@/lib/household/household-service";
+import { readStorageReport } from "@/lib/storage/report-service";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -84,6 +85,14 @@ export default async function HouseholdPage({
 
   const stamp = (date: Date | null) =>
     date ? date.toISOString().slice(0, 16).replace("T", " ") : "—";
+
+  // Этап 4 единого ТЗ и просьба владельца 18.12: дом видит, сколько у него
+  // запасов и что они принесли, не заходя в пульт каждого объекта.
+  const storageReports = await Promise.all(
+    house.assets
+      .filter((asset) => (asset.storageKwh ?? 0) > 0)
+      .map((asset) => readStorageReport(asset.id)),
+  );
 
   return (
     <div>
@@ -196,6 +205,57 @@ export default async function HouseholdPage({
           }}
         />
       </section>
+
+      {storageReports.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-2 text-[16px] font-semibold">{t("storage.title")}</h2>
+          <p className="mb-3 max-w-[70ch] text-[13px] text-muted">{t("storage.help")}</p>
+          <div className="overflow-x-auto">
+            <table
+              className="w-full min-w-[40rem] text-[13px]"
+              data-testid="household-storage"
+            >
+              <thead>
+                <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-muted">
+                  <th className="py-2 pr-4">{t("assets.name")}</th>
+                  <th className="py-2 pr-4">{t("storage.stored")}</th>
+                  <th className="py-2 pr-4">{t("storage.released")}</th>
+                  <th className="py-2 pr-4">{t("storage.revenue")}</th>
+                  <th className="py-2 pr-4">{t("storage.expected")}</th>
+                  <th className="py-2">{t("storage.rule")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {storageReports.map((report) => (
+                  <tr key={report.assetId} className="border-b border-hairline">
+                    <td className="py-2 pr-4">{report.name}</td>
+                    <td className="num py-2 pr-4">
+                      {report.storedKwh.toFixed(3)}
+                      <span className="ml-1 text-[11px] text-muted">{report.socPct}%</span>
+                    </td>
+                    <td className="num py-2 pr-4">{report.releasedKwh.toFixed(3)}</td>
+                    <td className="num py-2 pr-4">
+                      {report.revenueNet.toFixed(2)} {report.currency}
+                    </td>
+                    <td className="num py-2 pr-4">
+                      {report.plan.expectedProfit.toFixed(2)} {report.currency}
+                    </td>
+                    <td className="py-2">
+                      <Link
+                        href={`/${locale}/me/listing/${house.companyId}/assets/${report.assetId}`}
+                        prefetch={false}
+                        className="underline hover:text-accent"
+                      >
+                        {report.planOn ? t("storage.on") : t("storage.off")}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section className="mb-10">
         <h2 className="mb-2 text-[16px] font-semibold">{t("surplus.title")}</h2>

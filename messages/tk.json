@@ -949,6 +949,42 @@
           "notInOptions": "Wariantlaryň birini saýlaň",
           "tooLong": "Gaty uzyn"
         }
+      },
+      "storage": {
+        "title": "Saklama dispeçeri",
+        "intro": "Uzakda bolanda sakla, gymmatda ber. Torba arkaly zyňmak häzirki wagtda maslahat — invertere buýruk kanaly ýok; dispeçeriň edýän işiniň hakykaty şeýledir: gymmatda saklanan kWh-ni bazara hödürlemek üçin öz öndürýän energiýaňyzy arzan wagtynda banklamak.",
+        "stored": "Saklamada",
+        "releasable": "Berip bilner",
+        "room": "Zarjad etmek üçin ýer",
+        "banked": "Banklanan, 30 gün",
+        "released": "Berlen, 30 gün",
+        "revenue": "Girdeji, 30 gün",
+        "expected": "Gözlenýär",
+        "planOn": "Dispeçere işlemek üçin rugsat bermek",
+        "chargeBelow": "Arzan wagtynda saklamak",
+        "dischargeAbove": "Gymmatda berip başlamak",
+        "maxSoc": "Zarjad çeýeligi",
+        "save": "Düzgüni saklamak",
+        "saving": "Saklaýan...",
+        "saved": "Saklandy",
+        "planTitle": "Gelejek 24 sagat üçin meýilnama",
+        "hour": "Sagat",
+        "price": "Bahasy",
+        "action": "Ädim",
+        "kwh": "kWh",
+        "soc": "Saklamada soň",
+        "noPlan": "Zonanyň bahasy ýok, şonuň üçin meýilnama ýok — boş däl, hiç hili ýok.",
+        "source": {
+          "forecast": "Bahalar: zona üçin öňünden berlen bahalar.",
+          "history": "Bahalar: soňky 30 günde günüň sagatlaryna görä öz söwdalarymyz — platformanyň işläp başlamagy bilen, bu has dogry bolýar.",
+          "flat": "Bahalar: zona üçin her sagat bir bahasy — öňünden berlen bahalar we söwda taryhy ýok.",
+          "none": "Zonanyň bahasy ýok, şonuň üçin meýilnama düzmek mümkin däl."
+        },
+        "actions": {
+          "charge": "saklamak",
+          "hold": "saklamak",
+          "discharge": "bermek"
+        }
       }
     }
   },
@@ -3741,6 +3777,17 @@
       "help": "Evin ulanmadyk bölegi, obýektiň üstünde goýlan paýlara görä: bazara, saklamaga ýa-da öz ulanylyşyna geçýär.",
       "exchange": "Birža",
       "wallet": "Käşek"
+    },
+    "storage": {
+      "title": "Saklamak",
+      "help": "Evin näme ýygnandygy we ony gymmat wagtynda goýbermek bilen näme gazandygy. Düzgün öz-özüni obýektdä goýýar.",
+      "stored": "Saklamada",
+      "released": "Goýberilen, 30 gün",
+      "revenue": "Girdeji, 30 gün",
+      "expected": "Gözlenýän meýilnama boýunça",
+      "rule": "Düzetme",
+      "on": "işleýär",
+      "off": "öçürildi"
     }
   }
 }

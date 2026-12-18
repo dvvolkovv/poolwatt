@@ -949,6 +949,42 @@
           "notInOptions": "Chọn một trong các tùy chọn",
           "tooLong": "Quá dài"
         }
+      },
+      "storage": {
+        "title": "Người điều phối lưu trữ",
+        "intro": "Lưu trữ khi giờ rẻ, phát hành khi giờ đắt. Sạc từ lưới điện hiện tại là một khuyến nghị — không có kênh lệnh đến bộ biến tần; điều mà người điều phối thực sự làm là lưu trữ sản xuất của bạn trong giờ rẻ và cung cấp kWh đã lưu trữ trên sàn giao dịch trong giờ đắt.",
+        "stored": "Trong lưu trữ",
+        "releasable": "Có thể phát hành",
+        "room": "Chỗ để sạc",
+        "banked": "Đã lưu trữ, 30 ngày",
+        "released": "Đã phát hành, 30 ngày",
+        "revenue": "Doanh thu, 30 ngày",
+        "expected": "Dự kiến từ kế hoạch",
+        "planOn": "Cho phép người điều phối hoạt động",
+        "chargeBelow": "Lưu trữ dưới",
+        "dischargeAbove": "Phát hành tại hoặc trên",
+        "maxSoc": "Trần sạc",
+        "save": "Lưu quy tắc",
+        "saving": "Đang lưu…",
+        "saved": "Đã lưu",
+        "planTitle": "Kế hoạch cho 24 giờ tới",
+        "hour": "Giờ",
+        "price": "Giá",
+        "action": "Hành động",
+        "kwh": "kWh",
+        "soc": "Trong lưu trữ sau",
+        "noPlan": "Không có chuỗi giá cho khu vực, vì vậy không có kế hoạch — không phải là một cái trống, mà là không có gì.",
+        "source": {
+          "forecast": "Giá: dự báo một ngày của khu vực.",
+          "history": "Giá: giao dịch của chúng tôi theo giờ trong 30 ngày qua — càng lâu nền tảng hoạt động, càng chính xác.",
+          "flat": "Giá: một giá của khu vực cho mỗi giờ — hiện tại không có dự báo và không có lịch sử giao dịch.",
+          "none": "Khu vực hoàn toàn không có giá, vì vậy không thể xây dựng kế hoạch."
+        },
+        "actions": {
+          "charge": "lưu trữ",
+          "hold": "giữ",
+          "discharge": "phát hành"
+        }
       }
     }
   },
@@ -3738,6 +3774,17 @@
       "help": "Những gì ngôi nhà không sử dụng sẽ được đưa vào sàn giao dịch theo tỷ lệ đã đặt trên đối tượng: ra thị trường, vào kho, hoặc sử dụng riêng.",
       "exchange": "Sàn giao dịch",
       "wallet": "Ví"
+    },
+    "storage": {
+      "title": "Lưu trữ",
+      "help": "Những gì ngôi nhà đã tích trữ và những gì nó kiếm được bằng cách phát hành trong giờ cao điểm. Quy tắc tự nó được thiết lập trên đối tượng.",
+      "stored": "Trong lưu trữ",
+      "released": "Đã phát hành, 30 ngày",
+      "revenue": "Doanh thu, 30 ngày",
+      "expected": "Dự kiến từ kế hoạch",
+      "rule": "Người điều phối",
+      "on": "đang hoạt động",
+      "off": "tắt"
     }
   }
 }
