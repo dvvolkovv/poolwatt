@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addAsset } from "@/app/[locale]/me/listing/[companyId]/assets/actions";
 
-const KINDS = ["SOLAR", "WIND", "BIOGAS", "HYDRO", "STORAGE", "MIXED"] as const;
+const KINDS = ["SOLAR", "WIND", "BIOGAS", "GEOTHERMAL", "HYDRO", "STORAGE", "HOUSEHOLD", "MIXED"] as const;
 
 export type AssetFormLabels = {
   newAsset: string;

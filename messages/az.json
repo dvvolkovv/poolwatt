@@ -718,7 +718,9 @@
           "BIOGAS": "Biogaz",
           "HYDRO": "Su",
           "STORAGE": "Saxlama",
-          "MIXED": "Qarışıq"
+          "MIXED": "Qarışıq",
+          "GEOTHERMAL": "Geotermal",
+          "HOUSEHOLD": "Ev təsərrüfatı"
         },
         "status": {
           "DRAFT": "çertv",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Saxlama şarj olunub",
           "SOC_BELOW": "Saxlama boşaldılıb",
           "GENERATION_BELOW_FORECAST": "İstehsal proqnozdan aşağı"
+        }
+      },
+      "card": {
+        "title": "Obyekt kartı",
+        "intro": "Sənaye tərəfindən bu mənbə növünün sahələri kimi təsvir edilir. Şablon admin panelində təyin edilir, buna görə yeni sahə buraya buraxılış olmadan görünür.",
+        "empty": "Bu mənbə növü üçün hələ sahələr təyin edilməyib.",
+        "save": "Kartı saxla",
+        "saving": "Saxlanılır…",
+        "saved": "Saxlanıldı",
+        "yes": "bəli",
+        "no": "xeyr",
+        "notChosen": "seçilməyib",
+        "error": {
+          "required": "Bunu doldurun",
+          "notANumber": "Rəqəm gözlənilir",
+          "notAnInteger": "Tam ədəd gözlənilir",
+          "notInOptions": "Variantlardan birini seçin",
+          "tooLong": "Çox uzun"
         }
       }
     }

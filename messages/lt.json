@@ -718,7 +718,9 @@
           "BIOGAS": "Biogazas",
           "HYDRO": "Hidra",
           "STORAGE": "Saugykla",
-          "MIXED": "Mišrus"
+          "MIXED": "Mišrus",
+          "GEOTHERMAL": "Geoterminė",
+          "HOUSEHOLD": "Namų ūkis"
         },
         "status": {
           "DRAFT": "juodraštis",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Saugykla įkrauta iki",
           "SOC_BELOW": "Saugykla iškrauta iki",
           "GENERATION_BELOW_FORECAST": "Gamyba žemiau prognozės, per"
+        }
+      },
+      "card": {
+        "title": "Objekto kortelė",
+        "intro": "Šio šaltinio tipo laukai, kaip juos apibūdina pramonė. Šablonas nustatomas administravimo skydelyje, todėl naujas laukas čia pasirodo be išleidimo.",
+        "empty": "Šiam šaltinio tipui laukai dar nenustatyti.",
+        "save": "Išsaugoti kortelę",
+        "saving": "Išsaugoma…",
+        "saved": "Išsaugota",
+        "yes": "taip",
+        "no": "ne",
+        "notChosen": "nepasirinkta",
+        "error": {
+          "required": "Užpildykite tai",
+          "notANumber": "Tikimasi skaičiaus",
+          "notAnInteger": "Tikimasi sveiko skaičiaus",
+          "notInOptions": "Pasirinkite vieną iš variantų",
+          "tooLong": "Per ilgas"
         }
       }
     }

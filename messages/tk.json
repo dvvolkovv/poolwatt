@@ -718,7 +718,9 @@
           "BIOGAS": "Biogaz",
           "HYDRO": "Su",
           "STORAGE": "Saklaýyş",
-          "MIXED": "Gatnaşyk"
+          "MIXED": "Gatnaşyk",
+          "GEOTHERMAL": "Geotermal",
+          "HOUSEHOLD": "Aile"
         },
         "status": {
           "DRAFT": "taslama",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Saklaýjy doly",
           "SOC_BELOW": "Saklaýjy boşaldy",
           "GENERATION_BELOW_FORECAST": "Ýerine ýetiriliş çaklamadan aşak"
+        }
+      },
+      "card": {
+        "title": "Obýekt kartasy",
+        "intro": "Bu çeşidiň çeşme meýdanlary, senagat tarapyndan şeýle häsiýetlendirilýär. Şablon dolandyryş panelinde kesgitlenýär, şonuň üçin täze meýdan bu ýerde çykmazdan peýda bolýar.",
+        "empty": "Bu çeşidiň çeşme meýdanlary heniz döredilmedi.",
+        "save": "Kartany sakla",
+        "saving": "Sakla…",
+        "saved": "Saklandy",
+        "yes": "hawa",
+        "no": "ýok",
+        "notChosen": "seçilmady",
+        "error": {
+          "required": "Bu ýeri dolduryň",
+          "notANumber": "Sanjy gözleýär",
+          "notAnInteger": "Doly san gözleýär",
+          "notInOptions": "Wariantlaryň birini saýlaň",
+          "tooLong": "Gaty uzyn"
         }
       }
     }

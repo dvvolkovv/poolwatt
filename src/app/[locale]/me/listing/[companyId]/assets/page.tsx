@@ -57,8 +57,10 @@ export default async function AssetsPage({
     SOLAR: t("assets.kind.SOLAR"),
     WIND: t("assets.kind.WIND"),
     BIOGAS: t("assets.kind.BIOGAS"),
+    GEOTHERMAL: t("assets.kind.GEOTHERMAL"),
     HYDRO: t("assets.kind.HYDRO"),
     STORAGE: t("assets.kind.STORAGE"),
+    HOUSEHOLD: t("assets.kind.HOUSEHOLD"),
     MIXED: t("assets.kind.MIXED"),
   };
 

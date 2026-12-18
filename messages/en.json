@@ -718,7 +718,9 @@
           "BIOGAS": "Biogas",
           "HYDRO": "Hydro",
           "STORAGE": "Storage",
-          "MIXED": "Mixed"
+          "MIXED": "Mixed",
+          "GEOTHERMAL": "Geothermal",
+          "HOUSEHOLD": "Household"
         },
         "status": {
           "DRAFT": "draft",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Storage charged to",
           "SOC_BELOW": "Storage discharged to",
           "GENERATION_BELOW_FORECAST": "Generation below forecast by"
+        }
+      },
+      "card": {
+        "title": "Object card",
+        "intro": "Fields of this source type, as the industry describes them. The template is set in the admin panel, so a new field appears here without a release.",
+        "empty": "No fields are set for this source type yet.",
+        "save": "Save card",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "yes": "yes",
+        "no": "no",
+        "notChosen": "not chosen",
+        "error": {
+          "required": "Fill this in",
+          "notANumber": "A number is expected",
+          "notAnInteger": "A whole number is expected",
+          "notInOptions": "Choose one of the options",
+          "tooLong": "Too long"
         }
       }
     }

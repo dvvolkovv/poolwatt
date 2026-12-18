@@ -718,7 +718,9 @@
           "BIOGAS": "바이오가스",
           "HYDRO": "수력",
           "STORAGE": "저장소",
-          "MIXED": "혼합"
+          "MIXED": "혼합",
+          "GEOTHERMAL": "지열",
+          "HOUSEHOLD": "가정"
         },
         "status": {
           "DRAFT": "초안",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "저장소가 충전됨",
           "SOC_BELOW": "저장소가 방전됨",
           "GENERATION_BELOW_FORECAST": "예측보다 낮은 발전"
+        }
+      },
+      "card": {
+        "title": "객체 카드",
+        "intro": "업계에서 설명하는 이 소스 유형의 필드입니다. 템플릿은 관리 패널에서 설정되므로 새로운 필드는 출시 없이 여기에서 나타납니다.",
+        "empty": "이 소스 유형에 대해 설정된 필드가 없습니다.",
+        "save": "카드 저장",
+        "saving": "저장 중…",
+        "saved": "저장됨",
+        "yes": "예",
+        "no": "아니오",
+        "notChosen": "선택되지 않음",
+        "error": {
+          "required": "이 항목을 입력하세요",
+          "notANumber": "숫자가 필요합니다",
+          "notAnInteger": "정수가 필요합니다",
+          "notInOptions": "옵션 중 하나를 선택하세요",
+          "tooLong": "너무 깁니다"
         }
       }
     }

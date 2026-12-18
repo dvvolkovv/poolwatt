@@ -718,7 +718,9 @@
           "BIOGAS": "Biogaz",
           "HYDRO": "Suv",
           "STORAGE": "Saqlash",
-          "MIXED": "Aralash"
+          "MIXED": "Aralash",
+          "GEOTHERMAL": "Geotermal",
+          "HOUSEHOLD": "Uy xo'jaligi"
         },
         "status": {
           "DRAFT": "qoralama",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Akku zaryadlangan",
           "SOC_BELOW": "Akku bo'shatilgan",
           "GENERATION_BELOW_FORECAST": "Ishlab chiqarish prognozdan past"
+        }
+      },
+      "card": {
+        "title": "Obyekt kartasi",
+        "intro": "Ushbu manba turining sohalari, sanoat ularni qanday ta'riflaydi. Shablon admin panelida o'rnatilgan, shuning uchun yangi maydon bu yerda chiqarishsiz paydo bo'ladi.",
+        "empty": "Ushbu manba turi uchun hali maydonlar o'rnatilmagan.",
+        "save": "Kartani saqlash",
+        "saving": "Saqlanmoqda…",
+        "saved": "Saqlangan",
+        "yes": "ha",
+        "no": "yo'q",
+        "notChosen": "tanlanmagan",
+        "error": {
+          "required": "Buni to'ldiring",
+          "notANumber": "Raqam kutilmoqda",
+          "notAnInteger": "Butun raqam kutilmoqda",
+          "notInOptions": "Variantlardan birini tanlang",
+          "tooLong": "Juda uzun"
         }
       }
     }

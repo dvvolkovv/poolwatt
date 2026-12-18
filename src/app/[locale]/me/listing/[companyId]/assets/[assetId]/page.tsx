@@ -13,8 +13,10 @@ import { generationSeries, readStationOverview, type SeriesRange } from "@/lib/e
 import { readAssetTokens } from "@/lib/exchange/telemetry-service";
 import { readSpotForecast } from "@/lib/exchange/spot-service";
 import { readActiveLayout, readLayouts } from "@/lib/dashboard/dashboard-service";
+import { readAssetCard } from "@/lib/core/card-template-service";
 import { WIDGET_KEYS, WIDGET_SIZES, isStorageWidget, type WidgetKey } from "@/lib/dashboard/widgets";
 import { AssetAlerts } from "@/components/listing/asset-alerts";
+import { AssetCardFields } from "@/components/listing/asset-card-fields";
 import { ThresholdAlerts } from "@/components/listing/threshold-alerts";
 import { listRules } from "@/lib/alerts/rule-service";
 import { DashboardEditor } from "@/components/listing/dashboard-editor";
@@ -71,7 +73,7 @@ export default async function StationConsole({
     : "day";
 
   const now = new Date();
-  const [overview, series, tokens, anomalies, alerts, forecast, layouts, active, rules] =
+  const [overview, series, tokens, anomalies, alerts, forecast, layouts, active, rules, card] =
     await Promise.all([
     readStationOverview(assetId, now),
     generationSeries(assetId, range, now),
@@ -97,6 +99,8 @@ export default async function StationConsole({
     readActiveLayout(session.user.id, layoutParam ?? null),
     // §30 «Уведомления» — пороги цены и заряда, которые человек поставил сам.
     listRules(session.user.id),
+    // Этап 0 единого ТЗ — поля карточки по типу источника и их значения.
+    readAssetCard(assetId),
   ]);
 
   const currency = asset.gridZone.currency;
@@ -346,6 +350,39 @@ export default async function StationConsole({
           newName: t("panel.newName"),
         }}
       />
+
+      <section className="mt-10">
+        <AssetCardFields
+          assetId={assetId}
+          fields={card.fields.map((field) => ({
+            key: field.key,
+            label: field.label,
+            valueType: field.valueType,
+            unit: field.unit ?? null,
+            options: [...(field.options ?? [])],
+            required: Boolean(field.required),
+          }))}
+          values={card.values}
+          labels={{
+            title: t("card.title"),
+            intro: t("card.intro"),
+            empty: t("card.empty"),
+            save: t("card.save"),
+            saving: t("card.saving"),
+            saved: t("card.saved"),
+            yes: t("card.yes"),
+            no: t("card.no"),
+            notChosen: t("card.notChosen"),
+            errors: {
+              required: t("card.error.required"),
+              notANumber: t("card.error.notANumber"),
+              notAnInteger: t("card.error.notAnInteger"),
+              notInOptions: t("card.error.notInOptions"),
+              tooLong: t("card.error.tooLong"),
+            },
+          }}
+        />
+      </section>
 
       <section className="mt-10">
         <ThresholdAlerts

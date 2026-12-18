@@ -718,7 +718,9 @@
           "BIOGAS": "Bioplyn",
           "HYDRO": "Voda",
           "STORAGE": "Batéria",
-          "MIXED": "Zmiešaný"
+          "MIXED": "Zmiešaný",
+          "GEOTHERMAL": "Geotermálna",
+          "HOUSEHOLD": "Domácnosť"
         },
         "status": {
           "DRAFT": "koncept",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Úložisko nabité na",
           "SOC_BELOW": "Úložisko vybitý na",
           "GENERATION_BELOW_FORECAST": "Generácia pod predpokladom o"
+        }
+      },
+      "card": {
+        "title": "Karta objektu",
+        "intro": "Polia tohto typu zdroja — tie, ktorými sa objekt popisuje v odbore. Šablónu nastavuje administrácia, takže nové pole sa tu objaví bez nasadenia.",
+        "empty": "Pre tento typ zdroja zatiaľ nie sú zavedené žiadne polia.",
+        "save": "Uložiť kartu",
+        "saving": "Ukladám…",
+        "saved": "Uložené",
+        "yes": "áno",
+        "no": "nie",
+        "notChosen": "nevybrané",
+        "error": {
+          "required": "Vyplňte toto pole",
+          "notANumber": "Očakáva sa číslo",
+          "notAnInteger": "Očakáva sa celé číslo",
+          "notInOptions": "Vyberte jednu z možností",
+          "tooLong": "Príliš dlhé"
         }
       }
     }

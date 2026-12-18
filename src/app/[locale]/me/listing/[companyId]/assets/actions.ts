@@ -12,6 +12,10 @@ import {
   revokeAssetKey,
   updateSaleRules,
 } from "@/lib/exchange/asset-service";
+import {
+  CardTemplateError,
+  saveAssetCard,
+} from "@/lib/core/card-template-service";
 import { prisma } from "@/lib/prisma";
 
 export type AssetActionResult = {
@@ -26,7 +30,7 @@ export type AssetActionResult = {
 };
 
 const assetSchema = z.object({
-  kind: z.enum(["SOLAR", "WIND", "BIOGAS", "HYDRO", "STORAGE", "MIXED"]),
+  kind: z.enum(["SOLAR", "WIND", "BIOGAS", "HYDRO", "STORAGE", "MIXED", "GEOTHERMAL", "HOUSEHOLD"]),
   name: z.string().trim().min(2).max(160),
   capacityKw: z.number().positive().max(1_000_000),
   storageKwh: z.number().positive().max(10_000_000).optional().nullable(),
@@ -189,5 +193,28 @@ export async function saveSaleRules(
   } catch (err) {
     if (err instanceof AssetError) return { ok: false, formError: err.message };
     return { ok: false, formError: err instanceof Error ? err.message : "Save failed." };
+  }
+}
+
+/**
+ * Карточка объекта по шаблону его типа (этап 0 единого ТЗ). Значения не
+ * проходят через `assetSchema`: поля задаёт `CardTemplate`, и правила у них
+ * свои — тип значения, обязательность, список вариантов.
+ */
+export async function saveCard(
+  assetId: string,
+  values: Record<string, string>,
+): Promise<AssetActionResult> {
+  const guard = await ownedAsset(assetId);
+  if ("error" in guard) return { ok: false, formError: guard.error };
+
+  try {
+    const result = await saveAssetCard(assetId, values);
+    if (!result.ok) return { ok: false, fieldErrors: result.errors };
+    refreshAssets();
+    return { ok: true, assetId };
+  } catch (err) {
+    if (err instanceof CardTemplateError) return { ok: false, formError: err.message };
+    return { ok: false, formError: err instanceof Error ? err.message : "Card save failed." };
   }
 }

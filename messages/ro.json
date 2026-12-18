@@ -718,7 +718,9 @@
           "BIOGAS": "Biogaz",
           "HYDRO": "Hidro",
           "STORAGE": "Stocare",
-          "MIXED": "Mixt"
+          "MIXED": "Mixt",
+          "GEOTHERMAL": "Geotermal",
+          "HOUSEHOLD": "Gospodărie"
         },
         "status": {
           "DRAFT": "concept",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Stocarea încărcată până la",
           "SOC_BELOW": "Stocarea descărcată până la",
           "GENERATION_BELOW_FORECAST": "Generarea sub prognoză cu"
+        }
+      },
+      "card": {
+        "title": "Card de obiect",
+        "intro": "Câmpurile acestui tip de sursă, așa cum le descrie industria. Șablonul este setat în panoul de administrare, așa că un câmp nou apare aici fără o lansare.",
+        "empty": "Nu sunt setate câmpuri pentru acest tip de sursă încă.",
+        "save": "Salvează cardul",
+        "saving": "Se salvează…",
+        "saved": "Salvat",
+        "yes": "da",
+        "no": "nu",
+        "notChosen": "nu a fost ales",
+        "error": {
+          "required": "Completează acest câmp",
+          "notANumber": "Se așteaptă un număr",
+          "notAnInteger": "Se așteaptă un număr întreg",
+          "notInOptions": "Alege una dintre opțiuni",
+          "tooLong": "Prea lung"
         }
       }
     }

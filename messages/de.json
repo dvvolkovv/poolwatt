@@ -718,7 +718,9 @@
           "BIOGAS": "Biogas",
           "HYDRO": "Wasser",
           "STORAGE": "Speicher",
-          "MIXED": "Gemischt"
+          "MIXED": "Gemischt",
+          "GEOTHERMAL": "Geothermie",
+          "HOUSEHOLD": "Haushalt"
         },
         "status": {
           "DRAFT": "Entwurf",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Speicher geladen auf",
           "SOC_BELOW": "Speicher entladen auf",
           "GENERATION_BELOW_FORECAST": "Erzeugung unter Prognose um"
+        }
+      },
+      "card": {
+        "title": "Objektkarte",
+        "intro": "Felder dieses Quelltyps, wie sie in der Branche beschrieben werden. Die Vorlage wird im Admin-Bereich festgelegt, sodass ein neues Feld hier ohne Veröffentlichung erscheint.",
+        "empty": "Für diesen Quelltyp sind noch keine Felder festgelegt.",
+        "save": "Karte speichern",
+        "saving": "Speichere…",
+        "saved": "Gespeichert",
+        "yes": "ja",
+        "no": "nein",
+        "notChosen": "nicht gewählt",
+        "error": {
+          "required": "Bitte ausfüllen",
+          "notANumber": "Eine Zahl wird erwartet",
+          "notAnInteger": "Eine ganze Zahl wird erwartet",
+          "notInOptions": "Wählen Sie eine der Optionen",
+          "tooLong": "Zu lang"
         }
       }
     }

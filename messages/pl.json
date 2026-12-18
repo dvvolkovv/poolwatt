@@ -718,7 +718,9 @@
           "BIOGAS": "Biogaz",
           "HYDRO": "Woda",
           "STORAGE": "Magazyn",
-          "MIXED": "Mieszany"
+          "MIXED": "Mieszany",
+          "GEOTHERMAL": "Geotermalne",
+          "HOUSEHOLD": "Gospodarstwo domowe"
         },
         "status": {
           "DRAFT": "szkic",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Magazyn naładowany do",
           "SOC_BELOW": "Magazyn rozładowany do",
           "GENERATION_BELOW_FORECAST": "Generacja poniżej prognozy o"
+        }
+      },
+      "card": {
+        "title": "Karta obiektu",
+        "intro": "Pola tego typu źródła, jak opisuje je branża. Szablon jest ustawiony w panelu administracyjnym, więc nowe pole pojawia się tutaj bez wydania.",
+        "empty": "Jak na razie nie ustawiono pól dla tego typu źródła.",
+        "save": "Zapisz kartę",
+        "saving": "Zapisuję…",
+        "saved": "Zapisano",
+        "yes": "tak",
+        "no": "nie",
+        "notChosen": "nie wybrane",
+        "error": {
+          "required": "Wypełnij to",
+          "notANumber": "Oczekiwano liczby",
+          "notAnInteger": "Oczekiwano liczby całkowitej",
+          "notInOptions": "Wybierz jedną z opcji",
+          "tooLong": "Za długo"
         }
       }
     }

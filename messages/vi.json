@@ -718,7 +718,9 @@
           "BIOGAS": "Biogas",
           "HYDRO": "Thủy điện",
           "STORAGE": "Lưu trữ",
-          "MIXED": "Hỗn hợp"
+          "MIXED": "Hỗn hợp",
+          "GEOTHERMAL": "Địa nhiệt",
+          "HOUSEHOLD": "Hộ gia đình"
         },
         "status": {
           "DRAFT": "nháp",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Pin được sạc đến",
           "SOC_BELOW": "Pin được xả đến",
           "GENERATION_BELOW_FORECAST": "Sản xuất thấp hơn dự đoán"
+        }
+      },
+      "card": {
+        "title": "Thẻ đối tượng",
+        "intro": "Các trường của loại nguồn này, như ngành mô tả. Mẫu được thiết lập trong bảng quản trị, vì vậy một trường mới xuất hiện ở đây mà không cần phát hành.",
+        "empty": "Chưa có trường nào được thiết lập cho loại nguồn này.",
+        "save": "Lưu thẻ",
+        "saving": "Đang lưu…",
+        "saved": "Đã lưu",
+        "yes": "có",
+        "no": "không",
+        "notChosen": "chưa chọn",
+        "error": {
+          "required": "Điền vào đây",
+          "notANumber": "Một số được mong đợi",
+          "notAnInteger": "Một số nguyên được mong đợi",
+          "notInOptions": "Chọn một trong các tùy chọn",
+          "tooLong": "Quá dài"
         }
       }
     }

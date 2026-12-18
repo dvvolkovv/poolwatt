@@ -718,7 +718,9 @@
           "BIOGAS": "Biogás",
           "HYDRO": "Hidro",
           "STORAGE": "Almacenamiento",
-          "MIXED": "Mixto"
+          "MIXED": "Mixto",
+          "GEOTHERMAL": "Geotérmica",
+          "HOUSEHOLD": "Hogar"
         },
         "status": {
           "DRAFT": "borrador",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Almacenamiento cargado a",
           "SOC_BELOW": "Almacenamiento descargado a",
           "GENERATION_BELOW_FORECAST": "Generación por debajo de la previsión en"
+        }
+      },
+      "card": {
+        "title": "Tarjeta del objeto",
+        "intro": "Campos de este tipo de fuente, tal como los describe la industria. La plantilla se establece en el panel de administración, por lo que un nuevo campo aparece aquí sin una publicación.",
+        "empty": "Aún no se han establecido campos para este tipo de fuente.",
+        "save": "Guardar tarjeta",
+        "saving": "Guardando…",
+        "saved": "Guardado",
+        "yes": "sí",
+        "no": "no",
+        "notChosen": "no elegido",
+        "error": {
+          "required": "Complete esto",
+          "notANumber": "Se espera un número",
+          "notAnInteger": "Se espera un número entero",
+          "notInOptions": "Elija una de las opciones",
+          "tooLong": "Demasiado largo"
         }
       }
     }

@@ -718,7 +718,9 @@
           "BIOGAS": "Biyogaz",
           "HYDRO": "Hidro",
           "STORAGE": "Depolama",
-          "MIXED": "Karışık"
+          "MIXED": "Karışık",
+          "GEOTHERMAL": "Jeotermal",
+          "HOUSEHOLD": "Hanehalkı"
         },
         "status": {
           "DRAFT": "taslak",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Depo şarjlı",
           "SOC_BELOW": "Depo boşalmış",
           "GENERATION_BELOW_FORECAST": "Üretim tahminin altında"
+        }
+      },
+      "card": {
+        "title": "Nesne kartı",
+        "intro": "Bu kaynak türünün alanları, sektörün tanımladığı gibi. Şablon yönetim panelinde ayarlanmıştır, bu nedenle yeni bir alan burada yayın olmadan görünür.",
+        "empty": "Bu kaynak türü için henüz alan ayarlanmamıştır.",
+        "save": "Kartı kaydet",
+        "saving": "Kaydediliyor…",
+        "saved": "Kaydedildi",
+        "yes": "evet",
+        "no": "hayır",
+        "notChosen": "seçilmedi",
+        "error": {
+          "required": "Bunu doldurun",
+          "notANumber": "Bir sayı bekleniyor",
+          "notAnInteger": "Tam bir sayı bekleniyor",
+          "notInOptions": "Seçeneklerden birini seçin",
+          "tooLong": "Çok uzun"
         }
       }
     }

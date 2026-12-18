@@ -718,7 +718,9 @@
           "BIOGAS": "Biogas",
           "HYDRO": "Idroelettrico",
           "STORAGE": "Stoccaggio",
-          "MIXED": "Misto"
+          "MIXED": "Misto",
+          "GEOTHERMAL": "Geotermico",
+          "HOUSEHOLD": "Domestico"
         },
         "status": {
           "DRAFT": "bozza",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Storage caricato a",
           "SOC_BELOW": "Storage scaricato a",
           "GENERATION_BELOW_FORECAST": "Generazione inferiore alle previsioni di"
+        }
+      },
+      "card": {
+        "title": "Scheda oggetto",
+        "intro": "Campi di questo tipo di fonte, come li descrive l'industria. Il modello è impostato nel pannello di amministrazione, quindi un nuovo campo appare qui senza una pubblicazione.",
+        "empty": "Non sono ancora stati impostati campi per questo tipo di fonte.",
+        "save": "Salva scheda",
+        "saving": "Salvataggio…",
+        "saved": "Salvato",
+        "yes": "sì",
+        "no": "no",
+        "notChosen": "non scelto",
+        "error": {
+          "required": "Compila questo campo",
+          "notANumber": "Si aspetta un numero",
+          "notAnInteger": "Si aspetta un numero intero",
+          "notInOptions": "Scegli una delle opzioni",
+          "tooLong": "Troppo lungo"
         }
       }
     }

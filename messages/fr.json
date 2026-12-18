@@ -718,7 +718,9 @@
           "BIOGAS": "Biogaz",
           "HYDRO": "Hydro",
           "STORAGE": "Stockage",
-          "MIXED": "Mixte"
+          "MIXED": "Mixte",
+          "GEOTHERMAL": "Géothermique",
+          "HOUSEHOLD": "Ménage"
         },
         "status": {
           "DRAFT": "brouillon",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "Stockage chargé à",
           "SOC_BELOW": "Stockage déchargé à",
           "GENERATION_BELOW_FORECAST": "Production inférieure aux prévisions de"
+        }
+      },
+      "card": {
+        "title": "Carte de l'objet",
+        "intro": "Champs de ce type de source, tels que les décrit l'industrie. Le modèle est défini dans le panneau d'administration, donc un nouveau champ apparaît ici sans publication.",
+        "empty": "Aucun champ n'est encore défini pour ce type de source.",
+        "save": "Enregistrer la carte",
+        "saving": "Enregistrement…",
+        "saved": "Enregistré",
+        "yes": "oui",
+        "no": "non",
+        "notChosen": "non choisi",
+        "error": {
+          "required": "Remplissez ceci",
+          "notANumber": "Un nombre est attendu",
+          "notAnInteger": "Un nombre entier est attendu",
+          "notInOptions": "Choisissez l'une des options",
+          "tooLong": "Trop long"
         }
       }
     }

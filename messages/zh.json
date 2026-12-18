@@ -718,7 +718,9 @@
           "BIOGAS": "生物气",
           "HYDRO": "水能",
           "STORAGE": "储存",
-          "MIXED": "混合"
+          "MIXED": "混合",
+          "GEOTHERMAL": "地热",
+          "HOUSEHOLD": "家庭"
         },
         "status": {
           "DRAFT": "草稿",
@@ -928,6 +930,24 @@
           "SOC_ABOVE": "存储充电至",
           "SOC_BELOW": "存储放电至",
           "GENERATION_BELOW_FORECAST": "发电低于预测"
+        }
+      },
+      "card": {
+        "title": "对象卡",
+        "intro": "该源类型的字段，如行业所述。模板在管理面板中设置，因此新字段在此处无需发布即可出现。",
+        "empty": "该源类型尚未设置字段。",
+        "save": "保存卡片",
+        "saving": "正在保存…",
+        "saved": "已保存",
+        "yes": "是",
+        "no": "否",
+        "notChosen": "未选择",
+        "error": {
+          "required": "请填写此项",
+          "notANumber": "预期为数字",
+          "notAnInteger": "预期为整数",
+          "notInOptions": "请选择一个选项",
+          "tooLong": "太长了"
         }
       }
     }
