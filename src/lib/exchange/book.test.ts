@@ -367,3 +367,56 @@ describe("примерка не трогает книгу", () => {
     expect(book.get("b")?.remainingKwh).toBe(1);
   });
 });
+
+describe("бюджет покупателя: исполняется столько, сколько денег удержано", () => {
+  it("рыночная покупка обрывается на границе бюджета", () => {
+    const book = new OrderBook();
+    book.insert(maker("a", "SELL", 0.2, 5, 1));
+    book.insert(maker("b", "SELL", 0.3, 5, 2));
+    const result = book.match(
+      { id: "t", side: "BUY", type: "MARKET", limitPrice: null, amountKwh: 10, walletId: "taker" },
+      NO_CORRIDOR,
+      // 1 EUR хватает на 5 кВт·ч по 0,2 (это 1,0) и ни на что дальше.
+      { budget: 1 },
+    );
+    expect(result.notional).toBeLessThanOrEqual(1);
+    expect(result.filledKwh).toBe(5);
+    expect(book.get("b")?.remainingKwh).toBe(5);
+  });
+
+  it("бюджета хватает на часть уровня — берётся часть", () => {
+    const book = new OrderBook();
+    book.insert(maker("a", "SELL", 0.2, 10, 1));
+    const result = book.match(
+      { id: "t", side: "BUY", type: "MARKET", limitPrice: null, amountKwh: 10, walletId: "taker" },
+      NO_CORRIDOR,
+      { budget: 0.6 },
+    );
+    expect(result.filledKwh).toBe(3);
+    expect(result.notional).toBeCloseTo(0.6, 6);
+    expect(book.get("a")?.remainingKwh).toBe(7);
+  });
+
+  it("нулевой бюджет не берёт ничего и книгу не трогает", () => {
+    const book = new OrderBook();
+    book.insert(maker("a", "SELL", 0.2, 10, 1));
+    const result = book.match(
+      { id: "t", side: "BUY", type: "MARKET", limitPrice: null, amountKwh: 10, walletId: "taker" },
+      NO_CORRIDOR,
+      { budget: 0 },
+    );
+    expect(result.filledKwh).toBe(0);
+    expect(book.get("a")?.remainingKwh).toBe(10);
+  });
+
+  it("продавца бюджет не касается", () => {
+    const book = new OrderBook();
+    book.insert(maker("a", "BUY", 0.2, 10, 1));
+    const result = book.match(
+      { id: "t", side: "SELL", type: "MARKET", limitPrice: null, amountKwh: 10, walletId: "taker" },
+      NO_CORRIDOR,
+      { budget: 0 },
+    );
+    expect(result.filledKwh).toBe(10);
+  });
+});

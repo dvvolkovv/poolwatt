@@ -243,10 +243,17 @@ export class OrderBook {
    * `book.test.ts`: цена мейкера, приоритет «цена — время», коридор §16.5,
    * запрет самосделки, пыль.
    */
+  /**
+   * `budget` — потолок стоимости для покупателя (§17): больше этой суммы
+   * сделок не набирается, остальное у рыночной заявки истекает. Нужен потому,
+   * что матчер удерживает деньги **до** матчинга, а между удержанием и
+   * матчингом книга могла подорожать: исполняться сверх удержанного нельзя.
+   * Продавца бюджет не касается — он не платит, а получает.
+   */
   match(
     taker: TakerOrder,
     corridor: Corridor | Record<string, never>,
-    options: { commit?: boolean } = {},
+    options: { commit?: boolean; budget?: number } = {},
   ): MatchResult {
     const amount = roundKwh(taker.amountKwh);
     if (!(amount > 0)) {
@@ -264,6 +271,8 @@ export class OrderBook {
     const makerSide: Side = taker.side === "BUY" ? "SELL" : "BUY";
     const side = this.sides[makerSide];
     const commit = options.commit ?? true;
+    const budget = options.budget;
+    let budgetExhausted = false;
     const taken: { level: Level; maker: BookOrder; fillKwh: number }[] = [];
     const consumedByMaker = new Map<string, number>();
     const fills: Fill[] = [];
@@ -274,7 +283,7 @@ export class OrderBook {
     const touched: Level[] = [];
 
     for (const level of side.walk(makerSide === "SELL")) {
-      if (isKwhDust(remaining)) break;
+      if (isKwhDust(remaining) || budgetExhausted) break;
       const makerPrice = roundPrice(level.price);
       // Цены отсортированы: первый уровень за пределом цены пришедшего значит,
       // что и все следующие за пределом.
@@ -307,7 +316,17 @@ export class OrderBook {
           continue;
         }
 
-        const fillKwh = floorKwh(Math.min(remaining, makerLeft));
+        let fillKwh = floorKwh(Math.min(remaining, makerLeft));
+        if (budget != null && taker.side === "BUY") {
+          const left = roundMoney(budget - totalNotional);
+          if (left <= 0) {
+            budgetExhausted = true;
+            break;
+          }
+          if (notionalOf(fillKwh, makerPrice) > left) {
+            fillKwh = floorKwh(left / makerPrice);
+          }
+        }
         if (isKwhDust(fillKwh)) {
           skipped.push({ makerOrderId: maker.id, reason: "dust" });
           continue;
