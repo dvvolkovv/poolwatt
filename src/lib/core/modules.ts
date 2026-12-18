@@ -19,17 +19,11 @@ import {
   cryptoAcquiringOpen,
 } from "@/lib/exchange/gates";
 
-type Env = Record<string, string | undefined>;
+// Тип ролей — из реестра участников: перечень один на всё ядро, иначе
+// `MODULE_*_ROLES` однажды назовёт роль, которой никто не получает.
+import type { ParticipantRole } from "./participants";
 
-/** Роль участника в реестре ядра. */
-export type ParticipantRole =
-  | "NETWORK_OWNER"
-  | "PRODUCER"
-  | "CONTRACTOR"
-  | "HOUSEHOLD"
-  | "COOP_MEMBER"
-  | "STAFF"
-  | "PLATFORM";
+type Env = Record<string, string | undefined>;
 
 /**
  * Глобальный слой модуля:
