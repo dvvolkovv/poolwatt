@@ -3313,7 +3313,8 @@
       "chargerOperator": "Rete di ricarica",
       "install": "Installa su un telefono",
       "listings": "Coda di registrazione",
-      "adminPanel": "Pannello operatore"
+      "adminPanel": "Pannello operatore",
+      "household": "La mia casa"
     }
   },
   "install": {

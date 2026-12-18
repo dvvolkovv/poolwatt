@@ -3373,7 +3373,8 @@
       "chargerOperator": "Şarj ağı",
       "install": "Telefona yükle",
       "listings": "Listeleme kuyruğu",
-      "adminPanel": "Operatör paneli"
+      "adminPanel": "Operatör paneli",
+      "household": "Evim"
     }
   },
   "install": {

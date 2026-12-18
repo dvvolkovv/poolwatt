@@ -3313,7 +3313,8 @@
       "chargerOperator": "充電ネットワーク",
       "install": "電話にインストール",
       "listings": "リスト待ち",
-      "adminPanel": "オペレーターパネル"
+      "adminPanel": "オペレーターパネル",
+      "household": "マイホーム"
     }
   },
   "install": {

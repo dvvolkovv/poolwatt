@@ -3371,7 +3371,8 @@
       "chargerOperator": "Сеть зарядок",
       "install": "Поставить на телефон",
       "listings": "Очередь заявок",
-      "adminPanel": "Панель оператора"
+      "adminPanel": "Панель оператора",
+      "household": "Мой дом"
     }
   },
   "install": {

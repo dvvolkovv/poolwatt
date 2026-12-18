@@ -63,6 +63,9 @@ export const SITE_NAV: NavGroup[] = [
         audience: "anyone",
       },
       { key: "contractors", href: "/contractors", audience: "anyone" },
+      // Этап 2 единого ТЗ: у дома теперь есть кабинет, а не только заявка на
+      // установку — путь с лендинга ведёт в него, а не в никуда.
+      { key: "household", href: "/me/household", audience: "signedIn" },
       { key: "listing", href: "/me/listing", audience: "signedIn" },
       {
         key: "chargerOperator",

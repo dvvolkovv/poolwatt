@@ -3313,7 +3313,8 @@
       "chargerOperator": "Sieć ładowania",
       "install": "Zainstaluj na telefonie",
       "listings": "Kolejka zgłoszeń",
-      "adminPanel": "Panel operatora"
+      "adminPanel": "Panel operatora",
+      "household": "Mój dom"
     }
   },
   "install": {

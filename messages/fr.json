@@ -3313,7 +3313,8 @@
       "chargerOperator": "Réseau de recharge",
       "install": "Installer sur un téléphone",
       "listings": "File d'attente des annonces",
-      "adminPanel": "Panneau d'opérateur"
+      "adminPanel": "Panneau d'opérateur",
+      "household": "Mon foyer"
     }
   },
   "install": {

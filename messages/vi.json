@@ -3373,7 +3373,8 @@
       "chargerOperator": "Mạng sạc",
       "install": "Cài đặt trên điện thoại",
       "listings": "Danh sách chờ",
-      "adminPanel": "Bảng điều khiển nhà điều hành"
+      "adminPanel": "Bảng điều khiển nhà điều hành",
+      "household": "Nhà của tôi"
     }
   },
   "install": {

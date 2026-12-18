@@ -3373,7 +3373,8 @@
       "chargerOperator": "เครือข่ายชาร์จ",
       "install": "ติดตั้งบนโทรศัพท์",
       "listings": "คิวการลงทะเบียน",
-      "adminPanel": "แผงผู้ดำเนินการ"
+      "adminPanel": "แผงผู้ดำเนินการ",
+      "household": "บ้านของฉัน"
     }
   },
   "install": {

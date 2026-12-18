@@ -3313,7 +3313,8 @@
       "chargerOperator": "شبكة الشحن",
       "install": "تثبيت على الهاتف",
       "listings": "قائمة الانتظار",
-      "adminPanel": "لوحة المشغل"
+      "adminPanel": "لوحة المشغل",
+      "household": "منزلي"
     }
   },
   "install": {

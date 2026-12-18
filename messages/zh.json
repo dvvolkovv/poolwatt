@@ -3313,7 +3313,8 @@
       "chargerOperator": "充电网络",
       "install": "在手机上安装",
       "listings": "申请队列",
-      "adminPanel": "操作面板"
+      "adminPanel": "操作面板",
+      "household": "我的家"
     }
   },
   "install": {

@@ -3313,7 +3313,8 @@
       "chargerOperator": "Мережа зарядок",
       "install": "Встановити на телефон",
       "listings": "Черга заявок",
-      "adminPanel": "Панель оператора"
+      "adminPanel": "Панель оператора",
+      "household": "Мій дім"
     }
   },
   "install": {

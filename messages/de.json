@@ -3313,7 +3313,8 @@
       "chargerOperator": "Ladenetzwerk",
       "install": "Auf dem Telefon installieren",
       "listings": "Listing-Warteschlange",
-      "adminPanel": "Betriebspanel"
+      "adminPanel": "Betriebspanel",
+      "household": "Mein Zuhause"
     }
   },
   "install": {

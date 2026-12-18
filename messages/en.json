@@ -3371,7 +3371,8 @@
       "chargerOperator": "Charging network",
       "install": "Install on a phone",
       "listings": "Listing queue",
-      "adminPanel": "Operator panel"
+      "adminPanel": "Operator panel",
+      "household": "My home"
     }
   },
   "install": {

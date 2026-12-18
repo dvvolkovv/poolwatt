@@ -3373,7 +3373,8 @@
       "chargerOperator": "충전 네트워크",
       "install": "휴대폰에 설치",
       "listings": "신청 대기열",
-      "adminPanel": "운영자 패널"
+      "adminPanel": "운영자 패널",
+      "household": "내 집"
     }
   },
   "install": {

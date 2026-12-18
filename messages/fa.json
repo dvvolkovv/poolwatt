@@ -3373,7 +3373,8 @@
       "chargerOperator": "شبکه شارژ",
       "install": "نصب روی تلفن",
       "listings": "صف درخواست‌ها",
-      "adminPanel": "پنل اپراتور"
+      "adminPanel": "پنل اپراتور",
+      "household": "خانه من"
     }
   },
   "install": {

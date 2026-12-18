@@ -3313,7 +3313,8 @@
       "chargerOperator": "Red de carga",
       "install": "Instalar en un teléfono",
       "listings": "Cola de listados",
-      "adminPanel": "Panel de operador"
+      "adminPanel": "Panel de operador",
+      "household": "Mi hogar"
     }
   },
   "install": {

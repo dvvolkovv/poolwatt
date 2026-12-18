@@ -3313,7 +3313,8 @@
       "chargerOperator": "Сети зарядка",
       "install": "Насб кардан дар телефон",
       "listings": "Навбат барои заявка",
-      "adminPanel": "Панели оператор"
+      "adminPanel": "Панели оператор",
+      "household": "Хонаи ман"
     }
   },
   "install": {

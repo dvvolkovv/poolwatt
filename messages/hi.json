@@ -3373,7 +3373,8 @@
       "chargerOperator": "चार्जिंग नेटवर्क",
       "install": "फोन पर इंस्टॉल करें",
       "listings": "लिस्टिंग कतार",
-      "adminPanel": "ऑपरेटर पैनल"
+      "adminPanel": "ऑपरेटर पैनल",
+      "household": "मेरा घर"
     }
   },
   "install": {
