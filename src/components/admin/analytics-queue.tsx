@@ -46,13 +46,21 @@ export function AnalyticsQueue({
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState<Record<string, string>>({});
 
+  // Поле срока можно стереть, и тогда `Number("")` — это ноль: служба
+  // отвечала бы «не меньше единицы», хотя оператор просто ничего не вписал.
+  // Пустое и несуразное значение читаются как срок по умолчанию.
+  function termDays(id: string): number {
+    const typed = Number(days[id] ?? "");
+    return Number.isInteger(typed) && typed >= 1 && typed <= 3650 ? typed : 365;
+  }
+
   async function decide(id: string, decision: "approve" | "reject") {
     setError(null);
     setBusy(id);
     const result = await decideAnalyticsAction({
       id,
       decision,
-      days: decision === "approve" ? Number(days[id] ?? "365") : null,
+      days: decision === "approve" ? termDays(id) : null,
       note: null,
     });
     setBusy(null);
