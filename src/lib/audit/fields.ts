@@ -46,6 +46,12 @@ export const AUDIT_FIELDS = {
     "id", "kind", "label", "valueType", "unit", "options", "required",
     "position",
   ],
+  // Подписка на аналитику (этап 5 «в»). `note` — слова заявителя о себе, в
+  // журнал не идут: для «кто что решил» они не нужны, а журнал живёт долго.
+  AnalyticsSubscription: [
+    "id", "userId", "plan", "status", "requestedAt", "decidedAt", "decidedById",
+    "expiresAt",
+  ],
   // `overrides` — JSON-объект, он бы всё равно стал null; ставки поверх плана
   // пишутся в `details` числами.
   PartnerPlan: ["id", "companyId", "operatorId", "planId", "note", "activeFrom"],

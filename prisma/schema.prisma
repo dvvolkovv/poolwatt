@@ -115,6 +115,9 @@ model User {
   pointReviews       PointReview[]
   deviceKeys         DeviceKey[]
   webauthnChallenges WebAuthnChallenge[]
+  // Этап 5 единого ТЗ, часть «в» — подписка на аналитику энергии.
+  analyticsSubscriptions AnalyticsSubscription[] @relation("AnalyticsSubscriber")
+  analyticsDecisions     AnalyticsSubscription[] @relation("AnalyticsDecider")
   // ред. 7 §1 — журнал попыток входа.
 }
 
@@ -3918,4 +3921,58 @@ model PlwtSessionTick {
   powerKw   Decimal?          @db.Decimal(8, 2)
 
   @@index([sessionId, at])
+}
+
+// ---------------------------------------------------------------------------
+// Этап 5 единого ТЗ, часть «в» — продукт аналитики по подписке.
+// ---------------------------------------------------------------------------
+
+// Подписка на аналитику энергии. Пока гейт `analyticsBillingOpen` закрыт,
+// подписка не покупается, а выдаётся оператором по заявке — тем же путём,
+// которым идёт листинг: записать «оплачено» без эквайринга значило бы
+// записать платёж, которого не было.
+model AnalyticsSubscription {
+  id     String                      @id @default(cuid())
+  userId String
+  user   User                        @relation("AnalyticsSubscriber", fields: [userId], references: [id], onDelete: Cascade)
+  plan   String // ключ плана: explorer | pro | enterprise
+  status AnalyticsSubscriptionStatus @default(REQUESTED)
+  // Чем занимается заявитель и зачем ему данные — его же словами.
+  note   String?
+
+  requestedAt  DateTime  @default(now())
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    User?     @relation("AnalyticsDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decisionNote String?
+  // Докуда действует. Пусто у заявки и у отказа.
+  expiresAt    DateTime?
+
+  usage AnalyticsUsage[]
+
+  // Частичный уникальный индекс «одна незакрытая подписка на учётку» живёт в
+  // миграции (`AnalyticsSubscription_open_per_user`): Prisma условные индексы
+  // не описывает, а без условия уникальность запретила бы и историю отказов.
+  @@index([userId, status])
+  @@index([status, requestedAt])
+}
+
+enum AnalyticsSubscriptionStatus {
+  REQUESTED
+  ACTIVE
+  REJECTED
+  EXPIRED
+}
+
+// Учёт обращений: предел плана в сутки должен быть настоящим, а настоящий
+// предел — это счётчик, который растёт в той же транзакции, что и проверка.
+model AnalyticsUsage {
+  id             String                @id @default(cuid())
+  subscriptionId String
+  subscription   AnalyticsSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  /// Сутки по времени базы, начало дня.
+  day            DateTime              @db.Date
+  requests       Int                   @default(0)
+
+  @@unique([subscriptionId, day])
 }
