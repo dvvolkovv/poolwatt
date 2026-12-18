@@ -15,6 +15,7 @@ import cron from "node-cron";
 import { prisma } from "@/lib/prisma";
 import { closeInterval } from "@/lib/exchange/interval-close-service";
 import { dispatchZone, withdrawStaleOffers } from "@/lib/exchange/dispatch-service";
+import { dispatchStorage } from "@/lib/storage/release-service";
 import { detectLinkLoss, notifyPendingAlerts } from "@/lib/exchange/asset-alerts";
 import { evaluateRules, notifyPendingRuleEvents } from "@/lib/alerts/rule-service";
 import { refreshExpectations } from "@/lib/weather/expectation-service";
@@ -84,6 +85,20 @@ export async function runIntervalClose(now = new Date()): Promise<void> {
       }
     } catch (err) {
       console.error(`[worker] dispatch failed for ${zone.code}:`, err);
+    }
+
+    try {
+      // Этап 4 единого ТЗ: дорогой час — время отдать запас. Отдельным шагом
+      // от продажи выработки: запас в хранилище лежит без привязки к
+      // интервалу, и его судьба не зависит от того, что намайнил последний.
+      const storage = await dispatchStorage(zone.id, endedStart);
+      if (storage.releasedKwh > 0) {
+        log(
+          `${zone.code} ${storage.intervalStart}: released=${storage.releasedKwh} kWh from storage of ${storage.releases.length} asset(s)`,
+        );
+      }
+    } catch (err) {
+      console.error(`[worker] storage dispatch failed for ${zone.code}:`, err);
     }
 
     try {

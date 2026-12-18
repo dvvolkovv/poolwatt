@@ -7,9 +7,12 @@ import { getOrCreateWallet } from "@/lib/exchange/wallet-service";
 import { prisma } from "@/lib/prisma";
 
 import {
+  bankCheapGeneration,
+  bankFor,
   dispatchStorage,
   releasableKwh,
   releaseFromStorage,
+  roomUnderCeilingKwh,
   storageKey,
 } from "./release-service";
 
@@ -214,5 +217,93 @@ describe("dispatchStorage", () => {
     await fillStorage(4); // резерв 20% от 20 — ровно 4 кВт·ч
     const result = await dispatchStorage(zoneId, interval);
     expect(result.releasedKwh).toBe(0);
+  });
+});
+
+describe("дешёвый час: выработка уходит в батарею, а не на рынок", () => {
+  it("батарея дома принимает выработку панелей того же участника", async () => {
+    const company = await prisma.company.findFirstOrThrow({
+      where: { legalName: { startsWith: PREFIX } },
+      select: { id: true },
+    });
+    const panels = await prisma.asset.create({
+      data: {
+        companyId: company.id,
+        kind: "SOLAR",
+        name: PREFIX + "panels",
+        capacityKw: 8,
+        gridZoneId: zoneId,
+        status: "ACTIVE",
+      },
+    });
+    try {
+      const bank = await bankFor({
+        id: panels.id,
+        companyId: company.id,
+        gridZoneId: zoneId,
+        kind: "SOLAR",
+      });
+      expect(bank?.id).toBe(assetId);
+      expect(roomUnderCeilingKwh(bank!)).toBeCloseTo(8, 3);
+
+      const interval = new Date(Date.UTC(2026, 11, 18, 3, 0, 0));
+      await mintToken(prisma, {
+        assetId: panels.id,
+        zoneId,
+        intervalStart: interval,
+        amountKwh: 3,
+        ownerWalletId: walletId,
+      });
+
+      const banked = await bankCheapGeneration({
+        assetId: panels.id,
+        bankAssetId: assetId,
+        intervalStart: interval,
+        amountKwh: 3,
+      });
+
+      expect(banked).toBeCloseTo(3, 3);
+      const asset = await prisma.asset.findUniqueOrThrow({ where: { id: assetId } });
+      expect(num(asset.storedKwh)).toBeCloseTo(15, 3);
+    } finally {
+      await prisma.energyToken.deleteMany({ where: { assetId: panels.id } });
+      await prisma.asset.delete({ where: { id: panels.id } });
+    }
+  });
+
+  it("батареи с выключенным правилом нет вовсе", async () => {
+    await prisma.asset.update({ where: { id: assetId }, data: { storagePlanOn: false } });
+    try {
+      const bank = await bankFor({
+        id: assetId,
+        companyId: (
+          await prisma.asset.findUniqueOrThrow({
+            where: { id: assetId },
+            select: { companyId: true },
+          })
+        ).companyId,
+        gridZoneId: zoneId,
+        kind: "STORAGE",
+      });
+      expect(bank).toBeNull();
+    } finally {
+      await prisma.asset.update({ where: { id: assetId }, data: { storagePlanOn: true } });
+    }
+  });
+
+  it("выше потолка заряда не запасает", async () => {
+    await prisma.asset.update({ where: { id: assetId }, data: { maxSocPct: 60 } });
+    try {
+      const bank = await bankFor({
+        id: assetId,
+        companyId: "неважно",
+        gridZoneId: zoneId,
+        kind: "STORAGE",
+      });
+      // Потолок 60% от 20 кВт·ч — в хранилище уже 12, свободного места нет.
+      expect(roomUnderCeilingKwh(bank!)).toBe(0);
+    } finally {
+      await prisma.asset.update({ where: { id: assetId }, data: { maxSocPct: 100 } });
+    }
   });
 });

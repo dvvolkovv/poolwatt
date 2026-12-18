@@ -25,7 +25,7 @@ import { writeAudit } from "@/lib/exchange/audit";
 import { num, numOrNull } from "@/lib/exchange/decimal";
 import { OrderRejected, placeOrder } from "@/lib/exchange/order-service";
 import { floorKwh, isKwhDust, roundKwh } from "@/lib/exchange/precision";
-import { splitToken } from "@/lib/exchange/token-registry";
+import { routeTokens, splitToken } from "@/lib/exchange/token-registry";
 import { prisma } from "@/lib/prisma";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -235,4 +235,117 @@ export async function dispatchStorage(
     releases,
     releasedKwh,
   };
+}
+
+/** Куда этот объект складывает дешёвый час: в себя или в батарею рядом. */
+export async function bankFor(
+  asset: { id: string; companyId: string; gridZoneId: string; kind: AssetKind },
+  db: Db = prisma,
+): Promise<{
+  id: string;
+  storageKwh: Prisma.Decimal | null;
+  storedKwh: Prisma.Decimal;
+  maxSocPct: number;
+  chargeBelowPrice: Prisma.Decimal | null;
+  storagePlanOn: boolean;
+} | null> {
+  const select = {
+    id: true,
+    storageKwh: true,
+    storedKwh: true,
+    maxSocPct: true,
+    chargeBelowPrice: true,
+    storagePlanOn: true,
+  } as const;
+
+  if (asset.kind === AssetKind.STORAGE || asset.kind === AssetKind.MIXED) {
+    const own = await db.asset.findUnique({ where: { id: asset.id }, select });
+    return own?.storagePlanOn ? own : null;
+  }
+
+  // Панели на крыше и батарея в доме — два объекта одного участника. Иначе
+  // дом не смог бы запасать собственную выработку, а ради этого всё и есть.
+  const neighbour = await db.asset.findFirst({
+    where: {
+      companyId: asset.companyId,
+      gridZoneId: asset.gridZoneId,
+      status: AssetStatus.ACTIVE,
+      storagePlanOn: true,
+      kind: { in: [AssetKind.STORAGE, AssetKind.MIXED] },
+    },
+    orderBy: { createdAt: "asc" },
+    select,
+  });
+  return neighbour;
+}
+
+/** Сколько ещё влезет, не перебирая потолок заряда. */
+export function roomUnderCeilingKwh(bank: {
+  storageKwh: Prisma.Decimal | null;
+  storedKwh: Prisma.Decimal;
+  maxSocPct: number;
+}): number {
+  const capacity = numOrNull(bank.storageKwh) ?? 0;
+  if (!(capacity > 0)) return 0;
+  const ceiling = roundKwh((capacity * Math.min(100, Math.max(0, bank.maxSocPct))) / 100);
+  return Math.max(0, roundKwh(ceiling - num(bank.storedKwh)));
+}
+
+/**
+ * Запасти выработку дешёвого часа вместо продажи. Это и есть честная половина
+ * «ночью заряжаем»: команды инвертору нет, но собственная выработка в дешёвый
+ * час уходит в батарею, а не на рынок по низкой цене.
+ *
+ * Партии перечитываются внутри транзакции: до этого шага их мог поделить
+ * резерв заряда, и считать по старым суммам нельзя.
+ */
+export async function bankCheapGeneration(args: {
+  assetId: string;
+  bankAssetId: string;
+  intervalStart: Date;
+  amountKwh: number;
+}): Promise<number> {
+  let left = floorKwh(args.amountKwh);
+  if (isKwhDust(left)) return 0;
+
+  return prisma.$transaction(async (tx) => {
+    const batches = await tx.energyToken.findMany({
+      where: {
+        assetId: args.assetId,
+        intervalStart: args.intervalStart,
+        status: EnergyTokenStatus.AVAILABLE,
+        ownerWalletId: { not: null },
+      },
+      orderBy: { mintedAt: "asc" },
+    });
+
+    let banked = 0;
+    for (const batch of batches) {
+      if (isKwhDust(left)) break;
+      const take = floorKwh(Math.min(left, num(batch.amountKwh)));
+      if (isKwhDust(take)) continue;
+      await routeTokens(tx, {
+        tokenId: batch.id,
+        amountKwh: take,
+        target: { kind: "storage", assetId: args.bankAssetId },
+      });
+      left = roundKwh(left - take);
+      banked = roundKwh(banked + take);
+    }
+
+    if (banked > 0) {
+      await writeAudit(tx, {
+        actor: "system",
+        entity: "Asset",
+        entityId: args.bankAssetId,
+        action: "storage.banked",
+        after: {
+          amountKwh: banked,
+          fromAssetId: args.assetId,
+          intervalStart: args.intervalStart.toISOString(),
+        },
+      });
+    }
+    return banked;
+  });
 }

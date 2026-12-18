@@ -30,6 +30,11 @@ import { splitMint } from "./minting";
 import { OrderRejected, cancelOrder, placeOrder } from "./order-service";
 import { floorKwh, isKwhDust, roundKwh } from "./precision";
 import { routeTokens } from "./token-registry";
+import {
+  bankCheapGeneration,
+  bankFor,
+  roomUnderCeilingKwh,
+} from "@/lib/storage/release-service";
 
 export interface DispatchOffer {
   assetId: string;
@@ -145,7 +150,25 @@ export async function dispatchZone(zoneId: string, intervalStart: Date): Promise
     const toReserveKwh = floorKwh(Math.min(shortfall, split.toMarketKwh));
     if (toReserveKwh > 0) await storeForReserve(asset.id, batches, toReserveKwh);
 
-    const offeredKwh = roundKwh(split.toMarketKwh - toReserveKwh);
+    // Этап 4 единого ТЗ — дешёвый час: вместо продажи по низкой цене своя же
+    // выработка уходит в батарею (свою или соседнюю в том же доме). Правило
+    // выключено по умолчанию, поэтому поведение прежних объектов не меняется.
+    const bank = await bankFor(asset);
+    const cheapLimit = numOrNull(bank?.chargeBelowPrice ?? null);
+    const bankedKwh =
+      bank && cheapLimit != null && spot != null && spot < cheapLimit
+        ? await bankCheapGeneration({
+            assetId: asset.id,
+            bankAssetId: bank.id,
+            intervalStart,
+            amountKwh: Math.min(
+              roundKwh(split.toMarketKwh - toReserveKwh),
+              roomUnderCeilingKwh(bank),
+            ),
+          })
+        : 0;
+
+    const offeredKwh = roundKwh(split.toMarketKwh - toReserveKwh - bankedKwh);
     if (isKwhDust(offeredKwh)) {
       offers.push({
         assetId: asset.id,
