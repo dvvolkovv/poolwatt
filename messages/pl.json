@@ -1275,7 +1275,8 @@
         "book": "Rezerwacja: zarezerwuj złącze",
         "coop": "Spółdzielnia: głosować w sprawach spółdzielni",
         "staff": "Personel: zlecenia robocze, magazyn, czat zespołowy",
-        "account": "Konto: hasło, adres e-mail, usunięcie konta"
+        "account": "Konto: hasło, adres e-mail, usunięcie konta",
+        "analytics": "Analityka: odczyt mapy energii na podstawie subskrypcji"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "listings": "Kolejka zgłoszeń",
       "adminPanel": "Panel operatora",
       "household": "Mój dom",
-      "energyMap": "Mapa energii"
+      "energyMap": "Mapa energii",
+      "analytics": "Analityka energii"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "Logowanie dwuetapowe",
       "apiTokens": "Tokeny dostępu",
       "adminOverview": "Przegląd panelu",
-      "household": "Mój dom"
+      "household": "Mój dom",
+      "analytics": "Analityka energii"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "Pola kart",
         "hint": "Pola, którymi opisany jest każdy typ źródła: wiatr, biogaz, geotermia, magazyn, gospodarstwo domowe."
+      },
+      "analyticsSubs": {
+        "title": "Subskrypcje analityczne",
+        "hint": "Wnioski o płatną analizę energii: przyznaj dostęp lub odmów."
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 godziny",
       "7": "7 dni",
       "30": "30 dni"
+    }
+  },
+  "analytics": {
+    "title": "Analityka energii",
+    "lead": "Mapa energii z głębokością: seria dzień po dniu, profil dzienny, podział według typu źródła i eksport pliku — przez klucz API. Dla centrów danych, fabryk i inwestorów, którzy muszą wiedzieć, gdzie i kiedy pojawia się nadwyżka energii.",
+    "yes": "tak",
+    "included": {
+      "title": "Co dodaje subskrypcja",
+      "daily": "Seria dzień po dniu na całą opłaconą głębokość — mapa publiczna pokazuje tylko jeden okres na raz.",
+      "hours": "Profil doby: kiedy w sieci jest nadwyżka, a kiedy jej brakuje.",
+      "kinds": "Podział produkcji według typu źródła: słońce, wiatr, biogaz, magazyny.",
+      "zones": "Każda strefa handlowa i kraj z produkcją, konsumpcją, handlem, magazynowaniem i nadwyżką.",
+      "export": "Plik CSV ze wszystkimi sekcjami oraz te same dane w JSON przez API."
+    },
+    "plans": {
+      "title": "Plany",
+      "plan": "Plan",
+      "history": "Głębokość",
+      "requests": "Wnioski dziennie",
+      "csv": "Eksport pliku",
+      "breakdown": "Według typu źródła",
+      "price": "Cena",
+      "days": "{count} dni",
+      "name": {
+        "explorer": "Eksplorator",
+        "pro": "Pro",
+        "enterprise": "Enterprise"
+      },
+      "for": {
+        "explorer": "Aby wypróbować API",
+        "pro": "Dla centrum danych lub fabryki",
+        "enterprise": "Dla inwestora działającego w różnych krajach"
+      },
+      "priceNote": "Cena ustalana przez właściciela platformy i może różnić się w zależności od kraju.",
+      "noBilling": "Płatność jeszcze nie jest podłączona, więc subskrypcja nie jest tutaj kupowana: zostaw wniosek, a operator przyzna dostęp. Cenę ustala właściciel platformy — nie wymyślamy jej."
+    },
+    "mine": {
+      "title": "Moja subskrypcja",
+      "until": "Aktywna do {date}",
+      "noEnd": "Aktywna bez daty końcowej",
+      "usage": "Wnioski dzisiaj: {used} z {limit}",
+      "history": "Głębokość historii: {count} dni",
+      "pending": "Twój wniosek czeka na decyzję",
+      "pendingPlan": "Plan «{plan}», złożony {date}"
+    },
+    "request": {
+      "title": "Poproś o dostęp",
+      "intro": "Powiedz nam, kim jesteś i do czego potrzebujesz danych — to pomoże operatorowi szybciej podjąć decyzję.",
+      "plan": "Plan",
+      "note": "O Tobie i zadaniu",
+      "notePlaceholder": "Centrum danych w Koszycach: szukamy godzin z tanim nadmiarem energii.",
+      "submit": "Wyślij zapytanie",
+      "sending": "Wysyłam…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "Osobisty token z zakresem «analiza» w nagłówku Authorization. Sam token nic nie otwiera — dostęp pochodzi z aktywnej subskrypcji.",
+      "keys": "Wydaj klucz w ustawieniach konta",
+      "scope": "Wybierz zakres «analiza» podczas wydawania: klucz danych nie ma nic wspólnego z wydawaniem pieniędzy ani rozpoczynaniem ładowania.",
+      "freeMap": "Mapa darmowej energii jest otwarta dla wszystkich"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Subskrypcje analityczne",
+    "title": "Subskrypcje analityczne",
+    "lead": "Zgłoszenia dotyczące produktu analityki energii. Nie ma jeszcze dostawcy płatności, więc dostęp przyznawany jest ręcznie; każda decyzja trafia do dziennika administratorów.",
+    "empty": "Brak zgłoszeń i subskrypcji.",
+    "approve": "Przyznaj",
+    "reject": "Odmów",
+    "working": "Zapisuję…",
+    "columns": {
+      "user": "Kto pyta",
+      "plan": "Plan",
+      "status": "Stan",
+      "requested": "Złożono",
+      "until": "Do",
+      "days": "Dni",
+      "note": "O wnioskodawcy"
+    },
+    "status": {
+      "REQUESTED": "czeka na decyzję",
+      "ACTIVE": "aktywny",
+      "REJECTED": "odmówiono",
+      "EXPIRED": "wygasł"
     }
   }
 }

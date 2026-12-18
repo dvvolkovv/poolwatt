@@ -8,6 +8,7 @@ import { signInWithPassword } from "./login";
 
 import bcrypt from "bcryptjs";
 import { FIXTURE_PASSWORD, e2ePrisma } from "./env";
+import { ADMIN_SECTIONS } from "@/lib/admin/overview";
 
 const prisma = e2ePrisma();
 
@@ -50,8 +51,10 @@ test("оператор доходит до панели из кабинета и
   await page.getByTestId("tile-adminOverview").click();
   await page.waitForURL(/\/en\/admin$/);
 
+  // Число берём из самого списка разделов: записанное руками, оно устаревало
+  // с каждым новым разделом, а падение читалось как поломка панели.
   const cards = page.getByTestId("admin-sections").locator("> a");
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(ADMIN_SECTIONS.length);
   await expect(page.getByTestId("admin-section-listings")).toBeVisible();
   await expect(page.getByTestId("admin-section-receiptClaims")).toBeVisible();
 

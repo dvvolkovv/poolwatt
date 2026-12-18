@@ -1275,7 +1275,8 @@
         "book": "Rezervare: rezervă un conector",
         "staff": "Personal: comenzi de lucru, depozit, chat de echipă",
         "coop": "Cooperativă: votați pe problemele cooperativei",
-        "account": "Cont: parolă, adresă de email, ștergerea contului"
+        "account": "Cont: parolă, adresă de email, ștergerea contului",
+        "analytics": "Analitică: citirea hărții energetice prin abonament"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "listings": "Coada de listare",
       "adminPanel": "Panoul operatorului",
       "household": "Casa mea",
-      "energyMap": "Harta energiei"
+      "energyMap": "Harta energiei",
+      "analytics": "Analiza energiei"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "Autentificare cu doi factori",
       "apiTokens": "Token-uri de acces",
       "adminOverview": "Prezentare generală a panoului",
-      "household": "Acasă"
+      "household": "Acasă",
+      "analytics": "Analiza energiei"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "Câmpuri card",
         "hint": "Câmpuri prin care este descris fiecare tip de sursă: vânt, biogaz, geotermal, stocare, gospodărie."
+      },
+      "analyticsSubs": {
+        "title": "Abonamente analitice",
+        "hint": "Cereri pentru analizele energetice plătite: acordați acces sau refuzați."
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 de ore",
       "7": "7 zile",
       "30": "30 de zile"
+    }
+  },
+  "analytics": {
+    "title": "Analiza energiei",
+    "lead": "Harta energetică cu adâncime: o serie zilnică, profilul zilnic, o defalcare pe tipuri de sursă și o exportare a fișierului — printr-un API key. Pentru centre de date, fabrici și investitori care trebuie să știe unde și când apare surplusul de energie.",
+    "yes": "da",
+    "included": {
+      "title": "Ce adaugă abonamentul",
+      "daily": "O serie zilnică pe toată adâncimea plătită — harta publică arată doar un singur interval de timp.",
+      "hours": "Profilul pe ore: când rețeaua are surplus și când îi lipsește.",
+      "kinds": "O defalcare a producției pe tipuri de sursă: solar, eolian, biogaz, stocare.",
+      "zones": "Fiecare zonă de tranzacționare și țară cu producție, consum, tranzacționare, stocare și surplus.",
+      "export": "Un fișier CSV cu fiecare secțiune și aceleași date în JSON prin API."
+    },
+    "plans": {
+      "title": "Planuri",
+      "plan": "Plan",
+      "history": "Istoric",
+      "requests": "Cereri pe zi",
+      "csv": "Exportare fișier",
+      "breakdown": "Pe tipuri de sursă",
+      "price": "Preț",
+      "days": "{count} zile",
+      "name": {
+        "explorer": "Explorer",
+        "pro": "Pro",
+        "enterprise": "Enterprise"
+      },
+      "for": {
+        "explorer": "Pentru a încerca API-ul",
+        "pro": "Pentru un centru de date sau o fabrică",
+        "enterprise": "Pentru un investitor care lucrează în mai multe țări"
+      },
+      "priceNote": "Prețul este stabilit de proprietarul platformei și poate diferi de la o țară la alta.",
+      "noBilling": "Plata nu este încă conectată, așa că un abonament nu este achiziționat aici: lăsați o cerere și operatorul va acorda acces. Prețul este stabilit de proprietarul platformei — nu inventăm unul."
+    },
+    "mine": {
+      "title": "Abonamentul meu",
+      "until": "Activ până la {date}",
+      "noEnd": "Activ fără dată de încheiere",
+      "usage": "Cereri astăzi: {used} din {limit}",
+      "history": "Adâncimea istorică: {count} zile",
+      "pending": "Cererea dumneavoastră așteaptă o decizie",
+      "pendingPlan": "Plan {plan}, solicitat pe {date}"
+    },
+    "request": {
+      "title": "Solicitați acces",
+      "intro": "Spuneți-ne cine sunteți și pentru ce sunt datele — ajută operatorul să decidă mai repede.",
+      "plan": "Plan",
+      "note": "Despre tine și sarcină",
+      "notePlaceholder": "Un centru de date în Košice: căutăm ore cu surplus de energie ieftină.",
+      "submit": "Trimite cererea",
+      "sending": "Se trimite…"
+    },
+    "api": {
+      "title": "API-ul",
+      "intro": "Un token personal cu domeniul «analytics», în antetul Authorization. Tokenul singur nu deschide nimic — accesul vine dintr-un abonament activ.",
+      "keys": "Emite un cheie în setările contului",
+      "scope": "Alege domeniul «analytics» când îl emiți: o cheie de date nu are ce căuta în bani sau la încărcare.",
+      "freeMap": "Harta energiei gratuite este deschisă pentru toată lumea"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Abonamente analitice",
+    "title": "Abonamente analitice",
+    "lead": "Cereri pentru produsul de analiză a energiei. Nu există încă un furnizor de plată, așa că accesul este acordat manual; fiecare decizie este înregistrată în jurnalul administratorilor.",
+    "empty": "Nu sunt cereri și nu sunt abonamente încă.",
+    "approve": "Acordă",
+    "reject": "Refuză",
+    "working": "Se salvează…",
+    "columns": {
+      "user": "Cine întreabă",
+      "plan": "Plan",
+      "status": "Stare",
+      "requested": "Solicitat",
+      "until": "Până la",
+      "days": "Zile",
+      "note": "Despre ei"
+    },
+    "status": {
+      "REQUESTED": "așteaptă o decizie",
+      "ACTIVE": "activ",
+      "REJECTED": "refuzat",
+      "EXPIRED": "expirat"
     }
   }
 }

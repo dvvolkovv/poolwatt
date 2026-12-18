@@ -1275,7 +1275,8 @@
         "book": "Rezervasyon: bir bağlantıyı rezerve et",
         "coop": "Kooperatif: kooperatif konularında oy ver",
         "staff": "Personel: iş emirleri, depo, ekip sohbeti",
-        "account": "Hesap: şifre, e-posta adresi, hesabı silme"
+        "account": "Hesap: şifre, e-posta adresi, hesabı silme",
+        "analytics": "Analitik: abonelikle enerji haritasını oku"
       }
     }
   },
@@ -2202,6 +2203,10 @@
       "cardTemplates": {
         "title": "Kart alanları",
         "hint": "Her kaynak türünün tanımlandığı alanlar: rüzgar, biyogaz, jeotermal, depolama, hane."
+      },
+      "analyticsSubs": {
+        "title": "Analitik abonelikleri",
+        "hint": "Ücretli enerji analitiği talepleri: erişim ver veya reddet."
       }
     }
   },
@@ -3532,7 +3537,8 @@
       "listings": "Listeleme kuyruğu",
       "adminPanel": "Operatör paneli",
       "household": "Evim",
-      "energyMap": "Enerji haritası"
+      "energyMap": "Enerji haritası",
+      "analytics": "Enerji analitiği"
     }
   },
   "install": {
@@ -3592,7 +3598,8 @@
       "topUp": "Yükle",
       "twoFactor": "İki faktörlü giriş",
       "apiTokens": "Erişim tokenleri",
-      "household": "Evim"
+      "household": "Evim",
+      "analytics": "Enerji analitiği"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3949,6 +3956,90 @@
       "1": "24 saat",
       "7": "7 gün",
       "30": "30 gün"
+    }
+  },
+  "analytics": {
+    "title": "Enerji analitiği",
+    "lead": "Derinlikli enerji haritası: gün gün dizi, günlük profil, kaynak türüne göre dağılım ve dosya dışa aktarma — bir API anahtarı aracılığıyla. Veri merkezleri, fabrikalar ve fazla gücün nerede ve ne zaman ortaya çıktığını bilmek isteyen yatırımcılar için.",
+    "yes": "evet",
+    "included": {
+      "title": "Aboneliğin eklediği",
+      "daily": "Tüm abonelik derinliği boyunca gün gün dizi — kamu haritası yalnızca bir dönemi bir seferde gösterir.",
+      "hours": "Günün saati profili: şebekede ne zaman fazla ve ne zaman eksik.",
+      "kinds": "Üretimin kaynak türüne göre dağılımı: güneş, rüzgar, biyogaz, depolama.",
+      "zones": "Her ticaret bölgesi ve ülke: üretim, tüketim, ticaret, depolama ve fazla.",
+      "export": "Her bölüm için bir CSV dosyası ve API üzerinden aynı veriler JSON formatında."
+    },
+    "plans": {
+      "title": "Planlar",
+      "plan": "Plan",
+      "history": "Geçmiş",
+      "requests": "Günde talepler",
+      "csv": "Dosya dışa aktarma",
+      "breakdown": "Kaynak türüne göre",
+      "price": "Fiyat",
+      "days": "{count} gün",
+      "name": {
+        "explorer": "Deneme",
+        "pro": "Profesyonel",
+        "enterprise": "Kurumsal"
+      },
+      "for": {
+        "explorer": "API'yi denemek için",
+        "pro": "Bir veri merkezi veya fabrika için",
+        "enterprise": "Birden fazla ülkede çalışan bir yatırımcı için"
+      },
+      "priceNote": "Fiyat platform sahibi tarafından belirlenir ve ülkeye göre farklılık gösterebilir.",
+      "noBilling": "Ödeme henüz bağlanmadı, bu nedenle abonelik burada satın alınmaz: bir talep bırakın ve operatör erişim verir. Fiyat platform sahibi tarafından belirlenir — biz bir fiyat icat etmiyoruz."
+    },
+    "mine": {
+      "title": "Benim aboneliğim",
+      "until": "Aktif {date} tarihine kadar",
+      "noEnd": "Sonsuz süreyle aktif",
+      "usage": "Bugün talepler: {used} / {limit}",
+      "history": "Geçmiş derinliği: {count} gün",
+      "pending": "Talebiniz bir karar bekliyor",
+      "pendingPlan": "Plan {plan}, {date} tarihinde talep edildi"
+    },
+    "request": {
+      "title": "Erişim talep et",
+      "intro": "Kim olduğunuzu ve verilerin ne için olduğunu bize söyleyin — bu, operatörün daha hızlı karar vermesine yardımcı olur.",
+      "plan": "Plan",
+      "note": "Sizin ve görev hakkında",
+      "notePlaceholder": "Košice'de bir veri merkezi: ucuz fazla enerji saatlerini arıyoruz.",
+      "submit": "Talep gönder",
+      "sending": "Gönderiliyor…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "Authorization başlığında «analytics» kapsamına sahip bir kişisel token. Token tek başına hiçbir şey açmaz — erişim aktif bir abonelikle gelir.",
+      "keys": "Hesap ayarlarında bir anahtar oluştur",
+      "scope": "Bir anahtar oluştururken «analytics» kapsamını seçin: veri anahtarının parayla veya şarjla işi yoktur.",
+      "freeMap": "Ücretsiz enerji haritası herkesin erişimine açıktır"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analitik abonelikler",
+    "title": "Analitik abonelikler",
+    "lead": "Enerji analitiği ürünü için talepler. Henüz bir ödeme sağlayıcısı yok, bu yüzden erişim burada manuel olarak verilmektedir; her karar yöneticilerin günlüğüne kaydedilir.",
+    "empty": "Henüz talep ve abonelik yok.",
+    "approve": "Ver",
+    "reject": "Reddet",
+    "working": "Kaydediliyor…",
+    "columns": {
+      "user": "Kim talep ediyor",
+      "plan": "Plan",
+      "status": "Durum",
+      "requested": "Talep Edildi",
+      "until": "Kadar",
+      "days": "Gün",
+      "note": "Onlar hakkında"
+    },
+    "status": {
+      "REQUESTED": "karar bekliyor",
+      "ACTIVE": "aktif",
+      "REJECTED": "reddedildi",
+      "EXPIRED": "süresi dolmuş"
     }
   }
 }

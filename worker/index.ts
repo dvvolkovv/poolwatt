@@ -47,6 +47,7 @@ import { purgeConnectorStatusLog } from "@/lib/points/connector-status";
 import { purgeWebAuthnChallenges } from "@/lib/webauthn/device-keys";
 import { errorBrief, purgeLoginEvents } from "@/lib/audit/login-events";
 import { warmHotTiles } from "@/lib/points/tile-warmer";
+import { expireSubscriptions } from "@/lib/analytics/subscription-service";
 
 function log(...args: unknown[]) {
   console.log(`[worker]`, ...args);
@@ -424,6 +425,15 @@ export async function runLoginEventPurge(): Promise<void> {
   }
 }
 
+// Этап 5 «в» — срок подписки на аналитику. Доступ закрывается не этой уборкой:
+// `activeSubscription` сверяет срок на каждом обращении, иначе час до уборки был
+// бы часом бесплатного доступа. Здесь только проставляется `EXPIRED`, чтобы
+// очередь оператора не показывала просроченную подписку действующей.
+export async function runAnalyticsExpiry(): Promise<void> {
+  const closed = await expireSubscriptions();
+  if (closed > 0) log(`analytics: ${closed} subscription(s) expired`);
+}
+
 async function main() {
   log(`starting. cwd=${process.cwd()}`);
 
@@ -458,6 +468,11 @@ async function main() {
     void runGrantExpiry();
   });
 
+  // Этап 5 «в» — просроченные подписки на аналитику, тоже раз в час.
+  cron.schedule("35 * * * *", () => {
+    void runAnalyticsExpiry();
+  });
+
   // §42 — the birthday pass, at 06:05 local time.
   cron.schedule("5 6 * * *", () => {
     void runBirthdayGifts();
@@ -490,7 +505,7 @@ async function main() {
   await runIntervalClose();
   await runSpotRefresh();
   log(
-    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions every min, spot refresh :10, gift expiry :20, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40",
+    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions every min, spot refresh :10, gift expiry :20, analytics expiry :35, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40",
   );
 }
 

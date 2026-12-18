@@ -44,6 +44,8 @@ export const SITE_NAV: NavGroup[] = [
       // Этап 5-б единого ТЗ: карта энергии по регионам и часам — отдельная
       // страница, открытая всем, а не только блок на лендинге.
       { key: "energyMap", href: "/energy-map", audience: "anyone" },
+      // Этап 5-в: продукт аналитики — витрина в кабинете, вход по подписке.
+      { key: "analytics", href: "/me/analytics", audience: "signedIn" },
     ],
   },
   {

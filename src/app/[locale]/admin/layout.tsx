@@ -23,6 +23,7 @@ export default async function AdminLayout({
   const tRoaming = await getTranslations("adminRoaming");
   const tJournal = await getTranslations("adminJournal");
   const tModules = await getTranslations("adminModules");
+  const tAnalytics = await getTranslations("adminAnalytics");
   const tCardTemplates = await getTranslations("cardTemplates");
 
   return (
@@ -139,6 +140,14 @@ export default async function AdminLayout({
                 className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
               >
                 🧩 {tModules("nav")}
+              </Link>
+              {/* Этап 5 «в» единого ТЗ — заявки на подписку аналитики. */}
+              <Link
+                href={`/${locale}/admin/analytics`}
+                prefetch={false}
+                className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
+              >
+                📈 {tAnalytics("nav")}
               </Link>
               {/* ред. 7 §4 — входы и действия администраторов. */}
               <Link

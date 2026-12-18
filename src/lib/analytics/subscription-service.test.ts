@@ -10,6 +10,7 @@ import {
   activeSubscription,
   chargeRequest,
   decideSubscription,
+  expireSubscriptions,
   readSubscriptionQueue,
   requestSubscription,
 } from "./subscription-service";
@@ -170,6 +171,35 @@ describe("срок подписки", () => {
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
     expect(await activeSubscription(userId)).toBeNull();
+  });
+
+  // Уборку зовёт воркер раз в час. Она не закрывает доступ — его закрывает
+  // сверка срока на обращении, — а снимает с просроченной подписки пометку
+  // «действует»: иначе очередь оператора показывала бы её живой, и заявитель
+  // не мог бы попросить новую.
+  it("уборка проставляет EXPIRED и освобождает учётку для новой заявки", async () => {
+    const row = await requestSubscription(userId, "pro", null);
+    await decideSubscription(adminId, row.id, { decision: "approve", days: 30 });
+    await prisma.analyticsSubscription.update({
+      where: { id: row.id },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+
+    expect(await expireSubscriptions()).toBe(1);
+    const after = await prisma.analyticsSubscription.findUniqueOrThrow({
+      where: { id: row.id },
+    });
+    expect(after.status).toBe("EXPIRED");
+
+    // Прежняя заявка больше не держит место: можно просить следующую.
+    await expect(requestSubscription(userId, "pro", null)).resolves.toBeTruthy();
+  });
+
+  it("действующую подписку уборка не трогает", async () => {
+    const row = await requestSubscription(userId, "pro", null);
+    await decideSubscription(adminId, row.id, { decision: "approve", days: 30 });
+    expect(await expireSubscriptions()).toBe(0);
+    expect(await activeSubscription(userId)).not.toBeNull();
   });
 });
 

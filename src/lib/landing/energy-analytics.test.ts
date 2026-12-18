@@ -27,7 +27,7 @@ const NOW = new Date("2026-06-15T12:00:00.000Z");
 let bigZoneId = "";
 let smallZoneId = "";
 let emptyZoneId = "";
-let bigAssetIds: string[] = [];
+const bigAssetIds: string[] = [];
 let smallAssetId = "";
 let walletId = "";
 

@@ -1275,7 +1275,8 @@
         "book": "Prenotazione: riserva un connettore",
         "coop": "Cooperativa: votare sulle questioni della cooperativa",
         "staff": "Personale: ordini di lavoro, magazzino, chat di squadra",
-        "account": "Account: password, email address, deleting the account"
+        "account": "Account: password, email address, deleting the account",
+        "analytics": "Analitica: leggi la mappa energetica per abbonamento"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "listings": "Coda di registrazione",
       "adminPanel": "Pannello operatore",
       "household": "La mia casa",
-      "energyMap": "Mappa energetica"
+      "energyMap": "Mappa energetica",
+      "analytics": "Analitica energetica"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "Accesso a due fattori",
       "apiTokens": "Token di accesso",
       "adminOverview": "Panoramica del pannello",
-      "household": "La mia casa"
+      "household": "La mia casa",
+      "analytics": "Analitica energetica"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "Campi della scheda",
         "hint": "Campi descrittivi per ogni tipo di fonte: vento, biogas, geotermico, stoccaggio, domestico."
+      },
+      "analyticsSubs": {
+        "title": "Abbonamenti analitici",
+        "hint": "Richieste per l'analisi energetica a pagamento: concedi accesso o rifiuta."
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 ore",
       "7": "7 giorni",
       "30": "30 giorni"
+    }
+  },
+  "analytics": {
+    "title": "Analitica energetica",
+    "lead": "La mappa energetica con profondità: una serie giorno per giorno, il profilo giornaliero, una suddivisione per tipo di fonte e un'esportazione file — tramite una chiave API. Per centri dati, fabbriche e investitori che devono sapere dove e quando appare energia in surplus.",
+    "yes": "sì",
+    "included": {
+      "title": "Cosa aggiunge l'abbonamento",
+      "daily": "Una serie giorno per giorno su tutta la profondità abbonata — la mappa pubblica mostra solo un periodo alla volta.",
+      "hours": "Il profilo orario: quando la rete ha surplus e quando è in carenza.",
+      "kinds": "Una suddivisione della produzione per tipo di fonte: solare, eolico, biogas, stoccaggio.",
+      "zones": "Ogni zona di scambio e paese con produzione, consumo, scambio, stoccaggio e surplus.",
+      "export": "Un file CSV con ogni sezione e gli stessi dati in JSON tramite API."
+    },
+    "plans": {
+      "title": "Piani",
+      "plan": "Piano",
+      "history": "Profondità",
+      "requests": "Richieste al giorno",
+      "csv": "Esportazione file",
+      "breakdown": "Per tipo di fonte",
+      "price": "Prezzo",
+      "days": "{count} giorni",
+      "name": {
+        "explorer": "Esploratore",
+        "pro": "Pro",
+        "enterprise": "Enterprise"
+      },
+      "for": {
+        "explorer": "Per provare l'API",
+        "pro": "Per un centro dati o una fabbrica",
+        "enterprise": "Per un investitore che opera in più paesi"
+      },
+      "priceNote": "Il prezzo è stabilito dal proprietario della piattaforma e può variare per paese.",
+      "noBilling": "Il pagamento non è ancora attivato, quindi l'abbonamento non viene acquistato qui: lascia una richiesta e l'operatore concede accesso. Il prezzo è stabilito dal proprietario della piattaforma — non lo inventiamo."
+    },
+    "mine": {
+      "title": "Il mio abbonamento",
+      "until": "Attivo fino al {date}",
+      "noEnd": "Attivo senza data di scadenza",
+      "usage": "Richieste oggi: {used} di {limit}",
+      "history": "Profondità della storia: {count} giorni",
+      "pending": "La tua richiesta è in attesa di una decisione",
+      "pendingPlan": "Piano {plan}, richiesto il {date}"
+    },
+    "request": {
+      "title": "Richiedi accesso",
+      "intro": "Dicci chi sei e a cosa servono i dati — aiuta l'operatore a decidere più rapidamente.",
+      "plan": "Piano",
+      "note": "Informazioni su di te e sul compito",
+      "notePlaceholder": "Un centro dati a Košice: stiamo cercando ore con surplus energetico economico.",
+      "submit": "Invia richiesta",
+      "sending": "Invio in corso…"
+    },
+    "api": {
+      "title": "L'API",
+      "intro": "Un token personale con l'ambito «analytics», nell'intestazione Authorization. Il token da solo non apre nulla: l'accesso deriva da un abbonamento attivo.",
+      "keys": "Emetti una chiave nelle impostazioni dell'account",
+      "scope": "Scegli l'ambito «analytics» quando lo emetti: una chiave dati non ha nulla a che fare con la spesa di denaro o l'avvio di una ricarica.",
+      "freeMap": "La mappa dell'energia gratuita è aperta a tutti"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Abbonamenti all'analisi",
+    "title": "Abbonamenti all'analisi",
+    "lead": "Richieste per il prodotto di analisi energetica. Non c'è ancora un fornitore di pagamento, quindi l'accesso viene concesso manualmente; ogni decisione va nel diario degli amministratori.",
+    "empty": "Nessuna richiesta e nessun abbonamento per ora.",
+    "approve": "Concedi",
+    "reject": "Rifiuta",
+    "working": "Salvataggio…",
+    "columns": {
+      "user": "Chi chiede",
+      "plan": "Piano",
+      "status": "Stato",
+      "requested": "Richiesta",
+      "until": "Fino a",
+      "days": "Giorni",
+      "note": "Su di loro"
+    },
+    "status": {
+      "REQUESTED": "in attesa di una decisione",
+      "ACTIVE": "attivo",
+      "REJECTED": "rifiutato",
+      "EXPIRED": "scaduto"
     }
   }
 }

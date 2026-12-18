@@ -22,7 +22,8 @@ export type QueueKey =
   | "contractors"
   | "points"
   | "receiptClaims"
-  | "content";
+  | "content"
+  | "analyticsSubs";
 
 export interface AdminSection {
   /** Ключ строк интерфейса: `adminOverview.section.<key>`. */
@@ -74,6 +75,14 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { key: "cardTemplates", href: "/admin/card-templates", icon: "🗂" },
   // Этап 0 единого ТЗ — какие модули ядра включены, где и у каких ролей.
   { key: "modules", href: "/admin/modules", icon: "🧩" },
+  // Этап 5 «в» единого ТЗ — заявки на подписку аналитики ждут решения
+  // человека, пока нет эквайринга: доступ выдаёт оператор.
+  {
+    key: "analyticsSubs",
+    href: "/admin/analytics",
+    icon: "📈",
+    queue: "analyticsSubs",
+  },
   // ред. 7 §4 — кто входил и что делали администраторы. Дверь, не очередь.
   { key: "journal", href: "/admin/journal", icon: "📜" },
 ];
@@ -91,14 +100,30 @@ export function sectionHref(locale: string, section: AdminSection): string {
  * решения» сами, остальным ссылка несёт отбор.
  */
 export async function readAdminQueues(): Promise<AdminQueueCounts> {
-  const [listings, buildRequests, contractors, points, receiptClaims, content] =
-    await Promise.all([
-      prisma.listingApplication.count({ where: { status: "SUBMITTED" } }),
-      prisma.buildRequest.count({ where: { status: "OPEN" } }),
-      prisma.contractor.count({ where: { status: "PENDING" } }),
-      prisma.acceptancePoint.count({ where: { status: "REVIEW" } }),
-      prisma.receiptClaim.count({ where: { status: "OPEN" } }),
-      prisma.marketingContent.count({ where: { status: "REVIEW" } }),
-    ]);
-  return { listings, buildRequests, contractors, points, receiptClaims, content };
+  const [
+    listings,
+    buildRequests,
+    contractors,
+    points,
+    receiptClaims,
+    content,
+    analyticsSubs,
+  ] = await Promise.all([
+    prisma.listingApplication.count({ where: { status: "SUBMITTED" } }),
+    prisma.buildRequest.count({ where: { status: "OPEN" } }),
+    prisma.contractor.count({ where: { status: "PENDING" } }),
+    prisma.acceptancePoint.count({ where: { status: "REVIEW" } }),
+    prisma.receiptClaim.count({ where: { status: "OPEN" } }),
+    prisma.marketingContent.count({ where: { status: "REVIEW" } }),
+    prisma.analyticsSubscription.count({ where: { status: "REQUESTED" } }),
+  ]);
+  return {
+    listings,
+    buildRequests,
+    contractors,
+    points,
+    receiptClaims,
+    content,
+    analyticsSubs,
+  };
 }

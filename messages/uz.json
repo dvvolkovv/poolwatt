@@ -1275,7 +1275,8 @@
         "book": "Bronlash: ulanishni zaxiralash",
         "staff": "Xodimlar: ish buyurtmalari, ombor, jamoa chat",
         "coop": "Kooperativ: kooperativ masalalari bo'yicha ovoz berish",
-        "account": "Hisob: parol, elektron pochta manzili, hisobni o'chirish"
+        "account": "Hisob: parol, elektron pochta manzili, hisobni o'chirish",
+        "analytics": "Tahlil: obuna orqali energiya xaritasini o'qish"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "listings": "Ro'yxat navbati",
       "adminPanel": "Operator paneli",
       "household": "Mening uyim",
-      "energyMap": "Energiyaning xaritasi"
+      "energyMap": "Energiyaning xaritasi",
+      "analytics": "Energiya tahlili"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "Ikki faktorli kirish",
       "apiTokens": "Kirish tokenlari",
       "adminOverview": "Panel ko'rinishi",
-      "household": "Mening uyim"
+      "household": "Mening uyim",
+      "analytics": "Energiya tahlili"
     },
     "units": {
       "walletBalance": "kVt·s",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "Karta maydonlari",
         "hint": "Har bir manba turi qanday tavsiflanadi: shamol, biogaz, geotermal, saqlash, uy."
+      },
+      "analyticsSubs": {
+        "title": "Tahlil obunalari",
+        "hint": "To'langan energiya tahlili uchun so'rovlar: kirishni berish yoki rad etish."
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 soat",
       "7": "7 kun",
       "30": "30 kun"
+    }
+  },
+  "analytics": {
+    "title": "Energiya tahlili",
+    "lead": "Energiya xaritasi chuqurlik bilan: kunma-kun seriyalari, kunlik profil, manba turiga qarab taqsimot va fayl eksporti — API kaliti orqali. Ma'lumot markazlari, fabrikalar va ortiqcha energiya qachon va qayerda paydo bo'lishini bilishi kerak bo'lgan investorlar uchun.",
+    "yes": "ha",
+    "included": {
+      "title": "Obuna nima qo'shadi",
+      "daily": "To'langan chuqurlik bo'yicha kunma-kun seriyalar — jamoat xaritasi faqat bitta davrni ko'rsatadi.",
+      "hours": "Kunlik profil: qachon tarmoqda ortiqcha energiya bor va qachon yetishmaydi.",
+      "kinds": "Manba turiga qarab ishlab chiqarishni taqsimlash: quyosh, shamol, biogaz, saqlash.",
+      "zones": "Har bir savdo zonasi va mamlakat: ishlab chiqarish, iste'mol, savdo, saqlash va ortiqcha energiya.",
+      "export": "Har bir bo'lim uchun CSV fayli va API orqali JSON formatida bir xil ma'lumotlar."
+    },
+    "plans": {
+      "title": "Rejalar",
+      "plan": "Reja",
+      "history": "Tarix",
+      "requests": "Kuniga so'rovlar",
+      "csv": "Fayl eksporti",
+      "breakdown": "Manba turiga qarab",
+      "price": "Narx",
+      "days": "{count} kun",
+      "name": {
+        "explorer": "Sinov",
+        "pro": "Professional",
+        "enterprise": "Korporativ"
+      },
+      "for": {
+        "explorer": "API ni sinab ko'rish uchun",
+        "pro": "Ma'lumot markazi yoki fabrika uchun",
+        "enterprise": "Bir nechta mamlakatlarda ishlaydigan investor uchun"
+      },
+      "priceNote": "Narx platforma egasi tomonidan belgilangan va mamlakatga qarab farq qilishi mumkin.",
+      "noBilling": "To'lov hali ulanishi yo'q, shuning uchun obuna bu yerda sotib olinmaydi: so'rov qoldiring va operator kirishni beradi. Narx platforma egasi tomonidan belgilanadi — biz uni o'ylab topmaymiz."
+    },
+    "mine": {
+      "title": "Mening obunam",
+      "until": "Faol {date} gacha",
+      "noEnd": "Muddatsiz faol",
+      "usage": "Bugun so'rovlar: {used} dan {limit}",
+      "history": "Tarix chuqurligi: {count} kun",
+      "pending": "Sizning so'rovingiz qaror kutmoqda",
+      "pendingPlan": "{plan} reja, {date} da so'ralgan"
+    },
+    "request": {
+      "title": "Kirish so'rash",
+      "intro": "Kim ekanligingizni va ma'lumotni nima uchun kerakligini ayting — bu operatorning tezroq qaror qabul qilishiga yordam beradi.",
+      "plan": "Reja",
+      "note": "Siz va vazifa haqida",
+      "notePlaceholder": "Košice shahridagi ma'lumotlar markazi: arzon ortiqcha energiya soatlarini qidiryapmiz.",
+      "submit": "Ariza yuborish",
+      "sending": "Yuborilyapti…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "Authorization sarlavhasida «analytics» doirasi bilan shaxsiy token. Token o'zi hech narsani ochmaydi — kirish faollashtirilgan obunadan keladi.",
+      "keys": "Hisob sozlamalarida kalit chiqarish",
+      "scope": "Uni chiqarishda «analytics» doirasini tanlang: ma'lumot kaliti pul sarflash yoki zaryad boshlash bilan shug'ullanishi kerak emas.",
+      "freeMap": "Bepul energiya xaritasi hammaga ochiq"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analitika obunalari",
+    "title": "Analitika obunalari",
+    "lead": "Energiya analitikasi mahsuloti uchun arizalar. Hali to'lov provayderi yo'q, shuning uchun kirish bu yerda qo'lda beriladi; har bir qaror administratorlar jurnaliga kiritiladi.",
+    "empty": "Hali arizalar va obunalar yo'q.",
+    "approve": "Berish",
+    "reject": "Rad etish",
+    "working": "Saqlanmoqda…",
+    "columns": {
+      "user": "Kim so'raydi",
+      "plan": "Reja",
+      "status": "Holat",
+      "requested": "So'ralgan",
+      "until": "Gacha",
+      "days": "Kun",
+      "note": "Ular haqida"
+    },
+    "status": {
+      "REQUESTED": "qaror kutmoqda",
+      "ACTIVE": "faol",
+      "REJECTED": "rad etildi",
+      "EXPIRED": "muddat o'tdi"
     }
   }
 }

@@ -1275,7 +1275,8 @@
         "book": "Rezervasyon: bir konektörü rezerve et",
         "coop": "Kooperativ: kooperativ məsələlərdə səs verin",
         "staff": "Ştat: iş sifarişləri, anbar, komanda söhbəti",
-        "account": "Hesab: şifrə, e-poçt ünvanı, hesabı silmək"
+        "account": "Hesab: şifrə, e-poçt ünvanı, hesabı silmək",
+        "analytics": "Analitika: abunəliklə enerji xəritəsini oxumaq"
       }
     }
   },
@@ -2202,6 +2203,10 @@
       "cardTemplates": {
         "title": "Kart sahələri",
         "hint": "Hər bir mənbə növünü təsvir edən sahələr: külək, biogaz, geotermal, saxlama, ev."
+      },
+      "analyticsSubs": {
+        "title": "Analitika abunəlikləri",
+        "hint": "Ödənişli enerji analitikası üçün müraciətlər: giriş verin və ya imtina edin."
       }
     }
   },
@@ -3532,7 +3537,8 @@
       "listings": "Siyahı növbəsi",
       "adminPanel": "Operator paneli",
       "household": "Evim",
-      "energyMap": "Enerji xəritəsi"
+      "energyMap": "Enerji xəritəsi",
+      "analytics": "Enerji analitikası"
     }
   },
   "install": {
@@ -3592,7 +3598,8 @@
       "topUp": "Yükle",
       "twoFactor": "İki faktorlu giriş",
       "apiTokens": "Erişim tokenleri",
-      "household": "Evim"
+      "household": "Evim",
+      "analytics": "Enerji analitikası"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3949,6 +3956,90 @@
       "1": "24 saat",
       "7": "7 gün",
       "30": "30 gün"
+    }
+  },
+  "analytics": {
+    "title": "Enerji analitikası",
+    "lead": "Enerji xəritəsi dərinliyi: gün-gün ardıcıllıq, gündəlik profil, mənbə növü üzrə bölmə və API açarı ilə fayl ixracı. Məlumat mərkəzləri, fabriklər və artıq enerji harada və nə zaman meydana çıxdığını bilmək istəyən investorlar üçün.",
+    "yes": "bəli",
+    "included": {
+      "title": "Abunəliyin əlavə etdiyi",
+      "daily": "Bütün ödənilmiş dərinlik üzrə gün-gün ardıcıllıq — açıq xəritə yalnız bir dövrü tam göstərir.",
+      "hours": "Günün saat profili: şəbəkədə artıq enerji olduğu və çatışmadığı vaxt.",
+      "kinds": "Mənbə növü üzrə istehsalın bölməsi: günəş, külək, biogaz, anbar.",
+      "zones": "Hər ticarət zonası və ölkə: istehsal, istehlak, ticarət, anbar və artıq enerji.",
+      "export": "Hər bölmə ilə CSV faylı və eyni məlumatları API vasitəsilə JSON formatında."
+    },
+    "plans": {
+      "title": "Planlar",
+      "plan": "Plan",
+      "history": "Tarix",
+      "requests": "Gündəlik müraciətlər",
+      "csv": "Fayl ixracı",
+      "breakdown": "Mənbə növü üzrə",
+      "price": "Qiymət",
+      "days": "{count} gün",
+      "name": {
+        "explorer": "Sınaq",
+        "pro": "Peşəkar",
+        "enterprise": "Korporativ"
+      },
+      "for": {
+        "explorer": "API-ni sınamaq üçün",
+        "pro": "Məlumat mərkəzi və ya fabrik üçün",
+        "enterprise": "Bir neçə ölkədə fəaliyyət göstərən investor üçün"
+      },
+      "priceNote": "Qiymət platforma sahibi tərəfindən müəyyən edilir və ölkələrə görə fərqlənə bilər.",
+      "noBilling": "Ödəniş hələ qoşulmayıb, buna görə də abunə burada alınmır: müraciət edin və operator giriş verəcək. Qiymət platforma sahibi tərəfindən müəyyən edilir — biz onu icad etmirik."
+    },
+    "mine": {
+      "title": "Mənim abunəlik",
+      "until": "Aktivdir {date}-a qədər",
+      "noEnd": "Müddətsiz aktivdir",
+      "usage": "Bu gün müraciətlər: {used} {limit}-dan",
+      "history": "Tarix dərinliyi: {count} gün",
+      "pending": "Sizin müraciətiniz qərar gözləyir",
+      "pendingPlan": "{plan} planı, {date}-da tələb olunub"
+    },
+    "request": {
+      "title": "Giriş tələb edin",
+      "intro": "Bizə kim olduğunuzu və məlumatın nə üçün olduğunu bildirin — bu, operatorun daha tez qərar verməsinə kömək edir.",
+      "plan": "Plan",
+      "note": "Siz və vəzifə haqqında",
+      "notePlaceholder": "Košice-də bir məlumat mərkəzi: ucuz artıq enerji ilə saatları axtarırıq.",
+      "submit": "Sorğu göndər",
+      "sending": "Göndərilir…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "İcazə başlığında «analitika» sahəsi ilə şəxsi token. Token tək başına heç nə açmır — giriş aktiv abunə ilə gəlir.",
+      "keys": "Hesab ayarlarında açar verin",
+      "scope": "Açarı verərkən «analitika» sahəsini seçin: məlumat açarının pul xərcləməsi və ya şarj etməsi lazım deyil.",
+      "freeMap": "Pulsuz enerji xəritəsi hər kəsə açıqdır"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analitika abunələri",
+    "title": "Analitika abunələri",
+    "lead": "Enerji analitikası məhsulu üçün sorğular. Hələ ödəniş təminatçısı yoxdur, buna görə giriş burada əl ilə verilir; hər qərar administratorlar jurnalına daxil edilir.",
+    "empty": "Hələ sorğu və abunə yoxdur.",
+    "approve": "Ver",
+    "reject": "Redd et",
+    "working": "Saxlayıram…",
+    "columns": {
+      "user": "Kim soruşur",
+      "plan": "Plan",
+      "status": "Vəziyyət",
+      "requested": "Tələb olunub",
+      "until": "Qədər",
+      "days": "Gün",
+      "note": "Onlar haqqında"
+    },
+    "status": {
+      "REQUESTED": "qərar gözləyir",
+      "ACTIVE": "aktiv",
+      "REJECTED": "rədd edilib",
+      "EXPIRED": "müddət bitib"
     }
   }
 }

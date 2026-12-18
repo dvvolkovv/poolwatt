@@ -1275,7 +1275,8 @@
         "book": "Rezervasiýa: bir goşundyny rezerv etmek",
         "staff": "Işçiler: iş buýurtylary, ammaryň, topar söhbetdeşligi",
         "coop": "Kooperatiw: kooperatiw meseleleri boýunça ses bermek",
-        "account": "Hesap: parol, email adresi, hesabı silmek"
+        "account": "Hesap: parol, email adresi, hesabı silmek",
+        "analytics": "Analitika: abonnemente görä energiýa kartasyny okamak"
       }
     }
   },
@@ -3475,7 +3476,8 @@
       "listings": "Sanaw gözlemesi",
       "adminPanel": "Operator paneli",
       "household": "Menim öýüm",
-      "energyMap": "Energiýa kartasy"
+      "energyMap": "Energiýa kartasy",
+      "analytics": "Energiýa analitikasyny"
     }
   },
   "install": {
@@ -3535,7 +3537,8 @@
       "twoFactor": "Iki faktoryň girmegi",
       "apiTokens": "Giriş tokenleri",
       "adminOverview": "Paneliň gözden geçirişi",
-      "household": "Menim öýüm"
+      "household": "Menim öýüm",
+      "analytics": "Energiýa analitikasyny"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3637,6 +3640,10 @@
       "cardTemplates": {
         "title": "Kartanyň meýdanlary",
         "hint": "Her çeşme görnüşiniň beýan edilýän meýdanlary: şemal, biogaz, geotermal, saklaýyş, öý."
+      },
+      "analyticsSubs": {
+        "title": "Analitika abonnementleri",
+        "hint": "Pullu energiýa analitikasyna ýüzlenmeler: elýeterçiligi berjaý etmek ýa-da ret etmek."
       }
     }
   },
@@ -3952,6 +3959,90 @@
       "1": "24 sagat",
       "7": "7 gün",
       "30": "30 gün"
+    }
+  },
+  "analytics": {
+    "title": "Energiýa analitikasyny",
+    "lead": "Energiýa kartasy bilen çuňluk: her gün üçin seriýa, günlük profil, çeşme görnüşine görä bölüniş we faýl eksporty — API açary arkaly. Data merkezleri, zawodlar we artykmaç güýji haýsy ýerde we haçan ýüze çykýandygyny bilmek isleýän maýa goýumçylara.",
+    "yes": "hawa",
+    "included": {
+      "title": "Abonementiň goşýanlary",
+      "daily": "Doly abone edilen çuňluk boýunça her gün üçin seriýa — açyk karta diňe bir döwri görkezýär.",
+      "hours": "Günüň profili: gridde haçan artykmaç we haçan ýetmezçilik bolýar.",
+      "kinds": "Çeşme görnüşine görä öndürilişiň bölünişi: güneş, şemal, biogaz, saklaýjy.",
+      "zones": "Her bir söwda zony we ýurt: öndüriliş, sarp ediş, söwda, saklaýjy we artykmaç.",
+      "export": "Her bölüm üçin CSV faýly we şol bir maglumat JSON görnüşinde API arkaly."
+    },
+    "plans": {
+      "title": "Taryplar",
+      "plan": "Plan",
+      "history": "Çuňluk",
+      "requests": "Günde ýüzlenmeler",
+      "csv": "Faýl eksporty",
+      "breakdown": "Çeşme görnüşine görä",
+      "price": "Bahasy",
+      "days": "{count} gün",
+      "name": {
+        "explorer": "Synag",
+        "pro": "Professional",
+        "enterprise": "Korporatiw"
+      },
+      "for": {
+        "explorer": "API-ni synap görmek üçin",
+        "pro": "Data merkezi ýa-da zawod üçin",
+        "enterprise": "Birnäçe ýurt boýunça işleýän maýa goýumçy üçin"
+      },
+      "priceNote": "Bahasy platformanyň eýesi tarapyndan kesgitlenýär we ýurtlara görä üýtgeýär.",
+      "noBilling": "Pul kabul edilmedi, şonuň üçin bu ýerde abonnement satyn alynmaýar: ýüzlenme goýuň we operator elýeterçiligi berjaý eder. Bahasy platformanyň eýesi tarapyndan kesgitlenýär — biz ony döredýänok."
+    },
+    "mine": {
+      "title": "Meniň abonnementim",
+      "until": "Işleýär {date} çenli",
+      "noEnd": "Süresi ýok",
+      "usage": "Bugün ýüzlenmeler: {used} içinden {limit}",
+      "history": "Taryh çuňlygy: {count} gün",
+      "pending": "Siziň ýüzlenmäňiz çözgüt üçin garaşýar",
+      "pendingPlan": "Plan «{plan}», {date} de goýuldy"
+    },
+    "request": {
+      "title": "Elýeterçiligi talap etmek",
+      "intro": "Kim oldugyňyzy we maglumatlaryň näme üçin gerekdigini aýdyp beriň — bu operatoruň çalt çözgüt bermekde kömek eder.",
+      "plan": "Plan",
+      "note": "Siziň we wezipesiňiz barada",
+      "notePlaceholder": "Košice şäherindäki maglumat merkezi: biz arzan artykmaç güýji bolan sagatlary gözleýäris.",
+      "submit": "Talap ibermek",
+      "sending": "Ibärilýär…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "«analitika» meýilnamasy bilen şahsy token, Authorization başlygynda. Token özbaşdak hiç zady açmaýar — elýeterlilik işjeň abonnementden gelýär.",
+      "keys": "Hasap sazlamalarynda açar beriň",
+      "scope": "Açanda «analitika» meýilnamasyny saýlaň: maglumat açary pul harçlamaga ýa-da zaryad etmäge degişli däl.",
+      "freeMap": "Bepul energiýa kartasy hemmelere açyk"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analitika abonnementleri",
+    "title": "Analitika abonnementleri",
+    "lead": "Energiýa analitika önümi üçin talaplar. Henüz töleg üpjün ediji ýok, şonuň üçin elýeterlilik bu ýerde el bilen berilýär; her bir çözgüt administratoryň jurnalyna girýär.",
+    "empty": "Henüz hiç hili talap we abonnement ýok.",
+    "approve": "Bermegiň",
+    "reject": "Ret etmegiň",
+    "working": "Saklaýar…",
+    "columns": {
+      "user": "Kim soraýar",
+      "plan": "Meýilnama",
+      "status": "Haly",
+      "requested": "Soralandy",
+      "until": "Şu güne çenli",
+      "days": "Gün",
+      "note": "Olaryň barada"
+    },
+    "status": {
+      "REQUESTED": "karar üçin garaşylýar",
+      "ACTIVE": "işleýär",
+      "REJECTED": "ret edildi",
+      "EXPIRED": "müri geçdi"
     }
   }
 }

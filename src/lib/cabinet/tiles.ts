@@ -93,6 +93,9 @@ export const CABINET_BOARDS: Record<BoardKey, TileDef[]> = {
     // через неё дом и заводится. Пустой кабинет здесь не обман: на странице
     // форма регистрации, а не обещание раздела.
     { key: "household", target: page("/me/household") },
+    // Этап 5 «в» единого ТЗ: витрина аналитики стоит у всех — через неё
+    // подписка и запрашивается, а без подписки страница честно это говорит.
+    { key: "analytics", target: page("/me/analytics") },
     { key: "company", target: page("/me/listing"), needs: "hasCompany" },
     { key: "producer", target: page("/me/producer"), needs: "hasProducer" },
     {

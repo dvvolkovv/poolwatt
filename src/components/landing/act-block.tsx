@@ -6,8 +6,8 @@ import { SectionHead } from "./section-head";
 /**
  * Блок 7 ТЗ: «Призывы к действию — скачать приложение, пройти листинг,
  * подключить станцию или генерацию, запросить аналитику». Четвёртый ведёт на
- * карту энергии на этой же странице: продукт аналитики по подписке — следующая
- * часть этапа 5, и обещать кабинет, которого нет, нельзя.
+ * витрину подписки (этап 5 «в»): там тарифы, пределы и форма заявки. Без
+ * входа страница отправляет на вход и возвращает обратно.
  */
 export async function ActBlock({ locale }: { locale: string }) {
   const t = await getTranslations("home");
@@ -16,7 +16,7 @@ export async function ActBlock({ locale }: { locale: string }) {
     { key: "download", href: `/${locale}/install`, primary: true },
     { key: "listing", href: `/${locale}/me/listing` },
     { key: "connect", href: `/${locale}/me/build-requests/new` },
-    { key: "analytics", href: "#energy-map" },
+    { key: "analytics", href: `/${locale}/me/analytics` },
   ];
 
   return (

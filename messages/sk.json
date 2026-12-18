@@ -3471,7 +3471,8 @@
       "listings": "Front žiadostí",
       "adminPanel": "Panel operátora",
       "household": "Môj dom",
-      "energyMap": "Mapa energie"
+      "energyMap": "Mapa energie",
+      "analytics": "Analytika energie"
     }
   },
   "install": {
@@ -3531,7 +3532,8 @@
       "twoFactor": "Dvojfaktorové prihlásenie",
       "apiTokens": "Prístupové tokeny",
       "adminOverview": "Prehľad panela",
-      "household": "Môj dom"
+      "household": "Môj dom",
+      "analytics": "Analytika energie"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3655,6 +3657,10 @@
       "cardTemplates": {
         "title": "Polia kariet",
         "hint": "Čím sa popisuje každý typ zdroja: vietor, bioplyn, geotermia, úložisko, domácnosť."
+      },
+      "analyticsSubs": {
+        "title": "Predplatné analytiky",
+        "hint": "Žiadosti o platenú analytiku energie: udeliť prístup alebo odmietnuť."
       }
     }
   },
@@ -3948,6 +3954,90 @@
       "1": "24 hodín",
       "7": "7 dní",
       "30": "30 dní"
+    }
+  },
+  "analytics": {
+    "title": "Analytika energie",
+    "lead": "Mapa energie do hĺbky: rad po dňoch, profil dňa, rozdelenie podľa typu zdroja a export súborom — cez prístupový kľúč. Pre dátové centrá, výrobu a investorov, ktorí potrebujú vedieť, kde a kedy vzniká prebytok.",
+    "yes": "áno",
+    "included": {
+      "title": "Čo pridáva predplatné",
+      "daily": "Rad po dňoch na celú zaplatenú hĺbku — otvorená mapa ukazuje len jedno obdobie naraz.",
+      "hours": "Profil dňa: kedy má sieť prebytok a kedy jej chýba.",
+      "kinds": "Rozdelenie výroby podľa typu zdroja: slnko, vietor, bioplyn, úložiská.",
+      "zones": "Každá obchodná zóna a krajina: výroba, spotreba, burza, úložiská a prebytok.",
+      "export": "Súbor CSV so všetkými sekciami a tie isté údaje v JSON cez API."
+    },
+    "plans": {
+      "title": "Tarify",
+      "plan": "Plán",
+      "history": "Hĺbka",
+      "requests": "Požiadaviek denne",
+      "csv": "Export súborom",
+      "breakdown": "Podľa typu zdroja",
+      "price": "Cena",
+      "days": "{count} dní",
+      "name": {
+        "explorer": "Skúšobný",
+        "pro": "Pracovný",
+        "enterprise": "Firemný"
+      },
+      "for": {
+        "explorer": "Na vyskúšanie API",
+        "pro": "Dátovému centru alebo výrobe",
+        "enterprise": "Investorovi, ktorý počíta vo viacerých krajinách"
+      },
+      "priceNote": "Cenu určuje vlastník platformy a môže sa líšiť podľa krajiny.",
+      "noBilling": "Príjem platieb zatiaľ nie je pripojený, takže predplatné sa tu nekupuje: nechajte žiadosť a prístup udelí operátor. Cenu určuje vlastník platformy — my si ju nevymýšľame."
+    },
+    "mine": {
+      "title": "Moje predplatné",
+      "until": "Platí do {date}",
+      "noEnd": "Platí bez termínu",
+      "usage": "Požiadaviek dnes: {used} z {limit}",
+      "history": "Hĺbka histórie: {count} dní",
+      "pending": "Žiadosť čaká na rozhodnutie operátora",
+      "pendingPlan": "Plán „{plan}“, podaná {date}"
+    },
+    "request": {
+      "title": "Požiadať o prístup",
+      "intro": "Povedzte, kto ste a načo údaje potrebujete — operátorovi sa bude ľahšie rozhodovať.",
+      "plan": "Plán",
+      "note": "O sebe a o úlohe",
+      "notePlaceholder": "Dátové centrum v Košiciach: hľadáme hodiny s lacným prebytkom.",
+      "submit": "Odoslať žiadosť",
+      "sending": "Odosielam…"
+    },
+    "api": {
+      "title": "Prístup cez API",
+      "intro": "Osobný token s právom „analytika“ v hlavičke Authorization. Samo právo nič neotvára — prístup dáva platné predplatné.",
+      "keys": "Vydať kľúč v nastaveniach účtu",
+      "scope": "Pri vydaní zvoľte právo „analytika“: kľúč na údaje nemá čo robiť v peniazoch ani v nabíjaní.",
+      "freeMap": "Bezplatná mapa energie je otvorená všetkým"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Predplatné analytiky",
+    "title": "Predplatné analytiky",
+    "lead": "Žiadosti o produkt analytiky energie. Platobný poskytovateľ zatiaľ nie je, preto sa prístup udeľuje tu ručne; každé rozhodnutie ide do denníka administrátorov.",
+    "empty": "Zatiaľ žiadne žiadosti ani predplatné.",
+    "approve": "Udeliť",
+    "reject": "Odmietnuť",
+    "working": "Ukladám…",
+    "columns": {
+      "user": "Kto žiada",
+      "plan": "Plán",
+      "status": "Stav",
+      "requested": "Podaná",
+      "until": "Do",
+      "days": "Dní",
+      "note": "O žiadateľovi"
+    },
+    "status": {
+      "REQUESTED": "čaká na rozhodnutie",
+      "ACTIVE": "platí",
+      "REJECTED": "odmietnuté",
+      "EXPIRED": "platnosť vypršala"
     }
   }
 }

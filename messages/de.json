@@ -1275,7 +1275,8 @@
         "book": "Buchung: einen Anschluss reservieren",
         "coop": "Genossenschaft: über Angelegenheiten der Genossenschaft abstimmen",
         "staff": "Personal: Arbeitsaufträge, Lager, Team-Chat",
-        "account": "Konto: Passwort, E-Mail-Adresse, Konto löschen"
+        "account": "Konto: Passwort, E-Mail-Adresse, Konto löschen",
+        "analytics": "Analytik: Energiekarte nach Abonnement lesen"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "listings": "Listing-Warteschlange",
       "adminPanel": "Betriebspanel",
       "household": "Mein Zuhause",
-      "energyMap": "Energiekarte"
+      "energyMap": "Energiekarte",
+      "analytics": "Energieanalytik"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "Zwei-Faktor-Anmeldung",
       "apiTokens": "Zugriffs-Token",
       "adminOverview": "Übersicht des Panels",
-      "household": "Mein Zuhause"
+      "household": "Mein Zuhause",
+      "analytics": "Energieanalytik"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "Kartenelemente",
         "hint": "Felder, durch die jeder Quelltyp beschrieben wird: Wind, Biogas, Geothermie, Speicher, Haushalt."
+      },
+      "analyticsSubs": {
+        "title": "Analytik-Abonnements",
+        "hint": "Anfragen für die kostenpflichtige Energieanalytik: Zugang gewähren oder ablehnen."
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 Stunden",
       "7": "7 Tage",
       "30": "30 Tage"
+    }
+  },
+  "analytics": {
+    "title": "Energieanalytik",
+    "lead": "Die Energiekarte mit Tiefe: eine tägliche Serie, das Tagesprofil, eine Aufschlüsselung nach Quelltyp und ein Dateiexport — über einen API-Schlüssel. Für Rechenzentren, Fabriken und Investoren, die wissen müssen, wo und wann überschüssige Energie erscheint.",
+    "yes": "ja",
+    "included": {
+      "title": "Was das Abonnement hinzufügt",
+      "daily": "Eine tägliche Serie über die gesamte abonnierte Tiefe — die öffentliche Karte zeigt nur einen Zeitraum auf einmal.",
+      "hours": "Das Stundenprofil: wann das Netz Überschuss hat und wann es zu wenig hat.",
+      "kinds": "Eine Aufschlüsselung der Produktion nach Quelltyp: Sonne, Wind, Biogas, Speicher.",
+      "zones": "Jede Handelszone und jedes Land mit Produktion, Verbrauch, Handel, Speichern und Überschuss.",
+      "export": "Eine CSV-Datei mit allen Abschnitten und denselben Daten als JSON über die API."
+    },
+    "plans": {
+      "title": "Tarife",
+      "plan": "Plan",
+      "history": "Tiefe",
+      "requests": "Anfragen pro Tag",
+      "csv": "Dateiexport",
+      "breakdown": "Nach Quelltyp",
+      "price": "Preis",
+      "days": "{count} Tage",
+      "name": {
+        "explorer": "Explorer",
+        "pro": "Pro",
+        "enterprise": "Enterprise"
+      },
+      "for": {
+        "explorer": "Um die API auszuprobieren",
+        "pro": "Für ein Rechenzentrum oder eine Fabrik",
+        "enterprise": "Für einen Investor, der länderübergreifend arbeitet"
+      },
+      "priceNote": "Der Preis wird vom Plattformbesitzer festgelegt und kann je nach Land variieren.",
+      "noBilling": "Die Zahlung ist noch nicht verbunden, daher wird hier kein Abonnement gekauft: hinterlassen Sie eine Anfrage und der Betreiber gewährt Zugang. Der Preis wird vom Plattformbesitzer festgelegt — wir erfinden keinen."
+    },
+    "mine": {
+      "title": "Mein Abonnement",
+      "until": "Aktiv bis {date}",
+      "noEnd": "Aktiv ohne Enddatum",
+      "usage": "Anfragen heute: {used} von {limit}",
+      "history": "Geschichtstiefe: {count} Tage",
+      "pending": "Ihre Anfrage wartet auf eine Entscheidung",
+      "pendingPlan": "Plan «{plan}», angefragt am {date}"
+    },
+    "request": {
+      "title": "Zugang anfragen",
+      "intro": "Erzählen Sie uns, wer Sie sind und wofür die Daten benötigt werden — das hilft dem Betreiber, schneller zu entscheiden.",
+      "plan": "Plan",
+      "note": "Über Sie und die Aufgabe",
+      "notePlaceholder": "Ein Rechenzentrum in Košice: Wir suchen Stunden mit günstigem Überschussstrom.",
+      "submit": "Anfrage senden",
+      "sending": "Sende…"
+    },
+    "api": {
+      "title": "Die API",
+      "intro": "Ein persönlicher Token mit dem Bereich «analytics» im Authorization-Header. Der Token allein öffnet nichts – der Zugang erfolgt über ein aktives Abonnement.",
+      "keys": "Einen Schlüssel in den Kontoeinstellungen ausstellen",
+      "scope": "Wählen Sie beim Ausstellen den Bereich «analytics»: Ein Datenschlüssel hat nichts mit Geld oder dem Starten einer Ladung zu tun.",
+      "freeMap": "Die kostenlose Energiekarte ist für alle offen"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analytik-Abonnements",
+    "title": "Analytik-Abonnements",
+    "lead": "Anfragen für das Produkt Energieanalytik. Es gibt noch keinen Zahlungsanbieter, daher wird der Zugang hier manuell gewährt; jede Entscheidung wird im Protokoll der Administratoren festgehalten.",
+    "empty": "Noch keine Anfragen und Abonnements.",
+    "approve": "Gewähren",
+    "reject": "Ablehnen",
+    "working": "Speichere…",
+    "columns": {
+      "user": "Wer fragt",
+      "plan": "Plan",
+      "status": "Status",
+      "requested": "Angefragt",
+      "until": "Bis",
+      "days": "Tage",
+      "note": "Über den Antragsteller"
+    },
+    "status": {
+      "REQUESTED": "wartet auf Entscheidung",
+      "ACTIVE": "aktiv",
+      "REJECTED": "abgelehnt",
+      "EXPIRED": "abgelaufen"
     }
   }
 }

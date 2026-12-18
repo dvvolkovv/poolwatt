@@ -1442,7 +1442,8 @@
         "book": "Rezervavimas: rezervuoti jungtį",
         "coop": "Kooperatyvas: balsuoti kooperatyvo klausimais",
         "staff": "Personalas: darbo užsakymai, sandėlis, komandos pokalbis",
-        "account": "Paskyra: slaptažodis, el. pašto adresas, paskyros naikinimas"
+        "account": "Paskyra: slaptažodis, el. pašto adresas, paskyros naikinimas",
+        "analytics": "Analizė: skaityti energijos žemėlapį pagal prenumeratą"
       }
     }
   },
@@ -3472,7 +3473,8 @@
       "listings": "Prašymų eilė",
       "adminPanel": "Operatoriaus pultas",
       "household": "Mano namai",
-      "energyMap": "Energijos žemėlapis"
+      "energyMap": "Energijos žemėlapis",
+      "analytics": "Energijos analizė"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "Dvišalis prisijungimas",
       "apiTokens": "Prieigos žetonai",
       "adminOverview": "Pulto apžvalga",
-      "household": "Mano namai"
+      "household": "Mano namai",
+      "analytics": "Energijos analizė"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "Kortelės laukai",
         "hint": "Kiekvieno šaltinio tipo aprašymo laukai: vėjas, biogas, geotermija, saugykla, namų ūkis."
+      },
+      "analyticsSubs": {
+        "title": "Analizės prenumeratos",
+        "hint": "Prašymai dėl mokamos energijos analizės: suteikti prieigą arba atsisakyti."
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 valandos",
       "7": "7 dienos",
       "30": "30 dienų"
+    }
+  },
+  "analytics": {
+    "title": "Energijos analizė",
+    "lead": "Energijos žemėlapis su gylio analize: dienos serija, dienos profilis, išskaidymas pagal šaltinio tipą ir failo eksportas — per API raktą. Duomenų centrams, gamykloms ir investuotojams, kuriems reikia žinoti, kur ir kada atsiranda perteklinė energija.",
+    "yes": "taip",
+    "included": {
+      "title": "Ką suteikia prenumerata",
+      "daily": "Dienos serija per visą apmokėtą gylį — viešas žemėlapis rodo tik vieną laikotarpį vienu metu.",
+      "hours": "Dienos profilio analizė: kada tinkle yra perteklius ir kada jo trūksta.",
+      "kinds": "Išskaidymas pagal šaltinio tipą: saulė, vėjas, biogazas, saugyklos.",
+      "zones": "Kiekviena prekybos zona ir šalis su gamyba, vartojimu, prekyba, saugyklomis ir pertekliumi.",
+      "export": "CSV failas su visomis dalimis ir tie patys duomenys JSON formatu per API."
+    },
+    "plans": {
+      "title": "Planai",
+      "plan": "Planas",
+      "history": "Gylis",
+      "requests": "Prašymai per dieną",
+      "csv": "Failo eksportas",
+      "breakdown": "Pagal šaltinio tipą",
+      "price": "Kaina",
+      "days": "{count} dienos",
+      "name": {
+        "explorer": "Išbandymas",
+        "pro": "Profesionalus",
+        "enterprise": "Įmonės"
+      },
+      "for": {
+        "explorer": "Norint išbandyti API",
+        "pro": "Duomenų centrui arba gamyklai",
+        "enterprise": "Investuotojui, dirbančiam keliuose šalyse"
+      },
+      "priceNote": "Kaina nustatoma platformos savininko ir gali skirtis pagal šalis.",
+      "noBilling": "Mokėjimas dar nėra prijungtas, todėl prenumerata čia neparduodama: palikite prašymą, o operatorius suteiks prieigą. Kaina nustatoma platformos savininko — mes jos nesugalvojame."
+    },
+    "mine": {
+      "title": "Mano prenumerata",
+      "until": "Galioja iki {date}",
+      "noEnd": "Galioja be galiojimo datos",
+      "usage": "Prašymai šiandien: {used} iš {limit}",
+      "history": "Istorijos gylis: {count} dienos",
+      "pending": "Jūsų prašymas laukia sprendimo",
+      "pendingPlan": "Planas „{plan}“, pateiktas {date}"
+    },
+    "request": {
+      "title": "Prašyti prieigos",
+      "intro": "Pasakykite, kas esate ir kam jums reikalingi duomenys — tai padės operatoriui greičiau priimti sprendimą.",
+      "plan": "Planas",
+      "note": "Apie jus ir užduotį",
+      "notePlaceholder": "Duomenų centras Košice: ieškome valandų su pigia pertekline energija.",
+      "submit": "Siųsti užklausą",
+      "sending": "Siunčiama…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "Asmeninis raktas su „analitikos“ apimtimi, Authorization antraštėje. Raktas pats savaime nieko neatveria — prieiga suteikiama aktyvios prenumeratos pagrindu.",
+      "keys": "Išduoti raktą paskyros nustatymuose",
+      "scope": "Išduodant pasirinkite „analitikos“ apimtį: duomenų raktui nereikia pinigų ar įkrovimo.",
+      "freeMap": "Nemokama energijos žemėlapis atviras visiems"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analitikos prenumeratos",
+    "title": "Analitikos prenumeratos",
+    "lead": "Užklausos dėl energijos analitikos produkto. Mokėjimo paslaugų teikėjo dar nėra, todėl prieiga suteikiama rankiniu būdu; kiekvienas sprendimas įrašomas į administratorių žurnalą.",
+    "empty": "Dar nėra užklausų ir prenumeratų.",
+    "approve": "Suteikti",
+    "reject": "Atmesti",
+    "working": "Išsaugoma…",
+    "columns": {
+      "user": "Kas prašo",
+      "plan": "Planas",
+      "status": "Būsena",
+      "requested": "Pateikta",
+      "until": "Iki",
+      "days": "Dienų",
+      "note": "Apie juos"
+    },
+    "status": {
+      "REQUESTED": "laukiama sprendimo",
+      "ACTIVE": "aktyvus",
+      "REJECTED": "atmestas",
+      "EXPIRED": "galiojimas pasibaigė"
     }
   }
 }

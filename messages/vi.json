@@ -1275,7 +1275,8 @@
         "book": "Đặt chỗ: đặt một đầu nối",
         "coop": "Hợp tác xã: bỏ phiếu về các vấn đề hợp tác",
         "staff": "Nhân viên: đơn hàng, kho, trò chuyện nhóm",
-        "account": "Tài khoản: mật khẩu, địa chỉ email, xóa tài khoản"
+        "account": "Tài khoản: mật khẩu, địa chỉ email, xóa tài khoản",
+        "analytics": "Phân tích: đọc bản đồ năng lượng theo đăng ký"
       }
     }
   },
@@ -2202,6 +2203,10 @@
       "cardTemplates": {
         "title": "Trường thông tin thẻ",
         "hint": "Các trường mô tả từng loại nguồn: gió, biogas, địa nhiệt, lưu trữ, hộ gia đình."
+      },
+      "analyticsSubs": {
+        "title": "Đăng ký phân tích",
+        "hint": "Yêu cầu phân tích năng lượng trả phí: cấp quyền truy cập hoặc từ chối."
       }
     }
   },
@@ -3532,7 +3537,8 @@
       "listings": "Danh sách chờ",
       "adminPanel": "Bảng điều khiển nhà điều hành",
       "household": "Nhà của tôi",
-      "energyMap": "Bản đồ năng lượng"
+      "energyMap": "Bản đồ năng lượng",
+      "analytics": "Phân tích năng lượng"
     }
   },
   "install": {
@@ -3592,7 +3598,8 @@
       "topUp": "Nạp tiền",
       "twoFactor": "Đăng nhập hai yếu tố",
       "apiTokens": "Mã truy cập",
-      "household": "Nhà của tôi"
+      "household": "Nhà của tôi",
+      "analytics": "Phân tích năng lượng"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3949,6 +3956,90 @@
       "1": "24 giờ",
       "7": "7 ngày",
       "30": "30 ngày"
+    }
+  },
+  "analytics": {
+    "title": "Phân tích năng lượng",
+    "lead": "Bản đồ năng lượng với độ sâu: chuỗi theo ngày, hồ sơ hàng ngày, phân tích theo loại nguồn và xuất tệp — thông qua khóa API. Dành cho các trung tâm dữ liệu, nhà máy và nhà đầu tư cần biết nơi và khi nào có năng lượng dư thừa.",
+    "yes": "có",
+    "included": {
+      "title": "Những gì đăng ký thêm",
+      "daily": "Chuỗi theo ngày trên toàn bộ độ sâu đã đăng ký — bản đồ công khai chỉ hiển thị một khoảng thời gian tại một thời điểm.",
+      "hours": "Hồ sơ theo giờ: khi nào lưới có thặng dư và khi nào thiếu.",
+      "kinds": "Phân tích sản xuất theo loại nguồn: năng lượng mặt trời, gió, biogas, lưu trữ.",
+      "zones": "Mỗi khu vực giao dịch và quốc gia với sản xuất, tiêu thụ, giao dịch, lưu trữ và thặng dư.",
+      "export": "Tệp CSV với mọi phần, và dữ liệu tương tự dưới dạng JSON qua API."
+    },
+    "plans": {
+      "title": "Gói",
+      "plan": "Gói",
+      "history": "Độ sâu",
+      "requests": "Yêu cầu mỗi ngày",
+      "csv": "Xuất tệp",
+      "breakdown": "Theo loại nguồn",
+      "price": "Giá",
+      "days": "{count} ngày",
+      "name": {
+        "explorer": "Người dùng thử",
+        "pro": "Chuyên nghiệp",
+        "enterprise": "Doanh nghiệp"
+      },
+      "for": {
+        "explorer": "Để thử nghiệm API",
+        "pro": "Dành cho trung tâm dữ liệu hoặc nhà máy",
+        "enterprise": "Dành cho nhà đầu tư hoạt động trên nhiều quốc gia"
+      },
+      "priceNote": "Giá do chủ sở hữu nền tảng đặt ra và có thể khác nhau theo quốc gia.",
+      "noBilling": "Thanh toán chưa được kết nối, vì vậy đăng ký không được mua ở đây: hãy để lại yêu cầu và nhà điều hành sẽ cấp quyền truy cập. Giá do chủ sở hữu nền tảng đặt ra — chúng tôi không tự đặt ra."
+    },
+    "mine": {
+      "title": "Đăng ký của tôi",
+      "until": "Có hiệu lực đến {date}",
+      "noEnd": "Có hiệu lực không có ngày kết thúc",
+      "usage": "Yêu cầu hôm nay: {used} trong số {limit}",
+      "history": "Độ sâu lịch sử: {count} ngày",
+      "pending": "Yêu cầu của bạn đang chờ quyết định",
+      "pendingPlan": "Gói {plan}, yêu cầu vào {date}"
+    },
+    "request": {
+      "title": "Yêu cầu truy cập",
+      "intro": "Hãy cho chúng tôi biết bạn là ai và dữ liệu dùng để làm gì — điều này giúp nhà điều hành quyết định nhanh hơn.",
+      "plan": "Gói",
+      "note": "Về bạn và nhiệm vụ",
+      "notePlaceholder": "Một trung tâm dữ liệu ở Košice: chúng tôi đang tìm kiếm những giờ có nguồn điện dư thừa rẻ.",
+      "submit": "Gửi yêu cầu",
+      "sending": "Đang gửi…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "Một mã cá nhân với phạm vi «analytics», trong tiêu đề Authorization. Mã này một mình không mở được gì — quyền truy cập đến từ một đăng ký hoạt động.",
+      "keys": "Cấp một khóa trong cài đặt tài khoản",
+      "scope": "Chọn phạm vi «analytics» khi bạn cấp: một khóa dữ liệu không có việc gì với tiền bạc hay bắt đầu sạc.",
+      "freeMap": "Bản đồ năng lượng miễn phí mở cho tất cả mọi người"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Đăng ký phân tích",
+    "title": "Đăng ký phân tích",
+    "lead": "Yêu cầu cho sản phẩm phân tích năng lượng. Hiện chưa có nhà cung cấp thanh toán, vì vậy quyền truy cập được cấp ở đây bằng tay; mỗi quyết định đều vào nhật ký của quản trị viên.",
+    "empty": "Chưa có yêu cầu và đăng ký nào.",
+    "approve": "Cấp quyền",
+    "reject": "Từ chối",
+    "working": "Đang lưu…",
+    "columns": {
+      "user": "Ai yêu cầu",
+      "plan": "Kế hoạch",
+      "status": "Trạng thái",
+      "requested": "Đã yêu cầu",
+      "until": "Đến",
+      "days": "Ngày",
+      "note": "Về họ"
+    },
+    "status": {
+      "REQUESTED": "đang chờ quyết định",
+      "ACTIVE": "đang hoạt động",
+      "REJECTED": "đã từ chối",
+      "EXPIRED": "hết hạn"
     }
   }
 }

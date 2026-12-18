@@ -1274,7 +1274,8 @@
         "book": "预订：保留连接器",
         "staff": "员工：工作订单、仓库、团队聊天",
         "coop": "合作社：对合作社事务投票",
-        "account": "账户：密码，电子邮件地址，删除账户"
+        "account": "账户：密码，电子邮件地址，删除账户",
+        "analytics": "分析：按订阅读取能源地图"
       },
       "expiryLabel": "过期时间，天"
     }
@@ -3472,7 +3473,8 @@
       "listings": "申请队列",
       "adminPanel": "操作面板",
       "household": "我的家",
-      "energyMap": "能源地图"
+      "energyMap": "能源地图",
+      "analytics": "能源分析"
     }
   },
   "install": {
@@ -3532,7 +3534,8 @@
       "twoFactor": "双因素登录",
       "apiTokens": "访问令牌",
       "adminOverview": "面板概览",
-      "household": "我的家"
+      "household": "我的家",
+      "analytics": "能源分析"
     },
     "units": {
       "walletBalance": "千瓦时",
@@ -3656,6 +3659,10 @@
       "cardTemplates": {
         "title": "卡片字段",
         "hint": "每种来源类型的描述字段：风能、沼气、地热、储存、家庭。"
+      },
+      "analyticsSubs": {
+        "title": "分析订阅",
+        "hint": "付费能源分析的请求：授予访问权限或拒绝。"
       }
     }
   },
@@ -3949,6 +3956,90 @@
       "1": "24 小时",
       "7": "7 天",
       "30": "30 天"
+    }
+  },
+  "analytics": {
+    "title": "能源分析",
+    "lead": "深度能源地图：逐日系列，日常概况，按来源类型的细分和文件导出——通过API密钥。适用于需要了解何时何地出现多余电力的数据中心、工厂和投资者。",
+    "yes": "是",
+    "included": {
+      "title": "订阅所增加的内容",
+      "daily": "整个订阅深度的逐日系列——公共地图一次只显示一个时间段。",
+      "hours": "每日小时概况：电网何时有多余，何时短缺。",
+      "kinds": "按来源类型的生产细分：太阳能、风能、生物气、储存。",
+      "zones": "每个交易区和国家的生产、消费、交易、储存和多余。",
+      "export": "包含所有部分的CSV文件，以及通过API的相同数据的JSON。"
+    },
+    "plans": {
+      "title": "计划",
+      "plan": "计划",
+      "history": "历史",
+      "requests": "每日请求",
+      "csv": "文件导出",
+      "breakdown": "按来源类型",
+      "price": "价格",
+      "days": "{count} 天",
+      "name": {
+        "explorer": "试用版",
+        "pro": "专业版",
+        "enterprise": "企业版"
+      },
+      "for": {
+        "explorer": "试用API",
+        "pro": "适用于数据中心或工厂",
+        "enterprise": "适用于跨国投资者"
+      },
+      "priceNote": "价格由平台所有者设定，可能因国家而异。",
+      "noBilling": "尚未连接支付，因此此处不购买订阅：请留下请求，运营商将授予访问权限。价格由平台所有者设定——我们不自行设定。"
+    },
+    "mine": {
+      "title": "我的订阅",
+      "until": "有效期至 {date}",
+      "noEnd": "有效期无限",
+      "usage": "今天的请求：{used} / {limit}",
+      "history": "历史深度：{count} 天",
+      "pending": "您的请求正在等待决策",
+      "pendingPlan": "计划 {plan}，请求于 {date}"
+    },
+    "request": {
+      "title": "请求访问",
+      "intro": "告诉我们您是谁以及数据的用途——这有助于运营商更快做出决定。",
+      "plan": "计划",
+      "note": "关于您和任务",
+      "notePlaceholder": "在科希采的数据中心：我们正在寻找便宜的剩余电力的小时。",
+      "submit": "发送请求",
+      "sending": "发送中…"
+    },
+    "api": {
+      "title": "API",
+      "intro": "在Authorization头中使用带有«analytics»范围的个人令牌。仅凭令牌无法打开任何内容——访问权限来自有效的订阅。",
+      "keys": "在账户设置中发放密钥",
+      "scope": "发放时选择«analytics»范围：数据密钥与花钱或开始充电无关。",
+      "freeMap": "免费能源地图对所有人开放"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "分析订阅",
+    "title": "分析订阅",
+    "lead": "能源分析产品的请求。尚未有支付提供商，因此此处手动授予访问权限；每个决定都会记录在管理员日志中。",
+    "empty": "尚无请求和订阅。",
+    "approve": "授予",
+    "reject": "拒绝",
+    "working": "保存中…",
+    "columns": {
+      "user": "谁在请求",
+      "plan": "计划",
+      "status": "状态",
+      "requested": "已请求",
+      "until": "直到",
+      "days": "天",
+      "note": "关于他们"
+    },
+    "status": {
+      "REQUESTED": "等待决策",
+      "ACTIVE": "活跃",
+      "REJECTED": "已拒绝",
+      "EXPIRED": "已过期"
     }
   }
 }

@@ -1317,6 +1317,10 @@
       "cardTemplates": {
         "title": "Card fields",
         "hint": "Fields each source type is described by: wind, biogas, geothermal, storage, household."
+      },
+      "analyticsSubs": {
+        "title": "Analytics subscriptions",
+        "hint": "Requests for the paid energy analytics: grant access or refuse."
       }
     }
   },
@@ -3531,7 +3535,8 @@
       "listings": "Listing queue",
       "adminPanel": "Operator panel",
       "household": "My home",
-      "energyMap": "Energy map"
+      "energyMap": "Energy map",
+      "analytics": "Energy analytics"
     }
   },
   "install": {
@@ -3591,7 +3596,8 @@
       "topUp": "Top up",
       "twoFactor": "Two-factor sign-in",
       "apiTokens": "Access tokens",
-      "household": "My home"
+      "household": "My home",
+      "analytics": "Energy analytics"
     },
     "units": {
       "walletBalance": "kWh",
@@ -3948,6 +3954,90 @@
       "1": "24 hours",
       "7": "7 days",
       "30": "30 days"
+    }
+  },
+  "analytics": {
+    "title": "Energy analytics",
+    "lead": "The energy map with depth: a day-by-day series, the daily profile, a breakdown by source type and a file export — through an API key. For data centres, factories and investors who need to know where and when surplus power appears.",
+    "yes": "yes",
+    "included": {
+      "title": "What the subscription adds",
+      "daily": "A day-by-day series over the whole subscribed depth — the public map only shows one period at a time.",
+      "hours": "The hour-of-day profile: when the grid has surplus and when it is short.",
+      "kinds": "A breakdown of production by source type: solar, wind, biogas, storage.",
+      "zones": "Every trading zone and country with production, consumption, trading, storage and surplus.",
+      "export": "A CSV file with every section, and the same data as JSON over the API."
+    },
+    "plans": {
+      "title": "Plans",
+      "plan": "Plan",
+      "history": "History",
+      "requests": "Requests a day",
+      "csv": "File export",
+      "breakdown": "By source type",
+      "price": "Price",
+      "days": "{count} days",
+      "name": {
+        "explorer": "Explorer",
+        "pro": "Pro",
+        "enterprise": "Enterprise"
+      },
+      "for": {
+        "explorer": "To try the API out",
+        "pro": "For a data centre or a factory",
+        "enterprise": "For an investor working across countries"
+      },
+      "priceNote": "The price is set by the platform owner and may differ by country.",
+      "noBilling": "Payment is not connected yet, so a subscription is not bought here: leave a request and the operator grants access. The price is set by the platform owner — we do not invent one."
+    },
+    "mine": {
+      "title": "My subscription",
+      "until": "Active until {date}",
+      "noEnd": "Active with no end date",
+      "usage": "Requests today: {used} of {limit}",
+      "history": "History depth: {count} days",
+      "pending": "Your request is waiting for a decision",
+      "pendingPlan": "Plan {plan}, requested on {date}"
+    },
+    "request": {
+      "title": "Request access",
+      "intro": "Tell us who you are and what the data is for — it helps the operator decide faster.",
+      "plan": "Plan",
+      "note": "About you and the task",
+      "notePlaceholder": "A data centre in Košice: we are looking for hours with cheap surplus power.",
+      "submit": "Send request",
+      "sending": "Sending…"
+    },
+    "api": {
+      "title": "The API",
+      "intro": "A personal token with the «analytics» scope, in the Authorization header. The token alone opens nothing — access comes from an active subscription.",
+      "keys": "Issue a key in account settings",
+      "scope": "Pick the «analytics» scope when you issue it: a data key has no business spending money or starting a charge.",
+      "freeMap": "The free energy map is open to everyone"
+    }
+  },
+  "adminAnalytics": {
+    "nav": "Analytics subscriptions",
+    "title": "Analytics subscriptions",
+    "lead": "Requests for the energy analytics product. There is no payment provider yet, so access is granted here by hand; every decision goes into the administrators' journal.",
+    "empty": "No requests and no subscriptions yet.",
+    "approve": "Grant",
+    "reject": "Refuse",
+    "working": "Saving…",
+    "columns": {
+      "user": "Who asks",
+      "plan": "Plan",
+      "status": "State",
+      "requested": "Requested",
+      "until": "Until",
+      "days": "Days",
+      "note": "About them"
+    },
+    "status": {
+      "REQUESTED": "waiting for a decision",
+      "ACTIVE": "active",
+      "REJECTED": "refused",
+      "EXPIRED": "expired"
     }
   }
 }
