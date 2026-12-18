@@ -45,9 +45,9 @@ export type ParticipantLinks = {
   /** Право ADMIN — единственная роль, которая берётся из `User.role`. */
   isPlatform: boolean;
   /**
-   * Этап 4: дом с генерацией или хранилищем. Признака в базе пока нет, и
-   * выдумывать его здесь нельзя — поле стоит, чтобы кабинет дома включился
-   * одной строкой, когда модель хранилища появится.
+   * Этап 2: дом как участник. Признак — своя строка `Company` типа
+   * `HOUSEHOLD`: юрлица за домом нет, но путь листинга, кошелёк, объекты и
+   * биржа у него те же, что у станции.
    */
   hasHouseholdAsset: boolean;
 };
@@ -58,7 +58,7 @@ export function rolesFromLinks(links: ParticipantLinks): ParticipantRole[] {
   const matched: Record<ParticipantRole, boolean> = {
     NETWORK_OWNER: links.hasNetwork || has("OPERATOR"),
     PRODUCER: links.hasProducerCard || has("PRODUCER"),
-    HOUSEHOLD: links.hasHouseholdAsset,
+    HOUSEHOLD: links.hasHouseholdAsset || has("HOUSEHOLD"),
     WHOLESALE_BUYER: has("WHOLESALE"),
     CONTRACTOR: links.isContractor,
     COOP_MEMBER: links.isCoopMember,
@@ -114,6 +114,8 @@ export async function readParticipantLinks(
     isCoopMember: Boolean(member),
     isStaff: Boolean(staff),
     isPlatform: user?.role === "ADMIN",
+    // Тип компании `HOUSEHOLD` уже даёт роль ниже; отдельного признака у дома
+    // пока нет, и выдумывать его здесь нечем.
     hasHouseholdAsset: false,
   };
 }

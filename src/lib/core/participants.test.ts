@@ -105,14 +105,21 @@ describe("rolesFromLinks", () => {
     expect(roles).toEqual(order);
   });
 
-  it("домохозяйство до этапа 4 никому не выдаётся по ошибке", () => {
-    // Признака «дом» в базе ещё нет: модель хранилища и кабинет дома — этап 4.
-    // Роль в перечне есть, но выдаётся только явной связью, когда та появится.
+  it("домохозяйство — это своя строка участника, а не любой объект", () => {
     expect(rolesFromLinks({ ...NOBODY, companyTypes: ["PRODUCER"] })).not.toContain(
       "HOUSEHOLD",
     );
+    expect(rolesFromLinks({ ...NOBODY, companyTypes: ["HOUSEHOLD"] })).toEqual([
+      "HOUSEHOLD",
+    ]);
     expect(rolesFromLinks({ ...NOBODY, hasHouseholdAsset: true })).toEqual([
       "HOUSEHOLD",
     ]);
+  });
+
+  it("дом и производитель уживаются у одного человека", () => {
+    expect(
+      rolesFromLinks({ ...NOBODY, companyTypes: ["HOUSEHOLD", "PRODUCER"] }),
+    ).toEqual(["PRODUCER", "HOUSEHOLD"]);
   });
 });

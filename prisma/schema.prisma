@@ -1658,6 +1658,11 @@ enum CompanyType {
   WHOLESALE
   COOPERATIVE
   OPERATOR
+  // Этап 2 единого ТЗ: домохозяйство — такой же участник, как станция и
+  // производитель, и проходит тот же путь листинга. Юрлица за ним нет, но
+  // строка `Company` даёт дому кошелёк, объекты, телеметрию и биржу без
+  // второй ветки кода.
+  HOUSEHOLD
 }
 
 enum KybStatus {
@@ -1838,6 +1843,7 @@ model GridZone {
   alertRules AlertRule[]
 
   cooperatives         Cooperative[]
+  homeCompanies        Company[]          @relation("CompanyHomeZone")
   acceptancePoints     AcceptancePoint[]
   spotPrices           ZoneSpotPrice[]
   roamingAsHomeZone    RoamingAgreement[] @relation("RoamingHomeZone")
@@ -1877,6 +1883,15 @@ model Company {
   // Sanctions screening result, filled by the operator during review.
   screeningNote String?     @db.Text
   website       String?
+  // Этап 2 единого ТЗ: у дома нет юрлица, зато есть адрес, координаты и
+  // торговая зона — они живут у самого участника, а не у его объектов,
+  // потому что дом заводится раньше, чем первые панели. Для компаний поля
+  // необязательны и ничего не меняют.
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  homeZoneId    String?
+  homeZone      GridZone?   @relation("CompanyHomeZone", fields: [homeZoneId], references: [id], onDelete: SetNull)
   contactName   String?
   contactEmail  String?
   contactPhone  String?
