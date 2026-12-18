@@ -6,6 +6,7 @@ import {
   assertAggregatorOpen,
   assertCoopPayoutContractOpen,
   assertPlwtHoldsOpen,
+  assertGridSalesOpen,
   assertOcppOpen,
   campaignFiatFundingOpen,
   cardTariffsOpen,
@@ -13,6 +14,7 @@ import {
   aggregatorOpen,
   coopPayoutContractOpen,
   plwtHoldsOpen,
+  gridSalesOpen,
   ocppOpen,
   publishableIban,
   transfersOpen,
@@ -162,5 +164,32 @@ describe("PLWT holds gate — поручение команды Trientes 2026-12
 
   it("отказывает, а не делает вид, что зарядку оплатили", () => {
     expect(() => assertPlwtHoldsOpen({})).toThrow(FeatureClosedError);
+  });
+});
+
+// Этап 4 единого ТЗ, шаг 2: «для продажи в сеть и на балансирующий рынок нужен
+// статус агрегатора… у оператора сети в каждой стране». Статуса нет ни в одной
+// стране, поэтому лот поставляется внутри реестра, а не в сеть.
+describe("gridSalesOpen — продажа в сеть и на балансирующий рынок", () => {
+  it("закрыт по умолчанию: статуса агрегатора нет ни в одной стране", () => {
+    expect(gridSalesOpen({})).toBe(false);
+  });
+
+  it("открывается только словом open и только со списком стран", () => {
+    expect(gridSalesOpen({ GRID_SALES: "open" })).toBe(false);
+    expect(gridSalesOpen({ GRID_SALES: "true", GRID_SALES_COUNTRIES: "SK" })).toBe(false);
+    expect(gridSalesOpen({ GRID_SALES: "open", GRID_SALES_COUNTRIES: "  " })).toBe(false);
+    expect(gridSalesOpen({ GRID_SALES: "open", GRID_SALES_COUNTRIES: "SK,CZ" })).toBe(true);
+  });
+
+  it("страна со статусом — только из списка владельца", () => {
+    const env = { GRID_SALES: "open", GRID_SALES_COUNTRIES: "SK, CZ" };
+    expect(gridSalesOpen(env, "SK")).toBe(true);
+    expect(gridSalesOpen(env, "cz")).toBe(true);
+    expect(gridSalesOpen(env, "LT")).toBe(false);
+  });
+
+  it("отказывает, а не делает вид, что энергия ушла в сеть", () => {
+    expect(() => assertGridSalesOpen({})).toThrow(FeatureClosedError);
   });
 });

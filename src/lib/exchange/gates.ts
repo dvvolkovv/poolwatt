@@ -261,3 +261,37 @@ export function assertPlwtHoldsOpen(env: Env = process.env): void {
     );
   }
 }
+
+/**
+ * Этап 4 единого ТЗ, шаг 2 — «сетевые и сбытовые компании покупают энергию из
+ * хранилищ… Для продажи в сеть и на балансирующий рынок нужен статус
+ * агрегатора (оператора виртуальной электростанции) у оператора сети в каждой
+ * стране — это вторым шагом».
+ *
+ * Статуса нет ни в одной стране, и получить его нельзя кодом: это договор с
+ * оператором сети. Поэтому гейт требует два ответа сразу — слово владельца и
+ * перечень стран, где статус действительно получен.
+ *
+ * Закрыто означает: лот хранилища поставляется **внутри реестра**, в кошелёк
+ * участника площадки, и доска с API говорят это словами. Никогда не означает
+ * «энергию из хранилища продать нельзя»: внутри биржи лот работает — это шаг 1
+ * того же раздела ТЗ.
+ */
+export function gridSalesOpen(env: Env = process.env, country?: string): boolean {
+  if (env.GRID_SALES !== "open") return false;
+  const countries = (env.GRID_SALES_COUNTRIES ?? "")
+    .split(",")
+    .map((code) => code.trim().toUpperCase())
+    .filter((code) => code.length > 0);
+  if (countries.length === 0) return false;
+  if (country === undefined) return true;
+  return countries.includes(country.trim().toUpperCase());
+}
+
+export function assertGridSalesOpen(env: Env = process.env, country?: string): void {
+  if (!gridSalesOpen(env, country)) {
+    throw new FeatureClosedError(
+      "Продажа в сеть и на балансирующий рынок закрыта: статуса агрегатора у оператора сети нет",
+    );
+  }
+}
