@@ -70,7 +70,7 @@ describe("журнал приёма", () => {
 
   it("пачка пишется одним обращением, а не строкой на заявку", async () => {
     const journal = new IntakeJournal(zoneId, { startSeq: 1 });
-    const all = Promise.all(Array.from({ length: 300 }, (_, i) => journal.append(entry(0.2))));
+    const all = Promise.all(Array.from({ length: 300 }, () => journal.append(entry(0.2))));
     await all;
 
     expect(await prisma.orderIntake.count({ where: { zoneId } })).toBe(300);
