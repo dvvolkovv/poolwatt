@@ -104,7 +104,8 @@
       "storageOf": "{capacity} kWh dan",
       "assets": "{count} faol aktivlar",
       "empty": "Hozircha faol aktivlar yo'q, shuning uchun xaritada ko'rsatish uchun tasdiqlangan narsa yo'q. U o'z-o'zidan to'ldiriladi, ishlab chiqaruvchilar ro'yxatdan o'tganda va telemetriya kelishi boshlanganda.",
-      "note": "Faqat tasdiqlangan ko'rsatkichlar va faol aktivlar, so'nggi 24 soat. Soat-bilan ortiqcha har bir mintaqa bo'yicha keyingi qadam."
+      "note": "Faqat tasdiqlangan ko'rsatkichlar va faol aktivlar, so'nggi 24 soat. Soat-bilan ortiqcha har bir mintaqa bo'yicha keyingi qadam.",
+      "more": "To'liq energiya xaritasini ko'ring"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Telefonga o'rnatish",
       "listings": "Ro'yxat navbati",
       "adminPanel": "Operator paneli",
-      "household": "Mening uyim"
+      "household": "Mening uyim",
+      "energyMap": "Energiyaning xaritasi"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispecher",
       "on": "ishlayapti",
       "off": "o'chirilgan"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Energiyaning xaritasi — ishlab chiqarish, saqlash va ortiqcha energiya mintaqa va soat bo'yicha | Poolwatt",
+      "description": "Qayerda qayta tiklanadigan energiya ishlab chiqariladi, qayerda saqlanadi va qachon tarmoqda ortiqcha energiya mavjud. Faqat tasdiqlangan ko'rsatkichlar — mamlakat, savdo zonasi va kun soati bo'yicha, CSV eksporti bilan."
+    },
+    "title": "Energiyaning xaritasi",
+    "lead": "Poolwatt tarmog'ida ishlab chiqarish, saqlash, iste'mol va ortiqcha energiya — mintaqa va kun soati bo'yicha. Faqat tasdiqlangan ko'rsatkichlar va faol aktivlar hisobga olinadi, shuning uchun bu tarmoq haqiqatan ham nima qildi, nafaqat nima da'vo qildi.",
+    "download": "CSV yuklab olish",
+    "empty": "Hozirda faol aktivlar yo'q, shuning uchun xaritaga qo'yish uchun tasdiqlangan narsa yo'q. U o'z-o'zidan to'ldiriladi, ishlab chiqaruvchilar ro'yxatdan o'tganda va telemetriya kelishi boshlanganda.",
+    "countries": "Mintaqa bo'yicha",
+    "zones": "Savdo zonasi bo'yicha",
+    "hours": "Kun soati bo'yicha",
+    "columns": {
+      "country": "Mamlakat",
+      "zone": "Zona",
+      "hour": "Soat, UTC",
+      "produced": "Ishlab chiqarilgan, kWh",
+      "consumed": "Iste'mol qilingan, kWh",
+      "traded": "Savdo qilingan, kWh",
+      "banked": "Saqlashga, kWh",
+      "released": "Saqlashdan, kWh",
+      "surplus": "Ortiqcha, kWh",
+      "stored": "Hozirda saqlanmoqda",
+      "price": "Zona narxi",
+      "surplusShare": "Ortiqcha"
+    },
+    "storageOf": "{capacity} kWh dan",
+    "perDay": "{value} kWh kuniga",
+    "hiddenMark": "soatlik profil yashirilgan",
+    "sources": "Ishlab chiqarilgan — tasdiqlangan hisoblagich ko'rsatkichlari. Iste'mol qilingan — haqiqatan amalga oshirilgan zaryadlash sessiyalari. Savdo qilingan — mos keladigan birja savdolari. Saqlashga va saqlashdan — dispatcherning o'z jurnalidan. Ortiqcha — ishlab chiqarish minus birja olgan: hech kim olmagan energiya. Iste'mol alohida ko'rsatiladi va ikki marta chiqarilmaydi, chunki zaryadlash avvalgi sotib olingan kWh bilan to'laydi.",
+    "privacy": "Bitta yoki ikkita aktivga ega zona uchun soat-soat profili — bitta uy hayoti: qachon uning tomida quyosh bor va qachon hech kim uyda emas. Shuning uchun soatlik raqamlar zonada {min} faol aktivdan boshlanadi; kunlik umumiylar qoladi.",
+    "backHome": "Bosh sahifaga qaytish",
+    "hoursLead": "Kun davomida har soat, ko'rsatilgan davr bo'yicha, UTC. Kam aktivlarga ega zonalar kiritilmagan — quyidagi eslatmaga qarang.",
+    "zoneCount": "{count} zona",
+    "assets": "{count} faol aktiv",
+    "hiddenZones": "Soatlik jadvalga kiritilmagan zonalar: {count}. Har birida {min} dan kam faol aktiv mavjud.",
+    "periods": {
+      "1": "24 soat",
+      "7": "7 kun",
+      "30": "30 kun"
     }
   }
 }

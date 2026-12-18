@@ -104,7 +104,8 @@
       "storageOf": "von {capacity} kWh",
       "assets": "{count} aktive Objekte",
       "empty": "Noch keine aktiven Objekte, daher hat die Karte nichts Bestätigtes zu zeigen. Sie füllt sich selbst, wenn Produzenten gelistet werden und Telemetrie eintrifft.",
-      "note": "Es werden nur validierte Messwerte und aktive Objekte der letzten 24 Stunden berücksichtigt. Der stündliche Überschuss nach Regionen ist der nächste Schritt."
+      "note": "Es werden nur validierte Messwerte und aktive Objekte der letzten 24 Stunden berücksichtigt. Der stündliche Überschuss nach Regionen ist der nächste Schritt.",
+      "more": "Siehe die vollständige Energiekarte"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Auf dem Telefon installieren",
       "listings": "Listing-Warteschlange",
       "adminPanel": "Betriebspanel",
-      "household": "Mein Zuhause"
+      "household": "Mein Zuhause",
+      "energyMap": "Energiekarte"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispatcher",
       "on": "läuft",
       "off": "aus"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Energiekarte — Produktion, Speicherung und Überschuss nach Region und Stunde | Poolwatt",
+      "description": "Wo erneuerbare Energie produziert wird, wo sie gespeichert wird und wann das Netz einen Überschuss hat. Nur bestätigte Messwerte, nach Land, Handelszone und Tageszeit, mit CSV-Export."
+    },
+    "title": "Energiekarte",
+    "lead": "Produktion, Speicherung, Verbrauch und Überschuss im gesamten Poolwatt-Netz — nach Region und Tageszeit. Es werden nur bestätigte Messwerte und aktive Anlagen gezählt, daher zeigt dies, was das Netz tatsächlich geleistet hat, nicht was es behauptet.",
+    "download": "CSV herunterladen",
+    "empty": "Noch keine aktiven Anlagen, daher gibt es nichts Bestätigtes, das auf die Karte gesetzt werden kann. Sie füllt sich von selbst, wenn Produzenten die Auflistung bestehen und Telemetrie eintrifft.",
+    "countries": "Nach Region",
+    "zones": "Nach Handelszone",
+    "hours": "Nach Stunden",
+    "columns": {
+      "country": "Land",
+      "zone": "Zone",
+      "hour": "Stunde, UTC",
+      "produced": "Produziert, kWh",
+      "consumed": "Verbraucht, kWh",
+      "traded": "Getradet, kWh",
+      "banked": "In Speicherung, kWh",
+      "released": "Aus Speicherung, kWh",
+      "surplus": "Überschuss, kWh",
+      "stored": "Jetzt gespeichert",
+      "price": "Zonenpreis",
+      "surplusShare": "Überschuss"
+    },
+    "storageOf": "von {capacity} kWh",
+    "perDay": "{value} kWh pro Tag",
+    "hiddenMark": "stündliches Profil verborgen",
+    "sources": "Produziert — validierte Zählerstände. Verbraucht — tatsächlich abgerechnete Ladevorgänge. Getradet — abgeglichene Börsengeschäfte. In und aus der Speicherung — das eigene Journal des Disponenten. Überschuss ist Produktion minus das, was die Börse genommen hat: Energie, die niemand abgeholt hat. Der Verbrauch wird separat angezeigt und nicht doppelt abgezogen, da eine Ladung mit kWh bezahlt, die zuvor gekauft wurden.",
+    "privacy": "Ein stündliches Profil einer Zone mit ein oder zwei Anlagen wäre der Alltag eines einzelnen Haushalts — wann die Sonne auf dem Dach scheint und wann niemand zu Hause ist. Daher beginnen die stündlichen Zahlen bei {min} aktiven Anlagen in einer Zone; tägliche Gesamtzahlen bleiben.",
+    "backHome": "Zur Startseite zurück",
+    "hoursLead": "Jede Stunde des Tages, summiert über den angegebenen Zeitraum, UTC. Zonen mit wenigen Anlagen sind ausgeschlossen — siehe die Anmerkung unten.",
+    "zoneCount": "{count} Zonen",
+    "assets": "{count} aktive Anlagen",
+    "hiddenZones": "Zonen, die nicht in die stündliche Tabelle aufgenommen wurden: {count}. Jede hat weniger als {min} aktive Anlagen.",
+    "periods": {
+      "1": "24 Stunden",
+      "7": "7 Tage",
+      "30": "30 Tage"
     }
   }
 }

@@ -104,7 +104,8 @@
       "storageOf": "z {capacity} kWh",
       "assets": "{count} aktívnych zariadení",
       "empty": "Aktívne zariadenia zatiaľ nie sú, takže mapa nemá čo potvrdené ukázať. Naplní sa sama, keď výrobcovia prejdú listingom a začne chodiť telemetria.",
-      "note": "Počítajú sa len overené údaje a aktívne zariadenia za posledných 24 hodín. Prebytok po hodinách a regiónoch je ďalší krok."
+      "note": "Len potvrdené merania a aktívne zariadenia, za posledných 24 hodín.",
+      "more": "Celá mapa energie"
     },
     "audiences": {
       "producers": {
@@ -3468,7 +3469,8 @@
       "install": "Nainštalovať do telefónu",
       "listings": "Front žiadostí",
       "adminPanel": "Panel operátora",
-      "household": "Môj dom"
+      "household": "Môj dom",
+      "energyMap": "Mapa energie"
     }
   },
   "install": {
@@ -3903,6 +3905,48 @@
       "rule": "Dispečing",
       "on": "funguje",
       "off": "vypnutý"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Mapa energie — výroba, uskladnenie a prebytok podľa regiónov a hodín | Poolwatt",
+      "description": "Kde sa zelená energia vyrába, kde sa ukladá a kedy má sieť prebytok. Len potvrdené merania — podľa krajín, obchodných zón a hodín dňa, s exportom do CSV."
+    },
+    "title": "Mapa energie",
+    "lead": "Výroba, uskladnenie, spotreba a prebytok v celej sieti Poolwatt — podľa regiónov a podľa hodín dňa. Počítajú sa len potvrdené merania a aktívne zariadenia, takže tu je to, čo sieť naozaj urobila, nie to, čo tvrdí.",
+    "download": "Stiahnuť CSV",
+    "empty": "Zatiaľ nie sú žiadne aktívne zariadenia, takže na mapu niet čo dať. Naplní sa sama, keď výrobcovia prejdú listingom a začne chodiť telemetria.",
+    "countries": "Podľa regiónov",
+    "zones": "Podľa obchodných zón",
+    "hours": "Podľa hodín dňa",
+    "hoursLead": "Každá hodina dňa, súčet za zvolené obdobie, čas UTC. Zóny s málo zariadeniami sem nepatria — vysvetlenie nižšie.",
+    "columns": {
+      "country": "Krajina",
+      "zone": "Zóna",
+      "hour": "Hodina, UTC",
+      "produced": "Vyrobené, kWh",
+      "consumed": "Spotrebované, kWh",
+      "traded": "Cez burzu, kWh",
+      "banked": "Do úložiska, kWh",
+      "released": "Z úložiska, kWh",
+      "surplus": "Prebytok, kWh",
+      "stored": "Teraz v úložisku",
+      "price": "Cena zóny",
+      "surplusShare": "Prebytok"
+    },
+    "zoneCount": "zón: {count}",
+    "assets": "aktívnych zariadení: {count}",
+    "storageOf": "z {capacity} kWh",
+    "perDay": "{value} kWh denne",
+    "hiddenMark": "hodinový profil skrytý",
+    "sources": "Vyrobené — potvrdené merania. Spotrebované — nabíjania skutočne zúčtované. Cez burzu — uzavreté obchody. Do a z úložiska — denník dispečera. Prebytok je výroba mínus to, čo si vzala burza: energia, ktorú si nikto nevzal. Spotreba je uvedená samostatne a neodpočítava sa druhýkrát: nabíjanie platí kWh kúpenými skôr.",
+    "hiddenZones": "Zón mimo tabuľky podľa hodín: {count}. Každá má menej ako {min} aktívnych zariadení.",
+    "privacy": "Hodinový profil zóny s jedným či dvoma zariadeniami by bol denným režimom jednej domácnosti — kedy je na streche slnko a kedy nikto nie je doma. Preto hodinové čísla začínajú pri {min} aktívnych zariadeniach v zóne; denné súčty zostávajú.",
+    "backHome": "Späť na úvod",
+    "periods": {
+      "1": "24 hodín",
+      "7": "7 dní",
+      "30": "30 dní"
     }
   }
 }

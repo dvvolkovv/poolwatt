@@ -104,7 +104,8 @@
       "storageOf": "din {capacity} kWh",
       "assets": "{count} active",
       "empty": "Încă nu există active, așa că harta nu are nimic confirmat de arătat. Se va umple singură pe măsură ce producătorii trec prin listare și telemetria începe să sosească.",
-      "note": "Se iau în considerare doar citirile validate și activele active din ultimele 24 de ore. Surplusul pe ore și regiuni este următorul pas."
+      "note": "Se iau în considerare doar citirile validate și activele active din ultimele 24 de ore. Surplusul pe ore și regiuni este următorul pas.",
+      "more": "Vezi harta completă a energiei"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Instalează pe telefon",
       "listings": "Coada de listare",
       "adminPanel": "Panoul operatorului",
-      "household": "Casa mea"
+      "household": "Casa mea",
+      "energyMap": "Harta energiei"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispecer",
       "on": "funcționează",
       "off": "oprit"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Harta energiei — producție, stocare și surplus pe regiune și oră | Poolwatt",
+      "description": "Unde se produce energie regenerabilă, unde este stocată și când rețeaua are surplus. Numai citiri confirmate, pe țară, zonă de tranzacționare și oră din zi, cu export CSV."
+    },
+    "title": "Harta energiei",
+    "lead": "Producție, stocare, consum și surplus în rețeaua Poolwatt — pe regiuni și pe ore din zi. Numai citirile confirmate și activele active sunt contabilizate, așa că aceasta este ceea ce rețeaua a realizat cu adevărat, nu ceea ce pretinde.",
+    "download": "Descarcă CSV",
+    "empty": "Încă nu există active active, așa că nu este nimic confirmat de pus pe hartă. Aceasta se umple singură pe măsură ce producătorii trec prin listare și telemetria începe să sosească.",
+    "countries": "Pe regiuni",
+    "zones": "Pe zone de tranzacționare",
+    "hours": "Pe ore din zi",
+    "columns": {
+      "country": "Țară",
+      "zone": "Zonă",
+      "hour": "Oră, UTC",
+      "produced": "Producție, kWh",
+      "consumed": "Consum, kWh",
+      "traded": "Tranzacționat, kWh",
+      "banked": "În stoc, kWh",
+      "released": "Din stoc, kWh",
+      "surplus": "Excedent, kWh",
+      "stored": "În stoc acum",
+      "price": "Preț zonă",
+      "surplusShare": "Excedent"
+    },
+    "storageOf": "din {capacity} kWh",
+    "perDay": "{value} kWh pe zi",
+    "hiddenMark": "profilul orar ascuns",
+    "sources": "Producție — citiri validate ale contoarelor. Consum — sesiuni de încărcare efectiv reglate. Tranzacționat — tranzacții de schimb potrivite. În și din stoc — jurnalul propriu al dispecerului. Surplusul este producția minus ceea ce a luat schimbul: energie pe care nimeni nu a colectat-o. Consumția este arătată pe cont propriu și nu este scăzută de două ori, deoarece o încărcare plătește cu kWh care au fost cumpărate anterior.",
+    "privacy": "Un profil orar al unei zone cu unul sau două active ar fi viața zilnică a unei singure gospodării — când soarele este pe acoperișul său și când nimeni nu este acasă. Așadar, cifrele orare încep de la {min} active în zonă; totalurile zilnice rămân.",
+    "backHome": "Înapoi la pagina principală",
+    "hoursLead": "Fiecare oră a zilei, sumată pe perioada afișată, UTC. Zonele cu puține active sunt omise — vezi nota de mai jos.",
+    "zoneCount": "{count} zone",
+    "assets": "{count} active",
+    "hiddenZones": "Zone omise din tabelul pe ore: {count}. Fiecare are mai puțin de {min} active.",
+    "periods": {
+      "1": "24 de ore",
+      "7": "7 zile",
+      "30": "30 de zile"
     }
   }
 }

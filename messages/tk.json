@@ -104,7 +104,8 @@
       "storageOf": "{capacity} kWh-den",
       "assets": "{count} işjeň serişdeler",
       "empty": "Heniz işjeň serişdeler ýok, şonuň üçin kartada görkezmäge tassyklanan hiç zat ýok. Ol öz-özüni doldurýar, öndürijiler sanawdan geçende we telemetriýa gelende.",
-      "note": "Diňe tassyklanan görkezmeler we işjeň serişdeler, soňky 24 sagat. Sagat başyna we sebitlere görä artykmaçlyk — indiki ädim."
+      "note": "Diňe tassyklanan görkezmeler we işjeň serişdeler, soňky 24 sagat. Sagat başyna we sebitlere görä artykmaçlyk — indiki ädim.",
+      "more": "Doly energiýa kartasyny gör"
     },
     "audiences": {
       "producers": {
@@ -3473,7 +3474,8 @@
       "install": "Telefonuňyza ýerleşdiriň",
       "listings": "Sanaw gözlemesi",
       "adminPanel": "Operator paneli",
-      "household": "Menim öýüm"
+      "household": "Menim öýüm",
+      "energyMap": "Energiýa kartasy"
     }
   },
   "install": {
@@ -3908,6 +3910,48 @@
       "rule": "Düzetme",
       "on": "işleýär",
       "off": "öçürildi"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Energiýa kartasy — önümçilik, saklamak we artykmaçlyk sebit we sagat boýunça | Poolwatt",
+      "description": "Nirede gaýtadan işlenýän energiýa öndürilýär, nirede saklanýar we gridde artykmaçlyk näme wagty bolýar. Diňe tassyklanan görkezmeler, ýurt, söwda zony we gün sagady boýunça, CSV eksport bilen."
+    },
+    "title": "Energiýa kartasy",
+    "lead": "Poolwatt torunda önümçilik, saklamak, sarp etmek we artykmaçlyk — sebit we gün sagady boýunça. Diňe tassyklanan görkezmeler we işjeň serişdeler hasaba alynýar, şonuň üçin bu tor hakykatdan näme etdi, näme diýmeýär.",
+    "download": "CSV ýükle",
+    "empty": "Heniz işjeň serişdeler ýok, şonuň üçin kartoçkada goýmak üçin hiç hili tassyklanan maglumat ýok. Ol öz-özüni doldurýar, öndürijiler sanawdan geçende we telemetriýa gelende.",
+    "countries": "Sebit boýunça",
+    "zones": "Söwda zony boýunça",
+    "hours": "Gün sagady boýunça",
+    "columns": {
+      "country": "Ýurt",
+      "zone": "Zona",
+      "hour": "Sagat, UTC",
+      "produced": "Öndürilen, kWh",
+      "consumed": "Sarp edilen, kWh",
+      "traded": "Söwda edilen, kWh",
+      "banked": "Saklamada, kWh",
+      "released": "Saklamadan çykarylan, kWh",
+      "surplus": "Artykmaçlyk, kWh",
+      "stored": "Häzirki wagtda saklanýar",
+      "price": "Zona bahasy",
+      "surplusShare": "Artykmaçlyk"
+    },
+    "storageOf": "{capacity} kWh-den",
+    "perDay": "{value} kWh bir günde",
+    "hiddenMark": "sagat profili gizlenýär",
+    "sources": "Öndürilen — tassyklanan ölçegler. Sarp edilen — hakykatdan geçiren zarýad sessiýalary. Söwda edilen — ýerine ýetirilen söwda. Saklamada we saklamadan çykarylan — dispeçeriň öz jurnal. Artykmaçlyk — öndürilişden söwda alnan energiýa: hiç kim tarapyndan alynmadyk energiýa. Sarp ediş özbaşyna görkezilýär we iki gezek çykarylmaýar, sebäbi zarýad öňki satyn alynan kWh bilen tölenýär.",
+    "privacy": "Bir ýa-da iki serişde bolan zonyň sagat-sagat profili bir öýüň gündelik durmuşy bolar — onuň çeperinde güneş bar wagty we öýde hiç kim ýok wagty. Şonuň üçin sagat maglumatlary zonda {min} işjeň serişdeden başlaýar; günlük jemler galýar.",
+    "backHome": "Baş sahypa gaýt",
+    "hoursLead": "Günüň her sagady, görkezilen döwürde jemlenip, UTC. Az sanly serişdeler goýberilýär — aşakdaky ýazgyya göz aýlaň.",
+    "zoneCount": "{count} zona",
+    "assets": "{count} işjeň serişdeler",
+    "hiddenZones": "Sagady-sagada tablisasynda goýberilen zonalar: {count}. Her birinde {min} işjeň serişdeden az.",
+    "periods": {
+      "1": "24 sagat",
+      "7": "7 gün",
+      "30": "30 gün"
     }
   }
 }

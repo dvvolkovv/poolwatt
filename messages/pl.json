@@ -104,7 +104,8 @@
       "storageOf": "z {capacity} kWh",
       "assets": "{count} aktywnych obiektów",
       "empty": "Brak aktywnych obiektów, więc mapa nie ma nic potwierdzonego do pokazania. Wypełni się sama, gdy producenci przejdą listing i zacznie napływać telemetria.",
-      "note": "Liczone są tylko zweryfikowane odczyty i aktywne obiekty z ostatnich 24 godzin. Nadwyżka godzinowa według regionów to następny krok."
+      "note": "Liczone są tylko zweryfikowane odczyty i aktywne obiekty z ostatnich 24 godzin. Nadwyżka godzinowa według regionów to następny krok.",
+      "more": "Zobacz pełną mapę energii"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Zainstaluj na telefonie",
       "listings": "Kolejka zgłoszeń",
       "adminPanel": "Panel operatora",
-      "household": "Mój dom"
+      "household": "Mój dom",
+      "energyMap": "Mapa energii"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dyspozytor",
       "on": "działa",
       "off": "wyłączony"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Mapa energii — produkcja, magazynowanie i nadwyżka według regionu i godziny | Poolwatt",
+      "description": "Gdzie produkowana jest energia odnawialna, gdzie jest magazynowana i kiedy sieć ma nadwyżkę. Tylko potwierdzone odczyty, według kraju, strefy handlowej i godziny dnia, z eksportem CSV."
+    },
+    "title": "Mapa energii",
+    "lead": "Produkcja, magazynowanie, zużycie i nadwyżka w sieci Poolwatt — według regionu i godziny dnia. Liczone są tylko potwierdzone odczyty i aktywne zasoby, więc to, co sieć naprawdę zrobiła, a nie to, co twierdzi.",
+    "download": "Pobierz CSV",
+    "empty": "Nie ma jeszcze aktywnych zasobów, więc nie ma nic potwierdzonego do umieszczenia na mapie. Wypełni się sama, gdy producenci przejdą listing i zacznie napływać telemetria.",
+    "countries": "Według regionu",
+    "zones": "Według strefy handlowej",
+    "hours": "Według godziny dnia",
+    "columns": {
+      "country": "Kraj",
+      "zone": "Strefa",
+      "hour": "Godzina, UTC",
+      "produced": "Wyprodukowano, kWh",
+      "consumed": "Zużyto, kWh",
+      "traded": "Przeszło przez giełdę, kWh",
+      "banked": "Do magazynu, kWh",
+      "released": "Z magazynu, kWh",
+      "surplus": "Nadwyżka, kWh",
+      "stored": "W magazynie teraz",
+      "price": "Cena strefy",
+      "surplusShare": "Nadwyżka"
+    },
+    "storageOf": "z {capacity} kWh",
+    "perDay": "{value} kWh dziennie",
+    "hiddenMark": "ukryty profil godzinowy",
+    "sources": "Wyprodukowano — potwierdzone odczyty liczników. Zużyto — sesje ładowania faktycznie rozliczone. Przeszło przez giełdę — zrealizowane transakcje. Do i z magazynu — dziennik dyspozytora. Nadwyżka to produkcja minus to, co zabrała giełda: energia, której nikt nie odebrał. Zużycie pokazane jest osobno i nie jest odejmowane podwójnie, ponieważ ładowanie płaci kWh, które zostały wcześniej zakupione.",
+    "privacy": "Profil godzinowy strefy z jednym lub dwoma zasobami byłby codziennym życiem jednego gospodarstwa domowego — kiedy słońce jest na jego dachu, a kiedy nikogo nie ma w domu. Dlatego dane godzinowe zaczynają się od {min} aktywnych zasobów w strefie; dzienne sumy pozostają.",
+    "backHome": "Powrót do strony głównej",
+    "hoursLead": "Każda godzina dnia, podsumowana za pokazany okres, UTC. Strefy z niewielką liczbą aktywów są pomijane — zobacz notatkę poniżej.",
+    "zoneCount": "{count} strefy",
+    "assets": "{count} aktywnych aktywów",
+    "hiddenZones": "Strefy pominięte w tabeli godzinowej: {count}. Każda ma mniej niż {min} aktywnych aktywów.",
+    "periods": {
+      "1": "24 godziny",
+      "7": "7 dni",
+      "30": "30 dni"
     }
   }
 }

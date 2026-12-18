@@ -104,7 +104,8 @@
       "storageOf": "di {capacity} kWh",
       "assets": "{count} beni attivi",
       "empty": "Nessun bene attivo ancora, quindi la mappa non ha nulla di confermato da mostrare. Si riempirà da sola man mano che i produttori passeranno il listing e inizierà ad arrivare la telemetria.",
-      "note": "Si considerano solo letture verificate e beni attivi nelle ultime 24 ore. Il surplus ora per ora per regione è il prossimo passo."
+      "note": "Si considerano solo letture verificate e beni attivi nelle ultime 24 ore. Il surplus ora per ora per regione è il prossimo passo.",
+      "more": "Vedi la mappa energetica completa"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Installa su un telefono",
       "listings": "Coda di registrazione",
       "adminPanel": "Pannello operatore",
-      "household": "La mia casa"
+      "household": "La mia casa",
+      "energyMap": "Mappa energetica"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispatciatore",
       "on": "in funzione",
       "off": "spento"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Mappa energetica — produzione, stoccaggio e surplus per regione e ora | Poolwatt",
+      "description": "Dove viene prodotta energia rinnovabile, dove viene stoccata e quando la rete ha un surplus. Solo letture confermate, per paese, zona di scambio e ora del giorno, con esportazione in CSV."
+    },
+    "title": "Mappa energetica",
+    "lead": "Produzione, stoccaggio, consumo e surplus nella rete Poolwatt — per regione e per ora del giorno. Solo letture confermate e beni attivi sono conteggiati, quindi questo è ciò che la rete ha realmente fatto, non ciò che dichiara.",
+    "download": "Scarica CSV",
+    "empty": "Nessun bene attivo ancora, quindi non c'è nulla di confermato da mettere sulla mappa. Si riempirà da sola man mano che i produttori passeranno la lista e inizieranno ad arrivare i dati telemetrici.",
+    "countries": "Per regione",
+    "zones": "Per zona di scambio",
+    "hours": "Per ora del giorno",
+    "columns": {
+      "country": "Paese",
+      "zone": "Zona",
+      "hour": "Ora, UTC",
+      "produced": "Prodotto, kWh",
+      "consumed": "Consumato, kWh",
+      "traded": "Scambiato, kWh",
+      "banked": "In stoccaggio, kWh",
+      "released": "Fuori dallo stoccaggio, kWh",
+      "surplus": "Eccedenza, kWh",
+      "stored": "In stoccaggio ora",
+      "price": "Prezzo zona",
+      "surplusShare": "Eccedenza"
+    },
+    "storageOf": "di {capacity} kWh",
+    "perDay": "{value} kWh al giorno",
+    "hiddenMark": "profilo orario nascosto",
+    "sources": "Prodotto — letture dei contatori validate. Consumato — sessioni di ricarica effettivamente regolate. Scambiato — scambi corrispondenti. In e fuori dallo stoccaggio — il diario del dispatcher. Surplus è produzione meno ciò che ha preso la borsa: energia che nessuno ha raccolto. Il consumo è mostrato da solo e non sottratto due volte, perché una ricarica paga con kWh acquistati in precedenza.",
+    "privacy": "Un profilo orario di una zona con uno o due beni sarebbe la vita quotidiana di una singola abitazione — quando il sole è sul suo tetto e quando non c'è nessuno a casa. Quindi le cifre orarie iniziano con {min} beni attivi in una zona; i totali giornalieri rimangono.",
+    "backHome": "Torna alla home page",
+    "hoursLead": "Ogni ora del giorno, sommato sul periodo mostrato, UTC. Le zone con pochi beni sono escluse — vedi la nota qui sotto.",
+    "zoneCount": "{count} zone",
+    "assets": "{count} beni attivi",
+    "hiddenZones": "Zone escluse dalla tabella ora per ora: {count}. Ognuna ha meno di {min} beni attivi.",
+    "periods": {
+      "1": "24 ore",
+      "7": "7 giorni",
+      "30": "30 giorni"
     }
   }
 }

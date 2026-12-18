@@ -2,13 +2,22 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 
-import { MIN_ASSETS_FOR_HOURLY, readEnergyAnalytics } from "./energy-analytics";
+import {
+  MIN_ASSETS_FOR_HOURLY,
+  periodFrom,
+  readEnergyAnalytics,
+} from "./energy-analytics";
 
 // Три зоны: в большой достаточно объектов для почасового разреза, в малой —
 // нет, в пустой нет ни одного действующего. Четвёртая величина — вторая
 // страна, чтобы разрез «по регионам» был не одной строкой.
 const PREFIX = "energy-an-";
 const BIG = "EANBIG";
+// ZZ/ZY/ZX — коды, зарезервированные ISO за внутренним употреблением: ни один
+// другой тест и ни одна живая зона их не занимает, а прогон идёт по одной базе.
+const BIG_COUNTRY = "ZZ";
+const SMALL_COUNTRY = "ZY";
+const EMPTY_COUNTRY = "ZX";
 const SMALL = "EANSMALL";
 const EMPTY = "EANEMPTY";
 const CODES = [BIG, SMALL, EMPTY];
@@ -75,7 +84,7 @@ beforeAll(async () => {
   const big = await prisma.gridZone.create({
     data: {
       code: BIG,
-      country: "SK",
+      country: BIG_COUNTRY,
       name: PREFIX + "big",
       currency: "EUR",
       intervalMinutes: 60,
@@ -87,7 +96,7 @@ beforeAll(async () => {
   const small = await prisma.gridZone.create({
     data: {
       code: SMALL,
-      country: "LT",
+      country: SMALL_COUNTRY,
       name: PREFIX + "small",
       currency: "EUR",
       intervalMinutes: 60,
@@ -97,7 +106,7 @@ beforeAll(async () => {
   const empty = await prisma.gridZone.create({
     data: {
       code: EMPTY,
-      country: "UA",
+      country: EMPTY_COUNTRY,
       name: PREFIX + "empty",
       currency: "EUR",
       intervalMinutes: 60,
@@ -268,29 +277,30 @@ describe("readEnergyAnalytics", () => {
   it("собирает зоны, страны и часы за период", async () => {
     const map = await readEnergyAnalytics(1, NOW);
 
-    const big = map.zones.find((z) => z.code === BIG);
-    expect(big).toBeDefined();
-    expect(big!.producedKwh).toBe(140); // непроверенное показание не в счёт
-    expect(big!.tradedKwh).toBe(25);
-    expect(big!.surplusKwh).toBe(115);
-    expect(big!.consumedKwh).toBe(12); // незавершённая оплата не в счёт
-    expect(big!.bankedKwh).toBe(30);
-    expect(big!.releasedKwh).toBe(18);
-    expect(big!.assetCount).toBe(MIN_ASSETS_FOR_HOURLY);
-    expect(big!.storedKwh).toBe(5 * MIN_ASSETS_FOR_HOURLY);
-    expect(big!.price).toBe(0.22);
+    const bigZone = map.zones.find((z) => z.code === BIG);
+    expect(bigZone).toBeDefined();
+    expect(bigZone!.producedKwh).toBe(140); // непроверенное показание не в счёт
+    expect(bigZone!.tradedKwh).toBe(25);
+    expect(bigZone!.surplusKwh).toBe(115);
+    expect(bigZone!.consumedKwh).toBe(12); // незавершённая оплата не в счёт
+    expect(bigZone!.bankedKwh).toBe(30);
+    expect(bigZone!.releasedKwh).toBe(18);
+    expect(bigZone!.assetCount).toBe(MIN_ASSETS_FOR_HOURLY);
+    expect(bigZone!.storedKwh).toBe(5 * MIN_ASSETS_FOR_HOURLY);
+    expect(bigZone!.price).toBe(0.22);
 
-    const sk = map.countries.find((c) => c.country === "SK");
-    expect(sk?.producedKwh).toBe(140);
-    expect(sk?.zoneCount).toBe(1);
-    const lt = map.countries.find((c) => c.country === "LT");
-    expect(lt?.producedKwh).toBe(30);
+    const big = map.countries.find((c) => c.country === BIG_COUNTRY);
+    expect(big?.producedKwh).toBe(140);
+    expect(big?.zoneCount).toBe(1);
+    expect(big?.assetCount).toBe(MIN_ASSETS_FOR_HOURLY);
+    const small = map.countries.find((c) => c.country === SMALL_COUNTRY);
+    expect(small?.producedKwh).toBe(30);
   });
 
   it("не показывает зону без действующих объектов", async () => {
     const map = await readEnergyAnalytics(1, NOW);
     expect(map.zones.some((z) => z.code === EMPTY)).toBe(false);
-    expect(map.countries.some((c) => c.country === "UA")).toBe(false);
+    expect(map.countries.some((c) => c.country === EMPTY_COUNTRY)).toBe(false);
   });
 
   it("профицит не уходит в минус", async () => {
@@ -350,5 +360,19 @@ describe("readEnergyAnalytics", () => {
     const later = new Date(NOW.getTime() + 10 * 24 * 3_600_000);
     const map = await readEnergyAnalytics(1, later);
     expect(map.zones.find((z) => z.code === BIG)?.producedKwh ?? 0).toBe(0);
+  });
+});
+
+describe("periodFrom", () => {
+  it("принимает только три периода, остальное — неделя", () => {
+    expect(periodFrom("1")).toBe(1);
+    expect(periodFrom("7")).toBe(7);
+    expect(periodFrom("30")).toBe(30);
+    expect(periodFrom("3650")).toBe(7);
+    expect(periodFrom("0")).toBe(7);
+    expect(periodFrom("-1")).toBe(7);
+    expect(periodFrom("или")).toBe(7);
+    expect(periodFrom(null)).toBe(7);
+    expect(periodFrom(undefined)).toBe(7);
   });
 });

@@ -104,7 +104,8 @@
       "storageOf": "{capacity} kWh'lik",
       "assets": "{count} aktif varlık",
       "empty": "Henüz aktif varlık yok, bu yüzden haritada gösterilecek onaylı bir şey yok. Üreticiler listeleme geçtikçe ve telemetri gelmeye başladıkça kendiliğinden dolacaktır.",
-      "note": "Sadece doğrulanmış ölçümler ve aktif varlıklar, son 24 saat. Bölgeye göre saatlik fazlalık bir sonraki adım."
+      "note": "Sadece doğrulanmış ölçümler ve aktif varlıklar, son 24 saat. Bölgeye göre saatlik fazlalık bir sonraki adım.",
+      "more": "Tam enerji haritasını görün"
     },
     "audiences": {
       "producers": {
@@ -3530,7 +3531,8 @@
       "install": "Telefona yükle",
       "listings": "Listeleme kuyruğu",
       "adminPanel": "Operatör paneli",
-      "household": "Evim"
+      "household": "Evim",
+      "energyMap": "Enerji haritası"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispatcher",
       "on": "çalışıyor",
       "off": "kapalı"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Enerji haritası — üretim, depolama ve fazlalık bölge ve saat bazında | Poolwatt",
+      "description": "Yenilenebilir enerjinin nerede üretildiği, nerede depolandığı ve şebekede ne zaman fazlalık olduğu. Sadece onaylı okumalar, ülke, ticaret bölgesi ve gün saati bazında, CSV dışa aktarımla."
+    },
+    "title": "Enerji haritası",
+    "lead": "Poolwatt ağı boyunca üretim, depolama, tüketim ve fazlalık — bölge ve gün saati bazında. Sadece onaylı okumalar ve aktif varlıklar sayılır, bu yüzden burada ağın gerçekten yaptığı, iddia ettiği değil.",
+    "download": "CSV indir",
+    "empty": "Henüz aktif varlık yok, bu yüzden haritada gösterilecek onaylı bir şey yok. Üreticiler listelemeyi geçtiğinde ve telemetri gelmeye başladığında kendiliğinden dolacaktır.",
+    "countries": "Bölgeye göre",
+    "zones": "Ticaret bölgesine göre",
+    "hours": "Gün saati bazında",
+    "columns": {
+      "country": "Ülke",
+      "zone": "Bölge",
+      "hour": "Saat, UTC",
+      "produced": "Üretilen, kWh",
+      "consumed": "Tüketilen, kWh",
+      "traded": "Ticaret, kWh",
+      "banked": "Depoya, kWh",
+      "released": "Depodan, kWh",
+      "surplus": "Fazlalık, kWh",
+      "stored": "Şu anda depoda",
+      "price": "Bölge fiyatı",
+      "surplusShare": "Fazlalık"
+    },
+    "storageOf": "{capacity} kWh'den",
+    "perDay": "{value} kWh günde",
+    "hiddenMark": "saatlik profil gizli",
+    "sources": "Üretilen — onaylı sayaç okumaları. Tüketilen — gerçekten hesaplanan şarj oturumları. Ticaret — eşleşen borsa işlemleri. Depoya ve depodan — operatörün kendi günlüğü. Fazlalık, üretim eksi borsa tarafından alınan: kimsenin almadığı enerji. Tüketim kendi başına gösterilir ve iki kez çıkarılmaz, çünkü bir şarj daha önce satın alınan kWh ile ödenir.",
+    "privacy": "Bir veya iki varlığı olan bir bölgenin saatlik profili, tek bir hanenin günlük yaşamı olacaktır — güneşin çatısında olduğu ve kimsenin evde olmadığı zamanlar. Bu nedenle, saatlik rakamlar bir bölgede {min} aktif varlıkla başlar; günlük toplamlar kalır.",
+    "backHome": "Ana sayfaya dön",
+    "hoursLead": "Gün boyunca her saat, gösterilen dönem için toplam, UTC. Az sayıda varlığı olan bölgeler hariç tutulmuştur — aşağıdaki notu inceleyin.",
+    "zoneCount": "{count} bölge",
+    "assets": "{count} aktif varlık",
+    "hiddenZones": "Saatlik tabloya dahil edilmeyen bölgeler: {count}. Her birinin {min} aktif varlıktan az var.",
+    "periods": {
+      "1": "24 saat",
+      "7": "7 gün",
+      "30": "30 gün"
     }
   }
 }

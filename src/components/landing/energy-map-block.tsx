@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
+import Link from "next/link";
 
 import { readEnergyMap } from "@/lib/landing/energy-map";
 
@@ -14,6 +15,7 @@ import { SectionHead } from "./section-head";
  */
 export async function EnergyMapBlock() {
   const t = await getTranslations("home");
+  const locale = await getLocale();
   const rows = await readEnergyMap();
   const maxSurplus = Math.max(1, ...rows.map((r) => r.surplusKwh));
 
@@ -109,7 +111,12 @@ export async function EnergyMapBlock() {
       )}
 
       <p className="mt-4 text-[13px] text-muted font-light max-w-2xl">
-        {t("energyMap.note")}
+        {t("energyMap.note")}{" "}
+        {/* Часть 5-б: регионы, часы суток и выгрузка живут на своей
+            странице — на первом экране такой таблице не место. */}
+        <Link href={`/${locale}/energy-map`} className="text-accent underline">
+          {t("energyMap.more")}
+        </Link>
       </p>
     </section>
   );

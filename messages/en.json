@@ -104,7 +104,8 @@
       "storageOf": "of {capacity} kWh",
       "assets": "{count} active assets",
       "empty": "No active assets yet, so the map has nothing confirmed to show. It fills itself as producers pass listing and telemetry starts arriving.",
-      "note": "Validated readings and active assets only, last 24 hours. Hour-by-hour surplus by region is the next step."
+      "note": "Validated readings and active assets only, last 24 hours.",
+      "more": "See the full energy map"
     },
     "audiences": {
       "producers": {
@@ -3528,7 +3529,8 @@
       "install": "Install on a phone",
       "listings": "Listing queue",
       "adminPanel": "Operator panel",
-      "household": "My home"
+      "household": "My home",
+      "energyMap": "Energy map"
     }
   },
   "install": {
@@ -3903,6 +3905,48 @@
       "rule": "Dispatcher",
       "on": "working",
       "off": "off"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Energy map — production, storage and surplus by region and hour | Poolwatt",
+      "description": "Where renewable power is produced, where it is stored and when the grid has a surplus. Confirmed readings only, by country, trading zone and hour of day, with a CSV export."
+    },
+    "title": "Energy map",
+    "lead": "Production, storage, consumption and surplus across the Poolwatt network — by region and by hour of day. Only confirmed readings and active assets are counted, so this is what the network really did, not what it claims.",
+    "download": "Download CSV",
+    "empty": "No active assets yet, so there is nothing confirmed to put on the map. It fills itself as producers pass listing and telemetry starts arriving.",
+    "countries": "By region",
+    "zones": "By trading zone",
+    "hours": "By hour of day",
+    "hoursLead": "Every hour of the day, summed over the period shown, UTC. Zones with few assets are left out — see the note below.",
+    "columns": {
+      "country": "Country",
+      "zone": "Zone",
+      "hour": "Hour, UTC",
+      "produced": "Produced, kWh",
+      "consumed": "Consumed, kWh",
+      "traded": "Traded, kWh",
+      "banked": "Into storage, kWh",
+      "released": "Out of storage, kWh",
+      "surplus": "Surplus, kWh",
+      "stored": "In storage now",
+      "price": "Zone price",
+      "surplusShare": "Surplus"
+    },
+    "zoneCount": "{count} zones",
+    "assets": "{count} active assets",
+    "storageOf": "of {capacity} kWh",
+    "perDay": "{value} kWh a day",
+    "hiddenMark": "hourly profile hidden",
+    "sources": "Produced — validated meter readings. Consumed — charging sessions actually settled. Traded — matched exchange trades. Into and out of storage — the dispatcher's own journal. Surplus is production minus what the exchange took: energy nobody collected. Consumption is shown on its own and not subtracted twice, because a charge pays with kWh that were bought earlier.",
+    "hiddenZones": "Zones left out of the hour-by-hour table: {count}. Each has fewer than {min} active assets.",
+    "privacy": "An hour-by-hour profile of a zone with one or two assets would be the daily life of a single household — when the sun is on its roof and when nobody is home. So hourly figures start at {min} active assets in a zone; daily totals stay.",
+    "backHome": "Back to the home page",
+    "periods": {
+      "1": "24 hours",
+      "7": "7 days",
+      "30": "30 days"
     }
   }
 }

@@ -104,7 +104,8 @@
       "storageOf": "iš {capacity} kWh",
       "assets": "{count} aktyvūs objektai",
       "empty": "Dar nėra aktyvių objektų, todėl žemėlapis neturi ką patvirtinti. Jis užsipildys, kai gamintojai pereis sąrašą ir pradės gauti telemetriją.",
-      "note": "Apskaičiuojami tik patvirtinti rodmenys ir aktyvūs objektai per pastarąsias 24 valandas. Perteklius pagal valandas ir regionus — kitas žingsnis."
+      "note": "Apskaičiuojami tik patvirtinti rodmenys ir aktyvūs objektai per pastarąsias 24 valandas. Perteklius pagal valandas ir regionus — kitas žingsnis.",
+      "more": "Peržiūrėti visą energijos žemėlapį"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Įdiegti telefone",
       "listings": "Prašymų eilė",
       "adminPanel": "Operatoriaus pultas",
-      "household": "Mano namai"
+      "household": "Mano namai",
+      "energyMap": "Energijos žemėlapis"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispečeris",
       "on": "veikia",
       "off": "išjungtas"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Energijos žemėlapis — gamyba, saugojimas ir perteklius pagal regioną ir valandą | Poolwatt",
+      "description": "Kur gaminama atsinaujinanti energija, kur ji saugoma ir kada tinkle yra perteklius. Tik patvirtinti rodmenys, pagal šalį, prekybos zoną ir paros valandą, su CSV eksportu."
+    },
+    "title": "Energijos žemėlapis",
+    "lead": "Gamyba, saugojimas, vartojimas ir perteklius visoje Poolwatt tinkle — pagal regioną ir paros valandą. Skaičiuojami tik patvirtinti rodmenys ir aktyvūs objektai, todėl tai, ką tinklas iš tikrųjų padarė, o ne tai, ką jis teigia.",
+    "download": "Atsisiųsti CSV",
+    "empty": "Dar nėra aktyvių objektų, todėl nėra nieko patvirtinto, ką galima būtų rodyti žemėlapyje. Jis užsipildys pats, kai gamintojai pereis sąrašą ir pradės gauti telemetriją.",
+    "countries": "Pagal regioną",
+    "zones": "Pagal prekybos zoną",
+    "hours": "Pagal paros valandą",
+    "columns": {
+      "country": "Šalis",
+      "zone": "Zona",
+      "hour": "Valanda, UTC",
+      "produced": "Pagaminta, kWh",
+      "consumed": "Vartota, kWh",
+      "traded": "Prekiauta, kWh",
+      "banked": "Į saugyklą, kWh",
+      "released": "Iš saugyklos, kWh",
+      "surplus": "Perteklius, kWh",
+      "stored": "Dabar saugoma",
+      "price": "Zonos kaina",
+      "surplusShare": "Perteklius"
+    },
+    "storageOf": "iš {capacity} kWh",
+    "perDay": "{value} kWh per dieną",
+    "hiddenMark": "valandinis profilis paslėptas",
+    "sources": "Pagaminta — patvirtinti skaitiklių rodmenys. Vartota — iš tikrųjų apmokėtos įkrovimo sesijos. Prekiauta — suderinti biržos sandoriai. Į ir iš saugyklos — dispečerio žurnalas. Perteklius yra gamyba minus tai, ką paėmė birža: energija, kurios niekas nepaėmė. Vartojimas rodomas atskirai ir neatskaičiuojamas du kartus, nes įkrovimas apmoka su kWh, kurie buvo nupirkti anksčiau.",
+    "privacy": "Zonos, turinčios vieną ar du objektus, paros profilis būtų vieno namų ūkio kasdienybė — kada saulė ant jo stogo ir kada nieko nėra namuose. Todėl valandiniai rodikliai prasideda nuo {min} aktyvių objektų zonoje; paros sumos lieka.",
+    "backHome": "Atgal į pagrindinį puslapį",
+    "hoursLead": "Kiekviena dienos valanda, sumuota per nurodytą laikotarpį, UTC. Zonos su mažai turtu neįtrauktos — žr. pastabą žemiau.",
+    "zoneCount": "{count} zonos",
+    "assets": "{count} aktyvūs turtai",
+    "hiddenZones": "Zonos, neįtrauktos į valandų lentelę: {count}. Kiekvienoje yra mažiau nei {min} aktyvių turto.",
+    "periods": {
+      "1": "24 valandos",
+      "7": "7 dienos",
+      "30": "30 dienų"
     }
   }
 }

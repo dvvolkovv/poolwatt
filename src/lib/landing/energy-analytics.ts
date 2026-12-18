@@ -33,6 +33,12 @@ export const MIN_ASSETS_FOR_HOURLY = 3;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
+/** Чужое значение периода — это семь суток, а не ошибка: витрина не спорит. */
+export function periodFrom(raw: string | null | undefined): Period {
+  const value = Number(raw);
+  return (PERIODS as readonly number[]).includes(value) ? (value as Period) : 7;
+}
+
 export interface EnergyFlow {
   /** Подтверждённая выработка, кВт·ч. */
   producedKwh: number;

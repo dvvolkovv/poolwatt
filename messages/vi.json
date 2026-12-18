@@ -104,7 +104,8 @@
       "storageOf": "của {capacity} kWh",
       "assets": "{count} tài sản hoạt động",
       "empty": "Chưa có tài sản hoạt động nào, vì vậy bản đồ không có gì được xác nhận để hiển thị. Nó sẽ tự động lấp đầy khi các nhà sản xuất hoàn thành việc niêm yết và dữ liệu bắt đầu được gửi đến.",
-      "note": "Chỉ tính các chỉ số đã được xác thực và tài sản hoạt động trong 24 giờ qua. Thặng dư theo giờ và khu vực là bước tiếp theo."
+      "note": "Chỉ tính các chỉ số đã được xác thực và tài sản hoạt động trong 24 giờ qua. Thặng dư theo giờ và khu vực là bước tiếp theo.",
+      "more": "Xem bản đồ năng lượng đầy đủ"
     },
     "audiences": {
       "producers": {
@@ -3530,7 +3531,8 @@
       "install": "Cài đặt trên điện thoại",
       "listings": "Danh sách chờ",
       "adminPanel": "Bảng điều khiển nhà điều hành",
-      "household": "Nhà của tôi"
+      "household": "Nhà của tôi",
+      "energyMap": "Bản đồ năng lượng"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Người điều phối",
       "on": "đang hoạt động",
       "off": "tắt"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Bản đồ năng lượng — sản xuất, lưu trữ và thặng dư theo vùng và giờ | Poolwatt",
+      "description": "Nơi sản xuất năng lượng tái tạo, nơi lưu trữ và khi lưới điện có thặng dư. Chỉ số đo đã xác nhận, theo quốc gia, vùng giao dịch và giờ trong ngày, với xuất CSV."
+    },
+    "title": "Bản đồ năng lượng",
+    "lead": "Sản xuất, lưu trữ, tiêu thụ và thặng dư trên mạng lưới Poolwatt — theo vùng và theo giờ trong ngày. Chỉ những chỉ số đã xác nhận và tài sản hoạt động được tính, vì vậy đây là những gì mạng lưới thực sự đã làm, không phải những gì nó tuyên bố.",
+    "download": "Tải xuống CSV",
+    "empty": "Chưa có tài sản hoạt động nào, vì vậy không có gì được xác nhận để đưa lên bản đồ. Nó sẽ tự động lấp đầy khi các nhà sản xuất hoàn thành danh sách và dữ liệu bắt đầu được gửi đến.",
+    "countries": "Theo vùng",
+    "zones": "Theo vùng giao dịch",
+    "hours": "Theo giờ trong ngày",
+    "columns": {
+      "country": "Quốc gia",
+      "zone": "Vùng",
+      "hour": "Giờ, UTC",
+      "produced": "Sản xuất, kWh",
+      "consumed": "Tiêu thụ, kWh",
+      "traded": "Giao dịch, kWh",
+      "banked": "Vào kho, kWh",
+      "released": "Ra khỏi kho, kWh",
+      "surplus": "Thặng dư, kWh",
+      "stored": "Trong kho bây giờ",
+      "price": "Giá vùng",
+      "surplusShare": "Thặng dư"
+    },
+    "storageOf": "của {capacity} kWh",
+    "perDay": "{value} kWh mỗi ngày",
+    "hiddenMark": "hồ sơ theo giờ bị ẩn",
+    "sources": "Sản xuất — số đo từ đồng hồ đã xác nhận. Tiêu thụ — các phiên sạc thực tế đã được thanh toán. Giao dịch — các giao dịch đã khớp. Vào và ra khỏi kho — nhật ký của người điều phối. Thặng dư là sản xuất trừ đi những gì sàn giao dịch đã lấy: năng lượng không ai thu thập. Tiêu thụ được hiển thị riêng và không bị trừ hai lần, vì một lần sạc thanh toán bằng kWh đã mua trước đó.",
+    "privacy": "Một hồ sơ theo giờ của một vùng với một hoặc hai tài sản sẽ là cuộc sống hàng ngày của một hộ gia đình — khi mặt trời chiếu trên mái nhà và khi không có ai ở nhà. Vì vậy, các số liệu theo giờ bắt đầu từ {min} tài sản hoạt động trong một vùng; tổng hàng ngày vẫn giữ nguyên.",
+    "backHome": "Quay lại trang chính",
+    "hoursLead": "Mỗi giờ trong ngày, tổng hợp trong khoảng thời gian được hiển thị, UTC. Các khu vực có ít tài sản sẽ bị loại trừ — xem ghi chú bên dưới.",
+    "zoneCount": "{count} khu vực",
+    "assets": "{count} tài sản hoạt động",
+    "hiddenZones": "Các khu vực không có trong bảng theo giờ: {count}. Mỗi khu vực có ít hơn {min} tài sản hoạt động.",
+    "periods": {
+      "1": "24 giờ",
+      "7": "7 ngày",
+      "30": "30 ngày"
     }
   }
 }

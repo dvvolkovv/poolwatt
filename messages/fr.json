@@ -104,7 +104,8 @@
       "storageOf": "de {capacity} kWh",
       "assets": "{count} actifs actifs",
       "empty": "Pas encore d'actifs actifs, donc la carte n'a rien de confirmé à montrer. Elle se remplira au fur et à mesure que les producteurs passeront le listing et que la télémétrie commencera à arriver.",
-      "note": "Seules les lectures validées et les actifs actifs sont prises en compte, dernières 24 heures. Le surplus heure par heure par région est la prochaine étape."
+      "note": "Seules les lectures validées et les actifs actifs sont prises en compte, dernières 24 heures. Le surplus heure par heure par région est la prochaine étape.",
+      "more": "Voir la carte énergétique complète"
     },
     "audiences": {
       "producers": {
@@ -3470,7 +3471,8 @@
       "install": "Installer sur un téléphone",
       "listings": "File d'attente des annonces",
       "adminPanel": "Panneau d'opérateur",
-      "household": "Mon foyer"
+      "household": "Mon foyer",
+      "energyMap": "Carte énergétique"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "Dispatcheur",
       "on": "fonctionne",
       "off": "éteint"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Carte énergétique — production, stockage et surplus par région et heure | Poolwatt",
+      "description": "Où l'énergie renouvelable est produite, où elle est stockée et quand le réseau a un surplus. Lectures confirmées uniquement, par pays, zone de commerce et heure de la journée, avec exportation CSV."
+    },
+    "title": "Carte énergétique",
+    "lead": "Production, stockage, consommation et surplus à travers le réseau Poolwatt — par région et par heure de la journée. Seules les lectures confirmées et les actifs actifs sont comptés, donc c'est ce que le réseau a réellement fait, pas ce qu'il prétend.",
+    "download": "Télécharger CSV",
+    "empty": "Aucun actif actif pour le moment, donc il n'y a rien de confirmé à mettre sur la carte. Elle se remplira d'elle-même lorsque les producteurs passeront la liste et que la télémétrie commencera à arriver.",
+    "countries": "Par région",
+    "zones": "Par zone de commerce",
+    "hours": "Par heure de la journée",
+    "columns": {
+      "country": "Pays",
+      "zone": "Zone",
+      "hour": "Heure, UTC",
+      "produced": "Produits, kWh",
+      "consumed": "Consommés, kWh",
+      "traded": "Échangés, kWh",
+      "banked": "Dans le stockage, kWh",
+      "released": "Hors du stockage, kWh",
+      "surplus": "Surplus, kWh",
+      "stored": "En stockage maintenant",
+      "price": "Prix de la zone",
+      "surplusShare": "Surplus"
+    },
+    "storageOf": "de {capacity} kWh",
+    "perDay": "{value} kWh par jour",
+    "hiddenMark": "profil horaire caché",
+    "sources": "Produits — lectures de compteur validées. Consommés — sessions de charge effectivement réglées. Échangés — échanges correspondants. Dans et hors du stockage — le journal du répartiteur. Surplus est production moins ce que l'échange a pris : énergie que personne n'a collectée. La consommation est affichée séparément et n'est pas soustraite deux fois, car une charge paie avec des kWh achetés plus tôt.",
+    "privacy": "Un profil horaire d'une zone avec un ou deux actifs serait la vie quotidienne d'un seul ménage — quand le soleil est sur son toit et quand personne n'est à la maison. Donc les chiffres horaires commencent à {min} actifs actifs dans une zone ; les totaux quotidiens restent.",
+    "backHome": "Retour à la page d'accueil",
+    "hoursLead": "Chaque heure de la journée, totalisée sur la période indiquée, UTC. Les zones avec peu d'actifs sont exclues — voir la note ci-dessous.",
+    "zoneCount": "{count} zones",
+    "assets": "{count} actifs actifs",
+    "hiddenZones": "Zones exclues du tableau horaire : {count}. Chacune a moins de {min} actifs actifs.",
+    "periods": {
+      "1": "24 heures",
+      "7": "7 jours",
+      "30": "30 jours"
     }
   }
 }

@@ -104,7 +104,8 @@
       "storageOf": "{capacity} kWh-dan",
       "assets": "{count} aktiv obyekt",
       "empty": "Hələ aktiv obyekt yoxdur, buna görə xəritədə göstəriləcək təsdiqlənmiş heç nə yoxdur. İstehsalçılar siyahıya alınarkən və telemetriya gəlməyə başladıqca, o öz-özünə dolacaq.",
-      "note": "Yalnız təsdiqlənmiş oxumalar və aktiv obyektlər son 24 saat ərzində hesablanır. Saat-ba-saat artıq bölgələr üzrə növbəti addımdır."
+      "note": "Yalnız təsdiqlənmiş oxumalar və aktiv obyektlər son 24 saat ərzində hesablanır. Saat-ba-saat artıq bölgələr üzrə növbəti addımdır.",
+      "more": "Tam enerji xəritəsini tam görün"
     },
     "audiences": {
       "producers": {
@@ -3530,7 +3531,8 @@
       "install": "Telefonu quraşdır",
       "listings": "Siyahı növbəsi",
       "adminPanel": "Operator paneli",
-      "household": "Evim"
+      "household": "Evim",
+      "energyMap": "Enerji xəritəsi"
     }
   },
   "install": {
@@ -3905,6 +3907,48 @@
       "rule": "İdarəçi",
       "on": "işləyir",
       "off": "söndürüldü"
+    }
+  },
+  "energyMap": {
+    "seo": {
+      "title": "Enerji xəritəsi — istehsal, saxlama və bölgə və saat üzrə artıq | Poolwatt",
+      "description": "Harada bərpa olunan enerji istehsal olunur, harada saxlanılır və şəbəkədə nə vaxt artıq var. Yalnız təsdiq edilmiş oxumalar — ölkə, ticarət zonası və günün saatı üzrə, CSV ixracı ilə."
+    },
+    "title": "Enerji xəritəsi",
+    "lead": "Poolwatt şəbəkəsi üzrə istehsal, yığma, istehlak və artıq — bölgə və günün saatı üzrə. Yalnız təsdiq edilmiş oxumalar və aktiv aktivlər sayılır, buna görə də burada şəbəkənin gerçəkdə nə etdiyini görəcəksiniz, nəinki iddia etdiyi.",
+    "download": "CSV yüklə",
+    "empty": "Hələ aktiv aktivlər yoxdur, buna görə xəritəyə qoyulacaq heç nə yoxdur. İstehsalçılar siyahıya alınarkən və telemetriya gəlməyə başladıqda, o öz-özünə dolacaq.",
+    "countries": "Bölgə üzrə",
+    "zones": "Ticarət zonası üzrə",
+    "hours": "Günün saatı üzrə",
+    "columns": {
+      "country": "Ölkə",
+      "zone": "Zona",
+      "hour": "Saat, UTC",
+      "produced": "İstehsal olunub, kWh",
+      "consumed": "İstehlak olunub, kWh",
+      "traded": "Ticarətə çıxıb, kWh",
+      "banked": "Saxlanılıb, kWh",
+      "released": "Saxlamadan çıxıb, kWh",
+      "surplus": "Artıq, kWh",
+      "stored": "İndi saxlanılır",
+      "price": "Zona qiyməti",
+      "surplusShare": "Artıq"
+    },
+    "storageOf": "{capacity} kWh-dən",
+    "perDay": "{value} kWh gündə",
+    "hiddenMark": "saatlıq profil gizlidir",
+    "sources": "İstehsal olunub — təsdiq edilmiş sayğac oxumaları. İstehlak olunub — faktiki hesablanan şarj sessiyaları. Ticarətə çıxıb — uyğunlaşmış mübadilə ticarətləri. Saxlamaya və saxlamadan — dispeçerin öz jurnalından. Artıq istehsal minus mübadilənin aldığıdır: heç kimin toplamadığı enerji. İstehlak ayrıca göstərilir və iki dəfə çıxarılmır, çünki şarj əvvəl alınmış kWh ilə ödənilir.",
+    "privacy": "Bir və ya iki aktiv olan zonanın saatlıq profili bir evin gündəlik həyatıdır — günəşin damında olduğu və evdə heç kimin olmadığı vaxt. Buna görə də saatlıq rəqəmlər zonada {min} aktiv obyektlə başlayır; gündəlik cəmlər qalır.",
+    "backHome": "Ana səhifəyə qayıt",
+    "hoursLead": "Göstərilən dövr ərzində, UTC vaxtı ilə, günün hər saatı, cəmlənmişdir. Az sayda aktivlərin olduğu zonalar daxil edilməmişdir — aşağıdakı qeydə baxın.",
+    "zoneCount": "{count} zona",
+    "assets": "{count} aktiv aktiv",
+    "hiddenZones": "Saat-saat cədvəlinə daxil edilməyən zonalar: {count}. Hər birinin aktiv obyektləri {min}-dən azdır.",
+    "periods": {
+      "1": "24 saat",
+      "7": "7 gün",
+      "30": "30 gün"
     }
   }
 }

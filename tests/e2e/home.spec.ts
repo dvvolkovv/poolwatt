@@ -80,3 +80,21 @@ test("landing titles differ by locale (SEO)", async ({ page }) => {
   expect(ru.length).toBeGreaterThan(10);
   expect(sk.length).toBeGreaterThan(10);
 });
+
+// Этап 5, часть «б»: полная карта энергии — своя страница, открытая всем, и
+// выгрузка с неё. На пустой базе страница показывает объяснение, а не таблицу,
+// поэтому проверяется заголовок и переключатель периода, а не строки.
+test("energy map page opens and exports CSV", async ({ page, request }) => {
+  const response = await page.goto("/ru/energy-map", {
+    waitUntil: "domcontentloaded",
+  });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toHaveCount(1);
+  // Три периода: сутки, неделя, месяц.
+  await expect(page.locator('a[href*="/energy-map?period="]')).toHaveCount(3);
+
+  const csv = await request.get("/api/v1/energy-map?period=7&format=csv");
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()["content-type"]).toContain("text/csv");
+  expect(await csv.text()).toContain("surplus_kwh");
+});
