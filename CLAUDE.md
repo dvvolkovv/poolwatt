@@ -726,6 +726,22 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   `bot/__tests__/tts-bilingual.test.ts` cases call OpenAI for real and need a
   working `OPENAI_API_KEY`.
 
+  **Потоковые тесты требуют `POOLWATT_TESTS_NETWORK=1`.** Без него Redis и
+  MQTT получают мёртвые адреса (`127.0.0.1:1`), и 74 случая в 19 файлах
+  (`charge-session-flow`, `gates-flow`, `commission-ledger`, `work-order-service`
+  и остальные, кто публикует в шину §15) падают не по существу, а по таймауту
+  в 5 секунд — `ioredis` молча пробует переподключиться. Проверено 2026-12-18:
+  те же файлы с `POOLWATT_TESTS_NETWORK=1` проходят за секунду, весь прогон —
+  253 файла, 3119 случаев, зелёный. Поэтому полный прогон на отдельной машине
+  делается так:
+
+  ```bash
+  cd ~/poolwatt
+  POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
+    DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.local | tr -d '"' \
+    | sed 's|/poolwatt?|/poolwatt_test?|')" ./node_modules/.bin/vitest run
+  ```
+
   The Playwright suite is different: it runs against the live `poolwatt-web`
   and the live database on purpose, and cleans up the rows it creates.
 
