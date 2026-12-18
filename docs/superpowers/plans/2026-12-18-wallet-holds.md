@@ -62,5 +62,5 @@ POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 
 - [x] `scripts/load-matching.ts --engine` — 10 415 заявок/с, p95 31,4 мс
       (на коде до работы тот же замер даёт 10 504 и 30,8 мс)
-- [ ] весь прогон зелёный; сборка; перезапуск web и worker
-- [ ] реестр `inbox/TZ-STATUS.md` и отчёт владельцу (MP3 RU+SK)
+- [x] весь прогон зелёный (278 файлов, 3384 случая); сборка; перезапуск web и worker
+- [x] реестр `inbox/TZ-STATUS.md` и отчёт владельцу (MP3 RU+SK)
