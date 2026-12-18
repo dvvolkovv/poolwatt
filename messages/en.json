@@ -29,7 +29,7 @@
     "heroLine2Before": "powered by ",
     "heroLine2Accent": "households",
     "heroLine2After": ".",
-    "heroSubtitle": "Poolwatt is a peer-to-peer marketplace where homes sell battery-stored renewable energy. Every kilowatt-hour on the network came from solar, wind, hydro or biomass — and we can prove it.",
+    "heroSubtitle": "Poolwatt is a new kind of power supply: smart energy, balancing, and business built on power. Households and stations generate it, the exchange and the dispatcher move it, drivers and industry use it. Every kilowatt-hour on the grid is renewable, and it can be proven.",
     "ctaPrimary": "Browse producers",
     "ctaSecondary": "List your household",
     "newsflow": {
@@ -43,6 +43,125 @@
         "policy": "Policy",
         "general": "General"
       }
+    },
+    "seo": {
+      "title": "Poolwatt — smart energy: generation, balancing and business built on power",
+      "description": "Producers and charging stations feed the Poolwatt exchange and dispatcher; drivers, households, grid companies and businesses buy the kilowatt-hours they need. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Smart energy",
+        "lead": "A new kind of power supply: generation, balancing and business built on energy."
+      },
+      "how-it-works": {
+        "title": "How it works",
+        "lead": "Three steps from a rooftop to a car, a factory or the grid."
+      },
+      "energy-map": {
+        "title": "Energy map",
+        "lead": "Where power is produced, where it is stored, and where the surplus is right now."
+      },
+      "participants": {
+        "title": "Your way in",
+        "lead": "Seven kinds of participant, each with its own gain and its own door."
+      },
+      "mobile-app": {
+        "title": "In your pocket",
+        "lead": "Station map, payment and the PLWT wallet in one app."
+      },
+      "trust": {
+        "title": "Numbers and trust",
+        "lead": "Only what the database can confirm."
+      },
+      "act": {
+        "title": "Start now",
+        "lead": "Four doors, pick yours."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Producers and stations",
+        "text": "Rooftop panels, wind, water, biomass and home power banks. Metered readings are signed by the equipment and validated before anything is issued."
+      },
+      "middle": {
+        "title": "Poolwatt exchange and dispatcher",
+        "text": "Every validated kilowatt-hour becomes a token. The order book matches it by trading zone; the dispatcher decides what to sell now and what to store for the expensive hour."
+      },
+      "right": {
+        "title": "Consumers, charging and grids",
+        "text": "Drivers charge across the network, households cover their own load, grid and retail companies buy from storage in the hours they need."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zone",
+        "produced": "Produced, 24 h",
+        "stored": "In storage",
+        "surplus": "Surplus",
+        "price": "Zone price"
+      },
+      "storageOf": "of {capacity} kWh",
+      "assets": "{count} active assets",
+      "empty": "No active assets yet, so the map has nothing confirmed to show. It fills itself as producers pass listing and telemetry starts arriving.",
+      "note": "Validated readings and active assets only, last 24 hours. Hour-by-hour surplus by region is the next step."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Green energy producers",
+        "benefit": "Sell every validated kilowatt-hour on the exchange or to grid companies, at your own floor price, with a guarantee of origin attached.",
+        "cta": "Apply for listing"
+      },
+      "households": {
+        "title": "Households",
+        "benefit": "Solar panels and a power bank at home — your own money or Poolwatt financing. Cover your own load, store the cheap hour, sell the surplus.",
+        "cta": "Open the home cabinet"
+      },
+      "stationOwners": {
+        "title": "Charging station owners",
+        "benefit": "List your points, get Poolwatt drivers, issue PLWT against your station and grow the network.",
+        "cta": "Open the operator cabinet"
+      },
+      "installers": {
+        "title": "Equipment makers and installers",
+        "benefit": "Work orders with photos, acts and signatures; payment against accepted work.",
+        "cta": "Open the contractor cabinet"
+      },
+      "drivers": {
+        "title": "Drivers and consumers",
+        "benefit": "One app for charging, cashback on every session and kilowatt-hours bought in advance at the price you liked.",
+        "cta": "Find a charger"
+      },
+      "utilities": {
+        "title": "Grid and retail companies",
+        "benefit": "Buy energy out of household storage in the hours you are short. The zone order book runs today; a dedicated API and aggregator status need an agreement.",
+        "cta": "See the order book"
+      },
+      "investors": {
+        "title": "Business and investors",
+        "benefit": "Surplus analytics for data centres and plants: where power is cheap, in which hours, and how long the surplus lasts. Subscription is in the works.",
+        "cta": "See the energy map"
+      }
+    },
+    "audienceAwaiting": "Needs an agreement",
+    "mobileApp": {
+      "map": "Map of every station with live availability",
+      "pay": "Start a session by QR and pay from your balance",
+      "wallet": "PLWT wallet, receipts and charging history",
+      "cta": "Install the app"
+    },
+    "trust": {
+      "points": "Charging points",
+      "countries": "Countries",
+      "minted": "kWh issued",
+      "approved": "Verified participants",
+      "missing": "No smart contract is deployed and no reserve capital exists yet — issuance, escrow, redemption and the reserve are the next stage. We would rather say so than draw a number."
+    },
+    "act": {
+      "download": "Install the app",
+      "listing": "Apply for listing",
+      "connect": "Connect a station or generation",
+      "analytics": "Request analytics"
     }
   },
   "stats": {

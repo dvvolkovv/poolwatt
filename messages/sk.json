@@ -29,7 +29,7 @@
     "heroLine2Before": "poháňaná ",
     "heroLine2Accent": "domácnosťami",
     "heroLine2After": ".",
-    "heroSubtitle": "Poolwatt je peer-to-peer trhovisko, kde domácnosti predávajú energiu uloženú v batériách z obnoviteľných zdrojov. Každá kilowatthodina v sieti pochádza zo solárnej, veternej, vodnej alebo biomasovej energie — a vieme to dokázať.",
+    "heroSubtitle": "Poolwatt je nový typ dodávky energie: inteligentná energetika, vyvažovanie a biznis postavený na energii. Domy a stanice ju vyrábajú, burza a dispečing ju presúvajú, vodiči a výroba ju spotrebúvajú. Každá kWh v sieti je obnoviteľná a dá sa to preukázať.",
     "ctaPrimary": "Prehliadať výrobcov",
     "ctaSecondary": "Zaregistrovať domácnosť",
     "newsflow": {
@@ -43,6 +43,125 @@
         "policy": "Politika",
         "general": "Všeobecné"
       }
+    },
+    "seo": {
+      "title": "Poolwatt — inteligentná energetika: výroba, vyvažovanie a biznis na energii",
+      "description": "Výrobcovia a nabíjacie stanice dodávajú energiu burze a dispečingu Poolwatt; vodiči, domácnosti, distribučné a obchodné spoločnosti aj firmy si berú potrebné kilowatthodiny. 1 PLWT = 1 kWh."
+    },
+    "sections": {
+      "mission": {
+        "title": "Inteligentná energetika",
+        "lead": "Nový typ dodávky energie: výroba, vyvažovanie a biznis postavený na energii."
+      },
+      "how-it-works": {
+        "title": "Ako to funguje",
+        "lead": "Tri kroky zo strechy k autu, závodu alebo do siete."
+      },
+      "energy-map": {
+        "title": "Mapa energie",
+        "lead": "Kde sa energia vyrába, kde sa ukladá a kde je práve teraz prebytok."
+      },
+      "participants": {
+        "title": "Vaša cesta dnu",
+        "lead": "Sedem typov účastníkov, každý má svoj úžitok aj svoje dvere."
+      },
+      "mobile-app": {
+        "title": "V telefóne",
+        "lead": "Mapa staníc, platba a peňaženka PLWT v jednej aplikácii."
+      },
+      "trust": {
+        "title": "Čísla a dôvera",
+        "lead": "Len to, čo potvrdzuje databáza."
+      },
+      "act": {
+        "title": "Začnite teraz",
+        "lead": "Štvoro dverí — vyberte si svoje."
+      }
+    },
+    "howItWorks": {
+      "left": {
+        "title": "Výrobcovia a stanice",
+        "text": "Panely na streche, vietor, voda, biomasa a domáce power banky. Údaje meradla podpisuje zariadenie a prejdú kontrolou skôr, než sa čokoľvek vydá."
+      },
+      "middle": {
+        "title": "Burza a dispečing Poolwatt",
+        "text": "Každá potvrdená kilowatthodina sa stáva tokenom. Kniha objednávok ju páruje v rámci obchodnej zóny a dispečing rozhoduje, čo predať hneď a čo odložiť na drahú hodinu."
+      },
+      "right": {
+        "title": "Spotrebitelia, nabíjanie a siete",
+        "text": "Vodiči nabíjajú v celej sieti, domácnosti pokrývajú vlastnú spotrebu, distribučné a obchodné spoločnosti nakupujú z úložísk v hodinách, keď im energia chýba."
+      },
+      "token": "1 PLWT = 1 kWh"
+    },
+    "energyMap": {
+      "columns": {
+        "zone": "Zóna",
+        "produced": "Vyrobené za 24 h",
+        "stored": "V úložiskách",
+        "surplus": "Prebytok",
+        "price": "Cena zóny"
+      },
+      "storageOf": "z {capacity} kWh",
+      "assets": "{count} aktívnych zariadení",
+      "empty": "Aktívne zariadenia zatiaľ nie sú, takže mapa nemá čo potvrdené ukázať. Naplní sa sama, keď výrobcovia prejdú listingom a začne chodiť telemetria.",
+      "note": "Počítajú sa len overené údaje a aktívne zariadenia za posledných 24 hodín. Prebytok po hodinách a regiónoch je ďalší krok."
+    },
+    "audiences": {
+      "producers": {
+        "title": "Výrobcovia zelenej energie",
+        "benefit": "Predávajte každú potvrdenú kilowatthodinu na burze alebo sieťovým spoločnostiam — za vlastnú spodnú cenu a s potvrdením pôvodu.",
+        "cta": "Prejsť listingom"
+      },
+      "households": {
+        "title": "Domácnosti",
+        "benefit": "Panely a power banka doma — za vlastné prostriedky alebo s financovaním Poolwatt. Pokryte vlastnú spotrebu, uložte lacnú hodinu, predajte prebytok.",
+        "cta": "Otvoriť kabinet domu"
+      },
+      "stationOwners": {
+        "title": "Majitelia nabíjacích staníc",
+        "benefit": "Zverejnite svoje body, získajte zákazníkov Poolwatt, vydávajte PLWT na svoju stanicu a rozvíjajte sieť.",
+        "cta": "Otvoriť kabinet siete"
+      },
+      "installers": {
+        "title": "Výrobcovia zariadení a montážnici",
+        "benefit": "Pracovné príkazy s fotografiami, protokolmi a podpisom; platba za prevzaté práce.",
+        "cta": "Otvoriť kabinet dodávateľa"
+      },
+      "drivers": {
+        "title": "Vodiči a spotrebitelia",
+        "benefit": "Jedna aplikácia na nabíjanie, cashback za každú reláciu a kilowatthodiny kúpené dopredu za cenu, ktorá sa vám páčila.",
+        "cta": "Nájsť nabíjačku"
+      },
+      "utilities": {
+        "title": "Distribučné a obchodné spoločnosti",
+        "benefit": "Nakupujte energiu z domácich úložísk v hodinách, keď chýba. Kniha objednávok podľa zón funguje už dnes; samostatné API a status agregátora si vyžadujú zmluvu.",
+        "cta": "Pozrieť knihu objednávok"
+      },
+      "investors": {
+        "title": "Firmy a investori",
+        "benefit": "Analytika prebytku pre dátové centrá a výrobu: kde je energia lacnejšia, v ktorých hodinách a na ako dlho prebytok vystačí. Predplatné pripravujeme.",
+        "cta": "Pozrieť mapu energie"
+      }
+    },
+    "audienceAwaiting": "Potrebná zmluva",
+    "mobileApp": {
+      "map": "Mapa všetkých staníc so živou dostupnosťou",
+      "pay": "Spustenie relácie cez QR a platba zo zostatku",
+      "wallet": "Peňaženka PLWT, doklady a história nabíjania",
+      "cta": "Nainštalovať aplikáciu"
+    },
+    "trust": {
+      "points": "Nabíjacích bodov",
+      "countries": "Krajín",
+      "minted": "kWh vydaných",
+      "approved": "Overených účastníkov",
+      "missing": "Ani jeden smart kontrakt nie je nasadený a rezervný kapitál zatiaľ neexistuje — emisia, escrow, umorenie a rezerva idú v ďalšej etape. Radšej to povieme priamo, než by sme nakreslili číslo."
+    },
+    "act": {
+      "download": "Nainštalovať aplikáciu",
+      "listing": "Prejsť listingom",
+      "connect": "Pripojiť stanicu alebo výrobu",
+      "analytics": "Vyžiadať analytiku"
     }
   },
   "stats": {
