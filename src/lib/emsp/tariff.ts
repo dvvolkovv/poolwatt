@@ -325,32 +325,39 @@ export function priceTariff(
   // Цена энергии ищется у каждого периода, даже у того, где кВт·ч ноль: ответ
   // на вопрос «есть ли в тарифе цена за энергию» не зависит от того, сколько
   // её взяли в этом периоде.
-  let energyPriced = false;
+  let anyPriced = false;
   for (const period of periods) {
     const energy = pick(tariff, "ENERGY", period, session);
     if (energy) {
-      energyPriced = true;
+      anyPriced = true;
       if (period.energyKwh > 0) add(energy, "ENERGY", period.energyKwh);
     }
+    if (pick(tariff, "TIME", period, session)) anyPriced = true;
     addIfAny("TIME", period, period.durationSec);
     addIfAny("PARKING_TIME", period, period.parkingSec ?? 0);
-  }
-
-  if (!energyPriced) {
-    throw new TariffUnknownError(
-      "В тарифе CPO нет подходящей цены за энергию: такой тариф не тариф",
-    );
   }
 
   // Плата за сеанс — один раз на сеанс, а не на период: это плата за сеанс.
   const flat = pick(tariff, "FLAT", periods[0], session);
   if (flat) {
+    anyPriced = true;
     buckets.set(`FLAT:${flat.index}`, {
       type: "FLAT",
       index: flat.index,
       component: flat.component,
       raw: 1,
     });
+  }
+
+  // Ни одна цена тарифа к сеансу не подошла — считать нечем, и ноль здесь был
+  // бы бесплатной зарядкой за чужой счёт. Отдельного требования «цена за
+  // энергию обязательна» нет: в OICP почасовой продукт (`ReferenceUnit: HOUR`)
+  // — обычный тариф станции переменного тока, и отказывать ему значило бы
+  // снять с карты настоящие станции.
+  if (!anyPriced) {
+    throw new TariffUnknownError(
+      "Ни одна цена тарифа CPO к сеансу не подошла: такой тариф не тариф",
+    );
   }
 
   const ORDER: readonly PriceComponentType[] = [

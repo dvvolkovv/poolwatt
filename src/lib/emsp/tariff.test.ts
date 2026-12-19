@@ -412,7 +412,24 @@ describe("priceTariff — отказы", () => {
     expect(() => priceTariff(energyOnly, [])).toThrow(TariffUnknownError);
   });
 
-  it("тариф, из которого не следует цена энергии, — не тариф", () => {
+  it("почасовой тариф без цены за энергию считается", () => {
+    // `ReferenceUnit: HOUR` в OICP — обычный продукт станции переменного тока.
+    const t: CpoTariff = {
+      id: "t-hour",
+      currency: "EUR",
+      timeZone: TZ,
+      elements: [{ priceComponents: [{ type: "TIME", price: 4 }] }],
+    };
+    const out = priceTariff(t, [
+      { startedAt: new Date("2026-12-19T10:00:00Z"), energyKwh: 12, durationSec: 5400 },
+    ]);
+    // 5400 с = 1,5 ч × 4,00 = 6,00
+    expect(out.cpoTotal).toBe(6);
+    expect(out.lines).toHaveLength(1);
+    expect(out.lines[0]).toMatchObject({ type: "TIME", quantity: 1.5, amount: 6 });
+  });
+
+  it("тариф, из которого не следует ни одна цена, — не тариф", () => {
     const t: CpoTariff = {
       id: "t10",
       currency: "EUR",
