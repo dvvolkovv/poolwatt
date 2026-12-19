@@ -123,6 +123,7 @@ model User {
   storageLotsBought      StorageLot[]            @relation("LotBuyer")
   // Этап 1 единого ТЗ — роуминговые сеансы через хаб.
   hubRoamingSessions     RoamingSession[]        @relation("HubRoamingDriver")
+  hubRoamingDisputes     RoamingDispute[]        @relation("HubRoamingDisputeAuthor")
 }
 
 // V1: user picked an email and we sent them a verification link. Token is
@@ -4279,7 +4280,8 @@ model RoamingSession {
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
-  cdr RoamingCdr?
+  cdr     RoamingCdr?
+  dispute RoamingDispute?
 
   @@unique([hubId, sessionId])
   @@index([userId, status])
@@ -4297,6 +4299,33 @@ enum RoamingSessionStatus {
   SETTLED
   PAYMENT_DUE
   FAILED
+}
+
+/// Спор водителя о сумме роумингового сеанса — экран 7 единого ТЗ («оспорить
+/// сумму»), критерий приёмки «тикет с CDR ID; статус спора виден в истории».
+///
+/// Своя таблица, а не `Ticket`: тикет поддержки привязан к нашей сети и нашему
+/// пункту (`operatorId` обязателен), а спор о роуминге идёт о сумме, которую
+/// взял Poolwatt по записи чужого оператора. Один спор на сеанс: второе
+/// нажатие не заводит второго спора, и это проверяет уникальный индекс, а не
+/// проверка перед вставкой.
+model RoamingDispute {
+  id           String         @id @default(cuid())
+  sessionRowId String         @unique
+  session      RoamingSession @relation(fields: [sessionRowId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User           @relation("HubRoamingDisputeAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  /// Номер итоговой записи оператора — то, по чему спор вообще разбирают.
+  cdrId        String?
+  reason       String
+  comment      String?        @db.Text
+  /// OPEN | RESOLVED | REJECTED
+  status       String         @default("OPEN")
+  createdAt    DateTime       @default(now())
+  resolvedAt   DateTime?
+
+  @@index([status, createdAt])
+  @@index([userId])
 }
 
 /// Итоговая запись сеанса — единственное основание списания. Не переписывается:

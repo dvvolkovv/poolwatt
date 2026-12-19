@@ -11,6 +11,8 @@
 // Когда реализация появится, она ляжет за гейтом: закрыто означает, что
 // шлюз не берёт холдов и не списывает, а не что он делает вид.
 
+import { cryptoAcquiringOpen } from "@/lib/exchange/gates";
+
 export type MoneyAmount = {
   /** Сумма в валюте тарифа CPO. */
   amount: number;
@@ -50,4 +52,23 @@ export interface PaymentPort {
   ): Promise<ChargeExtraResult>;
   /** Корректировка или спор. */
   refund(cdrId: string, amount: MoneyAmount): Promise<void>;
+}
+
+/**
+ * Кто сейчас исполняет эти пять методов. Никто — и различать это от закрытого
+ * гейта важно: гейт закрыт решением владельца, а реализации нет решением
+ * обстоятельств. Открой владелец гейт сегодня — удержание всё равно некому
+ * сделать, и шлюз обязан сказать именно это, а не «включено, но не работает».
+ */
+export type AcquiringAttempt =
+  | { ok: true; port: PaymentPort }
+  | { ok: false; code: "ACQUIRING_CLOSED" | "ACQUIRING_NOT_BUILT" };
+
+export function acquiring(
+  env: Record<string, string | undefined> = process.env,
+): AcquiringAttempt {
+  if (!cryptoAcquiringOpen(env)) return { ok: false, code: "ACQUIRING_CLOSED" };
+  // Реализации нет. Когда команда Trientes принесёт адрес и ключи, она
+  // появится здесь — и только здесь.
+  return { ok: false, code: "ACQUIRING_NOT_BUILT" };
 }
