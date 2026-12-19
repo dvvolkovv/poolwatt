@@ -189,6 +189,26 @@ describe("ingestCdr", () => {
     expect(audit[0].entityId).toBe(result.cdr.id);
   });
 
+  it("сохраняет разбивку расчёта рядом с итогом", async () => {
+    // В OICP оператор сумм не присылает вовсе: цену считает наш движок, и
+    // строка расчёта — единственное, по чему потом разбирают спор.
+    await openStarted();
+    const result = await ingestCdr(
+      cdrInput({
+        breakdown: {
+          tariffId: "SK*ABC:AC",
+          currency: "EUR",
+          cpoTotal: 17.7,
+          lines: [{ type: "ENERGY", quantity: 30, unitPrice: 0.59, amount: 17.7 }],
+        },
+      }),
+      OPEN_ENV,
+    );
+
+    const stored = await prisma.roamingCdr.findUnique({ where: { id: result.cdr.id } });
+    expect((stored?.breakdown as { tariffId?: string } | null)?.tariffId).toBe("SK*ABC:AC");
+  });
+
   it("итог больше холда оставляет сеанс в PAYMENT_DUE", async () => {
     await openStarted();
     await updateSession({ hubId: HUB, sessionId: "S-1", event: "startAccepted" }, OPEN_ENV);

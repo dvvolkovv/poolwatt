@@ -147,6 +147,11 @@ export type CdrInput = {
   cpoTotal: number;
   vatAmount?: number | null;
   periods: unknown;
+  /**
+   * Разбивка нашего движка по этим периодам. В OICP оператор сумм не присылает
+   * вовсе, поэтому строка расчёта — единственное, по чему потом разбирают спор.
+   */
+  breakdown?: unknown;
   startedAt: Date;
   endedAt: Date;
 };
@@ -220,6 +225,7 @@ export async function ingestCdr(input: CdrInput, env: Env = process.env): Promis
           cpoTotal: input.cpoTotal,
           vatAmount: input.vatAmount ?? null,
           periods: (input.periods ?? []) as Prisma.InputJsonValue,
+          breakdown: (input.breakdown ?? null) as Prisma.InputJsonValue,
           startedAt: input.startedAt,
           endedAt: input.endedAt,
         },
