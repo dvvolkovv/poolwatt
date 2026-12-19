@@ -49,7 +49,7 @@ cd ~/poolwatt && NODE_ENV=test \
 - Modify: `prisma/schema.prisma`
 - Create: `prisma/migrations/20261219120000_emsp_roaming_catalogue/migration.sql`
 
-- [ ] **Шаг 1: модели в конец `prisma/schema.prisma`**
+- [x] **Шаг 1: модели в конец `prisma/schema.prisma`**
 
 Восемь моделей по спецификации. Ключевые ограничения: `@@unique([hubId, partyKey])`
 у стороны, `@@unique([hubId, locationId])`, `@@unique([hubId, evseId])`,
@@ -59,22 +59,22 @@ cd ~/poolwatt && NODE_ENV=test \
 У `HubMessage` — `retainUntil DateTime`, `payload Json`, `truncated Boolean`,
 `bodyHash String?`.
 
-- [ ] **Шаг 2: обратная связь у `User`**
+- [x] **Шаг 2: обратная связь у `User`**
 
 ```prisma
   hubRoamingSessions     RoamingSession[]        @relation("HubRoamingDriver")
 ```
 
-- [ ] **Шаг 3: миграция руками** (как все миграции этого репозитория) и
+- [x] **Шаг 3: миграция руками** (как все миграции этого репозитория) и
       `npx prisma format && npx prisma validate && npx prisma generate`.
 
-- [ ] **Шаг 4: применить к `poolwatt_test` и убедиться, что `migrate status` чист**
+- [x] **Шаг 4: применить к `poolwatt_test` и убедиться, что `migrate status` чист**
 
 ```bash
 DATABASE_URL="…/poolwatt_test?…" npx prisma migrate deploy
 ```
 
-- [ ] **Шаг 5: коммит** `feat(emsp): таблицы каталога роуминга и журнала хаба`
+- [x] **Шаг 5: коммит** `feat(emsp): таблицы каталога роуминга и журнала хаба`
 
 ---
 
@@ -84,7 +84,7 @@ DATABASE_URL="…/poolwatt_test?…" npx prisma migrate deploy
 - Create: `src/lib/emsp/hub-journal.ts`
 - Test: `src/lib/emsp/hub-journal.test.ts`
 
-- [ ] **Шаг 1: падающие тесты** — затирание секретов, обрезка по размеру,
+- [x] **Шаг 1: падающие тесты** — затирание секретов, обрезка по размеру,
       срок хранения 10 лет, запись в базу при открытом гейте, отказ при закрытом.
 
 ```ts
@@ -108,10 +108,10 @@ it("большое тело кладёт срезом с хешем", () => {
 });
 ```
 
-- [ ] **Шаг 2: прогон — красный.** `vitest run src/lib/emsp/hub-journal.test.ts`
-- [ ] **Шаг 3: реализация** `src/lib/emsp/hub-journal.ts`.
-- [ ] **Шаг 4: прогон — зелёный.**
-- [ ] **Шаг 5: коммит** `feat(emsp): журнал сообщений хаба на 10 лет`
+- [x] **Шаг 2: прогон — красный.** `vitest run src/lib/emsp/hub-journal.test.ts`
+- [x] **Шаг 3: реализация** `src/lib/emsp/hub-journal.ts`.
+- [x] **Шаг 4: прогон — зелёный.**
+- [x] **Шаг 5: коммит** `feat(emsp): журнал сообщений хаба на 10 лет`
 
 ---
 
@@ -121,7 +121,7 @@ it("большое тело кладёт срезом с хешем", () => {
 - Create: `src/lib/emsp/catalogue.ts`
 - Test: `src/lib/emsp/catalogue.test.ts`
 
-- [ ] **Шаг 1: падающие тесты**
+- [x] **Шаг 1: падающие тесты**
 
 Чистые: `parseCpoTariff` принимает тариф формы OCPI и отказывает на валюте не
 ISO, на пустых элементах, на неизвестном типе составляющей, на часовом поясе,
@@ -134,10 +134,10 @@ ISO, на пустых элементах, на неизвестном типе 
 отсутствии тарифа бросает `TariffUnknownError`; при закрытом гейте каждая из
 функций бросает `FeatureClosedError` и строк не пишет.
 
-- [ ] **Шаг 2: прогон — красный.**
-- [ ] **Шаг 3: реализация.**
-- [ ] **Шаг 4: прогон — зелёный.**
-- [ ] **Шаг 5: коммит** `feat(emsp): приём каталога станций и тарифов`
+- [x] **Шаг 2: прогон — красный.**
+- [x] **Шаг 3: реализация.**
+- [x] **Шаг 4: прогон — зелёный.**
+- [x] **Шаг 5: коммит** `feat(emsp): приём каталога станций и тарифов`
 
 ---
 
@@ -147,7 +147,7 @@ ISO, на пустых элементах, на неизвестном типе 
 - Create: `src/lib/emsp/session-store.ts`
 - Test: `src/lib/emsp/session-store.test.ts`
 
-- [ ] **Шаг 1: падающие тесты**
+- [x] **Шаг 1: падающие тесты**
 
 - `openSession` дважды с одним `sessionId` — одна строка, ответ тот же.
 - `updateSession` двигает кВт·ч и состояние; переход считает машина состояний,
@@ -162,10 +162,10 @@ ISO, на пустых элементах, на неизвестном типе 
   одна строка и ровно одна запись `roaming.cdr.received` (правило 6 playbook).
 - Закрытый гейт — `FeatureClosedError`, строк нет.
 
-- [ ] **Шаг 2: прогон — красный.**
-- [ ] **Шаг 3: реализация.**
-- [ ] **Шаг 4: прогон — зелёный.**
-- [ ] **Шаг 5: коммит** `feat(emsp): идемпотентный приём сеансов и CDR`
+- [x] **Шаг 2: прогон — красный.**
+- [x] **Шаг 3: реализация.**
+- [x] **Шаг 4: прогон — зелёный.**
+- [x] **Шаг 5: коммит** `feat(emsp): идемпотентный приём сеансов и CDR`
 
 ---
 
@@ -175,10 +175,10 @@ ISO, на пустых элементах, на неизвестном типе 
 - Modify: `src/lib/emsp/session-store.test.ts` (сверка перечней)
 - Test: прогон целиком
 
-- [ ] **Шаг 1:** тест «перечень enum `RoamingSessionStatus` совпадает с типом
+- [x] **Шаг 1:** тест «перечень enum `RoamingSessionStatus` совпадает с типом
       `RoamingSessionState`».
-- [ ] **Шаг 2:** тест «ни один `purge*` воркера не трогает `HubMessage`»
+- [x] **Шаг 2:** тест «ни один `purge*` воркера не трогает `HubMessage`»
       (поиск по `worker/index.ts` и `src/lib/**` на `hubMessage.delete`).
-- [ ] **Шаг 3:** `tsc --noEmit`, eslint по новым файлам, весь прогон vitest.
-- [ ] **Шаг 4:** обновить `inbox/TZ-STATUS.md` (вне git).
-- [ ] **Шаг 5: коммит** `docs(emsp): план каталога закрыт`
+- [x] **Шаг 3:** `tsc --noEmit`, eslint по новым файлам, весь прогон vitest.
+- [x] **Шаг 4:** обновить `inbox/TZ-STATUS.md` (вне git).
+- [x] **Шаг 5: коммит** `docs(emsp): план каталога закрыт`
