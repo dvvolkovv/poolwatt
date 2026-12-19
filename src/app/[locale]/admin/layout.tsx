@@ -20,6 +20,7 @@ export default async function AdminLayout({
 
   const tNav = await getTranslations("admin");
   const tFeePlans = await getTranslations("feePlans");
+  const tLoyalty = await getTranslations("adminLoyalty");
   const tRoaming = await getTranslations("adminRoaming");
   const tJournal = await getTranslations("adminJournal");
   const tModules = await getTranslations("adminModules");
@@ -109,6 +110,14 @@ export default async function AdminLayout({
                 className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
               >
                 💶 {tFeePlans("nav")}
+              </Link>
+              {/* Решение владельца 2026-12-19 — тарифы программы лояльности. */}
+              <Link
+                href={`/${locale}/admin/loyalty`}
+                prefetch={false}
+                className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
+              >
+                🎁 {tLoyalty("title")}
               </Link>
               <Link
                 href={`/${locale}/admin/reconciliation`}

@@ -13,6 +13,7 @@
  * расчёт обязан сказать именно это.
  */
 
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { writeAudit } from "@/lib/exchange/audit";
 import { num } from "@/lib/exchange/decimal";
@@ -69,6 +70,12 @@ export async function saveTier(
     actorId: string;
   },
   db: Db = prisma,
+  /**
+   * Строка журнала администраторов (ред. 7 §2) — в той же транзакции, что и
+   * изменение: действие админки без следа в журнале ничем не отличается от
+   * чужих рук.
+   */
+  record?: (tx: Prisma.TransactionClient, tier: { id: string }, before: unknown) => Promise<void>,
 ) {
   const name = input.name.trim();
   if (!name) throw new TierRejectedError("У уровня обслуживания нет имени");
@@ -117,6 +124,7 @@ export async function saveTier(
       after: { name: row.name, clientSharePct: num(row.clientSharePct), isDefault: row.isDefault },
     });
 
+    if (record) await record(tx, row, before);
     return row;
   });
 }
@@ -125,6 +133,11 @@ export async function saveTier(
 export async function assignTier(
   input: { userId: string; tierId: string; actorId: string; reason?: string | null },
   db: Db = prisma,
+  record?: (
+    tx: Prisma.TransactionClient,
+    membership: { id: string },
+    before: unknown,
+  ) => Promise<void>,
 ) {
   return db.$transaction(async (tx) => {
     const tier = await tx.loyaltyTier.findUnique({ where: { id: input.tierId } });
@@ -157,6 +170,7 @@ export async function assignTier(
       after: { tierId: row.tierId, reason: row.reason },
     });
 
+    if (record) await record(tx, row, before);
     return row;
   });
 }

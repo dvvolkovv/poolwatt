@@ -1327,6 +1327,10 @@
       "analyticsSubs": {
         "title": "Analytics subscriptions",
         "hint": "Requests for the paid energy analytics: grant access or refuse."
+      },
+      "loyalty": {
+        "title": "Loyalty programme",
+        "hint": "Client service levels and the share of the sellers' cashback that reaches them."
       }
     }
   },
@@ -4273,6 +4277,41 @@
       "POWERBANK": "Powerbank",
       "ENERGY": "kWh on the exchange",
       "BOOKING": "Booking"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Loyalty programme",
+    "title": "Service levels and tariffs",
+    "lead": "Sellers of electricity set the cashback they give. Here the programme decides how much of it reaches the client: a share per service level. What is left is the programme's revenue for marketing services.",
+    "tiers": "Service levels",
+    "noTiers": "No service level yet. Until there is one with the default flag, a client's share is unknown and nothing is calculated.",
+    "newTier": "New level",
+    "assign": "Assign a level",
+    "assignLead": "Assignment is manual for now: the algorithm comes later. Whoever assigns a level and why is written into the record and the journal.",
+    "incoming": "Rates of sellers in force",
+    "incomingLead": "What the programme receives and from whom.",
+    "noOffers": "No seller has set a rate yet.",
+    "seller": "Seller",
+    "members": "People",
+    "off": "off",
+    "yes": "yes",
+    "field": {
+      "name": "Name",
+      "rank": "Rank",
+      "clientSharePct": "To the client, %",
+      "programKeeps": "To the programme",
+      "isDefault": "Default",
+      "active": "Active",
+      "note": "Note",
+      "username": "Nickname",
+      "tier": "Level",
+      "reason": "Reason"
+    },
+    "action": {
+      "save": "Save",
+      "saved": "Saved.",
+      "assign": "Assign",
+      "assigned": "Assigned."
     }
   }
 }

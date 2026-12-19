@@ -67,6 +67,9 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { key: "zones", href: "/admin/zones", icon: "⚡" },
   { key: "roaming", href: "/admin/roaming", icon: "✈" },
   { key: "feePlans", href: "/admin/fee-plans", icon: "💶" },
+  // Решение владельца 2026-12-19 — уровни обслуживания клиента и тарифы
+  // программы лояльности поверх кэшбэка, который задают продавцы.
+  { key: "loyalty", href: "/admin/loyalty", icon: "🎁" },
   { key: "reconciliation", href: "/admin/reconciliation", icon: "🧮" },
   // §41 — материалы партнёров тоже ждут решения человека, и до 2026-12-09
   // их число на карточке не печаталось: раздел был просто дверью.

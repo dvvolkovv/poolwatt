@@ -3672,6 +3672,10 @@
       "analyticsSubs": {
         "title": "Predplatné analytiky",
         "hint": "Žiadosti o platenú analytiku energie: udeliť prístup alebo odmietnuť."
+      },
+      "loyalty": {
+        "title": "Vernostný program",
+        "hint": "Úrovne obsluhy klientov a podiel cashbacku predajcov, ktorý sa k nim dostane."
       }
     }
   },
@@ -4273,6 +4277,41 @@
       "POWERBANK": "Powerbanka",
       "ENERGY": "kWh na burze",
       "BOOKING": "Rezervácia"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Vernostný program",
+    "title": "Úrovne obsluhy a tarify",
+    "lead": "Predajcovia elektriny určujú cashback, ktorý dávajú. Tu program rozhoduje, koľko z neho dôjde ku klientovi: podiel podľa úrovne obsluhy. Zvyšok je výnos programu za marketingové služby.",
+    "tiers": "Úrovne obsluhy",
+    "noTiers": "Úrovne zatiaľ nie sú. Kým nie je ani jedna s príznakom „predvolená“, podiel klienta je neznámy a nič sa nepočíta.",
+    "newTier": "Nová úroveň",
+    "assign": "Prideliť úroveň",
+    "assignLead": "Pridelenie je zatiaľ ručné: algoritmus príde neskôr. Kto úroveň pridelil a prečo — zapisuje sa do záznamu aj do žurnálu.",
+    "incoming": "Platné sadzby predajcov",
+    "incomingLead": "Čo program dostáva a od koho.",
+    "noOffers": "Žiadny predajca sadzbu zatiaľ nenastavil.",
+    "seller": "Predajca",
+    "members": "Osôb",
+    "off": "vypnutá",
+    "yes": "áno",
+    "field": {
+      "name": "Názov",
+      "rank": "Poradie",
+      "clientSharePct": "Klientovi, %",
+      "programKeeps": "Programu",
+      "isDefault": "Predvolená",
+      "active": "Platná",
+      "note": "Poznámka",
+      "username": "Prezývka",
+      "tier": "Úroveň",
+      "reason": "Dôvod"
+    },
+    "action": {
+      "save": "Uložiť",
+      "saved": "Uložené.",
+      "assign": "Prideliť",
+      "assigned": "Pridelené."
     }
   }
 }
