@@ -12,6 +12,7 @@ import { maySeePoint } from "@/lib/cabinet/network-view";
 import { readPolicy } from "@/lib/reservations/reservation-service";
 import { PolicyForm } from "@/components/reservations/policy-form";
 import { PlwtTerminal, type PlwtTerminalLabels } from "@/components/plwt/plwt-terminal";
+import { terminalInitial } from "@/lib/plwt/point-session";
 import { plwtTerminalLimits } from "./plwt-actions";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +59,9 @@ export default async function PointWizardPage({
   const tPlwt = await getTranslations("plwt.terminal");
   // Поручение 2026-12-15, раздел 6 — консоль станции для персонала.
   const plwt = await plwtTerminalLimits();
+  // Живая сессия пункта — после maySeePoint и только при открытом гейте:
+  // без неё перезагрузка страницы теряла кнопку «Остановить зарядку».
+  const plwtInitial = plwt.open ? await terminalInitial(pointId) : {};
   const policy = await readPolicy(pointId);
   const [zones, missing] = await Promise.all([
     prisma.gridZone.findMany({
@@ -217,6 +221,8 @@ export default async function PointWizardPage({
             minKwh={plwt.minKwh}
             maxKwh={plwt.maxKwh}
             labels={plwtLabels(tPlwt)}
+            initialSession={plwtInitial.initialSession}
+            initialQr={plwtInitial.initialQr}
           />
         </div>
       )}

@@ -57,7 +57,7 @@ export interface TerminalConnector {
   powerKw: number;
 }
 
-interface SessionState {
+export interface SessionState {
   id: string;
   code: string;
   status: string;
@@ -80,6 +80,8 @@ export function PlwtTerminal({
   minKwh,
   maxKwh,
   labels,
+  initialSession,
+  initialQr,
 }: {
   locale: string;
   pointId: string;
@@ -89,13 +91,19 @@ export function PlwtTerminal({
   minKwh: number;
   maxKwh: number;
   labels: PlwtTerminalLabels;
+  /** Живая сессия пункта, которую подставил сервер, — чтобы перезагрузка её не теряла. */
+  initialSession?: SessionState;
+  /** QR той же сессии, пока окно оплаты не прошло. */
+  initialQr?: string;
 }) {
   const [connectorId, setConnectorId] = useState(connectors[0]?.id ?? "");
   const [kwh, setKwh] = useState(String(Math.max(minKwh, 10)));
   const [busy, setBusy] = useState<"create" | "stop" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [session, setSession] = useState<SessionState | null>(null);
-  const [qr, setQr] = useState<{ text: string; svg: string } | null>(null);
+  const [session, setSession] = useState<SessionState | null>(initialSession ?? null);
+  const [qr, setQr] = useState<{ text: string; svg: string } | null>(
+    initialQr ? { text: initialQr, svg: "" } : null,
+  );
   const [now, setNow] = useState(() => Date.now());
 
   // Событие канала приходит без кода сессии: код уже на экране.

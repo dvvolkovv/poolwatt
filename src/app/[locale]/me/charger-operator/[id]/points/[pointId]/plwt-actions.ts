@@ -24,7 +24,7 @@ import {
   readSession,
   requestStop,
 } from "@/lib/plwt/hold-service";
-import { plwtQr } from "@/lib/plwt/session-ref";
+import { terminalQr } from "@/lib/plwt/point-session";
 
 export interface TerminalResult {
   ok: boolean;
@@ -85,7 +85,7 @@ export async function createPlwtSessionAction(input: unknown): Promise<TerminalR
       "/[locale]/me/charger-operator/[id]/points/[pointId]",
       "page",
     );
-    return { ok: true, session: { ...session }, qr: qrFor(session.code, session.requestedKwh) };
+    return { ok: true, session: { ...session }, qr: terminalQr(session.code, session.requestedKwh) };
   } catch (err) {
     return {
       ok: false,
@@ -132,12 +132,4 @@ export async function plwtTerminalLimits(): Promise<{
   maxKwh: number;
 }> {
   return { open: plwtHoldsOpen(), minKwh: plwtMinKwh(), maxKwh: MAX_SESSION_KWH };
-}
-
-function qrFor(code: string, requestedKwh: string): string {
-  return plwtQr({
-    station: process.env.PLWT_STATION_ADDRESS ?? "",
-    code,
-    kwh: Number(requestedKwh),
-  });
 }
