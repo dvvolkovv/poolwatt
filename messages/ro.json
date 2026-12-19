@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "Comenzi de lucru",
@@ -1981,8 +1979,6 @@
       "identity": "Identitatea mea",
       "company": "Companie și KYB",
       "crypto": "Portofel crypto",
-      "account": "Cont IBAN",
-      "card": "Card",
       "transfers": "Transferuri",
       "receipts": "Chitanțe",
       "producer": "Devino producător",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "așteptând un furnizor",
       "crypto": "așteptând o rețea",
-      "account": "așteptând EMI",
-      "card": "așteptând procesare",
       "transfers": "așteptând un aviz juridic"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Decis",
       "reviewer": "Revizor",
       "assets": "Active",
-      "account": "IBAN deschis",
       "back": "Înapoi la aplicații",
-      "noDocuments": "Nu sunt atașate documente"
+      "noDocuments": "Nu sunt atașate documente",
+      "account": "Registru de bani deschis"
     },
     "navListings": "Listări",
     "navZones": "Zone și prețuri",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Platformă",
     "title": "Planuri de taxe",
     "intro": "Comision pe tranzacții, încărcări și rezervări, după tipul de partener și plan. Un partener fără plan plătește conform planului implicit; un partener cu condiții individuale plătește conform acestora.",
-    "cardsClosed": "Tarifele pentru carduri — emitere, servicii, interschimb — sunt stabilite de schema de carduri și EMI. Nu există încă un contract, așa că nu sunt aici: o rată de interschimb inventată ar fi un număr greșit pe o factură reală.",
     "plans": "Planuri",
     "newPlan": "Plan nou",
     "noPlans": "Nu există planuri încă. Până când unul este creat, platforma percepe 1 % din tranzacții și 2 % din încărcare.",

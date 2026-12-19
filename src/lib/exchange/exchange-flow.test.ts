@@ -55,7 +55,6 @@ async function fundWallet(userId: string, amount: number) {
 
 beforeAll(async () => {
   // Shut in production until a bank and a lawyer say otherwise (gates.ts).
-  vi.stubEnv("IBAN_PROVIDER", "sandbox");
   vi.stubEnv("KWH_TRANSFERS_ENABLED", "true");
 
   // Clean any leftovers from a previous run, children first.
@@ -187,7 +186,7 @@ describe("listing — ТЗ §4, US-01, US-02, US-13", () => {
     ).rejects.toThrow(/KYB/);
   });
 
-  it("approves the application, opens an IBAN and starts asset probation", async () => {
+  it("approves the application, opens the money ledger and starts asset probation", async () => {
     const pending = await prisma.listingApplication.findFirstOrThrow({
       where: { companyId, status: "SUBMITTED" },
     });
@@ -213,7 +212,7 @@ describe("listing — ТЗ §4, US-01, US-02, US-13", () => {
     expect(company.kybStatus).toBe("APPROVED");
 
     const account = await prisma.settlementAccount.findUniqueOrThrow({ where: { companyId } });
-    expect(account.iban).toMatch(/^LT/);
+    expect(account.companyId).toBe(companyId);
   });
 
   it("refuses a rejection without a comment (US-02)", async () => {

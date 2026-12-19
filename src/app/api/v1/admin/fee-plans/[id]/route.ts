@@ -26,8 +26,8 @@ const bodySchema = z.object({
   includedCampaigns: z.number().int().min(0).nullable().optional(),
   isDefault: z.boolean().optional(),
   active: z.boolean().optional(),
-  // §53's card tariffs: accepted so the refusal is explicit rather than a
-  // silently ignored field.
+  // Карточных тарифов §53 в системе нет (решение владельца 2026-12-19). Поле
+  // принимается, чтобы отказ был внятным, а не молча отброшенным полем.
   cardIssueFiat: z.number().optional(),
   cardInterchangePct: z.number().optional(),
 });

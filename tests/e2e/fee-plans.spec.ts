@@ -144,8 +144,8 @@ test("the operator creates a plan and puts the network on it", async ({ page }) 
   await page.goto("/en/admin/fee-plans");
 
   await expect(page.getByTestId("plan-form-new")).toBeVisible();
-  // Card tariffs are shut and the page says why.
-  await expect(page.getByTestId("card-tariffs-note")).toBeVisible();
+  // Карточных тарифов в системе нет вовсе — и страница о них молчит.
+  await expect(page.getByTestId("card-tariffs-note")).toHaveCount(0);
 
   await page.getByTestId("plan-form-new").getByLabel("Name", { exact: true }).fill(PLAN);
   await page.getByTestId("plan-form-new").getByLabel("Tier", { exact: true }).selectOption("CORPORATE");
@@ -229,11 +229,11 @@ test("PUT /v1/admin/fee-plans/{id} changes a rate, and refuses a card tariff", a
   expect(body.plan.tradeFeePct).toBe(0.25);
   expect(body.plan.bookingFeePct).toBe(1);
 
-  // §53's card tariffs are shut: 503, not a silently ignored field.
+  // Карт в системе нет вовсе: 400, а не молча отброшенное поле.
   const cards = await page.request.put(`/api/v1/admin/fee-plans/${planId}`, {
     data: { cardInterchangePct: 0.3 },
   });
-  expect(cards.status()).toBe(503);
+  expect(cards.status()).toBe(400);
 
   const missing = await page.request.put("/api/v1/admin/fee-plans/no-such-plan", {
     data: { tradeFeePct: 1 },

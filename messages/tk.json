@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "Iş buýruklary",
@@ -1984,8 +1982,6 @@
       "identity": "Meniň şahsyýetim",
       "company": "Şirket we KYB",
       "crypto": "Krypto-şahsyýet",
-      "account": "IBAN hasaby",
-      "card": "Kart",
       "transfers": "Transferler",
       "receipts": "Çekler",
       "producer": "Producent bol",
@@ -2000,8 +1996,6 @@
     "destClosed": {
       "identity": " üpjün edijini garaşýar",
       "crypto": "tor saýlamagyny garaşýar",
-      "account": "EMI garaşýar",
-      "card": "prosesi garaşýar",
       "transfers": "hukukçy bilen maslahatlaşmagy garaşýar"
     },
     "complaint": {
@@ -2103,9 +2097,9 @@
       "decided": "Kar kabul edildi",
       "reviewer": "Gözden geçiren",
       "assets": "Aktivler",
-      "account": "IBAN açyldy",
       "back": "Arza listine gaýtmak",
-      "noDocuments": "Hiç hili resminama goşulmandyr"
+      "noDocuments": "Hiç hili resminama goşulmandyr",
+      "account": "Pul hasaby açyldy"
     },
     "navListings": "Lystlar",
     "navZones": "Zonalar we bahalar",
@@ -3077,7 +3071,6 @@
     "eyebrow": "Platform",
     "title": "Ücret planları",
     "intro": "Ticaret, şarj ve rezervasyonlar üzerindeki komisyon, ortak türüne ve plana göre. Plana sahip olmayan bir ortak varsayılan ücreti öder; bireysel şartlara sahip bir ortak ise bunları öder.",
-    "cardsClosed": "Kart tarifleri — ihraç, hizmet, değişim — kart şeması ve EMI tarafından belirlenir. Henüz bir sözleşme yok, bu yüzden burada yoklar: uydurulmuş bir değişim oranı gerçek bir faturada yanlış bir sayı olurdu.",
     "plans": "Planlar",
     "newPlan": "Yeni plan",
     "noPlans": "Henize plan ýok. Bir plan döredilýänçä, platforma söwdalardan 1 % we zyňmakdan 2 % alýar.",

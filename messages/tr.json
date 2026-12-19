@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "İş emirleri",
@@ -1981,8 +1979,6 @@
       "identity": "Benim kimliğim",
       "company": "Şirket ve KYB",
       "crypto": "Kripto cüzdan",
-      "account": "IBAN hesabı",
-      "card": "Kart",
       "transfers": "Havale",
       "receipts": "Fişler",
       "producer": "Üretici ol",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "sağlayıcı bekleniyor",
       "crypto": "ağ bekleniyor",
-      "account": "EMI bekleniyor",
-      "card": "işlem bekleniyor",
       "transfers": "hukuki görüş bekleniyor"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Karar verildi",
       "reviewer": "Gözden geçiren",
       "assets": "Varlıklar",
-      "account": "IBAN açıldı",
       "back": "Başvurulara geri",
-      "noDocuments": "Ekli belge yok"
+      "noDocuments": "Ekli belge yok",
+      "account": "Para defteri açıldı"
     },
     "navListings": "Listelemeler",
     "navZones": "Bölgeler ve fiyatlar",
@@ -3138,7 +3132,6 @@
     "eyebrow": "Platform",
     "title": "Ücret planları",
     "intro": "Ticaret, şarj ve rezervasyonlar üzerindeki komisyon, ortak türü ve planına göre. Plana sahip olmayan bir ortak varsayılanı öder; bireysel şartlara sahip bir ortak bunları öder.",
-    "cardsClosed": "Kart tarifeleri — çıkarma, hizmet verme, değişim — kart şeması ve EMI tarafından belirlenir. Henüz bir sözleşme yok, bu yüzden burada değiller: uydurulmuş bir değişim oranı gerçek bir faturada yanlış bir sayı olur.",
     "plans": "Planlar",
     "newPlan": "Yeni plan",
     "noPlans": "Henüz plan yok. Bir plan oluşturulana kadar, platform ticaretlerde %1 ve şarjda %2 alır.",

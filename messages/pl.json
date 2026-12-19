@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "Moja stacja",
       "coop": "Kooperatywa",
-      "account": "Konto",
-      "card": "Karta",
       "contacts": "Kontakty i przelewy",
       "roaming": "Roaming",
       "work": "Zlecenia",
@@ -1981,8 +1979,6 @@
       "identity": "Moja tożsamość",
       "company": "Firma i KYB",
       "crypto": "Portfel kryptowalut",
-      "account": "Konto IBAN",
-      "card": "Karta",
       "transfers": "Przelewy",
       "receipts": "Paragony",
       "producer": "Zostań producentem",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "czeka na dostawcę",
       "crypto": "czeka na sieć",
-      "account": "czeka na EMI",
-      "card": "czeka na przetwarzanie",
       "transfers": "czeka na opinię prawną"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Decyzja podjęta",
       "reviewer": "Recenzent",
       "assets": "Aktywa",
-      "account": "IBAN otwarty",
       "back": "Powrót do wniosków",
-      "noDocuments": "Brak załączonych dokumentów"
+      "noDocuments": "Brak załączonych dokumentów",
+      "account": "Księga rachunkowa otwarta"
     },
     "navListings": "Oferty",
     "navZones": "Strefy i ceny",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Platforma",
     "title": "Plany opłat",
     "intro": "Prowizja od transakcji, ładowania i rezerwacji, według typu partnera i planu. Partner bez planu płaci według domyślnego; partner z indywidualnymi warunkami płaci według nich.",
-    "cardsClosed": "Taryfy kartowe — wydanie, obsługa, interchange — ustalane są przez schemat kartowy i EMI. Umowy jeszcze nie ma, więc ich tutaj nie ma: wymyślona stawka interchange byłaby błędną liczbą na prawdziwej fakturze.",
     "plans": "Plany",
     "newPlan": "Nowy plan",
     "noPlans": "Brak planów. Do czasu utworzenia jednego platforma pobiera wbudowane 1% od transakcji i 2% od ładowania.",

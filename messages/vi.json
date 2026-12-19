@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "Đơn hàng",
@@ -1981,8 +1979,6 @@
       "identity": "Danh tính của tôi",
       "company": "Công ty và KYB",
       "crypto": "Ví crypto",
-      "account": "Tài khoản IBAN",
-      "card": "Thẻ",
       "transfers": "Chuyển khoản",
       "receipts": "Biên lai",
       "producer": "Trở thành nhà sản xuất",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "đang chờ nhà cung cấp",
       "crypto": "đang chờ mạng",
-      "account": "đang chờ EMI",
-      "card": "đang chờ xử lý",
       "transfers": "đang chờ ý kiến pháp lý"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Đã quyết định",
       "reviewer": "Người xem xét",
       "assets": "Tài sản",
-      "account": "IBAN đã mở",
       "back": "Quay lại danh sách đơn đăng ký",
-      "noDocuments": "Không có tài liệu đính kèm"
+      "noDocuments": "Không có tài liệu đính kèm",
+      "account": "Sổ tiền đã mở"
     },
     "navListings": "Danh sách",
     "navZones": "Khu vực và giá",
@@ -3138,7 +3132,6 @@
     "eyebrow": "Nền tảng",
     "title": "Kế hoạch phí",
     "intro": "Hoa hồng trên giao dịch, sạc và đặt chỗ, theo loại đối tác và kế hoạch. Một đối tác không có kế hoạch sẽ trả theo mặc định; một đối tác có điều khoản riêng sẽ trả theo điều đó.",
-    "cardsClosed": "Các biểu phí thẻ — phát hành, dịch vụ, hoán đổi — được thiết lập bởi sơ đồ thẻ và EMI. Chưa có hợp đồng, vì vậy chúng không có ở đây: một tỷ lệ hoán đổi tưởng tượng sẽ là một số sai trong hóa đơn thực tế.",
     "plans": "Kế hoạch",
     "newPlan": "Kế hoạch mới",
     "noPlans": "Chưa có kế hoạch nào. Cho đến khi một kế hoạch được tạo ra, nền tảng sẽ tính phí 1% tích hợp trên giao dịch và 2% trên sạc.",

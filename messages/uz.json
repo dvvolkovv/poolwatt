@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "Ish buyurtmalari",
@@ -1981,8 +1979,6 @@
       "identity": "Mening shaxsiyatim",
       "company": "Kompaniya va KYB",
       "crypto": "Kripto-cho'ntak",
-      "account": "IBAN hisob",
-      "card": "Karta",
       "transfers": "O'tkazmalar",
       "receipts": "Chiqimlar",
       "producer": "Ishlab chiqaruvchi bo'ling",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "provayderni kutmoqda",
       "crypto": "tarmoqni kutmoqda",
-      "account": "EMI ni kutmoqda",
-      "card": "qayta ishlashni kutmoqda",
       "transfers": "yuridik fikrni kutmoqda"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Qaror qabul qilindi",
       "reviewer": "Tekshiruvchi",
       "assets": "Aktivlar",
-      "account": "IBAN ochildi",
       "back": "Arzalarga qaytish",
-      "noDocuments": "Hujjatlar qo'shilmagan"
+      "noDocuments": "Hujjatlar qo'shilmagan",
+      "account": "Pul hisobvarag'i ochildi"
     },
     "navListings": "Loyihalar",
     "navZones": "Zonalar va narxlar",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Platforma",
     "title": "To'lov rejalar",
     "intro": "Savdo, zaryad va bronlar bo'yicha komissiya, hamkor turiga va rejasiga qarab. Hech qanday rejasiz hamkor standart to'laydi; individual shartlarga ega hamkor esa o'sha shartlarga to'laydi.",
-    "cardsClosed": "Karta tariflari — chiqarish, xizmat ko'rsatish, o'zaro hisob-kitob — karta sxemasi va EMI tomonidan belgilanadi. Hali shartnoma yo'q, shuning uchun ular bu yerda yo'q: ixtiro qilingan o'zaro hisob-kitob stavkasi haqiqiy hisob-fakturada noto'g'ri raqam bo'ladi.",
     "plans": "Rejalar",
     "newPlan": "Yangi reja",
     "noPlans": "Hali reja yo'q. Biror reja yaratilmaguncha, platforma savdolardan 1 % va zaryadlashdan 2 % oladi.",

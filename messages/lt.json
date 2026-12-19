@@ -1207,9 +1207,9 @@
       "decided": "Sprendimas priimtas",
       "reviewer": "Peržiūrėtojas",
       "assets": "Turto objektai",
-      "account": "IBAN atidarytas",
       "back": "Atgal į paraiškas",
-      "noDocuments": "Dokumentai nepridėti"
+      "noDocuments": "Dokumentai nepridėti",
+      "account": "Atidarytas pinigų žurnalas"
     },
     "navListings": "Sąrašai",
     "navZones": "Zonos ir kainos",
@@ -2510,7 +2510,6 @@
     "eyebrow": "Platforma",
     "title": "Mokesčių planai",
     "intro": "Komisija už sandorius, įkrovimą ir rezervacijas, pagal partnerio tipą ir planą. Partneris be plano moka pagal numatytąjį; partneris su individualiomis sąlygomis moka pagal jas.",
-    "cardsClosed": "Kortelių tarifai — išdavimas, aptarnavimas, tarpininkavimas — nustatomi kortelių schemos ir EMI. Sutarties dar nėra, todėl jų čia nėra: sugalvota tarpininkavimo norma būtų neteisingas skaičius tikroje sąskaitoje.",
     "plans": "Planai",
     "newPlan": "Naujas planas",
     "noPlans": "Planų dar nėra. Kol vienas nebus sukurtas, platforma ima įmontuotus 1 % už sandorius ir 2 % už įkrovimą.",
@@ -2932,8 +2931,6 @@
       "station": "Mano stotis",
       "coop": "Kooperatyvas",
       "bookings": "Rezervacijos",
-      "account": "Paskyra",
-      "card": "Kortelė",
       "contacts": "Kontaktai ir pervedimai",
       "roaming": "Rūmų",
       "support": "Pagalba",
@@ -3384,8 +3381,6 @@
       "identity": "Mano tapatybė",
       "company": "Įmonė ir KYB",
       "crypto": "Kryptovaliutų piniginė",
-      "account": "IBAN sąskaita",
-      "card": "Kortelė",
       "transfers": "Pervedimai",
       "receipts": "Kvitas",
       "producer": "Tapti gamintoju",
@@ -3400,8 +3395,6 @@
     "destClosed": {
       "identity": "laukiama paslaugų teikėjo",
       "crypto": "laukiama tinklo",
-      "account": "laukiama EMI",
-      "card": "laukiama apdorojimo",
       "transfers": "laukiama teisininko nuomonės"
     },
     "complaint": {

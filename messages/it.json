@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "La mia stazione",
       "coop": "Cooperativa",
-      "account": "Account",
-      "card": "Carta",
       "contacts": "Contatti e trasferimenti",
       "roaming": "Roaming",
       "work": "Ordini di lavoro",
@@ -1981,8 +1979,6 @@
       "identity": "La mia identità",
       "company": "Azienda e KYB",
       "crypto": "Portafoglio crypto",
-      "account": "Conto IBAN",
-      "card": "Carta",
       "transfers": "Trasferimenti",
       "receipts": "Ricevute",
       "producer": "Diventa produttore",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "in attesa di un fornitore",
       "crypto": "in attesa di una rete",
-      "account": "in attesa dell'EMI",
-      "card": "in attesa di elaborazione",
       "transfers": "in attesa di un parere legale"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Decisione presa",
       "reviewer": "Revisore",
       "assets": "Attivi",
-      "account": "IBAN aperto",
       "back": "Torna alle domande",
-      "noDocuments": "Nessun documento allegato"
+      "noDocuments": "Nessun documento allegato",
+      "account": "Registro delle transazioni aperto"
     },
     "navListings": "Elenco",
     "navZones": "Zone e prezzi",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Piattaforma",
     "title": "Piani tariffari",
     "intro": "Commissione su transazioni, ricariche e prenotazioni, per tipo di partner e piano. Un partner senza piano paga il default; un partner con termini individuali paga quelli.",
-    "cardsClosed": "Le tariffe delle carte — emissione, servizio, interscambio — sono stabilite dallo schema della carta e dall'EMI. Non c'è ancora un contratto, quindi non sono qui: un tasso di interscambio inventato sarebbe un numero errato su una fattura reale.",
     "plans": "Piani",
     "newPlan": "Nuovo piano",
     "noPlans": "Nessun piano ancora. Fino a quando non ne viene creato uno, la piattaforma addebita l'1% integrato sulle transazioni e il 2% sulla ricarica.",

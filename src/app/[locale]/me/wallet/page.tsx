@@ -7,7 +7,6 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { num } from "@/lib/exchange/decimal";
-import { publishableIban } from "@/lib/exchange/gates";
 import { roundMoney } from "@/lib/exchange/precision";
 import { readWallets } from "@/lib/exchange/wallet-service";
 import { readPurchaseStats } from "@/lib/exchange/wallet-history";
@@ -69,8 +68,6 @@ export default async function WalletPage({
   ]);
 
   const { avgPrice, boughtKwh } = purchases;
-
-  const iban = publishableIban(account?.iban);
 
   const defaultZone = wallets[0]
     ? zones.find((z) => z.id === wallets[0].zoneId) ?? zones[0]
@@ -171,12 +168,8 @@ export default async function WalletPage({
           <h2 className="text-[13px] uppercase tracking-[0.14em] text-muted mb-3">
             {t("account")}
           </h2>
-          {account && iban ? (
+          {account ? (
             <dl className="text-sm space-y-1">
-              <div className="flex justify-between">
-                <dt className="text-muted">IBAN</dt>
-                <dd className="num">{iban}</dd>
-              </div>
               <div className="flex justify-between">
                 <dt className="text-muted">{t("fiatBalance")}</dt>
                 <dd className="num">

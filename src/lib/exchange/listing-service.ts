@@ -16,7 +16,6 @@ import {
 import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { type Db, writeAudit } from "./audit";
-import { ibansOpen } from "./gates";
 import {
   MAX_DOCUMENT_BYTES,
   type StoredDocument,
@@ -380,11 +379,10 @@ export async function decideApplication(
     let accountId: string | null = null;
     let promotedAssets = 0;
     if (input.approve) {
-      // US-13 — the IBAN opens on approval, before any payout can be due. No
-      // bank to issue it must not hold up the decision itself.
-      if (ibansOpen()) {
-        accountId = (await openCompanyAccount(tx, application.companyId)).id;
-      }
+      // US-13 — денежный журнал предприятия заводится при одобрении, до того
+      // как по нему может быть что-то начислено. Банка в этом нет: счёт —
+      // внутренняя бухгалтерия (решение владельца 2026-12-19).
+      accountId = (await openCompanyAccount(tx, application.companyId)).id;
 
       // §14 — approved paperwork lets assets start their telemetry probation.
       const { count } = await tx.asset.updateMany({

@@ -8,7 +8,7 @@
 //
 //   * закрытая возможность не исчезает и не притворяется кнопкой — плитка
 //     остаётся пунктирной и подписывает, чего ждёт («ждёт провайдера», «ждёт
-//     EMI», «ждёт процессинга»). Поэтому у закрытой плитки нет адреса: её
+//     заключения»). Поэтому у закрытой плитки нет адреса: её
 //     рисует `ClosedTile`, а не ссылка;
 //   * плитка, которой у человека нет оснований видеть, отсутствует, а не
 //     гаснет: станция есть только у того, у кого есть объект, наряды — только
@@ -17,7 +17,7 @@
 // Гейты читаются из окружения теми же функциями, что и серверные действия
 // (`src/lib/exchange/gates.ts`): доска не решает сама, открыта ли возможность.
 
-import { ibansOpen, transfersOpen } from "@/lib/exchange/gates";
+import { transfersOpen } from "@/lib/exchange/gates";
 import type { ShellCapabilities } from "./tabs";
 
 export type MobileDest =
@@ -41,10 +41,9 @@ export type MobileDest =
   // §26 — документы и проверки.
   | "identity"
   | "company"
-  // §19, §21, §24 — деньги.
+  // §19, §21, §24 — деньги. Банковского счёта и карты здесь нет и не будет:
+  // решение владельца 2026-12-19 — только криптоэквайринг.
   | "crypto"
-  | "account"
-  | "card"
   | "transfers"
   | "receipts"
   // §30, §31, §47 — своё предприятие.
@@ -91,16 +90,13 @@ type Env = Record<string, string | undefined>;
 const ALWAYS_CLOSED: ReadonlySet<MobileDest> = new Set([
   // §26 — проверка личности: провайдера KYC нет.
   "identity",
-  // Свой кошелёк клиента: сеть не выбрана (разбор PLWT от 2026-12-04).
+  // Свой кошелёк клиента: сеть Trientes названа, кошелёк ещё не построен
+  // (разбор PLWT от 2026-12-04, ответы владельца 2026-12-15).
   "crypto",
-  // §53 — выпуск карт: нет договора с процессингом.
-  "card",
 ]);
 
 function isGated(key: MobileDest, env: Env): boolean {
   if (ALWAYS_CLOSED.has(key)) return true;
-  // §19, §21 — счёт выдаёт EMI.
-  if (key === "account") return !ibansOpen(env);
   // §24.4 — перевод кВт·ч ждёт юридического заключения.
   if (key === "transfers") return !transfersOpen(env);
   return false;
@@ -138,7 +134,7 @@ export function profileGroups(
 
   groups.push({
     key: "money",
-    tiles: [t("crypto"), t("account"), t("card"), t("transfers"), t("receipts")],
+    tiles: [t("crypto"), t("transfers"), t("receipts")],
   });
 
   // «Моё предприятие»: пульт продаж — только у того, у кого есть объект;
@@ -189,8 +185,6 @@ const SHELL_HREF: Partial<Record<MobileDest, string>> = {
   bookings: "/bookings",
   roaming: "/roaming",
   complaint: "/complaint",
-  account: "/account",
-  card: "/card",
   transfers: "/contacts",
   // Чеки — это история зарядок: у каждой строки своя ссылка на чек.
   receipts: "?kind=charge",
@@ -244,8 +238,6 @@ export const DEST_GLYPH: Record<MobileDest, string> = {
   identity: "▣",
   company: "▦",
   crypto: "⬡",
-  account: "⛁",
-  card: "⊡",
   transfers: "⇄",
   receipts: "▤",
   producer: "✦",

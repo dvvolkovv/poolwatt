@@ -13,7 +13,6 @@ import {
   unauthorized,
 } from "@/lib/exchange/api";
 import { num } from "@/lib/exchange/decimal";
-import { publishableIban } from "@/lib/exchange/gates";
 import { openCompanyAccount, openUserAccount } from "@/lib/exchange/settlement-service";
 import { prisma } from "@/lib/prisma";
 
@@ -55,7 +54,7 @@ export async function POST(req: NextRequest) {
           : await openUserAccount(prisma, user.id, currency);
         return {
           status: 201,
-          data: { account: { id: account.id, iban: account.iban, currency: account.currency } },
+          data: { account: { id: account.id, currency: account.currency } },
         };
       },
     });
@@ -76,7 +75,6 @@ export async function GET() {
   return ok({
     accounts: accounts.map((a) => ({
       id: a.id,
-      iban: publishableIban(a.iban),
       currency: a.currency,
       balance: num(a.balance),
       status: a.status,

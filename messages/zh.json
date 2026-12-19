@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "工作订单",
@@ -1981,8 +1979,6 @@
       "identity": "我的身份",
       "company": "公司和KYB",
       "crypto": "加密钱包",
-      "account": "IBAN账户",
-      "card": "卡",
       "transfers": "转账",
       "receipts": "收据",
       "producer": "成为生产者",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "等待提供者",
       "crypto": "等待网络",
-      "account": "等待EMI",
-      "card": "等待处理",
       "transfers": "等待法律意见"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "已决定",
       "reviewer": "审核人",
       "assets": "资产",
-      "account": "IBAN已开通",
       "back": "返回申请列表",
-      "noDocuments": "未附加文件"
+      "noDocuments": "未附加文件",
+      "account": "资金账本已开启"
     },
     "navListings": "列表",
     "navZones": "区域和价格",
@@ -3074,7 +3068,6 @@
     "eyebrow": "平台",
     "title": "费用计划",
     "intro": "根据合作伙伴类型和计划收取交易、充电和预订的佣金。没有计划的合作伙伴支付默认费用；有个别条款的合作伙伴支付这些费用。",
-    "cardsClosed": "卡片费用——发行、服务、互换——由卡片计划和 EMI 设定。尚未签署合同，因此它们不在此处：虚构的互换率在真实发票上将是错误的数字。",
     "plans": "计划",
     "newPlan": "新计划",
     "noPlans": "还没有计划。在创建计划之前，平台对交易收取内置的1%费用，对充电收取2%费用。",

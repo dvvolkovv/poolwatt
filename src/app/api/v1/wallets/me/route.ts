@@ -3,7 +3,6 @@ import { ok, sessionUser, unauthorized } from "@/lib/exchange/api";
 import { readWallets } from "@/lib/exchange/wallet-service";
 import { prisma } from "@/lib/prisma";
 import { num } from "@/lib/exchange/decimal";
-import { publishableIban } from "@/lib/exchange/gates";
 import { roundPrice } from "@/lib/exchange/precision";
 
 export async function GET() {
@@ -22,7 +21,7 @@ export async function GET() {
 
   const account = await prisma.settlementAccount.findUnique({
     where: { userId: user.id },
-    select: { id: true, iban: true, currency: true, balance: true, status: true },
+    select: { id: true, currency: true, balance: true, status: true },
   });
 
   return ok({
@@ -30,7 +29,7 @@ export async function GET() {
     averagePurchasePrice: boughtKwh > 0 ? roundPrice(boughtValue / boughtKwh) : null,
     lifetimeBoughtKwh: Math.round(boughtKwh * 1000) / 1000,
     account: account
-      ? { ...account, iban: publishableIban(account.iban), balance: num(account.balance) }
+      ? { ...account, balance: num(account.balance) }
       : null,
   });
 }

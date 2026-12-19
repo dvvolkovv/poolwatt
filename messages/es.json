@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "Mi estación",
       "coop": "Cooperativa",
-      "account": "Cuenta",
-      "card": "Tarjeta",
       "contacts": "Contactos y transferencias",
       "roaming": "Roaming",
       "work": "Órdenes de trabajo",
@@ -1981,8 +1979,6 @@
       "identity": "Mi identidad",
       "company": "Empresa y KYB",
       "crypto": "Billetera crypto",
-      "account": "Cuenta IBAN",
-      "card": "Tarjeta",
       "transfers": "Transferencias",
       "receipts": "Recibos",
       "producer": "Convertirse en productor",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "esperando a un proveedor",
       "crypto": "esperando a una red",
-      "account": "esperando al EMI",
-      "card": "esperando procesamiento",
       "transfers": "esperando un dictamen legal"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Decidido",
       "reviewer": "Revisor",
       "assets": "Activos",
-      "account": "IBAN abierto",
       "back": "Volver a solicitudes",
-      "noDocuments": "No se adjuntaron documentos"
+      "noDocuments": "No se adjuntaron documentos",
+      "account": "Libro de cuentas abierto"
     },
     "navListings": "Listados",
     "navZones": "Zonas y precios",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Plataforma",
     "title": "Planes de tarifas",
     "intro": "Comisión en transacciones, carga y reservas, por tipo de socio y plan. Un socio sin plan paga el predeterminado; un socio con términos individuales paga esos.",
-    "cardsClosed": "Las tarifas de tarjetas — emisión, servicio, intercambio — son establecidas por el esquema de tarjeta y el EMI. Aún no hay contrato, por lo que no están aquí: una tasa de intercambio inventada sería un número incorrecto en una factura real.",
     "plans": "Planes",
     "newPlan": "Nuevo plan",
     "noPlans": "Aún no hay planes. Hasta que se cree uno, la plataforma cobra el 1 % incorporado en las transacciones y el 2 % en la carga.",

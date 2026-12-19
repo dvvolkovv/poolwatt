@@ -1,8 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   FeatureClosedError,
-  assertCampaignFiatFundingOpen,
-  assertCardTariffsOpen,
+  assertCampaignMoneyFundingOpen,
   assertAggregatorOpen,
   assertCoopPayoutContractOpen,
   assertPlwtHoldsOpen,
@@ -10,9 +10,9 @@ import {
   assertHubRoamingOpen,
   assertMatchingEngineOn,
   assertOcppOpen,
-  campaignFiatFundingOpen,
-  cardTariffsOpen,
-  ibansOpen,
+  campaignMoneyFundingOpen,
+  cryptoAcquiringOpen,
+  receiptRefundsOpen,
   aggregatorOpen,
   coopPayoutContractOpen,
   plwtHoldsOpen,
@@ -20,28 +20,8 @@ import {
   hubRoamingOpen,
   matchingEngineOn,
   ocppOpen,
-  publishableIban,
   transfersOpen,
 } from "./gates";
-
-describe("IBAN gate — ТЗ §19, §21", () => {
-  it("is closed by default", () => {
-    expect(ibansOpen({})).toBe(false);
-    expect(ibansOpen({ NODE_ENV: "development" })).toBe(false);
-  });
-
-  it("opens only as a sandbox and never in production", () => {
-    expect(ibansOpen({ IBAN_PROVIDER: "sandbox", NODE_ENV: "test" })).toBe(true);
-    expect(ibansOpen({ IBAN_PROVIDER: "sandbox", NODE_ENV: "production" })).toBe(false);
-    expect(ibansOpen({ IBAN_PROVIDER: "real", NODE_ENV: "test" })).toBe(false);
-  });
-
-  it("hides every stored IBAN while closed", () => {
-    expect(publishableIban("LT122100000000001000", { NODE_ENV: "production", IBAN_PROVIDER: "sandbox" })).toBeNull();
-    expect(publishableIban("LT122100000000001000", { NODE_ENV: "test", IBAN_PROVIDER: "sandbox" })).toBe("LT122100000000001000");
-    expect(publishableIban(null, { NODE_ENV: "test", IBAN_PROVIDER: "sandbox" })).toBeNull();
-  });
-});
 
 describe("transfer gate — ТЗ §24.4", () => {
   it("opens only on an explicit true", () => {
@@ -54,30 +34,35 @@ describe("transfer gate — ТЗ §24.4", () => {
 });
 
 describe("campaign money gate — ТЗ §42 'Источник финансирования'", () => {
+  const crypto = { CRYPTO_ACQUIRING: "true" };
+
   it("opens only on an explicit true", () => {
-    expect(campaignFiatFundingOpen({})).toBe(false);
+    expect(campaignMoneyFundingOpen({})).toBe(false);
     for (const v of ["", "1", "yes", "TRUE", "false"]) {
-      expect(campaignFiatFundingOpen({ CAMPAIGN_FIAT_FUNDING: v }), v).toBe(false);
+      expect(campaignMoneyFundingOpen({ ...crypto, CAMPAIGN_MONEY_FUNDING: v }), v).toBe(false);
     }
-    expect(campaignFiatFundingOpen({ CAMPAIGN_FIAT_FUNDING: "true" })).toBe(true);
+    expect(campaignMoneyFundingOpen({ ...crypto, CAMPAIGN_MONEY_FUNDING: "true" })).toBe(true);
   });
 
-  it("refuses rather than invents a reserve on an account nobody issued", () => {
-    expect(() => assertCampaignFiatFundingOpen()).toThrow(FeatureClosedError);
+  it("stays shut without crypto acquiring: money reaches a partner no other way", () => {
+    expect(campaignMoneyFundingOpen({ CAMPAIGN_MONEY_FUNDING: "true" })).toBe(false);
+  });
+
+  it("refuses rather than invents a reserve nobody funded", () => {
+    expect(() => assertCampaignMoneyFundingOpen()).toThrow(FeatureClosedError);
   });
 });
 
-describe("card tariff gate — ТЗ §53", () => {
-  it("opens only on an explicit true", () => {
-    expect(cardTariffsOpen({})).toBe(false);
-    for (const v of ["", "1", "yes", "TRUE", "false"]) {
-      expect(cardTariffsOpen({ CARD_TARIFFS_ENABLED: v }), v).toBe(false);
-    }
-    expect(cardTariffsOpen({ CARD_TARIFFS_ENABLED: "true" })).toBe(true);
+describe("receipt refund gate — ТЗ §46", () => {
+  it("is shut until crypto acquiring is connected", () => {
+    expect(receiptRefundsOpen({})).toBe(false);
+    expect(receiptRefundsOpen({ RECEIPT_REFUNDS: "open" })).toBe(false);
+    expect(receiptRefundsOpen({ CRYPTO_ACQUIRING: "true" })).toBe(false);
   });
 
-  it("refuses rather than invents an interchange rate", () => {
-    expect(() => assertCardTariffsOpen()).toThrow(FeatureClosedError);
+  it("opens on the owner's word once there is a rail to refund along", () => {
+    expect(receiptRefundsOpen({ RECEIPT_REFUNDS: "open", CRYPTO_ACQUIRING: "true" })).toBe(true);
+    expect(cryptoAcquiringOpen({ CRYPTO_ACQUIRING: "true" })).toBe(true);
   });
 });
 
@@ -254,5 +239,23 @@ describe("hubRoamingOpen — роуминг через хаб", () => {
   it("отказывает словами про договор, а не «не включено»", () => {
     expect(() => assertHubRoamingOpen({})).toThrow(FeatureClosedError);
     expect(() => assertHubRoamingOpen({})).toThrow(/провайдер/i);
+  });
+});
+
+// Решение владельца 2026-12-19: банковского контура в проекте нет — ни IBAN, ни
+// SEPA, ни карт. Деньги входят и выходят только криптоэквайрингом Trientes.
+// Сторож нужен потому, что вернуть такой гейт — одна строка, а на экране это
+// снова выглядит как обещание банковского счёта, которого никто не откроет.
+describe("no bank rails anywhere in the gates (решение владельца 2026-12-19)", () => {
+  const source = readFileSync(new URL("./gates.ts", import.meta.url), "utf8");
+
+  it("knows nothing about IBANs, SEPA or card schemes", () => {
+    for (const word of ["iban", "sepa", "interchange", "card scheme", "EMI"]) {
+      expect(source.toLowerCase(), word).not.toContain(word.toLowerCase());
+    }
+  });
+
+  it("exports no card tariff gate", () => {
+    expect(source).not.toContain("cardTariffs");
   });
 });

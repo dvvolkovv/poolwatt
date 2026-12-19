@@ -2,7 +2,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { domainError, ok, parseBody, sessionUser, unauthorized } from "@/lib/exchange/api";
-import { publishableIban } from "@/lib/exchange/gates";
 import { createCompany } from "@/lib/exchange/listing-service";
 import { prisma } from "@/lib/prisma";
 
@@ -51,7 +50,7 @@ export async function GET() {
   const companies = await prisma.company.findMany({
     where: { ownerUserId: user.id },
     include: {
-      settlementAccount: { select: { id: true, iban: true, currency: true, status: true } },
+      settlementAccount: { select: { id: true, currency: true, status: true } },
       _count: { select: { assets: true } },
     },
     orderBy: { createdAt: "desc" },
@@ -65,10 +64,7 @@ export async function GET() {
       type: c.type,
       kybStatus: c.kybStatus,
       assets: c._count.assets,
-      account: c.settlementAccount && {
-        ...c.settlementAccount,
-        iban: publishableIban(c.settlementAccount.iban),
-      },
+      account: c.settlementAccount,
     })),
   });
 }

@@ -3,7 +3,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { publishableIban } from "@/lib/exchange/gates";
 import { prisma } from "@/lib/prisma";
 import { num } from "@/lib/exchange/decimal";
 import { DecisionForm } from "@/components/exchange/decision-form";
@@ -30,7 +29,7 @@ export default async function AdminListingDetailPage({
           assets: {
             select: { id: true, name: true, kind: true, capacityKw: true, status: true },
           },
-          settlementAccount: { select: { iban: true, currency: true } },
+          settlementAccount: { select: { currency: true, openedAt: true } },
         },
       },
       reviewer: { select: { username: true } },
@@ -77,7 +76,11 @@ export default async function AdminListingDetailPage({
         <Field label={t("reviewer")} value={application.reviewer?.username ?? "—"} />
         <Field
           label={t("account")}
-          value={publishableIban(application.company.settlementAccount?.iban) ?? "—"}
+          value={
+            application.company.settlementAccount?.openedAt
+              .toISOString()
+              .slice(0, 10) ?? "—"
+          }
         />
       </dl>
 

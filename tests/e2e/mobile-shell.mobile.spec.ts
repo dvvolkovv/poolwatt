@@ -79,10 +79,15 @@ test("the profile board lists the account group and the way out", async ({ page 
 test("a closed possibility stays a tile and says what it waits for", async ({ page }) => {
   await signInWithPassword(page, USER, "ru");
   await page.goto("/ru/app/profile");
-  const iban = page.getByTestId("tile-account");
-  await expect(iban).toBeVisible();
-  await expect(iban).toHaveAttribute("aria-disabled", "true");
-  await expect(iban).toContainText("ждёт EMI");
+  const identity = page.getByTestId("tile-identity");
+  await expect(identity).toBeVisible();
+  await expect(identity).toHaveAttribute("aria-disabled", "true");
+  await expect(identity).toContainText("ждёт провайдера");
+
+  // Решение владельца 2026-12-19: банковского счёта и карты в проекте нет —
+  // не закрытая плитка, а ни одной плитки.
+  await expect(page.getByTestId("tile-card")).toHaveCount(0);
+  await expect(page.getByTestId("tile-account")).toHaveCount(0);
 });
 
 test("the old hub address still leads somewhere: to the profile", async ({ page }) => {

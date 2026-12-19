@@ -6,7 +6,7 @@
 
 import type { CampaignStatus, CampaignTrigger, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { assertCampaignFiatFundingOpen } from "@/lib/exchange/gates";
+import { assertCampaignMoneyFundingOpen } from "@/lib/exchange/gates";
 import { num, numOrNull } from "@/lib/exchange/decimal";
 import { roundKwh } from "@/lib/exchange/precision";
 import { normalizePromoCode } from "./promo-code";
@@ -84,7 +84,7 @@ async function validate(
   if (input.fundingSource === "FIAT") {
     // §42's money half needs the EMI; the gate says so rather than us
     // pretending a reserve exists.
-    assertCampaignFiatFundingOpen();
+    assertCampaignMoneyFundingOpen();
   }
 
   const gift = input.giftKwh ?? (current ? num(current.giftKwh) : undefined);

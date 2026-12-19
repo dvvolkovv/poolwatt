@@ -1,6 +1,11 @@
-// Features that stay shut until something outside the code exists: a bank that
-// issues IBANs (ТЗ §19, §21), a lawyer's opinion on transfers (§24.4), a
-// security token for the external price feed (§6, §16.5).
+// Features that stay shut until something outside the code exists: a lawyer's
+// opinion on transfers (ТЗ §24.4), a security token for the external price feed
+// (§6, §16.5), a bridge to a charging network (§34).
+//
+// Решение владельца 2026-12-19: банковского контура у проекта нет вовсе.
+// Деньги входят и выходят только криптоэквайрингом Trientes, поэтому здесь нет
+// и не будет гейта на банковские реквизиты или карты — см.
+// `docs/superpowers/specs/2026-12-19-crypto-only-settlement-design.md`.
 
 type Env = Record<string, string | undefined>;
 
@@ -9,44 +14,22 @@ export class FeatureClosedError extends Error {}
 
 /**
  * §46 — a wrong *amount* on a receipt is not a wrong document, it is money the
- * driver should get back, and giving money back needs the payment provider
- * nobody has connected. Until then support can correct what a document says
+ * driver should get back, and giving money back needs a rail to give it along.
+ * The only rail this project has is crypto acquiring, so a refund waits for it
+ * and for the owner's word. Until then support can correct what a document says
  * about itself, and a claim about the amount is answered with this, not with
  * a document that says a refund happened.
  */
 export function receiptRefundsOpen(env: Env = process.env): boolean {
-  return env.RECEIPT_REFUNDS === "open" && env.PAYMENT_PROVIDER !== undefined;
+  return env.RECEIPT_REFUNDS === "open" && cryptoAcquiringOpen(env);
 }
 
 export function assertReceiptRefundsOpen(): void {
   if (!receiptRefundsOpen()) {
     throw new FeatureClosedError(
-      "A refund needs the payment provider, which is not connected yet: the amounts on a receipt cannot be corrected",
+      "A refund needs crypto acquiring, which is not connected yet: the amounts on a receipt cannot be corrected",
     );
   }
-}
-
-/**
- * IBANs are issued by the EMI. Until that integration exists the only source is
- * a local generator that invents account numbers, so it is a sandbox and never
- * runs in production: money sent to an invented IBAN is lost.
- */
-export function ibansOpen(env: Env = process.env): boolean {
-  return env.IBAN_PROVIDER === "sandbox" && env.NODE_ENV !== "production";
-}
-
-export function assertIbansOpen(): void {
-  if (!ibansOpen()) {
-    throw new FeatureClosedError("Settlement accounts are not available yet");
-  }
-}
-
-/** The IBAN if it may be shown to anyone, otherwise null. */
-export function publishableIban(
-  iban: string | null | undefined,
-  env: Env = process.env,
-): string | null {
-  return iban && ibansOpen(env) ? iban : null;
 }
 
 /** §24.4 — "подтвердить юридическим заключением до запуска функции". */
@@ -94,42 +77,20 @@ export function assertPushOpen(): void {
  * §42 "Источник финансирования: резерв с расчётного счёта партнёра или из его
  * выработки (токенов)" — and §42's "Бюджет … в деньгах".
  *
- * The money half needs the partner's settlement account, which only the EMI
- * can issue (§19), and a way to put money on it, which does not exist either
- * (US-07). A campaign funded with money we cannot hold would be a promise to
- * a driver nobody is paying for, so it stays shut. Closed never means "no
- * campaigns": a campaign funded by the partner's own generation works
- * end-to-end today.
+ * Деньги на счёт партнёра могут прийти только криптоэквайрингом (решение
+ * владельца 2026-12-19), поэтому денежный бюджет кампании ждёт его: кампания,
+ * обеспеченная деньгами, которых мы не умеем принять, — это обещание водителю
+ * за чужой счёт. Закрыто никогда не означает «кампаний нет»: кампания из
+ * собственной выработки партнёра работает насквозь уже сегодня.
  */
-export function campaignFiatFundingOpen(env: Env = process.env): boolean {
-  return env.CAMPAIGN_FIAT_FUNDING === "true";
+export function campaignMoneyFundingOpen(env: Env = process.env): boolean {
+  return env.CAMPAIGN_MONEY_FUNDING === "true" && cryptoAcquiringOpen(env);
 }
 
-export function assertCampaignFiatFundingOpen(): void {
-  if (!campaignFiatFundingOpen()) {
+export function assertCampaignMoneyFundingOpen(): void {
+  if (!campaignMoneyFundingOpen()) {
     throw new FeatureClosedError(
       "Campaigns funded with money are not available yet; fund from your own generation",
-    );
-  }
-}
-
-/**
- * §53 "Карточные тарифы: выпуск и обслуживание white label карт,
- * интерчейндж."
- *
- * Interchange is not a number anybody at Poolwatt gets to choose: the card
- * scheme sets it and the EMI passes it on. Issuing and servicing fees come
- * from the same contract. Until there is one, a card tariff in this system
- * would be an invented price on a product that does not exist (§19).
- */
-export function cardTariffsOpen(env: Env = process.env): boolean {
-  return env.CARD_TARIFFS_ENABLED === "true";
-}
-
-export function assertCardTariffsOpen(): void {
-  if (!cardTariffsOpen()) {
-    throw new FeatureClosedError(
-      "Card tariffs are set by the card scheme and the EMI, and there is no contract yet",
     );
   }
 }

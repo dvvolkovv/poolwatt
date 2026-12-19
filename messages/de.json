@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "Meine Station",
       "coop": "Genossenschaft",
-      "account": "Konto",
-      "card": "Karte",
       "contacts": "Kontakte und Überweisungen",
       "roaming": "Roaming",
       "work": "Aufträge",
@@ -1981,8 +1979,6 @@
       "identity": "Meine Identität",
       "company": "Unternehmen und KYB",
       "crypto": "Krypto-Wallet",
-      "account": "IBAN-Konto",
-      "card": "Karte",
       "transfers": "Überweisungen",
       "receipts": "Quittungen",
       "producer": "Produzent werden",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "wartet auf einen Anbieter",
       "crypto": "wartet auf ein Netzwerk",
-      "account": "wartet auf die EMI",
-      "card": "wartet auf die Verarbeitung",
       "transfers": "wartet auf eine rechtliche Stellungnahme"
     },
     "complaint": {
@@ -2149,9 +2143,9 @@
       "decided": "Entscheidung getroffen",
       "reviewer": "Überprüfer",
       "assets": "Vermögenswerte",
-      "account": "IBAN eröffnet",
       "back": "Zurück zu den Anträgen",
-      "noDocuments": "Keine Dokumente angehängt"
+      "noDocuments": "Keine Dokumente angehängt",
+      "account": "Geldbuch geöffnet"
     },
     "navListings": "Listings",
     "navZones": "Zonen und Preise",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Plattform",
     "title": "Gebührenpläne",
     "intro": "Provision auf Geschäfte, Ladevorgänge und Buchungen, nach Partnerart und Plan. Ein Partner ohne Plan zahlt den Standard; ein Partner mit individuellen Bedingungen zahlt diese.",
-    "cardsClosed": "Kartentarife — Ausgabe, Service, Interchange — werden von dem Kartenschema und dem EMI festgelegt. Es gibt noch keinen Vertrag, daher sind sie hier nicht aufgeführt: ein erfundener Interchange-Satz wäre eine falsche Zahl auf einer echten Rechnung.",
     "plans": "Pläne",
     "newPlan": "Neuer Plan",
     "noPlans": "Noch keine Pläne. Bis einer erstellt wird, erhebt die Plattform die integrierten 1 % auf Geschäfte und 2 % auf Ladevorgänge.",

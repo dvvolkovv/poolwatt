@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "作業指示",
@@ -1981,8 +1979,6 @@
       "identity": "私のアイデンティティ",
       "company": "会社とKYB",
       "crypto": "暗号ウォレット",
-      "account": "IBANアカウント",
-      "card": "カード",
       "transfers": "送金",
       "receipts": "領収書",
       "producer": "プロデューサーになる",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "プロバイダーを待っています",
       "crypto": "ネットワークを待っています",
-      "account": "EMIを待っています",
-      "card": "処理を待っています",
       "transfers": "法的意見を待っています"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "決定済み",
       "reviewer": "レビュアー",
       "assets": "資産",
-      "account": "IBANが開設されました",
       "back": "申請一覧に戻る",
-      "noDocuments": "添付された文書はありません"
+      "noDocuments": "添付された文書はありません",
+      "account": "資金台帳が開かれました"
     },
     "navListings": "リスティング",
     "navZones": "ゾーンと価格",
@@ -3074,7 +3068,6 @@
     "eyebrow": "プラットフォーム",
     "title": "手数料プラン",
     "intro": "取引、充電、予約に対する手数料、パートナーの種類とプランによって異なります。プランのないパートナーはデフォルトの料金を支払い、個別条件のあるパートナーはそれに従います。",
-    "cardsClosed": "カード料金 — 発行、サービス、インターチェンジ — はカードスキームとEMIによって設定されます。まだ契約がないため、ここにはありません：考案されたインターチェンジレートは実際の請求書の誤った数字になります。",
     "plans": "プラン",
     "newPlan": "新しいプラン",
     "noPlans": "まだプランはありません。プランが作成されるまで、プラットフォームは取引に対して1％、充電に対して2％の手数料を請求します。",

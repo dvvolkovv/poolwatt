@@ -270,8 +270,8 @@ describe("resolveFeeRates — §53's order of precedence", () => {
   });
 });
 
-describe("§53 card tariffs", () => {
-  it("refuses an interchange rate while there is no card contract", async () => {
+describe("§53 card tariffs — снято решением владельца 2026-12-19", () => {
+  it("refuses an interchange rate: this system issues no cards", async () => {
     await expect(
       savePlan({ name: `${PREFIX}cards`, cardIssueFiat: 5 }),
     ).rejects.toThrow(/card/i);

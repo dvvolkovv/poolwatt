@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "작업 지시",
@@ -1981,8 +1979,6 @@
       "identity": "내 신원",
       "company": "회사 및 KYB",
       "crypto": "암호화 지갑",
-      "account": "IBAN 계좌",
-      "card": "카드",
       "transfers": "이체",
       "receipts": "영수증",
       "producer": "생산자가 되기",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "제공자를 기다리는 중",
       "crypto": "네트워크 선택 대기 중",
-      "account": "EMI 대기 중",
-      "card": "처리 대기 중",
       "transfers": "법률 의견 대기 중"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "결정됨",
       "reviewer": "검토자",
       "assets": "자산",
-      "account": "IBAN 개설됨",
       "back": "신청서 목록으로 돌아가기",
-      "noDocuments": "첨부된 문서 없음"
+      "noDocuments": "첨부된 문서 없음",
+      "account": "돈 장부가 열림"
     },
     "navListings": "리스트",
     "navZones": "구역 및 가격",
@@ -3138,7 +3132,6 @@
     "eyebrow": "플랫폼",
     "title": "수수료 계획",
     "intro": "거래, 충전 및 예약에 대한 수수료는 파트너 유형 및 계획에 따라 다릅니다. 계획이 없는 파트너는 기본 요금을 지불하며, 개별 조건이 있는 파트너는 해당 조건에 따라 지불합니다.",
-    "cardsClosed": "카드 요금제 — 발급, 서비스, 인터체인지 — 는 카드 스킴과 EMI에 의해 설정됩니다. 계약이 아직 체결되지 않았으므로 여기에 없습니다: 가상의 인터체인지 요율은 실제 청구서에서 잘못된 숫자가 될 것입니다.",
     "plans": "계획",
     "newPlan": "새 계획",
     "noPlans": "아직 계획이 없습니다. 하나가 생성될 때까지 플랫폼은 거래에 대해 1%의 내장 수수료와 충전에 대해 2%를 부과합니다.",

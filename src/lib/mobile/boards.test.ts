@@ -90,19 +90,20 @@ describe("profileGroups — закрытые возможности", () => {
       .flatMap((g) => g.tiles)
       .find((t) => t.key === key);
 
-  it("помечает личность, крипто-кошелёк и карту закрытыми всегда", () => {
+  it("помечает личность и крипто-кошелёк закрытыми всегда", () => {
     expect(tile(PLAIN, "identity")?.gated).toBe(true);
     expect(tile(PLAIN, "crypto")?.gated).toBe(true);
-    expect(tile(PLAIN, "card")?.gated).toBe(true);
   });
 
-  it("закрывает счёт IBAN, пока гейт §19 закрыт, и открывает вместе с ним", () => {
-    expect(tile(PLAIN, "account")?.gated).toBe(true);
-    expect(
-      profileGroups(PLAIN, { IBAN_PROVIDER: "sandbox", NODE_ENV: "test" })
-        .flatMap((g) => g.tiles)
-        .find((t) => t.key === "account")?.gated,
-    ).toBe(false);
+  // Решение владельца 2026-12-19: банковского счёта и карты в проекте нет.
+  // Плитка, подписанная «ждёт EMI», обещала бы то, чего не будет, — поэтому её
+  // не закрыли, а убрали вовсе.
+  it("не показывает ни банковского счёта, ни карты", () => {
+    const all = profileGroups({ ...PLAIN, isOperator: true, isStaff: true, hasAsset: true })
+      .flatMap((g) => g.tiles)
+      .map((t) => t.key as string);
+    expect(all).not.toContain("card");
+    expect(all.filter((k) => k === "account")).toHaveLength(0);
   });
 
   it("закрывает переводы, пока нет заключения юриста §24.4", () => {

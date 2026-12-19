@@ -1207,9 +1207,9 @@
       "decided": "Rozhodnuté",
       "reviewer": "Posúdil",
       "assets": "Objekty",
-      "account": "IBAN otvorený",
       "back": "Späť na žiadosti",
-      "noDocuments": "Žiadne priložené dokumenty"
+      "noDocuments": "Žiadne priložené dokumenty",
+      "account": "Otvorený účet peňazí"
     },
     "navListings": "Listing",
     "navZones": "Zóny a ceny",
@@ -2508,7 +2508,6 @@
     "eyebrow": "Platforma",
     "title": "Tarifné plány",
     "intro": "Provízia z obchodu, nabíjania a rezervácie — podľa typu partnera a plánu. Partner bez plánu platí podľa predvoleného; partner s individuálnymi podmienkami podľa nich.",
-    "cardsClosed": "Kartové tarify — vydanie, správa, interchange — určuje kartová schéma a EMI. Zmluva ešte nie je, takže tu nie sú: vymyslená sadzba interchange by bola nesprávne číslo na skutočnej faktúre.",
     "plans": "Plány",
     "newPlan": "Nový plán",
     "noPlans": "Zatiaľ žiadne plány. Kým nejaký nevznikne, platforma si berie zabudované 1 % z obchodu a 2 % z nabíjania.",
@@ -2930,8 +2929,6 @@
       "station": "Moja stanica",
       "coop": "Družstvo",
       "bookings": "Rezervácie",
-      "account": "Účet",
-      "card": "Karta",
       "contacts": "Kontakty a prevody",
       "roaming": "Roaming",
       "support": "Podpora",
@@ -3382,8 +3379,6 @@
       "identity": "Moja identita",
       "company": "Firma a KYB",
       "crypto": "Krypto peňaženka",
-      "account": "Účet IBAN",
-      "card": "Karta",
       "transfers": "Prevody",
       "receipts": "Doklady",
       "producer": "Stať sa výrobcom",
@@ -3398,8 +3393,6 @@
     "destClosed": {
       "identity": "čaká na poskytovateľa",
       "crypto": "čaká na výber siete",
-      "account": "čaká na EMI",
-      "card": "čaká na processing",
       "transfers": "čaká na právne stanovisko"
     },
     "complaint": {

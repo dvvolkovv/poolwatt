@@ -1207,7 +1207,7 @@
       "decided": "Decided",
       "reviewer": "Reviewer",
       "assets": "Assets",
-      "account": "IBAN opened",
+      "account": "Money ledger opened",
       "back": "Back to applications",
       "noDocuments": "No documents attached"
     },
@@ -2572,7 +2572,6 @@
     "eyebrow": "Platform",
     "title": "Fee plans",
     "intro": "Commission on trades, charging and bookings, by partner type and plan. A partner on no plan pays the default; a partner with individual terms pays those.",
-    "cardsClosed": "Card tariffs — issuing, servicing, interchange — are set by the card scheme and the EMI. There is no contract yet, so they are not here: an invented interchange rate would be a wrong number on a real invoice.",
     "plans": "Plans",
     "newPlan": "New plan",
     "noPlans": "No plans yet. Until one is created, the platform charges the built-in 1 % on trades and 2 % on charging.",
@@ -2994,8 +2993,6 @@
       "station": "My station",
       "coop": "Cooperative",
       "bookings": "Bookings",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "support": "Support",
@@ -3446,8 +3443,6 @@
       "identity": "My identity",
       "company": "Company and KYB",
       "crypto": "Crypto wallet",
-      "account": "IBAN account",
-      "card": "Card",
       "transfers": "Transfers",
       "receipts": "Receipts",
       "producer": "Become a producer",
@@ -3462,8 +3457,6 @@
     "destClosed": {
       "identity": "waiting for a provider",
       "crypto": "waiting for a network",
-      "account": "waiting for the EMI",
-      "card": "waiting for processing",
       "transfers": "waiting for a legal opinion"
     },
     "complaint": {

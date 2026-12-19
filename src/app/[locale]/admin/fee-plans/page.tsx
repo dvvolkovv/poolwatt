@@ -3,7 +3,6 @@
 
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { cardTariffsOpen } from "@/lib/exchange/gates";
 import { readPartnerPlans, readPlans } from "@/lib/pricing/fee-plan-service";
 import { AssignForm, PlanForm } from "@/components/pricing/fee-plan-forms";
 
@@ -65,12 +64,6 @@ export default async function FeePlansPage({
       <div className="text-[11px] uppercase tracking-[0.18em] text-muted">{t("eyebrow")}</div>
       <h1 className="mb-2 text-[28px] font-bold">{t("title")}</h1>
       <p className="mb-2 text-sm text-muted">{t("intro")}</p>
-      {!cardTariffsOpen() && (
-        <p className="mb-8 text-[13px] text-muted" data-testid="card-tariffs-note">
-          {t("cardsClosed")}
-        </p>
-      )}
-
       <section className="mb-12">
         <h2 className="mb-3 text-[13px] uppercase tracking-[0.14em] text-muted">{t("plans")}</h2>
         {plans.length === 0 ? (

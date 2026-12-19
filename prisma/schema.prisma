@@ -2553,8 +2553,6 @@ model SettlementAccount {
   company   Company?                @relation(fields: [companyId], references: [id], onDelete: Cascade)
   userId    String?                 @unique
   user      User?                   @relation("UserSettlementAccount", fields: [userId], references: [id], onDelete: Cascade)
-  iban      String                  @unique
-  bic       String?
   currency  String                  @default("EUR")
   balance   Decimal                 @default(0) @db.Decimal(18, 2)
   status    SettlementAccountStatus @default(ACTIVE)

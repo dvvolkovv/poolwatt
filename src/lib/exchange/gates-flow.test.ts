@@ -110,36 +110,28 @@ describe("settlement accounts", () => {
   const accounts = (where: Prisma.SettlementAccountWhereInput) =>
     prisma.settlementAccount.count({ where });
 
-  it("cannot be opened while no bank issues the IBAN", async () => {
-    vi.stubEnv("IBAN_PROVIDER", "");
-    await expect(openUserAccount(prisma, user.friend)).rejects.toThrow(FeatureClosedError);
-    await expect(openCompanyAccount(prisma, producerId)).rejects.toThrow(FeatureClosedError);
-    expect(await accounts({ OR: [{ userId: user.friend }, { companyId: producerId }] })).toBe(0);
+  it("opens without any provider now that there is no bank in the way", async () => {
+    const account = await openCompanyAccount(prisma, producerId);
+    expect(account.companyId).toBe(producerId);
+    expect(await accounts({ companyId: producerId })).toBe(1);
+    // Повтор не заводит второй счёт.
+    expect((await openCompanyAccount(prisma, producerId)).id).toBe(account.id);
   });
 
-  it("cannot be opened in production even when the sandbox is switched on", async () => {
-    vi.stubEnv("IBAN_PROVIDER", "sandbox");
-    vi.stubEnv("NODE_ENV", "production");
-    await expect(openUserAccount(prisma, user.friend)).rejects.toThrow(FeatureClosedError);
-    expect(await accounts({ userId: user.friend })).toBe(0);
-  });
-
-  it("needs KYC for a person (§21)", async () => {
-    vi.stubEnv("IBAN_PROVIDER", "sandbox");
+  it("still needs KYC for a person (§21)", async () => {
     await expect(openUserAccount(prisma, user.pending)).rejects.toThrow(/KYC/);
     expect(await accounts({ userId: user.pending })).toBe(0);
-    expect((await openUserAccount(prisma, user.friend)).iban).toMatch(/^LT\d{18}$/);
+    expect((await openUserAccount(prisma, user.friend)).userId).toBe(user.friend);
   });
 
   it("does not hold up a listing decision", async () => {
-    vi.stubEnv("IBAN_PROVIDER", "");
     const company = await makeCompany("applicant");
     const application = await submitApplication({
       companyId: company.id,
       actorUserId: user.owner,
       documents: [{ name: "l.pdf", url: "https://example.test/l.pdf", bytes: 10, mime: "application/pdf" }],
     });
-    // §4 — screening is what gates an approval; a shut IBAN gate is not.
+    // §4 — одобрение держит скрининг, и только он.
     for (const kind of ["KYB", "SANCTIONS"] as const) {
       await recordScreening({
         companyId: company.id, kind, result: "CLEAR", provider: "manual",

@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "My station",
       "coop": "Cooperative",
-      "account": "Account",
-      "card": "Card",
       "contacts": "Contacts and transfers",
       "roaming": "Roaming",
       "work": "İş tapşırıqları",
@@ -1981,8 +1979,6 @@
       "identity": "Mənim şəxsiyyətim",
       "company": "Şirkət və KYB",
       "crypto": "Kripto-çəkmə",
-      "account": "IBAN hesabı",
-      "card": "Kart",
       "transfers": "Köçürmələr",
       "receipts": "Qəbzlər",
       "producer": "İstehsalçı olun",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "provayderi gözləyir",
       "crypto": "şəbəkəni gözləyir",
-      "account": "EMI-ni gözləyir",
-      "card": "emal olunmağı gözləyir",
       "transfers": "hüquqi rəy gözləyir"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Qərar verildi",
       "reviewer": "İnceleyen",
       "assets": "Aktivlər",
-      "account": "IBAN açıldı",
       "back": "Müraciətlərə qayıt",
-      "noDocuments": "Sənədlər əlavə edilməyib"
+      "noDocuments": "Sənədlər əlavə edilməyib",
+      "account": "Pul kitabçası açıldı"
     },
     "navListings": "Lisitnglər",
     "navZones": "Zonalar və qiymətlər",
@@ -3138,7 +3132,6 @@
     "eyebrow": "Platforma",
     "title": "Haqq planları",
     "intro": "Ticarət, şarj və rezervasiyalar üzrə komissiya, tərəfdaş növü və planla. Plana malik olmayan tərəfdaş standart ödəyir; fərdi şərtləri olan tərəfdaş isə onlara uyğun ödəyir.",
-    "cardsClosed": "Kart tarifləri — buraxılış, xidmət, interçeynd — kart sxemi və EMI tərəfindən təyin edilir. Hələ müqavilə yoxdur, buna görə burada deyillər: icad edilmiş interçeynd dərəcəsi real fakturada yanlış rəqəm olardı.",
     "plans": "Planlar",
     "newPlan": "Yeni plan",
     "noPlans": "Hələ plan yoxdur. Bir plan yaradılana qədər platforma ticarətlərdən 1% və şarjdan 2% alır.",

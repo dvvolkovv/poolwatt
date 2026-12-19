@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { readCampaigns } from "@/lib/marketing/campaign-service";
-import { campaignFiatFundingOpen } from "@/lib/exchange/gates";
+import { campaignMoneyFundingOpen } from "@/lib/exchange/gates";
 import { CampaignForm } from "@/components/marketing/campaign-form";
 import { CampaignRowActions } from "@/components/marketing/campaign-row-actions";
 
@@ -72,7 +72,7 @@ export default async function CampaignsPage({
         </Link>
       </p>
       <p className="mb-2 text-sm text-muted">{t("intro")}</p>
-      {!campaignFiatFundingOpen() && (
+      {!campaignMoneyFundingOpen() && (
         <p className="mb-8 text-[13px] text-muted" data-testid="funding-note">
           {t("fiatClosed")}
         </p>

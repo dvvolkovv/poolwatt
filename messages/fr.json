@@ -1487,8 +1487,6 @@
     "sections": {
       "station": "Ma station",
       "coop": "Coopérative",
-      "account": "Compte",
-      "card": "Carte",
       "contacts": "Contacts et transferts",
       "roaming": "Roaming",
       "work": "Ordres de travail",
@@ -1981,8 +1979,6 @@
       "identity": "Mon identité",
       "company": "Société et KYB",
       "crypto": "Portefeuille crypto",
-      "account": "Compte IBAN",
-      "card": "Carte",
       "transfers": "Transferts",
       "receipts": "Reçus",
       "producer": "Devenir producteur",
@@ -1997,8 +1993,6 @@
     "destClosed": {
       "identity": "en attente d'un fournisseur",
       "crypto": "en attente d'un réseau",
-      "account": "en attente de l'EMI",
-      "card": "en attente de traitement",
       "transfers": "en attente d'un avis juridique"
     },
     "complaint": {
@@ -2100,9 +2094,9 @@
       "decided": "Décidé",
       "reviewer": "Réviseur",
       "assets": "Actifs",
-      "account": "IBAN ouvert",
       "back": "Retour aux candidatures",
-      "noDocuments": "Aucun document joint"
+      "noDocuments": "Aucun document joint",
+      "account": "Registre de fonds ouvert"
     },
     "navListings": "Annonces",
     "navZones": "Zones et prix",
@@ -3074,7 +3068,6 @@
     "eyebrow": "Plateforme",
     "title": "Plans de frais",
     "intro": "Commission sur les transactions, la recharge et les réservations, par type de partenaire et plan. Un partenaire sans plan paie le tarif par défaut ; un partenaire avec des conditions individuelles paie celles-ci.",
-    "cardsClosed": "Les tarifs des cartes — émission, service, interchange — sont fixés par le schéma de carte et l'EMI. Il n'y a pas encore de contrat, donc ils ne sont pas ici : un taux d'interchange inventé serait un mauvais chiffre sur une vraie facture.",
     "plans": "Plans",
     "newPlan": "Nouveau plan",
     "noPlans": "Pas de plans pour l'instant. Jusqu'à ce qu'un soit créé, la plateforme prélève 1 % sur les transactions et 2 % sur la recharge.",

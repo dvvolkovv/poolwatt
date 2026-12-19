@@ -17,7 +17,6 @@ import type { CompanyType, PartnerPlan, PlanTier, PlatformFeePlan, Prisma } from
 import type { TxLog } from "@/lib/audit/tx-log";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_FEE_RATES } from "@/lib/exchange/fees";
-import { assertCardTariffsOpen } from "@/lib/exchange/gates";
 import { num } from "@/lib/exchange/decimal";
 
 export class FeeePlanError extends Error {}
@@ -60,8 +59,12 @@ function assertRate(value: number | undefined, field: string): void {
 /** Create or update one plan, by name. §53 is the operator's table to keep. */
 export async function savePlan(input: PlanInput, log?: TxLog<PlatformFeePlan>) {
   if (!input.name?.trim()) throw new FeeePlanError("A plan needs a name");
+  // §53 говорил о карточных тарифах; карт в проекте нет вовсе (решение
+  // владельца 2026-12-19), поэтому такое поле — ошибка вызывающего, а не
+  // закрытая возможность: молча проглотить его значит дать думать, что тариф
+  // сохранён.
   if (input.cardIssueFiat !== undefined || input.cardInterchangePct !== undefined) {
-    assertCardTariffsOpen();
+    throw new FeeePlanError("There are no card tariffs: this system issues no cards");
   }
   for (const field of RATE_FIELDS) assertRate(input[field], field);
   if (input.subscriptionFiat !== undefined && !(input.subscriptionFiat >= 0)) {
