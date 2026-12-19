@@ -18,6 +18,7 @@ import { num } from "@/lib/exchange/decimal";
 import { readTariffForConnector, UnknownEvseError } from "./catalogue";
 import { TariffUnknownError } from "./tariff";
 import { buildQuote, MarkupNotSetError, type Quote, type MarkupResolver } from "./quote";
+import type { CpoTariff } from "./tariff";
 import { resolveMarkup as defaultMarkup } from "./markup";
 import { PRIMARY_HUB_ID } from "./hubs";
 
@@ -36,6 +37,21 @@ export type QuoteAttempt =
       connector: { connectorId: string; standard: string; maxPowerKw: number | null };
     }
   | { ok: false; code: QuoteFailure };
+
+/**
+ * Цена оператора за кВт·ч — первая энергетическая составляющая тарифа. Нужна
+ * правилам наценки, которые различают уровень цены («оптовая или розничная» из
+ * решения владельца). Нет энергетической составляющей — цены нет, и правило с
+ * вилкой не применится.
+ */
+function energyPriceOf(tariff: CpoTariff): number | null {
+  for (const element of tariff.elements) {
+    for (const component of element.priceComponents) {
+      if (component.type === "ENERGY") return component.price;
+    }
+  }
+  return null;
+}
 
 export async function quoteForConnector(
   input: { hubId?: string; evseId: string; connectorId: string; targetKwh?: number; now?: Date },
@@ -61,7 +77,7 @@ export async function quoteForConnector(
 
   let quote: Quote;
   try {
-    const tariff = await readTariffForConnector(
+    const tariff: CpoTariff = await readTariffForConnector(
       { hubId, evseId: input.evseId, connectorId: input.connectorId, at: now },
       env,
       db,
@@ -73,10 +89,12 @@ export async function quoteForConnector(
       // платит водитель за своё время на своём разъёме.
       powerKw: connector.maxPowerKw === null ? undefined : num(connector.maxPowerKw),
       now,
-      markup: resolveMarkup({
+      markup: await resolveMarkup({
         country: evse.location.countryCode,
         operatorId: `${evse.location.party.countryCode}*${evse.location.party.partyId}`,
         stationKind: connector.powerType,
+        // Цена оператора за кВт·ч — по ней работают правила «опт или розница».
+        cpoPricePerKwh: energyPriceOf(tariff),
       }),
     });
   } catch (err) {

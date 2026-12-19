@@ -31,12 +31,18 @@ export type Markup = {
   percent?: number;
 };
 
-/** Кто отвечает на вопрос «какая у нас наценка здесь». Источника пока нет. */
+/**
+ * Кто отвечает на вопрос «какая у нас наценка здесь». Источник — таблица
+ * `MarkupRule` (решение владельца 2026-12-19), поэтому ответ асинхронный:
+ * ставка живёт в базе и правится экономистами, а не в коде.
+ */
 export type MarkupResolver = (context: {
   country?: string | null;
+  zoneCode?: string | null;
   operatorId?: string | null;
   stationKind?: string | null;
-}) => Markup | null;
+  cpoPricePerKwh?: number | null;
+}) => Promise<Markup | null> | Markup | null;
 
 /** Минимум и максимум холда по стране и типу станции — настройка оператора. */
 export type HoldLimits = {

@@ -101,8 +101,24 @@ describe("quoteForConnector", () => {
     expect(await call("2")).toEqual({ ok: false, code: "TARIFF_UNKNOWN" });
   });
 
-  it("тариф есть, а наценка не настроена — расчёт не выдаётся", async () => {
-    expect(await call("1")).toEqual({ ok: false, code: "MARKUP_NOT_SET" });
+  it("с базовой ставкой владельца расчёт считается", async () => {
+    const out = await call("1");
+    expect(out.ok).toBe(true);
+    if (!out.ok) return;
+    // 30 кВт·ч × 0,59 = 17,70; базовая наценка 18 % = 3,19; итого 20,89.
+    expect(out.quote.cpoTotal).toBe(17.7);
+    expect(out.quote.markupTotal).toBe(3.19);
+    expect(out.quote.total).toBe(20.89);
+  });
+
+  it("без правил наценки расчёт не выдаётся вовсе", async () => {
+    const out = await quoteForConnector(
+      { hubId: HUB, evseId: "SK*ABC*E5001", connectorId: "1", targetKwh: 30 },
+      OPEN_ENV,
+      prisma,
+      () => null,
+    );
+    expect(out).toEqual({ ok: false, code: "MARKUP_NOT_SET" });
   });
 
   it("с наценкой расчёт считается и помнит мощность разъёма", async () => {
