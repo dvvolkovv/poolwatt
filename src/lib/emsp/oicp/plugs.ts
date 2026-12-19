@@ -50,6 +50,18 @@ const PLUGS: Readonly<Record<string, Mapped>> = {
   "iec 60309 three phase": { standard: "IEC_60309_2_three_16", format: "SOCKET", current: "AC" },
 };
 
+/**
+ * Стандарты, которые вообще могут приехать из каталога. Экран фильтров берёт
+ * список отсюда, а не держит свой: разойдись они — водитель фильтровал бы по
+ * разъёму, которого в базе не бывает, и получал бы пустую карту при полной.
+ * `UNKNOWN` в список входит: незнакомое название даёт разъём со стандартом
+ * `UNKNOWN`, и такие точки на карте есть.
+ */
+export const PLUG_STANDARDS: readonly string[] = [
+  ...new Set(Object.values(PLUGS).map((p) => p.standard)),
+  "UNKNOWN",
+];
+
 function positive(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 }
