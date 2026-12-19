@@ -18,8 +18,8 @@ describe("endpointFor", () => {
   });
 
   it("знает все модули MVP из ТЗ", () => {
-    for (const module of OICP_MODULES) {
-      expect(() => endpointFor(module, ENV)).not.toThrow();
+    for (const name of OICP_MODULES) {
+      expect(() => endpointFor(name, ENV)).not.toThrow();
     }
     expect(OICP_MODULES).toContain("authorizeRemoteStart");
     expect(OICP_MODULES).toContain("pushAuthenticationData");
