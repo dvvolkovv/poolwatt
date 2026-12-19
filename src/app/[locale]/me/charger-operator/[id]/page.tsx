@@ -40,6 +40,7 @@ export default async function ChargerOperatorCabinetPage({ params, searchParams 
   const tMarketing = await getTranslations("marketing");
   const tCampaigns = await getTranslations("campaigns");
   const tPricing = await getTranslations("pricing");
+  const tCashback = await getTranslations("cashback");
   const tBookings = await getTranslations("bookingsReport");
   const tTemplates = await getTranslations("templates");
   const tPipeline = await getTranslations("pipeline");
@@ -116,6 +117,22 @@ export default async function ChargerOperatorCabinetPage({ params, searchParams 
             className="hover:underline"
           >
             {tPricing("cabinetLink")} →
+          </Link>
+          {" · "}
+          <Link
+            href={`/${locale}/me/charger-operator/${op.id}/cashback`}
+            prefetch={false}
+            className="hover:underline"
+          >
+            {tCashback("cabinetLink")} →
+          </Link>
+          {" · "}
+          <Link
+            href={`/${locale}/me/charger-operator/${op.id}/cashback`}
+            prefetch={false}
+            className="hover:underline"
+          >
+            {tCashback("cabinetLink")} →
           </Link>
           {" · "}
           <Link

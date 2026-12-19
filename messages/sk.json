@@ -4243,5 +4243,36 @@
       "RESOLVED": "Spor je vyriešený.",
       "REJECTED": "Spor bol zamietnutý."
     }
+  },
+  "cashback": {
+    "eyebrow": "Vernostný program",
+    "title": "Cashback, ktorý dávate",
+    "lead": "Určujete podiel z predaja, ktorý ste ochotní dať vernostnému programu. Program časť z neho odovzdá klientovi, ktorý k vám prišiel cez Poolwatt — podľa úrovne jeho obsluhy — a zvyšok si ponechá za marketingové služby.",
+    "activeNow": "Platí teraz",
+    "newVersion": "Nová sadzba",
+    "history": "História",
+    "noHistory": "Sadzba zatiaľ nebola nastavená.",
+    "nomenclature": "Produkt",
+    "levels": "Stupne",
+    "fromVolume": "od, kWh",
+    "ratePct": "sadzba, %",
+    "addLevel": "Pridať stupeň",
+    "removeLevel": "Odobrať",
+    "note": "Poznámka",
+    "submit": "Vydať sadzbu",
+    "versioned": "Nová sadzba nemení to, čo už bolo sľúbené: predchádzajúca sa uzavrie dátumom a zostane v histórii.",
+    "saved": "Sadzba je vydaná.",
+    "since": "Od",
+    "until": "Do",
+    "now": "platí",
+    "notSet": "nie je nastavená",
+    "kwh": "kWh",
+    "cabinetLink": "Cashback",
+    "productName": {
+      "CHARGING": "Nabíjanie auta",
+      "POWERBANK": "Powerbanka",
+      "ENERGY": "kWh na burze",
+      "BOOKING": "Rezervácia"
+    }
   }
 }

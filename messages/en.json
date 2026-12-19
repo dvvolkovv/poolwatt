@@ -4243,5 +4243,36 @@
       "RESOLVED": "The dispute is resolved.",
       "REJECTED": "The dispute was rejected."
     }
+  },
+  "cashback": {
+    "eyebrow": "Loyalty programme",
+    "title": "Cashback you give",
+    "lead": "You set the share of a sale you are ready to give the loyalty programme. The programme passes part of it to the client who came to you through Poolwatt, by the client's service level, and keeps the rest for marketing services.",
+    "activeNow": "In force now",
+    "newVersion": "New rate",
+    "history": "History",
+    "noHistory": "No rate has been set yet.",
+    "nomenclature": "Product",
+    "levels": "Levels",
+    "fromVolume": "from, kWh",
+    "ratePct": "rate, %",
+    "addLevel": "Add a level",
+    "removeLevel": "Remove",
+    "note": "Note",
+    "submit": "Publish the rate",
+    "versioned": "A new rate does not change what has already been promised: the previous one is closed by date and stays in the history.",
+    "saved": "The rate is published.",
+    "since": "Since",
+    "until": "Until",
+    "now": "in force",
+    "notSet": "not set",
+    "kwh": "kWh",
+    "cabinetLink": "Cashback",
+    "productName": {
+      "CHARGING": "Charging a car",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "kWh on the exchange",
+      "BOOKING": "Booking"
+    }
   }
 }
