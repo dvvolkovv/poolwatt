@@ -53,7 +53,13 @@ function isoDate(at: Date): string {
  */
 const PLAIN_NUMBER = /^-?\d+(?:[.,]\d+)?$/;
 
-function csvCell(value: string | number): string {
+/**
+ * Правило экранирования одно на все выгрузки: его же берёт выгрузка истории
+ * роуминга (`src/lib/emsp/driver-sessions-csv.ts`). Второй такой функции в
+ * коде быть не должно — разойдись они, одна из выгрузок однажды выполнит
+ * формулу на машине человека.
+ */
+export function csvCell(value: string | number): string {
   const raw = String(value);
   const dangerous = /^[=+\-@\t\r]/.test(raw) && !PLAIN_NUMBER.test(raw);
   const safe = dangerous ? `'${raw}` : raw;
