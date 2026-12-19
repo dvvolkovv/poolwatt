@@ -1,0 +1,1902 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Poolwatt — API приложения для зарядки в роуминге",
+    "version": "1.0.0",
+    "summary": "Контракт между приложением Poolwatt и бэкендом: карта чужих станций, расчёт, старт и стоп, ход зарядки, чек, история и споры.",
+    "description": "Этап 1 единого ТЗ, результат 2. Poolwatt здесь — **провайдер мобильности (eMSP)**: энергию поставляет оператор станции (CPO), Poolwatt даёт доступ и принимает оплату. Это написано в интерфейсе и в чеках словами.\n\n**Приложение не обращается к хабу напрямую.** Всё, что ниже, — обмен приложения с нашим бэкендом; с Hubject разговаривает только шлюз.\n\n**Деньги списываются только по итоговой записи оператора (CDR).** Ни один переход машины состояний до `COMPLETED` не требует списания.\n\n**Отметки готовности.** У каждого метода стоит `x-poolwatt-status`: `built` — работает сегодня, `planned` — описан, но не построен, и тогда `x-poolwatt-blocked-by` называет, чем держится. Документ, в котором построенное неотличимо от задуманного, хуже его отсутствия: по нему начнут писать клиент и обнаружат пустоту на третьем методе.\n\n**Суммы** хранятся в валюте тарифа CPO и, где курс настоящий, в EUR-эквиваленте. Выдуманного курса в ответах нет: нет курса — поле `null` с причиной.\n\n**Время** станции — в её часовом поясе (`timeZone` карточки), а не в поясе телефона.",
+    "x-poolwatt-source": "docs/integration/charging-openapi.json"
+  },
+  "servers": [
+    {
+      "url": "https://poolwatt.com/api",
+      "description": "Боевой"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Каталог",
+      "description": "Станции, точки, разъёмы и цены, пришедшие из роумингового хаба."
+    },
+    {
+      "name": "Сеанс",
+      "description": "Расчёт, старт, ход и остановка зарядки."
+    },
+    {
+      "name": "Деньги",
+      "description": "Чек и спор о сумме."
+    },
+    {
+      "name": "Карты",
+      "description": "RFID водителя."
+    },
+    {
+      "name": "Служебное",
+      "description": "Сам документ."
+    }
+  ],
+  "security": [
+    {
+      "cookieAuth": []
+    },
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/charging/locations": {
+      "get": {
+        "summary": "Станции в области карты",
+        "tags": [
+          "Каталог"
+        ],
+        "x-poolwatt-status": "built",
+        "description": "Прямоугольник обязателен: запрос без него отдал бы весь каталог (до миллиона точек по нефункциональным требованиям) на мобильную сеть. Мусор в прямоугольнике — отказ 400, а не «покажем всё».",
+        "parameters": [
+          {
+            "name": "bbox",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "17.00000,48.10000,17.20000,48.20000",
+            "description": "minLng,minLat,maxLng,maxLat."
+          },
+          {
+            "name": "connector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Стандарты разъёмов через запятую. Незнакомый отбрасывается молча: ссылка из будущей версии приложения должна открыть карту, а не ошибку.",
+            "example": "IEC_62196_T2_COMBO,CHADEMO"
+          },
+          {
+            "name": "powerMin",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "powerMax",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "free",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Только станции со свободным разъёмом."
+          },
+          {
+            "name": "operator",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Сети CPO через запятую.",
+            "example": "SK*ABC"
+          },
+          {
+            "name": "plwt",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Только там, где можно оплатить в PLWT. Пока удержание PLWT закрыто гейтом, ответ пуст: оплатить так нельзя нигде."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Станции прямоугольника. `closed` говорит прямо, что роуминг не подключён: пустая карта при открытом хабе и карта без хаба — разные вещи.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "locations",
+                    "closed"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "locations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MapLocation"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "closed": false,
+                  "locations": [
+                    {
+                      "id": "ckx1",
+                      "locationId": "LOC-FAST",
+                      "name": "Bratislava Centrum",
+                      "address": "Hlavná 1",
+                      "city": "Bratislava",
+                      "countryCode": "SK",
+                      "lat": 48.148598,
+                      "lng": 17.107748,
+                      "operator": {
+                        "key": "SK*ABC",
+                        "name": "Testovacia sieť"
+                      },
+                      "evseCount": 2,
+                      "availableCount": 1,
+                      "maxPowerKw": 150,
+                      "standards": [
+                        "IEC_62196_T2_COMBO"
+                      ],
+                      "hasTariff": true,
+                      "freshness": {
+                        "known": true,
+                        "ageMs": 12000,
+                        "ageMinutes": 0,
+                        "stale": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/charging/locations/{id}": {
+      "get": {
+        "summary": "Карточка станции",
+        "tags": [
+          "Каталог"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Карточка сегодня живёт страницей `/app/roaming/l/[id]`, которая читает каталог напрямую. Маршрут нужен стороннему клиенту, а у нас клиент — та же страница.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Станция, её точки и разъёмы с ценой.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "location"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "location": {
+                      "$ref": "#/components/schemas/Location"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/charging/evse/{evseId}": {
+      "get": {
+        "summary": "Точка по EVSE ID (сканер QR)",
+        "tags": [
+          "Каталог"
+        ],
+        "x-poolwatt-status": "built",
+        "x-poolwatt-note": "Идентификатор проходит тот же разбор, что и содержимое QR: принимаются три формы EVSE ID и адрес оператора. Контракт водителя (`…*C…`) отвергается нарочно — форма та же, буква другая.",
+        "description": "«Это не код зарядки» (400) и «такой зарядки у нас нет» (404) — два разных ответа водителю.",
+        "parameters": [
+          {
+            "name": "evseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "SK*ABC*E1001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Станция и точка.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "location",
+                    "evse"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "location": {
+                      "$ref": "#/components/schemas/Location"
+                    },
+                    "evse": {
+                      "$ref": "#/components/schemas/Evse"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "evse": {
+                    "id": "ckx2",
+                    "evseId": "SK*ABC*E1001",
+                    "status": "AVAILABLE",
+                    "maxPowerKw": 150,
+                    "floorLevel": null,
+                    "freshness": {
+                      "known": true,
+                      "ageMs": 8000,
+                      "ageMinutes": 0,
+                      "stale": false
+                    },
+                    "connectors": [
+                      {
+                        "connectorId": "1",
+                        "standard": "IEC_62196_T2_COMBO",
+                        "format": "CABLE",
+                        "powerType": "DC",
+                        "maxPowerKw": 150,
+                        "energyPrice": {
+                          "amount": 0.59,
+                          "currency": "EUR"
+                        }
+                      }
+                    ]
+                  },
+                  "location": {
+                    "id": "ckx1",
+                    "locationId": "LOC-FAST",
+                    "name": "Bratislava Centrum",
+                    "address": "Hlavná 1",
+                    "city": "Bratislava",
+                    "countryCode": "SK",
+                    "lat": 48.148598,
+                    "lng": 17.107748,
+                    "timeZone": "Europe/Bratislava",
+                    "photos": [],
+                    "operator": {
+                      "key": "SK*ABC",
+                      "name": "Testovacia sieť",
+                      "website": null,
+                      "countryCode": "SK"
+                    },
+                    "evses": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/charging/quotes": {
+      "post": {
+        "summary": "Цена и сумма удержания до старта",
+        "tags": [
+          "Сеанс"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Криптоэквайринг: удержать сумму нечем. Расчёт как таковой построен (`src/lib/emsp/driver-quote.ts`) и показывается страницей подтверждения.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "evseId",
+                  "connectorId"
+                ],
+                "properties": {
+                  "evseId": {
+                    "type": "string"
+                  },
+                  "connectorId": {
+                    "type": "string"
+                  },
+                  "targetKwh": {
+                    "type": "number",
+                    "default": 30
+                  },
+                  "payCurrency": {
+                    "type": "string",
+                    "description": "Валюта оплаты: USDT, USDC, PLWT."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Расчёт со сроком 120 секунд.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "quote"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "quote": {
+                      "$ref": "#/components/schemas/Quote"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "description": "TARIFF_UNKNOWN, MARKUP_NOT_SET или ACQUIRING_CLOSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/charging/sessions": {
+      "get": {
+        "summary": "История зарядок",
+        "tags": [
+          "Сеанс"
+        ],
+        "x-poolwatt-status": "built",
+        "x-poolwatt-note": "`format=csv` отдаёт выгрузку тем же читателем, что и страницу: разойдись они — человек сверял бы экран с файлом и не сходился.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Идентификатор последней строки предыдущей страницы."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv"
+              ]
+            },
+            "description": "Выгрузка CSV: время — в поясе станции, пояс отдельной колонкой."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Свои сеансы, новые первыми. Чужих в списке нет.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "sessions",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SessionRow"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "nextCursor": null,
+                  "sessions": [
+                    {
+                      "id": "ses1",
+                      "hubId": "hubject",
+                      "sessionId": "S-1",
+                      "status": "SETTLED",
+                      "evseId": "SK*ABC*E1001",
+                      "locationName": "Bratislava Centrum",
+                      "locationAddress": "Hlavná 1",
+                      "operatorName": "Testovacia sieť",
+                      "timeZone": "Europe/Bratislava",
+                      "currency": "EUR",
+                      "holdAmount": 15,
+                      "energyKwh": 21.5,
+                      "runningCost": 9.15,
+                      "startedAt": "2026-12-19T09:00:00.000Z",
+                      "lastSeenAt": null,
+                      "endedAt": "2026-12-19T10:00:00.000Z",
+                      "createdAt": "2026-12-19T08:59:00.000Z",
+                      "hasCdr": true
+                    }
+                  ]
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "started;time_zone;station;operator;evse_id;status;kwh;cost;currency;session_id\n\"2026-12-19 10:00\";\"Europe/Bratislava\";\"Bratislava Centrum\";\"Testovacia sieť\";\"SK*ABC*E1001\";\"SETTLED\";\"21.500\";\"9.15\";\"EUR\";\"S-1\""
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "summary": "Старт зарядки",
+        "tags": [
+          "Сеанс"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Криптоэквайринг: без удержания старт невозможен. Проверки порядка уже стоят в серверном действии `startRoamingSession`.",
+        "description": "Идемпотентность по `Idempotency-Key`: двойное нажатие не создаёт двух сеансов. В базе это же держит уникальный индекс `RoamingSession(hubId, sessionId)`.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "quoteId"
+                ],
+                "properties": {
+                  "quoteId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Сеанс заведён в состоянии STARTING. У станции 60 секунд на ответ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "sessionId",
+                    "status"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/SessionStatus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "description": "QUOTE_EXPIRED, INSUFFICIENT_FUNDS, EVSE_UNAVAILABLE, START_REJECTED, START_TIMEOUT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/charging/sessions/{id}": {
+      "get": {
+        "summary": "Состояние сеанса",
+        "tags": [
+          "Сеанс"
+        ],
+        "x-poolwatt-status": "built",
+        "x-poolwatt-note": "Запасной путь: живые обновления идут каналом §15, а опрос раз в 15 секунд нужен там, где канал не открылся.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Состояние, кВт·ч, время, стоимость и доля удержания.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "session"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "session": {
+                      "$ref": "#/components/schemas/SessionView"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "session": {
+                    "status": "CHARGING",
+                    "live": true,
+                    "awaitingCdr": false,
+                    "currency": "EUR",
+                    "energyKwh": 12.5,
+                    "runningCost": 10,
+                    "holdAmount": 40,
+                    "holdUsedPercent": 25,
+                    "holdWarning": false,
+                    "durationSec": 1800,
+                    "freshness": {
+                      "known": true,
+                      "ageMs": 20000,
+                      "ageMinutes": 0,
+                      "stale": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/charging/sessions/{id}/stop": {
+      "post": {
+        "summary": "Остановить зарядку",
+        "tags": [
+          "Сеанс"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Договор с хабом: команду StopSession некому отправить. Проверки прав и состояния стоят в действии `stopRoamingSession`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Команда принята хабом; сеанс переходит в STOPPING. «Принял хаб» не значит «остановила станция»."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Сеанс не в живом состоянии."
+          }
+        }
+      }
+    },
+    "/v1/charging/sessions/{id}/stream": {
+      "get": {
+        "summary": "Живые обновления сеанса (веб-сокет)",
+        "tags": [
+          "Сеанс"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Уведомления хаба: о чужом сеансе рассказывает хаб, и публиковать в шину §15 нечего, пока он не подключён. Адрес `/ws` проксирует nginx на отдельный процесс `poolwatt-realtime`.",
+        "description": "Протокол — тот же, что у шины §15: события `status`, `meter`, `cost`. Запасной вариант, когда сокет не открылся, — опрос `GET /v1/charging/sessions/{id}` раз в 15 секунд.",
+        "responses": {
+          "101": {
+            "description": "Переключение протокола."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/charging/sessions/{id}/receipt": {
+      "get": {
+        "summary": "Чек сеанса",
+        "tags": [
+          "Деньги"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Чек сегодня живёт страницей `/app/roaming/s/[id]/receipt` и её печатным видом; сборка чека построена (`receipt-view.ts`).",
+        "description": "Чека нет, пока не пришла итоговая запись оператора: до неё списывать не с чего (`NO_CDR`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "pdf"
+              ]
+            },
+            "description": "PDF сегодня — печатный вид страницы: один и тот же компонент, поэтому напечатанный чек совпадает с показанным."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Разбивка, номер записи оператора, курс, списано и возвращено.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "receipt"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "receipt": {
+                      "$ref": "#/components/schemas/Receipt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/charging/sessions/{id}/disputes": {
+      "post": {
+        "summary": "Оспорить сумму",
+        "tags": [
+          "Деньги"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Спор сегодня заводит серверное действие `disputeRoamingSession` со страницы чека. Таблица `RoamingDispute` и журнал построены.",
+        "description": "Один спор на сеанс — уникальным индексом, а не проверкой перед вставкой. Номер записи оператора берёт сервер из самого сеанса: принять его от клиента значило бы позволить оспорить чужую сумму.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "example": "AMOUNT"
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Спор открыт.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "disputeId"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "disputeId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "OPEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "NO_CDR — итога оператора ещё нет."
+          }
+        }
+      }
+    },
+    "/v1/charging/rfid": {
+      "get": {
+        "summary": "Карты RFID водителя",
+        "tags": [
+          "Карты"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "Решение владельца о RFID в первой версии: карта требует выпуска, логистики и eMAID. Предложение — в MVP только приложение.",
+        "responses": {
+          "200": {
+            "description": "Карты и их состояние.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "cards"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RfidCard"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "summary": "Привязать карту",
+        "tags": [
+          "Карты"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "То же решение владельца о RFID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "uid"
+                ],
+                "properties": {
+                  "uid": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Карта привязана и зарегистрирована в модуле Tokens."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Отвязать карту",
+        "tags": [
+          "Карты"
+        ],
+        "x-poolwatt-status": "planned",
+        "x-poolwatt-blocked-by": "То же решение владельца о RFID.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Карта отвязана."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/charging/openapi": {
+      "get": {
+        "summary": "Этот документ",
+        "tags": [
+          "Служебное"
+        ],
+        "x-poolwatt-status": "built",
+        "x-poolwatt-note": "Партнёру нужна ссылка, а не просьба склонировать репозиторий; секретов в контракте нет.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Документ OpenAPI.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "authjs.session-token",
+        "description": "Сеанс браузера. Сверяется с базой на каждом запросе: блокировка и смена пароля действуют на следующем же."
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Личный токен `/v1`. Пришедший с токеном получает ровно те права, что в токене, даже если в том же браузере открыт сеанс."
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Нужен вход.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "Authentication required"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Нет или не ваше. Чужой сеанс отвечает 404, а не 403: его существование — тоже сведения.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Запрос не разобран.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "Отказ. Конверт всегда тот же: `ok: false` и текст. Коды ТЗ перечислены в `code`.",
+        "required": [
+          "ok",
+          "error"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": false
+          },
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "EVSE_UNAVAILABLE",
+              "EVSE_UNKNOWN",
+              "TARIFF_UNKNOWN",
+              "QUOTE_EXPIRED",
+              "INSUFFICIENT_FUNDS",
+              "START_REJECTED",
+              "START_TIMEOUT",
+              "HUB_UNAVAILABLE",
+              "MARKUP_NOT_SET",
+              "ACQUIRING_CLOSED",
+              "SESSION_UNKNOWN",
+              "NO_CDR"
+            ]
+          }
+        }
+      },
+      "Freshness": {
+        "type": "object",
+        "description": "Возраст статуса. Порог — 60 секунд (требование ТЗ к интерфейсу). «Статуса не было вовсе» и «статус нулевого возраста» — разные ответы.",
+        "required": [
+          "known",
+          "ageMs",
+          "ageMinutes",
+          "stale"
+        ],
+        "properties": {
+          "known": {
+            "type": "boolean",
+            "description": "Говорил ли источник о статусе вообще."
+          },
+          "ageMs": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ageMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "Показывать метку «обновлено N мин назад»."
+          }
+        }
+      },
+      "OperatorBrief": {
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "SK*ABC",
+            "description": "Сторона OCPI: страна и party_id."
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Connector": {
+        "type": "object",
+        "required": [
+          "connectorId",
+          "standard",
+          "format",
+          "powerType",
+          "maxPowerKw",
+          "energyPrice"
+        ],
+        "properties": {
+          "connectorId": {
+            "type": "string",
+            "example": "1"
+          },
+          "standard": {
+            "type": "string",
+            "example": "IEC_62196_T2_COMBO",
+            "description": "Стандарт OCPI. Незнакомое название оператора даёт UNKNOWN, а не пропуск разъёма."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "SOCKET",
+              "CABLE",
+              "UNKNOWN"
+            ]
+          },
+          "powerType": {
+            "type": "string",
+            "enum": [
+              "AC_1_PHASE",
+              "AC_3_PHASE",
+              "DC",
+              "UNKNOWN"
+            ]
+          },
+          "maxPowerKw": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "energyPrice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Цена за кВт·ч из действующего тарифа — «от скольки». `null` означает, что тарифа нет и старт запрещён.",
+            "properties": {
+              "amount": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "example": "EUR"
+              }
+            }
+          }
+        }
+      },
+      "Evse": {
+        "type": "object",
+        "required": [
+          "id",
+          "evseId",
+          "status",
+          "freshness",
+          "connectors"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Наш идентификатор строки каталога."
+          },
+          "evseId": {
+            "type": "string",
+            "example": "SK*ABC*E1001",
+            "description": "EVSE ID оператора в форме eMI3."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "OCCUPIED",
+              "RESERVED",
+              "OUTOFSERVICE",
+              "UNKNOWN"
+            ]
+          },
+          "maxPowerKw": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "floorLevel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "connectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Connector"
+            }
+          }
+        }
+      },
+      "MapLocation": {
+        "type": "object",
+        "description": "Станция на карте: сводка статусов, мощность и есть ли тариф. Станция без тарифа помечена, а не спрятана.",
+        "required": [
+          "id",
+          "locationId",
+          "name",
+          "lat",
+          "lng",
+          "operator",
+          "evseCount",
+          "availableCount",
+          "hasTariff",
+          "freshness"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Идентификатор станции у оператора."
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "SK"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "operator": {
+            "$ref": "#/components/schemas/OperatorBrief"
+          },
+          "evseCount": {
+            "type": "integer"
+          },
+          "availableCount": {
+            "type": "integer"
+          },
+          "maxPowerKw": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "standards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hasTariff": {
+            "type": "boolean"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "description": "Карточка станции целиком. Время станции — в её часовом поясе, а не в поясе телефона.",
+        "required": [
+          "id",
+          "locationId",
+          "name",
+          "address",
+          "countryCode",
+          "lat",
+          "lng",
+          "timeZone",
+          "operator",
+          "evses"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "hubId": {
+            "type": "string",
+            "example": "hubject"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "timeZone": {
+            "type": "string",
+            "example": "Europe/Bratislava"
+          },
+          "openingHours": {
+            "description": "Структура часов работы, как её прислал хаб. Читается только то, что понимаем (`twentyfourseven`).",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "operator": {
+            "type": "object",
+            "required": [
+              "key",
+              "name",
+              "countryCode"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "website": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "countryCode": {
+                "type": "string",
+                "description": "Страна оператора — она же страна НДС в чеке."
+              }
+            }
+          },
+          "evses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evse"
+            }
+          }
+        }
+      },
+      "SessionStatus": {
+        "type": "string",
+        "description": "Машина состояний сеанса из ТЗ. Деньги списываются только после CDR: ни один переход до COMPLETED не требует списания.",
+        "enum": [
+          "STARTING",
+          "CHARGING",
+          "STOPPING",
+          "COMPLETED",
+          "SETTLED",
+          "PAYMENT_DUE",
+          "FAILED"
+        ]
+      },
+      "SessionView": {
+        "type": "object",
+        "description": "Состояние сеанса для экрана зарядки. Длительность считается до последнего слова хаба, а не до «сейчас».",
+        "required": [
+          "status",
+          "live",
+          "awaitingCdr",
+          "currency",
+          "energyKwh",
+          "holdAmount",
+          "freshness"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SessionStatus"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "Сеанс идёт: экран обновляется и показывает «Остановить»."
+          },
+          "awaitingCdr": {
+            "type": "boolean",
+            "description": "Сеанс кончился, итога оператора ещё нет."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "energyKwh": {
+            "type": "number"
+          },
+          "runningCost": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Ориентир по данным хаба, не основание списания: списывают только по CDR."
+          },
+          "holdAmount": {
+            "type": "number"
+          },
+          "holdUsedPercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "`null` — стоимости ещё нет; ноль процентов значил бы «потрачено нисколько»."
+          },
+          "holdWarning": {
+            "type": "boolean",
+            "description": "Израсходовано 80 % удержания и больше — та граница, на которой ТЗ требует пуш."
+          },
+          "durationSec": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          }
+        }
+      },
+      "SessionRow": {
+        "type": "object",
+        "description": "Строка истории зарядок. Сеанс помнит EVSE ID строкой и без каталога: зарядка годичной давности должна уметь назвать, где она была.",
+        "required": [
+          "id",
+          "sessionId",
+          "status",
+          "evseId",
+          "currency",
+          "energyKwh",
+          "createdAt",
+          "hasCdr"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "hubId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "`session_id` хаба; по нему идёт идемпотентность."
+          },
+          "status": {
+            "$ref": "#/components/schemas/SessionStatus"
+          },
+          "evseId": {
+            "type": "string"
+          },
+          "locationName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locationAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timeZone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "holdAmount": {
+            "type": "number"
+          },
+          "energyKwh": {
+            "type": "number"
+          },
+          "runningCost": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lastSeenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hasCdr": {
+            "type": "boolean",
+            "description": "Есть итоговая запись — значит, есть чек."
+          }
+        }
+      },
+      "PriceBreakdown": {
+        "type": "object",
+        "description": "Разбивка нашего движка по периодам CDR. Единственное, по чему разбирают спор: в OICP оператор сумм не присылает вовсе.",
+        "required": [
+          "currency",
+          "lines",
+          "cpoTotal"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "cpoTotal": {
+            "type": "number"
+          },
+          "vatAmount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Только та ставка, что передал оператор. Нет поля — `null`."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "ENERGY",
+                    "TIME",
+                    "PARKING_TIME",
+                    "FLAT"
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tariffElementIndex": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "description": "Расчёт до старта. Срок — 120 секунд; протухший расчёт пересчитывается сам.",
+        "required": [
+          "currency",
+          "estimateKwh",
+          "cpoTotal",
+          "markupTotal",
+          "total",
+          "holdAmount",
+          "expiresAt"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Валюта тарифа оператора."
+          },
+          "estimateKwh": {
+            "type": "number",
+            "description": "По умолчанию 30 кВт·ч — число ТЗ."
+          },
+          "estimateDurationSec": {
+            "type": "integer"
+          },
+          "durationKnown": {
+            "type": "boolean",
+            "description": "Мощность разъёма неизвестна — повремённая часть в ориентир не вошла вовсе."
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/PriceBreakdown"
+          },
+          "cpoTotal": {
+            "type": "number"
+          },
+          "markupTotal": {
+            "type": "number",
+            "description": "Наценка Poolwatt — отдельной строкой, а не растворена в цене оператора."
+          },
+          "total": {
+            "type": "number"
+          },
+          "holdAmount": {
+            "type": "number",
+            "description": "Итог × 1,3, вверх, с зажимом по минимуму и максимуму страны."
+          },
+          "holdCappedByLimit": {
+            "type": "boolean"
+          },
+          "eurTotal": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Только когда он настоящий; курса между валютами у нас нет."
+          },
+          "eurUnavailableReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "FX_RATE_UNKNOWN",
+              null
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "description": "Чек: поставщик энергии — оператор станции, Poolwatt — посредник. Пишется словами, а не выводится из логотипа.",
+        "required": [
+          "cdrId",
+          "currency",
+          "energyKwh",
+          "durationSec",
+          "lines",
+          "cpoTotal",
+          "total",
+          "energySupplier",
+          "intermediary"
+        ],
+        "properties": {
+          "cdrId": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "energyKwh": {
+            "type": "number"
+          },
+          "durationSec": {
+            "type": "integer"
+          },
+          "parkingSec": {
+            "type": "integer"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "Пояс станции: время в чеке местное."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cpoTotal": {
+            "type": "number"
+          },
+          "markupTotal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "markupUnknown": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "vatAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "vatCountry": {
+            "type": "string",
+            "description": "Страна станции, а не наша."
+          },
+          "eurTotal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "holdAmount": {
+            "type": "number"
+          },
+          "overHold": {
+            "type": "number",
+            "description": "Насколько итог превысил удержание: долг водителя, если он есть."
+          },
+          "captured": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Из платёжного контура. `null`, пока эквайринга нет: пустое поле честнее придуманной суммы."
+          },
+          "released": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "energySupplier": {
+            "type": "string"
+          },
+          "intermediary": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "RfidCard": {
+        "type": "object",
+        "required": [
+          "uid",
+          "status"
+        ],
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "contractId": {
+            "type": "string",
+            "description": "eMAID водителя слитной формой."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "BLOCKED",
+              "EXPIRED"
+            ]
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "x-poolwatt-error-codes": {
+    "EVSE_UNAVAILABLE": "Разъём занят или неисправен. Водителю: «Разъём недоступен, выберите другой».",
+    "EVSE_UNKNOWN": "Такой зарядной точки нет в каталоге.",
+    "TARIFF_UNKNOWN": "Оператор не передал цену. Старт запрещён.",
+    "QUOTE_EXPIRED": "Прошло больше 120 секунд. Приложение пересчитывает цену само.",
+    "INSUFFICIENT_FUNDS": "Не хватает на удержание. Показывается недостача и «Пополнить».",
+    "START_REJECTED": "Станция отклонила старт. Удержание отпущено.",
+    "START_TIMEOUT": "Станция не ответила за 60 секунд. Удержание отпущено.",
+    "HUB_UNAVAILABLE": "Хаб не отвечает.",
+    "MARKUP_NOT_SET": "Наценка Poolwatt для этого места не задана: цену назначают экономисты, а не программа.",
+    "ACQUIRING_CLOSED": "Криптоэквайринг не подключён — удержать сумму нечем.",
+    "SESSION_UNKNOWN": "Сеанса нет, или он принадлежит другому человеку.",
+    "NO_CDR": "Итоговой записи оператора ещё нет."
+  }
+}
