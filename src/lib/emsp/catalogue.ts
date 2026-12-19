@@ -1,0 +1,514 @@
+// Приём каталога чужих станций — зеркало модулей Locations и Tariffs (OCPI
+// 2.2.1; в OICP 2.3 те же величины приезжают в `EVSEDataRecord`,
+// `EVSEStatusRecord` и `PricingProductData`). Адаптер протокола приводит
+// сообщение хаба к типам этого файла, а дальше каталог один на все протоколы —
+// как и требует ТЗ («ядро шлюза не зависит от протокола»).
+//
+// Три правила приёма:
+//
+//   * **Пропавшее помечается, а не удаляется.** Журнал живёт десять лет, и
+//     сеанс прошлого года должен уметь назвать станцию, на которой он был.
+//   * **Пустая полная выгрузка не принимается.** Пустой ответ хаба почти
+//     всегда его сбой, а не «у CPO кончились станции»; снести по нему каталог
+//     значит остаться без карты из-за чужой пятисотки.
+//   * **Непонятный тариф не кладётся вовсе.** Станция без годного тарифа
+//     честно считается станцией без тарифа (`TARIFF_UNKNOWN`), и старт на ней
+//     запрещён. Хранить непонятный тариф — обещать расчёт, которого не будет.
+
+import type {
+  Prisma,
+  PrismaClient,
+  RoamingEvse,
+  RoamingLocation,
+  RoamingParty,
+  RoamingTariff,
+} from "@prisma/client";
+
+import { assertHubRoamingOpen } from "@/lib/exchange/gates";
+import { prisma } from "@/lib/prisma";
+
+import {
+  type CpoTariff,
+  type PriceComponent,
+  type PriceComponentType,
+  type TariffElement,
+  type TariffRestrictions,
+  TariffUnknownError,
+} from "./tariff";
+
+type Db = PrismaClient | Prisma.TransactionClient;
+type Env = Record<string, string | undefined>;
+
+/** Тариф пришёл в форме, по которой считать нельзя. В каталог он не ложится. */
+export class TariffNotUnderstoodError extends Error {}
+
+/** Станция или точка, которой каталог не знает. */
+export class UnknownEvseError extends Error {}
+
+export const EVSE_STATUSES = [
+  "AVAILABLE",
+  "OCCUPIED",
+  "RESERVED",
+  "OUTOFSERVICE",
+  "UNKNOWN",
+] as const;
+
+export type EvseStatus = (typeof EVSE_STATUSES)[number];
+
+export type CatalogueParty = {
+  hubId: string;
+  countryCode: string;
+  partyId: string;
+  role: string;
+  name: string;
+  website?: string | null;
+  status?: string;
+  statusAt?: Date | null;
+};
+
+export type CatalogueConnector = {
+  connectorId: string;
+  standard: string;
+  format: string;
+  powerType: string;
+  maxPowerKw?: number | null;
+  maxVoltage?: number | null;
+  maxAmperage?: number | null;
+  /** Идентификаторы тарифов CPO в порядке предпочтения, как в OCPI. */
+  tariffIds?: readonly string[];
+};
+
+export type CatalogueEvse = {
+  evseId: string;
+  status?: string;
+  statusAt?: Date | null;
+  maxPowerKw?: number | null;
+  floorLevel?: string | null;
+  capabilities?: readonly string[];
+  connectors: readonly CatalogueConnector[];
+};
+
+export type CatalogueLocation = {
+  locationId: string;
+  name?: string | null;
+  address: string;
+  city: string;
+  postalCode?: string | null;
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+  /** Часовой пояс станции (IANA) — по нему считаются ограничения тарифа. */
+  timeZone: string;
+  openingHours?: unknown;
+  photos?: readonly string[];
+  evses: readonly CatalogueEvse[];
+};
+
+export type CatalogueTariffInput = {
+  hubId: string;
+  tariffId: string;
+  currency: string;
+  timeZone?: string;
+  elements: unknown;
+  validFrom?: Date | null;
+  validTo?: Date | null;
+};
+
+const CURRENCY_RE = /^[A-Z]{3}$/;
+const COMPONENT_TYPES: readonly PriceComponentType[] = [
+  "ENERGY",
+  "TIME",
+  "PARKING_TIME",
+  "FLAT",
+];
+
+function partyKeyOf(party: CatalogueParty): string {
+  return `${party.countryCode}-${party.partyId}`;
+}
+
+function knownTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function asRecord(value: unknown, what: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new TariffNotUnderstoodError(`${what}: ожидался объект`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function finiteNumber(value: unknown, what: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new TariffNotUnderstoodError(`${what}: ожидалось число, пришло ${typeof value}`);
+  }
+  return value;
+}
+
+function parseComponent(raw: unknown, index: number): PriceComponent {
+  const record = asRecord(raw, `составляющая ${index}`);
+  const type = record.type;
+  if (typeof type !== "string" || !COMPONENT_TYPES.includes(type as PriceComponentType)) {
+    throw new TariffNotUnderstoodError(`Неизвестная размерность тарифа: ${String(type)}`);
+  }
+  const component: PriceComponent = {
+    type: type as PriceComponentType,
+    price: finiteNumber(record.price, `цена составляющей ${index}`),
+    // Ставку НДС своей не подставляем никогда — то же правило, что в чеках.
+    vat: record.vat === undefined || record.vat === null ? null : finiteNumber(record.vat, "НДС"),
+  };
+  if (record.stepSize !== undefined && record.stepSize !== null) {
+    component.stepSize = finiteNumber(record.stepSize, "шаг тарификации");
+  }
+  return component;
+}
+
+function parseElement(raw: unknown, index: number): TariffElement {
+  const record = asRecord(raw, `элемент ${index}`);
+  const components = record.priceComponents;
+  if (!Array.isArray(components) || components.length === 0) {
+    throw new TariffNotUnderstoodError(`Элемент ${index} без составляющих цены`);
+  }
+  const element: TariffElement = {
+    priceComponents: components.map((component, i) => parseComponent(component, i)),
+  };
+  if (record.restrictions !== undefined && record.restrictions !== null) {
+    element.restrictions = asRecord(
+      record.restrictions,
+      `ограничения элемента ${index}`,
+    ) as TariffRestrictions;
+  }
+  return element;
+}
+
+/**
+ * Привести тариф CPO к форме движка (`CpoTariff`). Это единственная дверь, через
+ * которую тариф попадает в каталог: что не разобралось, то не хранится.
+ */
+export function parseCpoTariff(input: {
+  tariffId: string;
+  currency: string;
+  timeZone?: string;
+  elements: unknown;
+}): CpoTariff {
+  if (!CURRENCY_RE.test(input.currency ?? "")) {
+    throw new TariffNotUnderstoodError(`Валюта не по ISO 4217: ${String(input.currency)}`);
+  }
+  const timeZone = input.timeZone?.trim() ?? "";
+  if (!timeZone || !knownTimeZone(timeZone)) {
+    throw new TariffNotUnderstoodError(`Неизвестный часовой пояс станции: ${timeZone}`);
+  }
+  if (!Array.isArray(input.elements) || input.elements.length === 0) {
+    throw new TariffNotUnderstoodError("Тариф без элементов");
+  }
+
+  return {
+    id: input.tariffId,
+    currency: input.currency,
+    timeZone,
+    elements: input.elements.map((element, index) => parseElement(element, index)),
+  };
+}
+
+export async function upsertParty(
+  party: CatalogueParty,
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<RoamingParty> {
+  assertHubRoamingOpen(env);
+
+  const where = {
+    hubId_countryCode_partyId_role: {
+      hubId: party.hubId,
+      countryCode: party.countryCode,
+      partyId: party.partyId,
+      role: party.role,
+    },
+  };
+  const fields = {
+    name: party.name,
+    website: party.website ?? null,
+    status: party.status ?? "UNKNOWN",
+    statusAt: party.statusAt ?? null,
+  };
+
+  return db.roamingParty.upsert({
+    where,
+    create: {
+      hubId: party.hubId,
+      countryCode: party.countryCode,
+      partyId: party.partyId,
+      role: party.role,
+      ...fields,
+    },
+    update: fields,
+  });
+}
+
+async function upsertEvseTree(
+  db: Db,
+  hubId: string,
+  locationRowId: string,
+  evses: readonly CatalogueEvse[],
+  seenAt: Date,
+): Promise<void> {
+  for (const evse of evses) {
+    const status = (evse.status ?? "UNKNOWN") as EvseStatus;
+    if (!EVSE_STATUSES.includes(status)) {
+      throw new UnknownEvseError(`Неизвестный статус точки: ${String(evse.status)}`);
+    }
+
+    const fields = {
+      locationRowId,
+      status,
+      statusAt: evse.statusAt ?? seenAt,
+      maxPowerKw: evse.maxPowerKw ?? null,
+      floorLevel: evse.floorLevel ?? null,
+      capabilities: [...(evse.capabilities ?? [])],
+      lastSeenAt: seenAt,
+      removedAt: null,
+    };
+    const row = await db.roamingEvse.upsert({
+      where: { hubId_evseId: { hubId, evseId: evse.evseId } },
+      create: { hubId, evseId: evse.evseId, ...fields },
+      update: fields,
+    });
+
+    for (const connector of evse.connectors) {
+      const connectorFields = {
+        standard: connector.standard,
+        format: connector.format,
+        powerType: connector.powerType,
+        maxPowerKw: connector.maxPowerKw ?? null,
+        maxVoltage: connector.maxVoltage ?? null,
+        maxAmperage: connector.maxAmperage ?? null,
+        tariffIds: [...(connector.tariffIds ?? [])],
+        lastSeenAt: seenAt,
+        removedAt: null,
+      };
+      await db.roamingConnector.upsert({
+        where: {
+          evseRowId_connectorId: { evseRowId: row.id, connectorId: connector.connectorId },
+        },
+        create: { evseRowId: row.id, connectorId: connector.connectorId, ...connectorFields },
+        update: connectorFields,
+      });
+    }
+
+    // Разъём, которого в этой выгрузке нет, помечается снятым.
+    await db.roamingConnector.updateMany({
+      where: {
+        evseRowId: row.id,
+        connectorId: { notIn: evse.connectors.map((c) => c.connectorId) },
+        removedAt: null,
+      },
+      data: { removedAt: seenAt },
+    });
+  }
+
+  await db.roamingEvse.updateMany({
+    where: {
+      locationRowId,
+      evseId: { notIn: evses.map((e) => e.evseId) },
+      removedAt: null,
+    },
+    data: { removedAt: seenAt },
+  });
+}
+
+export async function upsertLocation(
+  input: { hubId: string; party: CatalogueParty; location: CatalogueLocation },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<RoamingLocation> {
+  assertHubRoamingOpen(env);
+
+  const { hubId, location } = input;
+  if (!knownTimeZone(location.timeZone)) {
+    throw new TariffNotUnderstoodError(
+      `Станция передала неизвестный часовой пояс: ${location.timeZone}`,
+    );
+  }
+
+  const party = await upsertParty(input.party, env, db);
+  const seenAt = new Date();
+
+  const fields = {
+    partyRowId: party.id,
+    name: location.name ?? null,
+    address: location.address,
+    city: location.city,
+    postalCode: location.postalCode ?? null,
+    countryCode: location.countryCode,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    timeZone: location.timeZone,
+    openingHours: (location.openingHours ?? null) as Prisma.InputJsonValue,
+    photos: [...(location.photos ?? [])],
+    lastSeenAt: seenAt,
+    removedAt: null,
+  };
+
+  const row = await db.roamingLocation.upsert({
+    where: { hubId_locationId: { hubId, locationId: location.locationId } },
+    create: { hubId, locationId: location.locationId, ...fields },
+    update: fields,
+  });
+
+  await upsertEvseTree(db, hubId, row.id, location.evses, seenAt);
+  return row;
+}
+
+export type SyncResult = { upserted: number; removed: number; restored: number };
+
+/**
+ * Полная синхронизация станций одной стороны — суточный pull из требований ТЗ.
+ * Пустую выгрузку не принимает: по ней пришлось бы снять весь каталог.
+ */
+export async function syncLocations(
+  input: { hubId: string; party: CatalogueParty; locations: readonly CatalogueLocation[] },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<SyncResult> {
+  assertHubRoamingOpen(env);
+
+  if (input.locations.length === 0) {
+    throw new Error(
+      `Полная выгрузка станций ${partyKeyOf(input.party)} пуста — каталог по ней не меняется`,
+    );
+  }
+
+  const ids = input.locations.map((location) => location.locationId);
+  const wereRemoved = await db.roamingLocation.count({
+    where: { hubId: input.hubId, locationId: { in: ids }, removedAt: { not: null } },
+  });
+
+  for (const location of input.locations) {
+    await upsertLocation({ hubId: input.hubId, party: input.party, location }, env, db);
+  }
+
+  const removed = await db.roamingLocation.updateMany({
+    where: { hubId: input.hubId, locationId: { notIn: ids }, removedAt: null },
+    data: { removedAt: new Date() },
+  });
+
+  return { upserted: input.locations.length, removed: removed.count, restored: wereRemoved };
+}
+
+export async function applyEvseStatus(
+  input: { hubId: string; evseId: string; status: string; at: Date },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<RoamingEvse> {
+  assertHubRoamingOpen(env);
+
+  if (!EVSE_STATUSES.includes(input.status as EvseStatus)) {
+    throw new UnknownEvseError(`Неизвестный статус точки: ${input.status}`);
+  }
+
+  const existing = await db.roamingEvse.findUnique({
+    where: { hubId_evseId: { hubId: input.hubId, evseId: input.evseId } },
+  });
+  if (!existing) {
+    // Статус приходит push-сообщением и может обогнать выгрузку станций.
+    // Заводить точку по нему нельзя: у неё не будет ни адреса, ни разъёмов, ни
+    // тарифа — на карте появится станция, которой некуда вести.
+    throw new UnknownEvseError(`Статус неизвестной точки ${input.evseId}: станции нет в каталоге`);
+  }
+
+  return db.roamingEvse.update({
+    where: { id: existing.id },
+    data: { status: input.status, statusAt: input.at },
+  });
+}
+
+export async function upsertTariff(
+  input: CatalogueTariffInput,
+  party: CatalogueParty,
+  env: Env = process.env,
+  options: { fallbackTimeZone?: string } = {},
+  db: Db = prisma,
+): Promise<RoamingTariff> {
+  assertHubRoamingOpen(env);
+
+  const timeZone = input.timeZone ?? options.fallbackTimeZone;
+  const parsed = parseCpoTariff({
+    tariffId: input.tariffId,
+    currency: input.currency,
+    timeZone,
+    elements: input.elements,
+  });
+
+  const partyRow = await upsertParty(party, env, db);
+  const fields = {
+    partyRowId: partyRow.id,
+    currency: parsed.currency,
+    timeZone: parsed.timeZone,
+    elements: parsed.elements as unknown as Prisma.InputJsonValue,
+    validFrom: input.validFrom ?? null,
+    validTo: input.validTo ?? null,
+    lastSeenAt: new Date(),
+    removedAt: null,
+  };
+
+  return db.roamingTariff.upsert({
+    where: { hubId_tariffId: { hubId: input.hubId, tariffId: input.tariffId } },
+    create: { hubId: input.hubId, tariffId: input.tariffId, ...fields },
+    update: fields,
+  });
+}
+
+/**
+ * Действующий тариф разъёма в форме движка. Нет тарифа — `TariffUnknownError`, а
+ * не ноль: ноль тоже цена, и показать его водителю значит пообещать бесплатную
+ * зарядку за чужой счёт.
+ */
+export async function readTariffForConnector(
+  input: { hubId: string; evseId: string; connectorId: string; at?: Date },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<CpoTariff> {
+  assertHubRoamingOpen(env);
+
+  const evse = await db.roamingEvse.findUnique({
+    where: { hubId_evseId: { hubId: input.hubId, evseId: input.evseId } },
+    include: { location: true },
+  });
+  if (!evse) {
+    throw new UnknownEvseError(`Точки ${input.evseId} нет в каталоге`);
+  }
+
+  const connector = await db.roamingConnector.findUnique({
+    where: { evseRowId_connectorId: { evseRowId: evse.id, connectorId: input.connectorId } },
+  });
+  if (!connector || connector.removedAt) {
+    throw new TariffUnknownError(
+      `Разъём ${input.connectorId} точки ${input.evseId} снят или неизвестен`,
+    );
+  }
+
+  const at = input.at ?? new Date();
+  for (const tariffId of connector.tariffIds) {
+    const row = await db.roamingTariff.findUnique({
+      where: { hubId_tariffId: { hubId: input.hubId, tariffId } },
+    });
+    if (!row || row.removedAt) continue;
+    if (row.validFrom && row.validFrom > at) continue;
+    if (row.validTo && row.validTo < at) continue;
+
+    return parseCpoTariff({
+      tariffId: row.tariffId,
+      currency: row.currency,
+      timeZone: row.timeZone || evse.location.timeZone,
+      elements: row.elements,
+    });
+  }
+
+  throw new TariffUnknownError(
+    `У разъёма ${input.connectorId} точки ${input.evseId} нет действующего тарифа`,
+  );
+}
