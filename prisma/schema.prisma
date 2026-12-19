@@ -121,6 +121,8 @@ model User {
   // ред. 7 §1 — журнал попыток входа.
   storageLotsSold        StorageLot[]            @relation("LotSeller")
   storageLotsBought      StorageLot[]            @relation("LotBuyer")
+  // Этап 1 единого ТЗ — роуминговые сеансы через хаб.
+  hubRoamingSessions     RoamingSession[]        @relation("HubRoamingDriver")
 }
 
 // V1: user picked an email and we sent them a verification link. Token is
@@ -4094,4 +4096,276 @@ model OrderIntake {
 
   @@unique([zoneId, seq])
   @@index([zoneId, settledAt])
+}
+
+// ---------------------------------------------------------------------------
+// Этап 1 единого ТЗ — роуминг через хаб (Hubject, протокол OICP 2.3; второй хаб
+// и прямые CPO — по OCPI). Всё, что ниже, живёт за гейтом `hubRoamingOpen`:
+// пока он закрыт, строк в этих таблицах нет вовсе.
+//
+// Идентификаторы объектов здесь **чужие**: `locationId`, `evseId`, `tariffId`,
+// `sessionId`, `cdrId` принадлежат CPO и хабу. Своих поверх них не выдумываем:
+// `cuid` остаётся первичным ключом строки, а чужой идентификатор — уникальным
+// индексом в паре с хабом. Эта пара и есть требуемая ТЗ идемпотентность.
+// ---------------------------------------------------------------------------
+
+/// Сторона роуминга — модуль Hub Client Info: кто подключён к хабу и в каком
+/// состоянии. Маршрутизация в роуминге идёт по идентификаторам сторон, поэтому
+/// страна и `party_id` — часть ключа, а не справочное поле.
+model RoamingParty {
+  id          String    @id @default(cuid())
+  /// Какой хаб принёс сторону. Пока один ("hubject"), но ТЗ называет второй.
+  hubId       String
+  /// ISO 3166-1 alpha-2, как в OCPI.
+  countryCode String
+  /// `party_id` OCPI — три знака.
+  partyId     String
+  /// CPO | EMSP | HUB
+  role        String
+  name        String
+  website     String?
+  /// Что хаб говорит о стороне: CONNECTED | OFFLINE | SUSPENDED | UNKNOWN.
+  status      String    @default("UNKNOWN")
+  statusAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  locations RoamingLocation[]
+  tariffs   RoamingTariff[]
+  sessions  RoamingSession[]
+
+  @@unique([hubId, countryCode, partyId, role])
+  @@index([hubId, status])
+}
+
+/// Станция чужой сети — зеркало модуля Locations. Ни одного поля с ценой здесь
+/// нет нарочно: цена всегда считается движком из `RoamingTariff`, иначе рядом
+/// появятся две цены и водителю покажут не ту.
+model RoamingLocation {
+  id           String       @id @default(cuid())
+  hubId        String
+  partyRowId   String
+  party        RoamingParty @relation(fields: [partyRowId], references: [id], onDelete: Cascade)
+  /// Идентификатор станции у CPO.
+  locationId   String
+  name         String?
+  address      String
+  city         String
+  postalCode   String?
+  countryCode  String
+  latitude     Decimal      @db.Decimal(9, 6)
+  longitude    Decimal      @db.Decimal(9, 6)
+  /// Часовой пояс станции (IANA): ограничения тарифа и время в чеке — местные.
+  timeZone     String
+  openingHours Json?
+  photos       String[]
+  /// Когда хаб в последний раз подтвердил станцию. По нему идут дельты.
+  lastSeenAt   DateTime     @default(now())
+  /// Хаб перестал отдавать станцию. Не удаляем: журнал живёт 10 лет, и сеанс
+  /// прошлого года должен уметь назвать, где он был.
+  removedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  evses RoamingEvse[]
+
+  @@unique([hubId, locationId])
+  @@index([countryCode, city])
+  @@index([hubId, lastSeenAt])
+}
+
+/// Точка подключения чужой станции. Статус обновляется push-сообщением хаба и
+/// суточным pull — ТЗ требует обновления не реже раза в 60 секунд в приложении.
+model RoamingEvse {
+  id            String          @id @default(cuid())
+  hubId         String
+  locationRowId String
+  location      RoamingLocation @relation(fields: [locationRowId], references: [id], onDelete: Cascade)
+  /// EVSE ID оператора: `SK*PWT*E1234` (OICP) или форма OCPI.
+  evseId        String
+  /// AVAILABLE | OCCUPIED | RESERVED | OUTOFSERVICE | UNKNOWN
+  status        String          @default("UNKNOWN")
+  statusAt      DateTime?
+  maxPowerKw    Decimal?        @db.Decimal(8, 2)
+  floorLevel    String?
+  capabilities  String[]
+  lastSeenAt    DateTime        @default(now())
+  removedAt     DateTime?
+
+  connectors RoamingConnector[]
+  sessions   RoamingSession[]
+
+  @@unique([hubId, evseId])
+  @@index([locationRowId])
+  @@index([hubId, status])
+}
+
+/// Разъём. `tariffIds` — идентификаторы тарифов CPO в порядке предпочтения, как
+/// в OCPI: сам тариф лежит отдельной строкой и приходит другим сообщением.
+model RoamingConnector {
+  id          String      @id @default(cuid())
+  evseRowId   String
+  evse        RoamingEvse @relation(fields: [evseRowId], references: [id], onDelete: Cascade)
+  connectorId String
+  /// IEC_62196_T2, CHADEMO, IEC_62196_T2_COMBO, …
+  standard    String
+  /// SOCKET | CABLE
+  format      String
+  /// AC_1_PHASE | AC_3_PHASE | DC
+  powerType   String
+  maxPowerKw  Decimal?    @db.Decimal(8, 2)
+  maxVoltage  Int?
+  maxAmperage Int?
+  tariffIds   String[]
+  lastSeenAt  DateTime    @default(now())
+  removedAt   DateTime?
+
+  @@unique([evseRowId, connectorId])
+}
+
+/// Тариф CPO в форме, которую понимает движок (`CpoTariff` в
+/// `src/lib/emsp/tariff.ts`). Разбирается на входе: тариф, который не
+/// разбирается, каталог не принимает вовсе — станция без годного тарифа честно
+/// считается станцией без тарифа, и старт на ней запрещён.
+model RoamingTariff {
+  id         String       @id @default(cuid())
+  hubId      String
+  partyRowId String
+  party      RoamingParty @relation(fields: [partyRowId], references: [id], onDelete: Cascade)
+  tariffId   String
+  /// ISO 4217, как передал CPO.
+  currency   String
+  timeZone   String
+  /// Элементы тарифа в форме движка.
+  elements   Json
+  validFrom  DateTime?
+  validTo    DateTime?
+  lastSeenAt DateTime     @default(now())
+  removedAt  DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([hubId, tariffId])
+}
+
+/// Роуминговый сеанс. Состояние двигает машина состояний
+/// (`src/lib/emsp/session-state.ts`), база хранит текущее.
+model RoamingSession {
+  id               String               @id @default(cuid())
+  hubId            String
+  /// `session_id` хаба. Пара с хабом уникальна — повторная доставка того же
+  /// старта второго сеанса не делает.
+  sessionId        String
+  partyRowId       String?
+  party            RoamingParty?        @relation(fields: [partyRowId], references: [id], onDelete: SetNull)
+  evseRowId        String?
+  evse             RoamingEvse?         @relation(fields: [evseRowId], references: [id], onDelete: SetNull)
+  /// Чужой EVSE ID строкой: сеанс помнит станцию, даже если каталог её потерял.
+  evseId           String
+  userId           String
+  user             User                 @relation("HubRoamingDriver", fields: [userId], references: [id], onDelete: Cascade)
+  status           RoamingSessionStatus @default(STARTING)
+  /// Снимок расчёта до старта — что водитель видел, когда соглашался.
+  quote            Json                 @default("{}")
+  currency         String               @default("EUR")
+  /// Сумма предавторизации у эквайринга.
+  holdAmount       Decimal              @default(0) @db.Decimal(18, 2)
+  energyKwh        Decimal              @default(0) @db.Decimal(18, 3)
+  /// Текущая стоимость по данным хаба — ориентир для экрана, не основание
+  /// списания: списывают только по CDR.
+  runningCost      Decimal?             @db.Decimal(18, 2)
+  authorizationRef String?
+  startedAt        DateTime?
+  lastSeenAt       DateTime?
+  endedAt          DateTime?
+  closeReason      String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  cdr RoamingCdr?
+
+  @@unique([hubId, sessionId])
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+/// Семь состояний диаграммы ТЗ — ровно те же, что у типа
+/// `RoamingSessionState`. Расхождение перечней означало бы состояние, в
+/// которое можно попасть, но нельзя записать; на это есть сторож в тестах.
+enum RoamingSessionStatus {
+  STARTING
+  CHARGING
+  STOPPING
+  COMPLETED
+  SETTLED
+  PAYMENT_DUE
+  FAILED
+}
+
+/// Итоговая запись сеанса — единственное основание списания. Не переписывается:
+/// повтор с тем же `cdr_id` и той же суммой — обычная повторная доставка, а с
+/// другой суммой — расхождение, которое разбирают люди. Исправление CPO по OCPI
+/// приходит новым `cdr_id`.
+model RoamingCdr {
+  id              String          @id @default(cuid())
+  hubId           String
+  cdrId           String
+  sessionRowId    String?         @unique
+  session         RoamingSession? @relation(fields: [sessionRowId], references: [id], onDelete: SetNull)
+  /// Чужой `session_id` строкой: CDR может прийти раньше, чем сеанс завёлся.
+  sessionId       String?
+  evseId          String
+  currency        String
+  totalEnergyKwh  Decimal         @db.Decimal(18, 3)
+  totalTimeSec    Int
+  totalParkingSec Int             @default(0)
+  /// Итог CPO без нашей наценки.
+  cpoTotal        Decimal         @db.Decimal(18, 2)
+  vatAmount       Decimal?        @db.Decimal(18, 2)
+  /// `charging_periods[]`, как их прислал CPO.
+  periods         Json
+  /// Разбивка нашего движка по этим периодам.
+  breakdown       Json?
+  startedAt       DateTime
+  endedAt         DateTime
+  receivedAt      DateTime        @default(now())
+
+  @@unique([hubId, cdrId])
+  @@index([hubId, receivedAt])
+}
+
+/// Журнал всех сообщений хаба — требование ТЗ «хранение не менее 10 лет».
+/// Учётные данные в нём затёрты: журнал на 10 лет не должен стать хранилищем
+/// секретов на 10 лет. Пачечная выгрузка кладётся срезом с хешем полного тела —
+/// это журнал сообщений, а не второй каталог.
+model HubMessage {
+  id            String   @id @default(cuid())
+  hubId         String
+  /// IN | OUT
+  direction     String
+  /// Locations | Tariffs | Sessions | CDRs | Commands | Tokens | Credentials |
+  /// HubClientInfo
+  module        String
+  action        String
+  /// `session_id`, `cdr_id` или наш идентификатор запроса.
+  correlationId String?
+  /// "<страна>-<party_id>" стороны, если она известна.
+  partyKey      String?
+  httpStatus    Int?
+  ok            Boolean  @default(true)
+  error         String?
+  payload       Json
+  truncated     Boolean  @default(false)
+  /// sha256 полного тела — чем подтверждается «пришло именно это», когда тело
+  /// положено срезом.
+  bodyHash      String?
+  bodyBytes     Int?
+  receivedAt    DateTime @default(now())
+  /// Нижняя граница хранения: `receivedAt` + 10 лет. Уборки у журнала нет ни
+  /// одной; поле — чтобы будущая уборка знала границу, а не угадывала её.
+  retainUntil   DateTime
+
+  @@index([hubId, receivedAt])
+  @@index([correlationId])
+  @@index([module, receivedAt])
 }
