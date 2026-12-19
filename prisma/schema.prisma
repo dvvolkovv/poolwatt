@@ -124,6 +124,8 @@ model User {
   // Этап 1 единого ТЗ — роуминговые сеансы через хаб.
   hubRoamingSessions     RoamingSession[]        @relation("HubRoamingDriver")
   hubRoamingDisputes     RoamingDispute[]        @relation("HubRoamingDisputeAuthor")
+  loyaltyMembership      LoyaltyMembership?      @relation("LoyaltyClient")
+  loyaltyAssignmentsMade LoyaltyMembership[]     @relation("LoyaltyAssignedBy")
 }
 
 // V1: user picked an email and we sent them a verification link. Token is
@@ -287,6 +289,7 @@ model ChargerOperator {
 
   pricingRules      PricingRule[]
   partnerPlan       PartnerPlan?
+  cashbackOffers    CashbackOffer[]
   // §52 — a network can be the head of franchisees, or a franchisee itself.
   subpartnersAsHead SubpartnerAgreement[] @relation("SubpartnerHead")
   subpartnerOf      SubpartnerAgreement[] @relation("SubpartnerSub")
@@ -1920,6 +1923,7 @@ model Company {
   cooperative       Cooperative?
   pricingRules      PricingRule[]
   partnerPlan       PartnerPlan?
+  cashbackOffers    CashbackOffer[]
 
   @@unique([country, regNumber])
   @@index([type, kybStatus])
@@ -4299,6 +4303,112 @@ enum RoamingSessionStatus {
   SETTLED
   PAYMENT_DUE
   FAILED
+}
+
+// ---------------------------------------------------------------------------
+// Кэшбэк и программа лояльности — решение владельца 2026-12-19.
+//
+// Две стороны настройки, и они нарочно в разных таблицах. Продавец
+// электроэнергии (сеть зарядных станций, компания с пауэрбанками,
+// производитель) выставляет у себя в кабинете ставку, которую готов отдать
+// программе лояльности. Программа у себя в админке строит тарифы клиентам по
+// уровню их обслуживания. Смешать это с `PlatformFeePlan` нельзя: там то, что
+// Poolwatt берёт с партнёра, здесь — то, что партнёр отдаёт программе, и
+// однажды одно вычли бы из другого.
+// ---------------------------------------------------------------------------
+
+/// Ставка кэшбэка продавца по одной номенклатуре продукта.
+///
+/// Хранится версиями: продажа тарифицируется той ставкой, которая действовала
+/// в её момент. Переписав ставку задним числом, мы изменили бы сумму, которую
+/// клиенту уже обещали, поэтому новая версия закрывает предыдущую
+/// (`activeTo`), а обе остаются.
+model CashbackOffer {
+  id String @id @default(cuid())
+
+  /// Продавец — сеть или компания, ровно как у `PartnerPlan`: две двери в одно.
+  operatorId String?
+  operator   ChargerOperator? @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  companyId  String?
+  company    Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  /// Код номенклатуры из `src/lib/loyalty/nomenclature.ts`.
+  nomenclature String
+  currency     String @default("EUR")
+
+  activeFrom DateTime  @default(now())
+  /// Закрыта следующей версией. `null` — действует сейчас.
+  activeTo   DateTime?
+
+  /// Кто выставил ставку: `user:<id>` или `script:<имя>@<пользователь ОС>`.
+  authoredBy String
+  note       String?
+
+  createdAt DateTime @default(now())
+
+  levels CashbackOfferLevel[]
+
+  @@index([operatorId, nomenclature, activeTo])
+  @@index([companyId, nomenclature, activeTo])
+  @@index([activeTo, activeFrom])
+}
+
+/// Ступень ставки — «уровень кэшбэка для заинтересованности» из решения
+/// владельца. Порог — накопленный объём клиента у этого продавца.
+model CashbackOfferLevel {
+  id      String        @id @default(cuid())
+  offerId String
+  offer   CashbackOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  minVolumeKwh Decimal @db.Decimal(18, 3)
+  ratePct      Decimal @db.Decimal(5, 2)
+
+  @@unique([offerId, minVolumeKwh])
+  @@index([offerId])
+}
+
+/// Уровень обслуживания клиента в программе лояльности.
+///
+/// `clientSharePct` — доля входящего кэшбэка, которая уходит клиенту. Остаток
+/// — выручка программы за маркетинговые услуги; своего поля у него нет
+/// нарочно: два числа, обязанные складываться в сто, однажды разойдутся.
+model LoyaltyTier {
+  id             String  @id @default(cuid())
+  name           String  @unique
+  /// Порядок уровня: чем выше, тем старше обслуживание.
+  rank           Int     @default(0)
+  clientSharePct Decimal @db.Decimal(5, 2)
+  isDefault      Boolean @default(false)
+  active         Boolean @default(true)
+  note           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships LoyaltyMembership[]
+
+  @@index([active, rank])
+}
+
+/// Какой уровень обслуживания у клиента. Присвоение пока ручное, и в строке
+/// написано, кто и почему его сделал.
+model LoyaltyMembership {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation("LoyaltyClient", fields: [userId], references: [id], onDelete: Cascade)
+
+  tierId String
+  tier   LoyaltyTier @relation(fields: [tierId], references: [id], onDelete: Restrict)
+
+  assignedById String?
+  assignedBy   User?   @relation("LoyaltyAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  reason       String?
+
+  activeFrom DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([tierId])
 }
 
 /// Спор водителя о сумме роумингового сеанса — экран 7 единого ТЗ («оспорить
