@@ -331,3 +331,40 @@ export function assertMatchingEngineOn(env: Env = process.env): void {
     );
   }
 }
+
+/**
+ * Этап 1 единого ТЗ — «Роуминг через Hubject: Poolwatt как eMSP».
+ *
+ * Чтобы в системе появилась хоть одна чужая станция, нужны три вещи, и ни
+ * одну из них нельзя написать кодом: ID провайдера мобильности `SK-xxx` из
+ * Министерства экономики СР, договор eMSP с Hubject с доступом к тестовой
+ * среде и учётные данные хаба. Поэтому гейт требует все три ответа сразу.
+ *
+ * ID проверяется формой (`SK-PWT`) нарочно: заглушка вроде `PROVIDER` или
+ * `SK-xxx` из самого ТЗ гейт не открывает — иначе шлюз начнёт представляться
+ * хабу именем, которого никто не присваивал.
+ *
+ * Закрыто означает: чужих станций нет вовсе, команд хабу не уходит, CDR
+ * неоткуда взяться. Никогда не означает «зарядка не работает»: свои пункты
+ * (§27–§35) к хабу отношения не имеют и работают без него. Арифметику гейт
+ * не закрывает: тарифный движок и машина состояний сеанса (`src/lib/emsp/`)
+ * ничего наружу не отправляют, и проверить их можно до договора.
+ */
+const EMSP_PROVIDER_ID_RE = /^[A-Z]{2}-[A-Z0-9]{3}$/;
+
+export function hubRoamingOpen(env: Env = process.env): boolean {
+  return (
+    env.HUB_ROAMING === "open" &&
+    EMSP_PROVIDER_ID_RE.test(env.EMSP_PROVIDER_ID?.trim() ?? "") &&
+    Boolean(env.HUB_OICP_URL?.trim()) &&
+    Boolean(env.HUB_OICP_TOKEN?.trim())
+  );
+}
+
+export function assertHubRoamingOpen(env: Env = process.env): void {
+  if (!hubRoamingOpen(env)) {
+    throw new FeatureClosedError(
+      "Роуминг через хаб не подключён: нет ID провайдера мобильности, договора с Hubject и учётных данных хаба",
+    );
+  }
+}

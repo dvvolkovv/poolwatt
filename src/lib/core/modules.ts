@@ -15,6 +15,7 @@
 
 import {
   FeatureClosedError,
+  hubRoamingOpen,
   plwtHoldsOpen,
   cryptoAcquiringOpen,
 } from "@/lib/exchange/gates";
@@ -42,8 +43,12 @@ type ModuleSpec = {
 };
 
 export const CORE_MODULES = {
-  /** Этап 1: роуминг через хаб. Шлюза eMSP нет ни строки. */
-  hubRoaming: { stage: 1, global: "notBuilt", title: "Роуминг через хаб" },
+  /**
+   * Этап 1: роуминг через хаб. Ядро шлюза есть — тарифный движок и машина
+   * состояний сеанса (`src/lib/emsp/`); всё, что ходит к Hubject, ждёт ID
+   * провайдера, договора и учётных данных, и это гейт.
+   */
+  hubRoaming: { stage: 1, global: hubRoamingOpen, title: "Роуминг через хаб" },
   /** Этап 2: листинг участников и их объектов. Работает. */
   listing: { stage: 2, global: "open", title: "Листинг участников" },
   /** Этап 2: выпуск токенов по подтверждённым показаниям. Работает. */

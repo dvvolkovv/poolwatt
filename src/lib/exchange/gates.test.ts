@@ -7,6 +7,7 @@ import {
   assertCoopPayoutContractOpen,
   assertPlwtHoldsOpen,
   assertGridSalesOpen,
+  assertHubRoamingOpen,
   assertMatchingEngineOn,
   assertOcppOpen,
   campaignFiatFundingOpen,
@@ -16,6 +17,7 @@ import {
   coopPayoutContractOpen,
   plwtHoldsOpen,
   gridSalesOpen,
+  hubRoamingOpen,
   matchingEngineOn,
   ocppOpen,
   publishableIban,
@@ -212,5 +214,45 @@ describe("matchingEngineOn — матчинг в памяти", () => {
 
   it("отказывает словами про причину, а не «не включено»", () => {
     expect(() => assertMatchingEngineOn({})).toThrow(/резерв/i);
+  });
+});
+
+// Этап 1 единого ТЗ: роуминг через хаб. Гейт требует три ответа сразу, потому
+// что без любого из них чужая станция в системе — выдумка.
+describe("hubRoamingOpen — роуминг через хаб", () => {
+  const full = {
+    HUB_ROAMING: "open",
+    EMSP_PROVIDER_ID: "SK-PWT",
+    HUB_OICP_URL: "https://service.hubject.com",
+    HUB_OICP_TOKEN: "t",
+  };
+
+  it("открыт при всех трёх ответах", () => {
+    expect(hubRoamingOpen(full)).toBe(true);
+  });
+
+  it("закрыт по умолчанию", () => {
+    expect(hubRoamingOpen({})).toBe(false);
+  });
+
+  it("закрыт без слова владельца", () => {
+    expect(hubRoamingOpen({ ...full, HUB_ROAMING: undefined })).toBe(false);
+    expect(hubRoamingOpen({ ...full, HUB_ROAMING: "true" })).toBe(false);
+  });
+
+  it("закрыт без адреса хаба и без учётных данных", () => {
+    expect(hubRoamingOpen({ ...full, HUB_OICP_URL: "  " })).toBe(false);
+    expect(hubRoamingOpen({ ...full, HUB_OICP_TOKEN: undefined })).toBe(false);
+  });
+
+  it("заглушка вместо ID провайдера гейт не открывает", () => {
+    expect(hubRoamingOpen({ ...full, EMSP_PROVIDER_ID: "PROVIDER" })).toBe(false);
+    expect(hubRoamingOpen({ ...full, EMSP_PROVIDER_ID: "SK-xxx" })).toBe(false);
+    expect(hubRoamingOpen({ ...full, EMSP_PROVIDER_ID: "" })).toBe(false);
+  });
+
+  it("отказывает словами про договор, а не «не включено»", () => {
+    expect(() => assertHubRoamingOpen({})).toThrow(FeatureClosedError);
+    expect(() => assertHubRoamingOpen({})).toThrow(/провайдер/i);
   });
 });

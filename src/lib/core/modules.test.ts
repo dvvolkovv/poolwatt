@@ -26,14 +26,34 @@ describe("moduleEnabled — глобальный слой", () => {
   it("непостроенный модуль закрыт, и его не открывает ни одна переменная", () => {
     expect(
       moduleEnabled(
-        "hubRoaming",
+        "escrow",
         { country: "SK", roles: ["NETWORK_OWNER"] },
         {
-          MODULE_HUB_ROAMING_COUNTRIES: "SK",
-          MODULE_HUB_ROAMING_ROLES: "NETWORK_OWNER",
+          MODULE_ESCROW_COUNTRIES: "SK",
+          MODULE_ESCROW_ROLES: "NETWORK_OWNER",
         },
       ),
     ).toBe(false);
+  });
+
+  // Этап 1: ядро шлюза построено (тарифный движок и машина состояний), всё
+  // остальное ждёт договора с хабом — значит модуль идёт за гейтом, а не
+  // числится непостроенным.
+  it("hubRoaming идёт за гейтом и не открывается страной", () => {
+    expect(moduleEnabled("hubRoaming", { country: "SK" }, {})).toBe(false);
+    expect(
+      moduleEnabled(
+        "hubRoaming",
+        { country: "SK" },
+        {
+          HUB_ROAMING: "open",
+          EMSP_PROVIDER_ID: "SK-PWT",
+          HUB_OICP_URL: "https://service.hubject.com",
+          HUB_OICP_TOKEN: "t",
+          MODULE_HUB_ROAMING_COUNTRIES: "SK",
+        },
+      ),
+    ).toBe(true);
   });
 
   it("модуль за гейтом следует за гейтом", () => {
@@ -143,7 +163,8 @@ describe("moduleStatusList", () => {
   it("непостроенное и закрытое гейтом различаются", () => {
     const list = moduleStatusList({});
     const byKey = Object.fromEntries(list.map((item) => [item.key, item]));
-    expect(byKey.hubRoaming.state).toBe("notBuilt");
+    expect(byKey.escrow.state).toBe("notBuilt");
+    expect(byKey.hubRoaming.state).toBe("gateClosed");
     expect(byKey.plwtPayments.state).toBe("gateClosed");
     expect(byKey.listing.state).toBe("open");
   });
