@@ -8,7 +8,7 @@
 // закрыт, витрина пишет словами, что цену назначает владелец, а подписка
 // выдаётся оператором по заявке — как листинг.
 
-import { FeatureClosedError } from "@/lib/exchange/gates";
+import { FeatureClosedError, cryptoAcquiringOpen } from "@/lib/exchange/gates";
 
 type Env = Record<string, string | undefined>;
 
@@ -49,12 +49,13 @@ export function isAnalyticsPlanKey(value: unknown): value is AnalyticsPlanKey {
 }
 
 /**
- * Оплата подписки: нужен и выключатель владельца, и названный провайдер
- * платежей. Закрыто означает, что подписка не покупается, а выдаётся
+ * Оплата подписки: нужен и выключатель владельца, и подключённый
+ * криптоэквайринг — другой двери для денег у проекта нет (решение владельца
+ * 2026-12-19). Закрыто означает, что подписка не покупается, а выдаётся
  * оператором по заявке; никогда не означает «аналитики нет».
  */
 export function analyticsBillingOpen(env: Env = process.env): boolean {
-  return env.ANALYTICS_BILLING === "open" && Boolean(env.PAYMENT_PROVIDER?.trim());
+  return env.ANALYTICS_BILLING === "open" && cryptoAcquiringOpen(env);
 }
 
 export function assertAnalyticsBillingOpen(env: Env = process.env): void {

@@ -124,7 +124,7 @@ describe("settlement accounts", () => {
     expect((await openUserAccount(prisma, user.friend)).userId).toBe(user.friend);
   });
 
-  it("does not hold up a listing decision", async () => {
+  it("is opened by the listing decision itself, no provider in the way", async () => {
     const company = await makeCompany("applicant");
     const application = await submitApplication({
       companyId: company.id,
@@ -142,8 +142,8 @@ describe("settlement accounts", () => {
       applicationId: application.id, reviewerId: user.owner, approve: true,
     });
     expect(result.application.status).toBe("APPROVED");
-    expect(result.accountId).toBeNull();
-    expect(await accounts({ companyId: company.id })).toBe(0);
+    expect(result.accountId).not.toBeNull();
+    expect(await accounts({ companyId: company.id })).toBe(1);
   });
 });
 

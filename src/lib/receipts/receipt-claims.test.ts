@@ -373,7 +373,7 @@ describe("correctReceipt — the regulation", () => {
         claimId: claim.id,
         changes: [{ field: "network.legalName", after: "Anything" }],
       }),
-    ).rejects.toThrow("payment provider");
+    ).rejects.toThrow("crypto acquiring");
   });
 
   it("writes the journal field by field", async () => {

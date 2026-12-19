@@ -39,7 +39,7 @@ describe("тарифы аналитики", () => {
 describe("гейт оплаты подписки", () => {
   const full = {
     ANALYTICS_BILLING: "open",
-    PAYMENT_PROVIDER: "someone",
+    CRYPTO_ACQUIRING: "true",
     ANALYTICS_PRICE_PRO: "199",
   };
 
@@ -49,7 +49,7 @@ describe("гейт оплаты подписки", () => {
 
   it("не открывается одним словом в переменной — нужен и провайдер", () => {
     expect(analyticsBillingOpen({ ANALYTICS_BILLING: "open" })).toBe(false);
-    expect(analyticsBillingOpen({ PAYMENT_PROVIDER: "someone" })).toBe(false);
+    expect(analyticsBillingOpen({ CRYPTO_ACQUIRING: "true" })).toBe(false);
   });
 
   it("открывается, когда владелец назвал провайдера", () => {
@@ -76,7 +76,7 @@ describe("цена плана", () => {
   it("при открытом гейте цена берётся из переменной владельца", () => {
     const env = {
       ANALYTICS_BILLING: "open",
-      PAYMENT_PROVIDER: "someone",
+      CRYPTO_ACQUIRING: "true",
       ANALYTICS_PRICE_PRO: "199",
     };
     expect(planPrice("pro", env)).toEqual({ amount: 199, currency: "EUR" });
@@ -87,7 +87,7 @@ describe("цена плана", () => {
   it("мусор вместо числа ценой не становится", () => {
     const env = {
       ANALYTICS_BILLING: "open",
-      PAYMENT_PROVIDER: "someone",
+      CRYPTO_ACQUIRING: "true",
       ANALYTICS_PRICE_PRO: "дорого",
     };
     expect(planPrice("pro", env)).toBeNull();
