@@ -39,7 +39,9 @@ export function terminalSession(v: PlwtSessionView): TerminalSession {
     plannedKwh: v.plannedKwh,
     deliveredKwh: v.deliveredKwh,
     payExpiresAt: v.payExpiresAt,
-    payer: v.payer,
+    // Адрес плательщика в подставленную сервером сессию не отдаём (ревью Trientes 19.12): ключ остаётся —
+    // вид совпадает с SessionState, — а значение всегда null; терминал, создавший сессию, видит его из create.
+    payer: null,
     heldUnits: v.heldUnits,
     capturedUnits: v.capturedUnits,
     refundedUnits: v.refundedUnits,

@@ -13,8 +13,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { prisma } from "@/lib/prisma";
 import { PlwtTerminal, type SessionState } from "@/components/plwt/plwt-terminal";
 import { seedPlwtPoint, wipePlwtPoint, type PlwtPointFixture } from "./__fixtures__/plwt-point";
+import { PlwtSessionStatus } from "@prisma/client";
 import { acceptHold, createSession } from "./hold-service";
-import type { TerminalSession } from "./point-session";
+import { LIVE_STATUSES, type TerminalSession } from "./point-session";
 
 const authSession = vi.fn();
 vi.mock("@/lib/auth", () => ({ auth: () => authSession() }));
@@ -180,7 +181,8 @@ describe("терминал PLWT после перезагрузки страни
     const s = await active();
 
     const { props, html } = await reload();
-    expect(props.initialSession).toMatchObject({ id: s.id, status: "ACTIVE", payer: PAYER });
+    expect(props.initialSession).toMatchObject({ id: s.id, status: "ACTIVE", payer: null });
+    expect(JSON.stringify(props)).not.toContain(PAYER);
     expect(props.initialQr).toBeUndefined();
     expect(html).toContain("Идёт зарядка");
     expect(html).toContain('data-testid="plwt-stop"');
@@ -320,6 +322,24 @@ describe("терминал PLWT после перезагрузки страни
     const { props, html } = await reload();
     expect(props.initialSession).toMatchObject({ id: charging.id, status: "ACTIVE" });
     expect(html).toContain('data-testid="plwt-stop"');
+  });
+
+  it("закрытые статусы (SETTLED, EXPIRED_UNPAID и прочие не живые): форма новой сессии", async () => {
+    const closed = Object.values(PlwtSessionStatus).filter(
+      (st) => !(LIVE_STATUSES as readonly string[]).includes(st),
+    );
+    expect(closed).toEqual(expect.arrayContaining(["SETTLED", "EXPIRED_UNPAID"]));
+    for (const st of closed) {
+      await wipePlwtPoint(PREFIX);
+      fx = await seedPlwtPoint(PREFIX);
+      const s = await created();
+      await prisma.plwtChargeSession.update({ where: { id: s.id }, data: { status: st } });
+      const { props, html } = await reload();
+      expect(props.initialSession, st).toBeUndefined();
+      expect(props.initialQr, st).toBeUndefined();
+      expect(html, st).toContain('data-testid="plwt-create"');
+      expect(html, st).not.toContain(s.code);
+    }
   });
 
   it("ключи initialSession — ровно поля SessionState из ответа create, ничего сверх", async () => {
