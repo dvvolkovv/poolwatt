@@ -26,6 +26,7 @@ import { prisma } from "@/lib/prisma";
 import { num } from "@/lib/exchange/decimal";
 
 import { readTariffForConnector } from "./catalogue";
+import { PRIMARY_HUB_ID } from "./hubs";
 import { TariffUnknownError } from "./tariff";
 import { freshnessOf, type Freshness } from "./freshness";
 import type { DriverFilters } from "./driver-filters";
@@ -125,7 +126,7 @@ async function liveTariffIds(
 }
 
 export async function readRoamingMap(
-  input: { hubId: string; bbox: MapBox; filters: DriverFilters; now?: Date },
+  input: { hubId?: string; bbox: MapBox; filters: DriverFilters; now?: Date },
   env: Env = process.env,
   db: Db = prisma,
 ): Promise<DriverMapLocation[]> {
@@ -134,10 +135,11 @@ export async function readRoamingMap(
 
   const now = input.now ?? new Date();
   const { bbox, filters } = input;
+  const hubId = input.hubId ?? PRIMARY_HUB_ID;
 
   const rows = await db.roamingLocation.findMany({
     where: {
-      hubId: input.hubId,
+      hubId,
       removedAt: null,
       latitude: { gte: bbox.minLat, lte: bbox.maxLat },
       longitude: { gte: bbox.minLng, lte: bbox.maxLng },
@@ -164,7 +166,7 @@ export async function readRoamingMap(
   });
 
   const tariffIds = rows.flatMap((r) => r.evses.flatMap((e) => e.connectors.flatMap((c) => c.tariffIds)));
-  const live = await liveTariffIds(db, input.hubId, tariffIds, now);
+  const live = await liveTariffIds(db, hubId, tariffIds, now);
 
   const views: DriverMapLocation[] = rows.map((row) => {
     const connectors = row.evses.flatMap((e) => e.connectors);
