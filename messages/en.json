@@ -4227,6 +4227,12 @@
     },
     "locate": "Where I am",
     "kw": "kW",
-    "kwh": "kWh"
+    "kwh": "kWh",
+    "lineType": {
+      "ENERGY": "Energy",
+      "TIME": "Time",
+      "PARKING_TIME": "Parking",
+      "FLAT": "Session fee"
+    }
   }
 }
