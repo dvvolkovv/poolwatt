@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Abbonamenti analitici",
         "hint": "Richieste per l'analisi energetica a pagamento: concedi accesso o rifiuta."
+      },
+      "loyalty": {
+        "title": "Programma di fedeltà",
+        "hint": "Livelli di servizio clienti e la quota di cashback dei venditori che arriva a loro."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "La disputa è aperta, il supporto sta esaminando.",
       "RESOLVED": "La disputa è risolta.",
       "REJECTED": "La disputa è stata rifiutata."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Programma di fedeltà",
+    "title": "Cashback che dai",
+    "lead": "Imposti la quota di una vendita che sei disposto a dare al programma di fedeltà. Il programma passa parte di essa al cliente che è venuto da te tramite Poolwatt, in base al livello di servizio del cliente, e tiene il resto per i servizi di marketing.",
+    "activeNow": "In vigore ora",
+    "newVersion": "Nuova tariffa",
+    "history": "Storia",
+    "noHistory": "Nessuna tariffa è stata ancora impostata.",
+    "nomenclature": "Prodotto",
+    "levels": "Livelli",
+    "fromVolume": "da, kWh",
+    "ratePct": "tariffa, %",
+    "addLevel": "Aggiungi un livello",
+    "removeLevel": "Rimuovi",
+    "note": "Nota",
+    "submit": "Pubblica la tariffa",
+    "versioned": "Una nuova tariffa non cambia ciò che è già stato promesso: la precedente è chiusa per data e rimane nella storia.",
+    "saved": "La tariffa è pubblicata.",
+    "since": "Dal",
+    "until": "Fino a",
+    "now": "in vigore",
+    "notSet": "non impostata",
+    "kwh": "kWh",
+    "cabinetLink": "Cashback",
+    "productName": {
+      "CHARGING": "Ricarica auto",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "kWh in borsa",
+      "BOOKING": "Prenotazione"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Programma di fedeltà",
+    "title": "Livelli di servizio e tariffe",
+    "lead": "I venditori di elettricità impostano il cashback che danno. Qui il programma decide quanto di esso arriva al cliente: una quota per livello di servizio. Ciò che rimane è il reddito del programma per i servizi di marketing.",
+    "tiers": "Livelli di servizio",
+    "noTiers": "Nessun livello di servizio ancora. Fino a quando non ce n'è uno con il flag predefinito, la quota di un cliente è sconosciuta e nulla viene calcolato.",
+    "newTier": "Nuovo livello",
+    "assign": "Assegna un livello",
+    "assignLead": "L'assegnazione è manuale per ora: l'algoritmo arriverà più tardi. Chi assegna un livello e perché è scritto nel registro e nel diario.",
+    "incoming": "Tariffe dei venditori in vigore",
+    "incomingLead": "Cosa riceve il programma e da chi.",
+    "noOffers": "Nessun venditore ha ancora impostato una tariffa.",
+    "seller": "Venditore",
+    "members": "Persone",
+    "off": "spento",
+    "yes": "sì",
+    "field": {
+      "name": "Nome",
+      "rank": "Grado",
+      "clientSharePct": "Al cliente, %",
+      "programKeeps": "Al programma",
+      "isDefault": "Predefinito",
+      "active": "Attivo",
+      "note": "Nota",
+      "username": "Soprannome",
+      "tier": "Livello",
+      "reason": "Motivo"
+    },
+    "action": {
+      "save": "Salva",
+      "saved": "Salvato.",
+      "assign": "Assegna",
+      "assigned": "Assegnato."
     }
   }
 }

@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Abonamente analitice",
         "hint": "Cereri pentru analizele energetice plătite: acordați acces sau refuzați."
+      },
+      "loyalty": {
+        "title": "Program de loialitate",
+        "hint": "Nivelurile de servicii pentru clienți și cota de cashback a vânzătorilor care ajunge la ei."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Disputa este deschisă, suportul se ocupă de ea.",
       "RESOLVED": "Disputa a fost rezolvată.",
       "REJECTED": "Disputa a fost respinsă."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Program de loialitate",
+    "title": "Cashback pe care îl oferi",
+    "lead": "Stabilești cota unei vânzări pe care ești dispus să o oferi programului de loialitate. Programul transmite o parte din aceasta clientului care a venit la tine prin Poolwatt, în funcție de nivelul de servicii al clientului, și păstrează restul pentru servicii de marketing.",
+    "activeNow": "În vigoare acum",
+    "newVersion": "Nouă rată",
+    "history": "Istoric",
+    "noHistory": "Nicio rată nu a fost stabilită încă.",
+    "nomenclature": "Produs",
+    "levels": "Niveluri",
+    "fromVolume": "de la, kWh",
+    "ratePct": "rată, %",
+    "addLevel": "Adaugă un nivel",
+    "removeLevel": "Elimină",
+    "note": "Notă",
+    "submit": "Publică rata",
+    "versioned": "O nouă rată nu schimbă ceea ce a fost deja promis: cea anterioară este închisă prin dată și rămâne în istoric.",
+    "saved": "Rata a fost publicată.",
+    "since": "Din",
+    "until": "Până la",
+    "now": "în vigoare",
+    "notSet": "neexprimată",
+    "kwh": "kWh",
+    "cabinetLink": "Cashback",
+    "productName": {
+      "CHARGING": "Încărcarea unei mașini",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "kWh pe bursă",
+      "BOOKING": "Rezervare"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Program de loialitate",
+    "title": "Niveluri de servicii și tarife",
+    "lead": "Vânzătorii de electricitate stabilesc cashback-ul pe care îl oferă. Aici programul decide cât din acesta ajunge la client: o cotă pe nivelul de servicii. Ce rămâne este venitul programului pentru servicii de marketing.",
+    "tiers": "Niveluri de servicii",
+    "noTiers": "Încă nu există niveluri. Până nu există unul cu semnul implicit, cota clientului este necunoscută și nimic nu este calculat.",
+    "newTier": "Nivel nou",
+    "assign": "Atribuie un nivel",
+    "assignLead": "Atribuirea este manuală pentru moment: algoritmul va veni mai târziu. Cine atribuie un nivel și de ce este scris în înregistrare și în jurnal.",
+    "incoming": "Tarifele vânzătorilor în vigoare",
+    "incomingLead": "Ce primește programul și de la cine.",
+    "noOffers": "Niciun vânzător nu a stabilit o rată încă.",
+    "seller": "Vânzător",
+    "members": "Oameni",
+    "off": "dezactivat",
+    "yes": "da",
+    "field": {
+      "name": "Nume",
+      "rank": "Rang",
+      "clientSharePct": "Către client, %",
+      "programKeeps": "Către program",
+      "isDefault": "Implicit",
+      "active": "Activ",
+      "note": "Notă",
+      "username": "Pseudonim",
+      "tier": "Nivel",
+      "reason": "Motiv"
+    },
+    "action": {
+      "save": "Salvează",
+      "saved": "Salvat.",
+      "assign": "Atribuie",
+      "assigned": "Atribuit."
     }
   }
 }

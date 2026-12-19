@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Tahlil obunalari",
         "hint": "To'langan energiya tahlili uchun so'rovlar: kirishni berish yoki rad etish."
+      },
+      "loyalty": {
+        "title": "Sodiqlik dasturi",
+        "hint": "Mijozlarga xizmat ko'rsatish darajalari va sotuvchilarning keshbek ulushi."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Tortishuv ochiq, yordam ko'rsatish ustida ishlamoqda.",
       "RESOLVED": "Tortishuv hal qilindi.",
       "REJECTED": "Tortishuv rad etildi."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Sodiqlik dasturi",
+    "title": "Beriladigan keshbek",
+    "lead": "Siz sodiqlik dasturiga berishga tayyor bo'lgan savdo ulushini belgilaysiz. Dastur uning bir qismini Poolwatt orqali sizga kelgan mijozga, mijozning xizmat ko'rsatish darajasiga qarab, o'tkazadi va qolganini marketing xizmatlari uchun saqlaydi.",
+    "activeNow": "Hozirda amal qiladi",
+    "newVersion": "Yangi stavka",
+    "history": "Tarix",
+    "noHistory": "Hali stavka belgilangan emas.",
+    "nomenclature": "Mahsulot",
+    "levels": "Darajalar",
+    "fromVolume": "dan, kWh",
+    "ratePct": "stavka, %",
+    "addLevel": "Daraja qo'shish",
+    "removeLevel": "O'chirish",
+    "note": "Eslatma",
+    "submit": "Stavkani e'lon qilish",
+    "versioned": "Yangi stavka allaqachon va'da qilingan narsani o'zgartirmaydi: avvalgi sana bilan yopiladi va tarixda qoladi.",
+    "saved": "Stavka e'lon qilindi.",
+    "since": "Boshidan",
+    "until": "Gacha",
+    "now": "amalda",
+    "notSet": "belgilangan emas",
+    "kwh": "kWh",
+    "cabinetLink": "Keshbek",
+    "productName": {
+      "CHARGING": "Avtomobilni zaryadlash",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "Birjaga kWh",
+      "BOOKING": "Bron"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Sodiqlik dasturi",
+    "title": "Xizmat darajalari va tariflar",
+    "lead": "Elektr energiyasini sotuvchilar beradigan keshbekni belgilaydilar. Bu yerda dastur mijozga qancha yetib borishini belgilaydi: xizmat ko'rsatish darajasiga qarab ulush. Qolgan qismi dastur uchun marketing xizmatlari uchun daromad.",
+    "tiers": "Xizmat darajalari",
+    "noTiers": "Hali xizmat darajalari yo'q. Hech bo'lmaganda birinchi daraja bo'lmasa, mijozning ulushi noma'lum va hech narsa hisoblanmaydi.",
+    "newTier": "Yangi daraja",
+    "assign": "Darajani belgilash",
+    "assignLead": "Hozirda belgilash qo'lda: algoritm keyinroq keladi. Kim darajani belgilagan va nima uchun yoziladi.",
+    "incoming": "Sotuvchilarning amal qilayotgan stavkalari",
+    "incomingLead": "Dastur nima oladi va kimdan.",
+    "noOffers": "Hali hech bir sotuvchi stavka belgilamagan.",
+    "seller": "Sotuvchi",
+    "members": "Odamlar",
+    "off": "o'chirilgan",
+    "yes": "ha",
+    "field": {
+      "name": "Nomi",
+      "rank": "Daraja",
+      "clientSharePct": "Mijozga, %",
+      "programKeeps": "Dasturga",
+      "isDefault": "Standart",
+      "active": "Faol",
+      "note": "Eslatma",
+      "username": "Nick",
+      "tier": "Daraja",
+      "reason": "Sabab"
+    },
+    "action": {
+      "save": "Saqlash",
+      "saved": "Saqlangan.",
+      "assign": "Berish",
+      "assigned": "Berilgan."
     }
   }
 }

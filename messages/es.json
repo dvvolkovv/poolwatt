@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Suscripciones de análisis",
         "hint": "Solicitudes para el análisis de energía de pago: otorgar acceso o denegar."
+      },
+      "loyalty": {
+        "title": "Programa de lealtad",
+        "hint": "Niveles de servicio al cliente y la parte del cashback de los vendedores que les llega."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "El disputa está abierta, el soporte está investigando.",
       "RESOLVED": "El disputa está resuelta.",
       "REJECTED": "El disputa fue rechazada."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Programa de lealtad",
+    "title": "Cashback que das",
+    "lead": "Tú estableces la parte de una venta que estás dispuesto a dar al programa de lealtad. El programa pasa parte de ello al cliente que llegó a ti a través de Poolwatt, según el nivel de servicio del cliente, y se queda con el resto para servicios de marketing.",
+    "activeNow": "En vigor ahora",
+    "newVersion": "Nueva tarifa",
+    "history": "Historia",
+    "noHistory": "Aún no se ha establecido ninguna tarifa.",
+    "nomenclature": "Producto",
+    "levels": "Niveles",
+    "fromVolume": "desde, kWh",
+    "ratePct": "tarifa, %",
+    "addLevel": "Agregar un nivel",
+    "removeLevel": "Eliminar",
+    "note": "Nota",
+    "submit": "Publicar la tarifa",
+    "versioned": "Una nueva tarifa no cambia lo que ya se ha prometido: la anterior se cierra por fecha y permanece en la historia.",
+    "saved": "La tarifa está publicada.",
+    "since": "Desde",
+    "until": "Hasta",
+    "now": "en vigor",
+    "notSet": "no establecida",
+    "kwh": "kWh",
+    "cabinetLink": "Reembolso",
+    "productName": {
+      "CHARGING": "Carga de un coche",
+      "POWERBANK": "Batería portátil",
+      "ENERGY": "kWh en la bolsa",
+      "BOOKING": "Reserva"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Programa de lealtad",
+    "title": "Niveles de servicio y tarifas",
+    "lead": "Los vendedores de electricidad establecen el cashback que dan. Aquí el programa decide cuánto de ello llega al cliente: una parte por nivel de servicio. Lo que queda es el ingreso del programa por servicios de marketing.",
+    "tiers": "Niveles de servicio",
+    "noTiers": "Aún no hay niveles. Hasta que no haya uno con la bandera predeterminada, la parte del cliente es desconocida y no se calcula nada.",
+    "newTier": "Nuevo nivel",
+    "assign": "Asignar un nivel",
+    "assignLead": "La asignación es manual por ahora: el algoritmo vendrá después. Quien asigne un nivel y por qué se escribe en el registro y en el diario.",
+    "incoming": "Tarifas de vendedores en vigor",
+    "incomingLead": "Lo que el programa recibe y de quién.",
+    "noOffers": "Ningún vendedor ha establecido una tarifa aún.",
+    "seller": "Vendedor",
+    "members": "Personas",
+    "off": "apagado",
+    "yes": "sí",
+    "field": {
+      "name": "Nombre",
+      "rank": "Rango",
+      "clientSharePct": "Al cliente, %",
+      "programKeeps": "Al programa",
+      "isDefault": "Por defecto",
+      "active": "Activo",
+      "note": "Nota",
+      "username": "Apodo",
+      "tier": "Nivel",
+      "reason": "Razón"
+    },
+    "action": {
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "assign": "Asignar",
+      "assigned": "Asignado."
     }
   }
 }

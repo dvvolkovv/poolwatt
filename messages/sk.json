@@ -3676,6 +3676,10 @@
       "loyalty": {
         "title": "Vernostný program",
         "hint": "Úrovne obsluhy klientov a podiel cashbacku predajcov, ktorý sa k nim dostane."
+      },
+      "markup": {
+        "title": "Prirážka Poolwatt",
+        "hint": "Základná sadzba a korekcie podľa lokality a úrovne cien."
       }
     }
   },
@@ -4312,6 +4316,51 @@
       "saved": "Uložené.",
       "assign": "Prideliť",
       "assigned": "Pridelené."
+    }
+  },
+  "markup": {
+    "eyebrow": "Tvorba cien",
+    "title": "Prirážka Poolwatt",
+    "lead": "Základná sadzba je 18 % — rozhodnutie majiteľa z 19. decembra 2026. Všetko nižšie ju koriguje: podľa krajiny, našej obchodnej zóny, siete CPO, druhu stanice a úrovne ceny operátora.",
+    "order": "Vyhráva najpresnejšie pravidlo — to, ktoré má nastavených viac podmienok. Pri rovnakej presnosti rozhoduje priorita, pri rovnakej priorite neskoršie. Prázdna tabuľka znamená, že prirážka neexistuje a nabíjanie sa nedá vypočítať: je to vypnutie, nie nula.",
+    "activeNow": "Platí teraz",
+    "noRules": "Žiadne platné pravidlo. Kým nie je, nabíjanie v roamingu sa nevypočíta.",
+    "newRule": "Nové pravidlo",
+    "history": "História",
+    "conditions": "Podmienky",
+    "markupColumn": "Prirážka",
+    "anyConditions": "akékoľvek",
+    "since": "Od",
+    "until": "Do",
+    "now": "platí",
+    "kwh": "kWh",
+    "session": "relácia",
+    "tryTitle": "Skúška",
+    "tryLead": "Ktoré pravidlo vyhrá za takýchto podmienok a aká vyjde prirážka. Nič nemení.",
+    "winner": "Vyhráva",
+    "nothingWins": "Žiadne pravidlo nesedí — tu sa nabíjanie nedá vypočítať.",
+    "field": {
+      "name": "Názov",
+      "countryCode": "Krajina",
+      "zoneCode": "Zóna",
+      "operatorKey": "Sieť CPO",
+      "stationKind": "Druh stanice",
+      "anyKind": "akýkoľvek",
+      "priceFrom": "cena od, /kWh",
+      "priceTo": "cena do, /kWh",
+      "percent": "podiel, %",
+      "perKwh": "za kWh",
+      "perSession": "za reláciu",
+      "priority": "Priorita",
+      "note": "Poznámka",
+      "anyHint": "prázdne = akýkoľvek",
+      "price": "Cena CPO, /kWh"
+    },
+    "action": {
+      "save": "Vydať",
+      "saved": "Vydané.",
+      "retire": "stiahnuť",
+      "try": "Overiť"
     }
   }
 }

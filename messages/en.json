@@ -1331,6 +1331,10 @@
       "loyalty": {
         "title": "Loyalty programme",
         "hint": "Client service levels and the share of the sellers' cashback that reaches them."
+      },
+      "markup": {
+        "title": "Poolwatt markup",
+        "hint": "Base rate and the corrections by location and price level."
       }
     }
   },
@@ -4312,6 +4316,51 @@
       "saved": "Saved.",
       "assign": "Assign",
       "assigned": "Assigned."
+    }
+  },
+  "markup": {
+    "eyebrow": "Pricing",
+    "title": "Poolwatt markup",
+    "lead": "The base rate is 18 % — the owner's decision of 19 December 2026. Everything below corrects it: by country, by our trading zone, by CPO network, by the kind of station and by the level of the operator's price.",
+    "order": "The most specific rule wins — the one with more conditions set. When two rules are equally specific, the higher priority wins; when priorities match, the later one. An empty table means no markup at all, and charging cannot be priced: that is a switch-off, not a zero.",
+    "activeNow": "In force now",
+    "noRules": "No rule is in force. Charging in roaming cannot be priced until there is one.",
+    "newRule": "New rule",
+    "history": "History",
+    "conditions": "Conditions",
+    "markupColumn": "Markup",
+    "anyConditions": "any",
+    "since": "Since",
+    "until": "Until",
+    "now": "in force",
+    "kwh": "kWh",
+    "session": "session",
+    "tryTitle": "Try it",
+    "tryLead": "Which rule wins on these conditions, and what the markup comes out as. Changes nothing.",
+    "winner": "Wins",
+    "nothingWins": "No rule matches — charging cannot be priced here.",
+    "field": {
+      "name": "Name",
+      "countryCode": "Country",
+      "zoneCode": "Zone",
+      "operatorKey": "CPO network",
+      "stationKind": "Station kind",
+      "anyKind": "any",
+      "priceFrom": "price from, /kWh",
+      "priceTo": "price to, /kWh",
+      "percent": "share, %",
+      "perKwh": "per kWh",
+      "perSession": "per session",
+      "priority": "Priority",
+      "note": "Note",
+      "anyHint": "empty = any",
+      "price": "CPO price, /kWh"
+    },
+    "action": {
+      "save": "Publish",
+      "saved": "Published.",
+      "retire": "retire",
+      "try": "Try"
     }
   }
 }

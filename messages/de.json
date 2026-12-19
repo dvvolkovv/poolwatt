@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Analytik-Abonnements",
         "hint": "Anfragen für die kostenpflichtige Energieanalytik: Zugang gewähren oder ablehnen."
+      },
+      "loyalty": {
+        "title": "Treueprogramm",
+        "hint": "Kundendienstlevel und der Anteil des Cashback der Verkäufer, der sie erreicht."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Der Streit ist offen, der Support prüft es.",
       "RESOLVED": "Der Streit wurde gelöst.",
       "REJECTED": "Der Streit wurde abgelehnt."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Treueprogramm",
+    "title": "Cashback, den Sie geben",
+    "lead": "Sie legen den Anteil eines Verkaufs fest, den Sie dem Treueprogramm geben möchten. Das Programm überträgt einen Teil davon an den Kunden, der über Poolwatt zu Ihnen gekommen ist, basierend auf dem Servicelevel des Kunden, und behält den Rest für Marketingdienste.",
+    "activeNow": "Gültig jetzt",
+    "newVersion": "Neuer Satz",
+    "history": "Geschichte",
+    "noHistory": "Es wurde noch kein Satz festgelegt.",
+    "nomenclature": "Produkt",
+    "levels": "Stufen",
+    "fromVolume": "von, kWh",
+    "ratePct": "Satz, %",
+    "addLevel": "Stufe hinzufügen",
+    "removeLevel": "Entfernen",
+    "note": "Hinweis",
+    "submit": "Satz veröffentlichen",
+    "versioned": "Ein neuer Satz ändert nicht, was bereits versprochen wurde: der vorherige wird mit Datum geschlossen und bleibt in der Geschichte.",
+    "saved": "Der Satz wurde veröffentlicht.",
+    "since": "Seit",
+    "until": "Bis",
+    "now": "gültig",
+    "notSet": "nicht festgelegt",
+    "kwh": "kWh",
+    "cabinetLink": "Cashback",
+    "productName": {
+      "CHARGING": "Autoaufladung",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "kWh an der Börse",
+      "BOOKING": "Buchung"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Treueprogramm",
+    "title": "Servicelevel und Tarife",
+    "lead": "Verkäufer von Elektrizität legen den Cashback fest, den sie geben. Hier entscheidet das Programm, wie viel davon den Kunden erreicht: ein Anteil pro Servicelevel. Was übrig bleibt, ist der Umsatz des Programms für Marketingdienste.",
+    "tiers": "Servicelevel",
+    "noTiers": "Es gibt noch keine Servicelevel. Bis es eines mit dem Standardflag gibt, ist der Anteil des Kunden unbekannt und es wird nichts berechnet.",
+    "newTier": "Neues Level",
+    "assign": "Einen Level zuweisen",
+    "assignLead": "Die Zuweisung ist vorerst manuell: Der Algorithmus kommt später. Wer einen Level zuweist und warum, wird in den Datensatz und das Protokoll geschrieben.",
+    "incoming": "Gültige Sätze der Verkäufer",
+    "incomingLead": "Was das Programm erhält und von wem.",
+    "noOffers": "Kein Verkäufer hat bisher einen Satz festgelegt.",
+    "seller": "Verkäufer",
+    "members": "Personen",
+    "off": "aus",
+    "yes": "ja",
+    "field": {
+      "name": "Name",
+      "rank": "Rang",
+      "clientSharePct": "An den Kunden, %",
+      "programKeeps": "An das Programm",
+      "isDefault": "Standard",
+      "active": "Aktiv",
+      "note": "Hinweis",
+      "username": "Nickname",
+      "tier": "Stufe",
+      "reason": "Grund"
+    },
+    "action": {
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "assign": "Zuweisen",
+      "assigned": "Zugewiesen."
     }
   }
 }

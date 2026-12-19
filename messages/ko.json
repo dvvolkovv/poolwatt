@@ -2215,6 +2215,10 @@
       "analyticsSubs": {
         "title": "분석 구독",
         "hint": "유료 에너지 분석 요청: 접근 권한 부여 또는 거부."
+      },
+      "loyalty": {
+        "title": "충성도 프로그램",
+        "hint": "고객 서비스 수준과 판매자의 캐시백 비율."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "분쟁이 열렸습니다. 지원팀이 조사 중입니다.",
       "RESOLVED": "분쟁이 해결되었습니다.",
       "REJECTED": "분쟁이 거부되었습니다."
+    }
+  },
+  "cashback": {
+    "eyebrow": "충성도 프로그램",
+    "title": "당신이 주는 캐시백",
+    "lead": "판매에서 충성도 프로그램에 주는 비율을 설정합니다. 프로그램은 Poolwatt를 통해 당신에게 온 고객에게 서비스 수준에 따라 일부를 전달하고 나머지는 마케팅 서비스에 사용합니다.",
+    "activeNow": "현재 유효",
+    "newVersion": "새 요금",
+    "history": "이력",
+    "noHistory": "아직 요금이 설정되지 않았습니다.",
+    "nomenclature": "제품",
+    "levels": "수준",
+    "fromVolume": "부터, kWh",
+    "ratePct": "요금, %",
+    "addLevel": "수준 추가",
+    "removeLevel": "제거",
+    "note": "메모",
+    "submit": "요금 게시",
+    "versioned": "새 요금은 이미 약속된 내용을 변경하지 않습니다: 이전 요금은 날짜로 종료되고 이력에 남습니다.",
+    "saved": "요금이 게시되었습니다.",
+    "since": "이후",
+    "until": "까지",
+    "now": "유효",
+    "notSet": "설정되지 않음",
+    "kwh": "kWh",
+    "cabinetLink": "캐시백",
+    "productName": {
+      "CHARGING": "차량 충전",
+      "POWERBANK": "파워뱅크",
+      "ENERGY": "거래소의 kWh",
+      "BOOKING": "예약"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "충성도 프로그램",
+    "title": "서비스 수준 및 요금",
+    "lead": "전기 판매자는 제공하는 캐시백을 설정합니다. 여기서 프로그램은 고객에게 얼마나 도달하는지를 결정합니다: 서비스 수준에 따른 비율. 나머지는 마케팅 서비스에 대한 프로그램의 수익입니다.",
+    "tiers": "서비스 수준",
+    "noTiers": "아직 서비스 수준이 없습니다. 기본 플래그가 있는 수준이 없으면 고객의 비율은 알 수 없으며 아무것도 계산되지 않습니다.",
+    "newTier": "새 수준",
+    "assign": "수준 할당",
+    "assignLead": "현재 할당은 수동입니다: 알고리즘은 나중에 옵니다. 누가 수준을 할당했는지와 그 이유는 기록과 저널에 기록됩니다.",
+    "incoming": "유효한 판매자의 요금",
+    "incomingLead": "프로그램이 받는 것과 그 출처.",
+    "noOffers": "아직 어떤 판매자도 요금을 설정하지 않았습니다.",
+    "seller": "판매자",
+    "members": "사람들",
+    "off": "꺼짐",
+    "yes": "예",
+    "field": {
+      "name": "이름",
+      "rank": "순위",
+      "clientSharePct": "고객에게, %",
+      "programKeeps": "프로그램에",
+      "isDefault": "기본값",
+      "active": "활성",
+      "note": "메모",
+      "username": "닉네임",
+      "tier": "레벨",
+      "reason": "이유"
+    },
+    "action": {
+      "save": "저장",
+      "saved": "저장됨.",
+      "assign": "할당",
+      "assigned": "할당됨."
     }
   }
 }

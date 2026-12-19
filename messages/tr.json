@@ -2215,6 +2215,10 @@
       "analyticsSubs": {
         "title": "Analitik abonelikleri",
         "hint": "Ücretli enerji analitiği talepleri: erişim ver veya reddet."
+      },
+      "loyalty": {
+        "title": "Sadakat programı",
+        "hint": "Müşteri hizmetleri seviyeleri ve satıcıların onlara ulaşan nakit iade payı."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "İhtilaf açık, destek inceliyor.",
       "RESOLVED": "İhtilaf çözüldü.",
       "REJECTED": "İhtilaf reddedildi."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Sadakat programı",
+    "title": "Verdiğiniz nakit iade",
+    "lead": "Satışın sadakat programına vermeye hazır olduğunuz payını belirlersiniz. Program, Poolwatt üzerinden size gelen müşteriye, müşteri hizmetleri seviyesine göre bir kısmını iletir ve geri kalanını pazarlama hizmetleri için saklar.",
+    "activeNow": "Şu anda geçerli",
+    "newVersion": "Yeni oran",
+    "history": "Geçmiş",
+    "noHistory": "Henüz bir oran belirlenmedi.",
+    "nomenclature": "Ürün",
+    "levels": "Seviyeler",
+    "fromVolume": "den, kWh",
+    "ratePct": "oran, %",
+    "addLevel": "Seviye ekle",
+    "removeLevel": "Kaldır",
+    "note": "Not",
+    "submit": "Oranı yayınla",
+    "versioned": "Yeni oran, daha önce vaat edilenleri değiştirmez: önceki tarih ile kapatılır ve geçmişte kalır.",
+    "saved": "Oran yayınlandı.",
+    "since": "İtibaren",
+    "until": "Kadar",
+    "now": "geçerli",
+    "notSet": "belirlenmedi",
+    "kwh": "kWh",
+    "cabinetLink": "Nakit iade",
+    "productName": {
+      "CHARGING": "Araç şarjı",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "borsa üzerindeki kWh",
+      "BOOKING": "Rezervasyon"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Sadakat programı",
+    "title": "Hizmet seviyeleri ve tarifeler",
+    "lead": "Elektrik satıcıları verdikleri nakit iadeyi belirler. Burada program, bunun ne kadarının müşteriye ulaştığını karar verir: hizmet seviyesine göre bir pay. Geri kalan, programın pazarlama hizmetleri için geliridir.",
+    "tiers": "Hizmet seviyeleri",
+    "noTiers": "Henüz hizmet seviyesi yok. Varsayılan bayrağı olan bir seviye olmadıkça, bir müşterinin payı bilinmiyor ve hiçbir şey hesaplanmıyor.",
+    "newTier": "Yeni seviye",
+    "assign": "Bir seviye ata",
+    "assignLead": "Atama şu anda manuel: algoritma daha sonra gelecek. Bir seviyeyi kimin ve neden atadığı kaydedilir.",
+    "incoming": "Geçerli satıcı oranları",
+    "incomingLead": "Programın aldığı ve kiminle.",
+    "noOffers": "Henüz hiçbir satıcı bir oran belirlemedi.",
+    "seller": "Satıcı",
+    "members": "Kişi",
+    "off": "kapalı",
+    "yes": "evet",
+    "field": {
+      "name": "İsim",
+      "rank": "Sıralama",
+      "clientSharePct": "Müşteriye, %",
+      "programKeeps": "Programa",
+      "isDefault": "Varsayılan",
+      "active": "Aktif",
+      "note": "Not",
+      "username": "Kullanıcı adı",
+      "tier": "Seviye",
+      "reason": "Sebep"
+    },
+    "action": {
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "assign": "Atamak",
+      "assigned": "Atandı."
     }
   }
 }

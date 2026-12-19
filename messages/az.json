@@ -2215,6 +2215,10 @@
       "analyticsSubs": {
         "title": "Analitika abunəlikləri",
         "hint": "Ödənişli enerji analitikası üçün müraciətlər: giriş verin və ya imtina edin."
+      },
+      "loyalty": {
+        "title": "Sadiq proqramı",
+        "hint": "Müştəri xidmət səviyyələri və satıcıların cashback hissəsi."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Mübahisə açıqdır, dəstək araşdırır.",
       "RESOLVED": "Mübahisə həll olunub.",
       "REJECTED": "Mübahisə rədd edilib."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Sadiq proqramı",
+    "title": "Verdiyiniz cashback",
+    "lead": "Siz satışın sadiq proqramına verməyə hazır olduğunuz hissəsini təyin edirsiniz. Proqram bunun bir hissəsini Poolwatt vasitəsilə sizə gələn müştəriyə, müştərinin xidmət səviyyəsinə görə, ötürür və qalanını marketinq xidmətləri üçün saxlayır.",
+    "activeNow": "İndiki vaxtda qüvvədədir",
+    "newVersion": "Yeni tarif",
+    "history": "Tarix",
+    "noHistory": "Hələ heç bir tarif təyin edilməyib.",
+    "nomenclature": "Məhsul",
+    "levels": "Səviyyələr",
+    "fromVolume": "dən, kWh",
+    "ratePct": "tarif, %",
+    "addLevel": "Səviyyə əlavə et",
+    "removeLevel": "Sil",
+    "note": "Qeyd",
+    "submit": "Tarifi dərc et",
+    "versioned": "Yeni tarif artıq vəd ediləni dəyişmir: əvvəlki tarixlə bağlanır və tarixdə qalır.",
+    "saved": "Tarif dərc edilib.",
+    "since": "Dən",
+    "until": "ədək",
+    "now": "qüvvədədir",
+    "notSet": "təyin edilməyib",
+    "kwh": "kWh",
+    "cabinetLink": "Keshbek",
+    "productName": {
+      "CHARGING": "Avtomobilin şarjı",
+      "POWERBANK": "Pauərbank",
+      "ENERGY": "kWh birjasında",
+      "BOOKING": "Rezervasiya"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Sadiq proqramı",
+    "title": "Xidmət səviyyələri və tariflər",
+    "lead": "Elektrik satıcıları verdikləri cashback-i təyin edirlər. Burada proqram müştəriyə nə qədər çatacağını qərarlaşdırır: xidmət səviyyəsinə görə bir hissə. Qalanı isə proqramın marketinq xidmətləri üçün gəliridir.",
+    "tiers": "Xidmət səviyyələri",
+    "noTiers": "Hələ xidmət səviyyəsi yoxdur. Default bayrağı olan bir səviyyə olmadıqca, müştərinin hissəsi məlum deyil və heç nə hesablanmır.",
+    "newTier": "Yeni səviyyə",
+    "assign": "Səviyyə təyin et",
+    "assignLead": "Təyinat hələlik əl ilədir: alqoritm sonra gələcək. Hər kəs səviyyəni kim və niyə təyin etdiyini qeydə alır.",
+    "incoming": "Satıcıların qüvvədə olan tarifləri",
+    "incomingLead": "Proqramın aldığı və kimdən.",
+    "noOffers": "Heç bir satıcı hələ tarif təyin etməyib.",
+    "seller": "Satıcı",
+    "members": "İnsanlar",
+    "off": "söndürüldü",
+    "yes": "bəli",
+    "field": {
+      "name": "Ad",
+      "rank": "Rütbə",
+      "clientSharePct": "Müştəriyə, %",
+      "programKeeps": "Proqrama",
+      "isDefault": "Standart",
+      "active": "Aktiv",
+      "note": "Qeyd",
+      "username": "İstifadəçi adı",
+      "tier": "Səviyyə",
+      "reason": "Səbəb"
+    },
+    "action": {
+      "save": "Saxla",
+      "saved": "Saxlanıldı.",
+      "assign": "Təyin et",
+      "assigned": "Təyin edildi."
     }
   }
 }

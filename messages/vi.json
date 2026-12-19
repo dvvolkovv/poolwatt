@@ -2215,6 +2215,10 @@
       "analyticsSubs": {
         "title": "Đăng ký phân tích",
         "hint": "Yêu cầu phân tích năng lượng trả phí: cấp quyền truy cập hoặc từ chối."
+      },
+      "loyalty": {
+        "title": "Chương trình khách hàng thân thiết",
+        "hint": "Cấp độ dịch vụ khách hàng và phần chia sẻ tiền hoàn lại của người bán đến tay họ."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Tranh chấp đang mở, hỗ trợ đang xem xét.",
       "RESOLVED": "Tranh chấp đã được giải quyết.",
       "REJECTED": "Tranh chấp đã bị từ chối."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Chương trình khách hàng thân thiết",
+    "title": "Tiền hoàn lại bạn cung cấp",
+    "lead": "Bạn xác định phần trăm của một giao dịch mà bạn sẵn sàng dành cho chương trình khách hàng thân thiết. Chương trình sẽ chuyển một phần cho khách hàng đến với bạn qua Poolwatt, theo cấp độ dịch vụ của khách hàng, và giữ lại phần còn lại cho các dịch vụ tiếp thị.",
+    "activeNow": "Hiện tại có hiệu lực",
+    "newVersion": "Tỷ lệ mới",
+    "history": "Lịch sử",
+    "noHistory": "Chưa có tỷ lệ nào được thiết lập.",
+    "nomenclature": "Sản phẩm",
+    "levels": "Cấp độ",
+    "fromVolume": "từ, kWh",
+    "ratePct": "tỷ lệ, %",
+    "addLevel": "Thêm cấp độ",
+    "removeLevel": "Xóa",
+    "note": "Ghi chú",
+    "submit": "Công bố tỷ lệ",
+    "versioned": "Tỷ lệ mới không thay đổi những gì đã được hứa hẹn: tỷ lệ trước đó được đóng theo ngày và vẫn ở trong lịch sử.",
+    "saved": "Tỷ lệ đã được công bố.",
+    "since": "Kể từ",
+    "until": "Đến",
+    "now": "có hiệu lực",
+    "notSet": "chưa thiết lập",
+    "kwh": "kWh",
+    "cabinetLink": "Tiền hoàn lại",
+    "productName": {
+      "CHARGING": "Sạc xe",
+      "POWERBANK": "Pin dự phòng",
+      "ENERGY": "kWh trên sàn giao dịch",
+      "BOOKING": "Đặt chỗ"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Chương trình khách hàng thân thiết",
+    "title": "Cấp độ dịch vụ và biểu phí",
+    "lead": "Người bán điện xác định tiền hoàn lại mà họ cung cấp. Tại đây, chương trình quyết định bao nhiêu trong số đó đến tay khách hàng: một phần theo cấp độ dịch vụ. Phần còn lại là doanh thu của chương trình cho các dịch vụ tiếp thị.",
+    "tiers": "Cấp độ dịch vụ",
+    "noTiers": "Chưa có cấp độ dịch vụ nào. Cho đến khi có một cấp độ với cờ mặc định, phần của khách hàng không xác định và không có gì được tính toán.",
+    "newTier": "Cấp độ mới",
+    "assign": "Gán cấp độ",
+    "assignLead": "Việc gán hiện tại là thủ công: thuật toán sẽ đến sau. Ai gán cấp độ và lý do sẽ được ghi vào hồ sơ và nhật ký.",
+    "incoming": "Tỷ lệ của người bán đang có hiệu lực",
+    "incomingLead": "Những gì chương trình nhận được và từ ai.",
+    "noOffers": "Chưa có người bán nào thiết lập tỷ lệ.",
+    "seller": "Người bán",
+    "members": "Người",
+    "off": "tắt",
+    "yes": "có",
+    "field": {
+      "name": "Tên",
+      "rank": "Hạng",
+      "clientSharePct": "Cho khách hàng, %",
+      "programKeeps": "Cho chương trình",
+      "isDefault": "Mặc định",
+      "active": "Hoạt động",
+      "note": "Ghi chú",
+      "username": "Biệt danh",
+      "tier": "Cấp độ",
+      "reason": "Lý do"
+    },
+    "action": {
+      "save": "Lưu",
+      "saved": "Đã lưu.",
+      "assign": "Gán",
+      "assigned": "Đã gán."
     }
   }
 }

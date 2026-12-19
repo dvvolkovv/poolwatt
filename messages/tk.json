@@ -3655,6 +3655,10 @@
       "analyticsSubs": {
         "title": "Analitika abonnementleri",
         "hint": "Pullu energiýa analitikasyna ýüzlenmeler: elýeterçiligi berjaý etmek ýa-da ret etmek."
+      },
+      "loyalty": {
+        "title": "Müşteri programy",
+        "hint": "Müşteri hyzmat derejesi we satyjylar tarapyndan berilýän keshbek paýy."
       }
     }
   },
@@ -4247,6 +4251,72 @@
       "OPEN": "Dawa açyk, goldaw gözden geçirýär.",
       "RESOLVED": "Dawa çözülendir.",
       "REJECTED": "Dawa ret edildi."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Müşteri programy",
+    "title": "Berýän keshbekiňiz",
+    "lead": "Siz satyşyňyzy berýän müşteri programmasyna paýy kesgitlersiňiz. Programma onuň bir bölegini Poolwatt arkaly size gelen müşderä geçirýär, müşderiniň hyzmat derejesine görä, galan bölegini marketing hyzmatlary üçin saklaýar.",
+    "activeNow": "Häzirki wagtda güýjdedir",
+    "newVersion": "Täze tarif",
+    "history": "Taryh",
+    "noHistory": "Heniz hiç hili tarif kesgitlenmedi.",
+    "nomenclature": "Haryt",
+    "levels": "Basgançaklar",
+    "fromVolume": "başlan, kWt·s",
+    "ratePct": "tarif, %",
+    "addLevel": "Basgançak goş",
+    "removeLevel": "Azyndan aýyr",
+    "note": "Bellige almak",
+    "submit": "Tarif çap et",
+    "versioned": "Täze tarif öň berlenleri üýtgetmeýär: öňki taryh bilen ýapylýar we taryhda galýar.",
+    "saved": "Tarif çap edildi.",
+    "since": "Başlandy",
+    "until": "Şu wagta çenli",
+    "now": "güýjdedir",
+    "notSet": "kesgitlenmedi",
+    "kwh": "kWt·s",
+    "cabinetLink": "Keshbek",
+    "productName": {
+      "CHARGING": "Awtomobili zyňmak",
+      "POWERBANK": "Güýç banky",
+      "ENERGY": "kWt·s biržada",
+      "BOOKING": "Rezervasiýa"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Müşteri programy",
+    "title": "Hyzmat derejesi we tarifler",
+    "lead": "Elektrik satyjylar berýän keshbeki kesgitleýärler. Bu ýerde programma onuň näçesiniň müşderä ýetýändigini kesgitleýär: hyzmat derejesine görä paý. Galan bölek programma üçin marketing hyzmatlary üçin girdeji.",
+    "tiers": "Hyzmat derejesi",
+    "noTiers": "Heniz hiç hili derejesi ýok. Default nyşany bilen hiç hili ýok bolsa, müşderiniň paýy belli däl we hiç zat hasaplanmaýar.",
+    "newTier": "Täze derejesi",
+    "assign": "Bir derejesini berjaý et",
+    "assignLead": "Berjaý etmek häzirki wagtda el bilen: algoritm soňra bolar. Kim derejesini berjaý etdi we näme üçin ýazylýar.",
+    "incoming": "Satyjylaryň güýjdäki tarifleri",
+    "incomingLead": "Programma näme alýar we kimden.",
+    "noOffers": "Heniz hiç bir satyjy tarif kesgitlenmedi.",
+    "seller": "Satyn",
+    "members": "Adamlar",
+    "off": "öçürildi",
+    "yes": "hawa",
+    "field": {
+      "name": "Ad",
+      "rank": "Dereje",
+      "clientSharePct": "Müşderä, %",
+      "programKeeps": "Programma",
+      "isDefault": "Önüçin",
+      "active": "Işleýär",
+      "note": "Bellik",
+      "username": "Nickname",
+      "tier": "Level",
+      "reason": "Sebäp"
+    },
+    "action": {
+      "save": "Ýatda sakla",
+      "saved": "Ýatda saklandy.",
+      "assign": "Berjaý et",
+      "assigned": "Berjaý edildi."
     }
   }
 }

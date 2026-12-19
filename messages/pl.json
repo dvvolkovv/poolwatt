@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Subskrypcje analityczne",
         "hint": "Wnioski o płatną analizę energii: przyznaj dostęp lub odmów."
+      },
+      "loyalty": {
+        "title": "Program lojalnościowy",
+        "hint": "Poziomy obsługi klientów i udział cashbacku sprzedawców, który do nich dociera."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Spór jest otwarty, wsparcie się tym zajmuje.",
       "RESOLVED": "Spór został rozwiązany.",
       "REJECTED": "Spór został odrzucony."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Program lojalnościowy",
+    "title": "Cashback, który dajesz",
+    "lead": "Ustalasz udział sprzedaży, który jesteś gotów oddać programowi lojalnościowemu. Program przekazuje część tego klientowi, który do Ciebie trafił przez Poolwatt, w zależności od poziomu jego obsługi, a resztę zatrzymuje na usługi marketingowe.",
+    "activeNow": "Obowiązuje teraz",
+    "newVersion": "Nowa stawka",
+    "history": "Historia",
+    "noHistory": "Stawka jeszcze nie została ustalona.",
+    "nomenclature": "Produkt",
+    "levels": "Poziomy",
+    "fromVolume": "od, kWh",
+    "ratePct": "stawka, %",
+    "addLevel": "Dodaj poziom",
+    "removeLevel": "Usuń",
+    "note": "Notatka",
+    "submit": "Opublikuj stawkę",
+    "versioned": "Nowa stawka nie zmienia już obiecanej: poprzednia jest zamknięta datą i pozostaje w historii.",
+    "saved": "Stawka została opublikowana.",
+    "since": "Od",
+    "until": "Do",
+    "now": "obowiązuje",
+    "notSet": "nie ustalona",
+    "kwh": "kWh",
+    "cabinetLink": "Cashback",
+    "productName": {
+      "CHARGING": "Ładowanie samochodu",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "kWh na giełdzie",
+      "BOOKING": "Rezerwacja"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Program lojalnościowy",
+    "title": "Poziomy obsługi i taryfy",
+    "lead": "Sprzedawcy energii elektrycznej ustalają cashback, który dają. Tutaj program decyduje, ile z niego dociera do klienta: udział według poziomu obsługi. Reszta to przychód programu z usług marketingowych.",
+    "tiers": "Poziomy obsługi",
+    "noTiers": "Nie ma jeszcze poziomów. Dopóki nie będzie żadnego z flagą domyślną, udział klienta jest nieznany i nic nie jest obliczane.",
+    "newTier": "Nowy poziom",
+    "assign": "Przypisz poziom",
+    "assignLead": "Przypisanie jest na razie ręczne: algorytm przyjdzie później. Kto przypisał poziom i dlaczego, jest zapisane w rekordzie i dzienniku.",
+    "incoming": "Obowiązujące stawki sprzedawców",
+    "incomingLead": "Co program otrzymuje i od kogo.",
+    "noOffers": "Żaden sprzedawca jeszcze nie ustalił stawki.",
+    "seller": "Sprzedawca",
+    "members": "Ludzie",
+    "off": "wyłączony",
+    "yes": "tak",
+    "field": {
+      "name": "Nazwa",
+      "rank": "Ranga",
+      "clientSharePct": "Dla klienta, %",
+      "programKeeps": "Dla programu",
+      "isDefault": "Domyślny",
+      "active": "Aktywny",
+      "note": "Notatka",
+      "username": "Pseudonim",
+      "tier": "Poziom",
+      "reason": "Powód"
+    },
+    "action": {
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "assign": "Przypisz",
+      "assigned": "Przypisano."
     }
   }
 }

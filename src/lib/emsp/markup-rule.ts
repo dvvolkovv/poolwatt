@@ -107,3 +107,10 @@ export function pickMarkupRule(
 
   return best;
 }
+
+/**
+ * Роды станций для выпадающего списка на странице. Тот же перечень, что
+ * проверяет служба (`markup-service.ts`): второго списка в коде быть не должно,
+ * иначе форма предложит род, которого правило не примет.
+ */
+export const STATION_KINDS_FOR_FORM = ["AC_1_PHASE", "AC_3_PHASE", "DC"] as const;

@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "分析订阅",
         "hint": "付费能源分析的请求：授予访问权限或拒绝。"
+      },
+      "loyalty": {
+        "title": "忠诚计划",
+        "hint": "客户服务级别和卖家返现的份额。"
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "争议已开启，支持团队正在处理。",
       "RESOLVED": "争议已解决。",
       "REJECTED": "争议已被拒绝。"
+    }
+  },
+  "cashback": {
+    "eyebrow": "忠诚计划",
+    "title": "您给予的返现",
+    "lead": "您设置愿意给予忠诚计划的销售份额。该计划将其中一部分传递给通过Poolwatt来到您的客户，按客户的服务级别，并保留其余部分用于营销服务。",
+    "activeNow": "当前有效",
+    "newVersion": "新费率",
+    "history": "历史",
+    "noHistory": "尚未设置费率。",
+    "nomenclature": "产品",
+    "levels": "级别",
+    "fromVolume": "从，kWh",
+    "ratePct": "费率，%",
+    "addLevel": "添加级别",
+    "removeLevel": "移除",
+    "note": "备注",
+    "submit": "发布费率",
+    "versioned": "新费率不会改变已经承诺的内容：之前的费率按日期关闭并保留在历史中。",
+    "saved": "费率已发布。",
+    "since": "自",
+    "until": "至",
+    "now": "有效",
+    "notSet": "未设置",
+    "kwh": "千瓦时",
+    "cabinetLink": "返现",
+    "productName": {
+      "CHARGING": "充电汽车",
+      "POWERBANK": "移动电源",
+      "ENERGY": "交易所的kWh",
+      "BOOKING": "预订"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "忠诚计划",
+    "title": "服务级别和费率",
+    "lead": "电力卖家设置他们给予的返现。这里程序决定其中多少到达客户：按服务级别的份额。剩余部分是程序的营销服务收入。",
+    "tiers": "服务级别",
+    "noTiers": "尚无服务级别。在没有一个默认标记的级别之前，客户的份额未知，无法计算。",
+    "newTier": "新级别",
+    "assign": "分配级别",
+    "assignLead": "分配目前是手动的：算法稍后会到来。谁分配了级别以及原因会记录在记录和日志中。",
+    "incoming": "卖家的有效费率",
+    "incomingLead": "程序接收的内容及其来源。",
+    "noOffers": "尚未有卖家设置费率。",
+    "seller": "卖家",
+    "members": "人员",
+    "off": "关闭",
+    "yes": "是",
+    "field": {
+      "name": "名称",
+      "rank": "等级",
+      "clientSharePct": "给客户，%",
+      "programKeeps": "给程序",
+      "isDefault": "默认",
+      "active": "活跃",
+      "note": "备注",
+      "username": "昵称",
+      "tier": "级别",
+      "reason": "原因"
+    },
+    "action": {
+      "save": "保存",
+      "saved": "已保存。",
+      "assign": "分配",
+      "assigned": "已分配。"
     }
   }
 }

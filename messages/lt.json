@@ -3674,6 +3674,10 @@
       "analyticsSubs": {
         "title": "Analizės prenumeratos",
         "hint": "Prašymai dėl mokamos energijos analizės: suteikti prieigą arba atsisakyti."
+      },
+      "loyalty": {
+        "title": "Lojalumo programa",
+        "hint": "Klientų aptarnavimo lygiai ir dalis pardavėjų grąžinimo, kuri pasiekia juos."
       }
     }
   },
@@ -4244,6 +4248,72 @@
       "OPEN": "Ginčas atidarytas, palaikymas tiria.",
       "RESOLVED": "Ginčas išspręstas.",
       "REJECTED": "Ginčas atmestas."
+    }
+  },
+  "cashback": {
+    "eyebrow": "Lojalumo programa",
+    "title": "Grąžinimas, kurį suteikiate",
+    "lead": "Jūs nustatote dalį pardavimo, kurią esate pasirengę skirti lojalumo programai. Programa perduoda dalį jos klientui, kuris pas jus atėjo per Poolwatt, pagal kliento aptarnavimo lygį, o likusi dalis lieka rinkodaros paslaugoms.",
+    "activeNow": "Dabar galioja",
+    "newVersion": "Nauja norma",
+    "history": "Istorija",
+    "noHistory": "Norma dar nebuvo nustatyta.",
+    "nomenclature": "Produktas",
+    "levels": "Lygiai",
+    "fromVolume": "nuo, kWh",
+    "ratePct": "norma, %",
+    "addLevel": "Pridėti lygį",
+    "removeLevel": "Pašalinti",
+    "note": "Pastaba",
+    "submit": "Paskelbti normą",
+    "versioned": "Nauja norma nekeičia to, kas jau buvo pažadėta: ankstesnė uždaryta pagal datą ir lieka istorijoje.",
+    "saved": "Norma paskelbta.",
+    "since": "Nuo",
+    "until": "Iki",
+    "now": "galioja",
+    "notSet": "nenustatyta",
+    "kwh": "kWh",
+    "cabinetLink": "Grąžinimas",
+    "productName": {
+      "CHARGING": "Automobilio įkrovimas",
+      "POWERBANK": "Powerbank",
+      "ENERGY": "kWh biržoje",
+      "BOOKING": "Rezervacija"
+    }
+  },
+  "adminLoyalty": {
+    "eyebrow": "Lojalumo programa",
+    "title": "Aptarnavimo lygiai ir tarifai",
+    "lead": "Elektros pardavėjai nustato grąžinimą, kurį jie suteikia. Čia programa nusprendžia, kiek iš jo pasiekia klientą: dalis pagal aptarnavimo lygį. Likusi dalis yra programos pajamos už rinkodaros paslaugas.",
+    "tiers": "Aptarnavimo lygiai",
+    "noTiers": "Aptarnavimo lygių dar nėra. Kol nėra jokio su numatytuoju ženklu, kliento dalis nežinoma ir niekas neskaičiuojama.",
+    "newTier": "Naujas lygis",
+    "assign": "Priskirti lygį",
+    "assignLead": "Priskyrimas kol kas rankinis: algoritmas bus vėliau. Kas priskyrė lygį ir kodėl, yra užrašyta į įrašą ir žurnalą.",
+    "incoming": "Galiojančios pardavėjų normos",
+    "incomingLead": "Ką programa gauna ir iš ko.",
+    "noOffers": "Nė vienas pardavėjas dar nenustatė normos.",
+    "seller": "Pardavėjas",
+    "members": "Žmonės",
+    "off": "išjungta",
+    "yes": "taip",
+    "field": {
+      "name": "Pavadinimas",
+      "rank": "Rangą",
+      "clientSharePct": "Klientui, %",
+      "programKeeps": "Programai",
+      "isDefault": "Numatytasis",
+      "active": "Aktyvus",
+      "note": "Pastaba",
+      "username": "Slapyvardis",
+      "tier": "Lygis",
+      "reason": "Priežastis"
+    },
+    "action": {
+      "save": "Išsaugoti",
+      "saved": "Išsaugota.",
+      "assign": "Priskirti",
+      "assigned": "Priskirta."
     }
   }
 }
