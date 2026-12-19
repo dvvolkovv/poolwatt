@@ -6,14 +6,16 @@
 // обращений на сделку, как в `order-service.ts`.
 //
 // Что батчится: строки заявок, сделок, чеков и журнала — `createMany`;
-// движения денег — по одному обновлению на кошелёк, сколько бы сделок у него
-// ни было; остатки мейкеров — одним `UPDATE ... FROM (VALUES …)`.
+// кошельки (деньги, оба удержания и баланс кВт·ч) и остатки мейкеров — одним
+// `UPDATE ... FROM (VALUES …)` на всю пачку; партии продавцов — одним чтением.
+// Обращений к базе на пачку поэтому постоянное число: они не растут ни с
+// числом сделок, ни с числом участников.
 //
-// Что не батчится намеренно: **перенос партий**. У каждой сделки свои партии
-// (`soldTradeId`), и по ним §30 прослеживает выручку до объекта, который эти
-// кВт·ч выработал. Слить переносы в один — потерять эту связь, то есть
-// сэкономить обращения ценой происхождения энергии. Поэтому перенос остаётся
-// по сделке, и именно он задаёт потолок расчёта. Расчёт асинхронный: он может
+// Что не батчится намеренно: **принадлежность партии сделке**. У каждой сделки
+// свои партии (`soldTradeId`), и по ним §30 прослеживает выручку до объекта,
+// который эти кВт·ч выработал. Слить это в одну строку — потерять связь, то
+// есть сэкономить запись ценой происхождения энергии. Раскладка идёт по сделке,
+// но в памяти, а в базу уходит тремя запросами. Расчёт асинхронный: он может
 // отставать от приёма, и это нормально — заявка уже принята журналом.
 
 import { EnergyTokenStatus, OrderSide, OrderStatus, Prisma } from "@prisma/client";
@@ -66,36 +68,44 @@ export interface TokenMove {
  *
  * `transferTokens` стоит четырёх обращений к базе на одну сделку: выбрать
  * партии, пометить их, уменьшить баланс продавца, увеличить баланс
- * покупателя. На сотне сделок это четыреста обращений. Здесь партии продавца
- * читаются **один раз на кошелёк**, раскладываются по сделкам в памяти тем же
- * правилом FIFO (сначала старший интервал — чтобы партия, привязанная к
- * интервалу, не лежала в кошельке вечно), и записываются пятью запросами на
- * всю пачку.
+ * покупателя. На сотне сделок это четыреста обращений. Здесь партии **всех**
+ * продавцов пачки читаются одним запросом, раскладываются по сделкам в памяти
+ * тем же правилом FIFO (сначала старший интервал — чтобы партия, привязанная к
+ * интервалу, не лежала в кошельке вечно), и записываются тремя запросами на
+ * всю пачку. Чтение по кошельку было последним местом §17, где число обращений
+ * росло вместе с числом участников.
  *
  * Правило дробления то же, что у `splitToken`: отрезанная часть уходит
  * покупателю со ссылкой на родителя, остаток остаётся у продавца, а
  * опустевшая партия гасится, чтобы в реестре не было партии на ноль кВт·ч.
+ *
+ * Баланс кошелька здесь не пишется: функция возвращает разницу по кошелькам,
+ * и расчёт сводит её с деньгами и удержаниями в один оператор на всю пачку.
  */
-async function moveTokensBatch(tx: Prisma.TransactionClient, moves: TokenMove[]): Promise<void> {
-  if (moves.length === 0) return;
+async function moveTokensBatch(
+  tx: Prisma.TransactionClient,
+  moves: TokenMove[],
+): Promise<Map<string, number>> {
+  const kwhDelta = new Map<string, number>();
+  if (moves.length === 0) return kwhDelta;
 
   const sellers = [...new Set(moves.map((move) => move.sellerWalletId))];
   const inventory = new Map<string, { id: string; left: number; row: TokenRow }[]>();
-  for (const walletId of sellers) {
-    const rows = await tx.energyToken.findMany({
-      where: { ownerWalletId: walletId, status: { in: SPENDABLE_STATUSES } },
-      orderBy: [{ intervalStart: "asc" }, { mintedAt: "asc" }],
-    });
-    inventory.set(
-      walletId,
-      rows.map((row) => ({ id: row.id, left: num(row.amountKwh), row })),
-    );
+  for (const walletId of sellers) inventory.set(walletId, []);
+  // Один запрос на пачку. Сортировка по кошельку только собирает строки
+  // группами; порядок внутри группы — тот же FIFO, что и прежде.
+  const rows = await tx.energyToken.findMany({
+    where: { ownerWalletId: { in: sellers }, status: { in: SPENDABLE_STATUSES } },
+    orderBy: [{ ownerWalletId: "asc" }, { intervalStart: "asc" }, { mintedAt: "asc" }],
+  });
+  for (const row of rows) {
+    if (row.ownerWalletId == null) continue;
+    inventory.get(row.ownerWalletId)?.push({ id: row.id, left: num(row.amountKwh), row });
   }
 
   const whole: { tokenId: string; buyerWalletId: string; tradeId: string }[] = [];
   const children: Prisma.EnergyTokenCreateManyInput[] = [];
   const parentLeft = new Map<string, number>();
-  const kwhDelta = new Map<string, number>();
 
   const shift = (walletId: string, by: number) =>
     kwhDelta.set(walletId, roundKwh((kwhDelta.get(walletId) ?? 0) + by));
@@ -173,13 +183,7 @@ async function moveTokensBatch(tx: Prisma.TransactionClient, moves: TokenMove[])
     `;
   }
 
-  for (const [walletId, delta] of kwhDelta) {
-    if (delta === 0) continue;
-    await tx.wallet.update({
-      where: { id: walletId },
-      data: { kwhBalance: { increment: new Prisma.Decimal(delta) } },
-    });
-  }
+  return kwhDelta;
 }
 
 /**
@@ -394,7 +398,7 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
 
       // 3. Сделки, чеки и журнал — по одному обращению на вид.
       if (tradeRows.length > 0) await tx.trade.createMany({ data: tradeRows });
-      await moveTokensBatch(tx, moves);
+      const kwhDelta = await moveTokensBatch(tx, moves);
 
       const numbers = await receiptNumbers(tx, receiptSeeds.length, now);
       if (receiptSeeds.length > 0) {
@@ -420,25 +424,52 @@ export async function settleBatch(pending: Pending[]): Promise<SettleBatchResult
         });
       }
 
-      // 4. Кошельки: одно обновление на кошелёк, сколько бы сделок ни было.
-      const walletIds = new Set([
-        ...fiatDelta.keys(),
-        ...reservedDelta.keys(),
-        ...heldDelta.keys(),
-      ]);
-      for (const walletId of walletIds) {
-        const fiat = fiatDelta.get(walletId) ?? 0;
-        const reserved = reservedDelta.get(walletId) ?? 0;
-        const held = heldDelta.get(walletId) ?? 0;
-        if (fiat === 0 && reserved === 0 && held === 0) continue;
+      // 4. Кошельки: одно обновление на всю пачку, сколько бы кошельков в ней
+      // ни было. Деньги, оба удержания и баланс кВт·ч правятся вместе — иначе
+      // каждый участник пачки стоил бы отдельного круга до Postgres, и расчёт
+      // упирался бы не в запись, а в дорогу (§17).
+      const walletRows = [
+        ...new Set([
+          ...fiatDelta.keys(),
+          ...reservedDelta.keys(),
+          ...heldDelta.keys(),
+          ...kwhDelta.keys(),
+        ]),
+      ]
+        // Порядок замков в одном операторе Postgres не обещает, но
+        // детерминированный вход дешевле случайного обхода множества.
+        .sort()
+        .map((walletId) => ({
+          walletId,
+          fiat: fiatDelta.get(walletId) ?? 0,
+          reserved: reservedDelta.get(walletId) ?? 0,
+          held: heldDelta.get(walletId) ?? 0,
+          kwh: kwhDelta.get(walletId) ?? 0,
+        }))
+        .filter((row) => row.fiat !== 0 || row.reserved !== 0 || row.held !== 0 || row.kwh !== 0);
+
+      if (walletRows.length > 0) {
+        const values = Prisma.join(
+          walletRows.map(
+            (row) => Prisma.sql`(${row.walletId},
+              ${new Prisma.Decimal(row.fiat)}::numeric,
+              ${new Prisma.Decimal(row.reserved)}::numeric,
+              ${new Prisma.Decimal(row.held)}::numeric,
+              ${new Prisma.Decimal(row.kwh)}::numeric)`,
+          ),
+        );
         // Удержания через `GREATEST`: лишний возврат — это ноль, а не долг.
+        // У денег и у баланса кВт·ч зажима нет нарочно: минус там означал бы
+        // ошибку счёта, и прятать её нельзя.
         await tx.$executeRaw`
-          UPDATE "Wallet"
-          SET "fiatBalance" = "fiatBalance" + ${new Prisma.Decimal(fiat)}::numeric,
-              "reservedFiat" = GREATEST("reservedFiat" + ${new Prisma.Decimal(reserved)}::numeric, 0),
-              "heldKwh" = GREATEST("heldKwh" + ${new Prisma.Decimal(held)}::numeric, 0),
+          UPDATE "Wallet" AS w
+          SET "fiatBalance" = w."fiatBalance" + v.fiat,
+              "reservedFiat" = GREATEST(w."reservedFiat" + v.reserved, 0),
+              "heldKwh" = GREATEST(w."heldKwh" + v.held, 0),
+              "kwhBalance" = w."kwhBalance" + v.kwh,
               "updatedAt" = NOW()
-          WHERE id = ${walletId}
+          FROM (VALUES ${values}) AS v(id, fiat, reserved, held, kwh)
+          WHERE w.id = v.id
         `;
       }
 
