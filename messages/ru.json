@@ -4233,6 +4233,14 @@
       "TIME": "Время",
       "PARKING_TIME": "Простой",
       "FLAT": "Плата за сеанс"
+    },
+    "hoursShort": "ч",
+    "minutesShort": "мин",
+    "disputeComment": "Что не так с суммой",
+    "disputeStatus": {
+      "OPEN": "Спор открыт, поддержка разбирается.",
+      "RESOLVED": "Спор решён.",
+      "REJECTED": "Спор отклонён."
     }
   }
 }

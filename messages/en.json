@@ -4233,6 +4233,14 @@
       "TIME": "Time",
       "PARKING_TIME": "Parking",
       "FLAT": "Session fee"
+    },
+    "hoursShort": "h",
+    "minutesShort": "min",
+    "disputeComment": "What is wrong with the amount",
+    "disputeStatus": {
+      "OPEN": "The dispute is open, support is looking into it.",
+      "RESOLVED": "The dispute is resolved.",
+      "REJECTED": "The dispute was rejected."
     }
   }
 }

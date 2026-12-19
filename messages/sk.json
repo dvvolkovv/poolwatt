@@ -4233,6 +4233,14 @@
       "TIME": "Čas",
       "PARKING_TIME": "Státie",
       "FLAT": "Poplatok za reláciu"
+    },
+    "hoursShort": "h",
+    "minutesShort": "min",
+    "disputeComment": "Čo je so sumou zle",
+    "disputeStatus": {
+      "OPEN": "Spor je otvorený, podpora ho rieši.",
+      "RESOLVED": "Spor je vyriešený.",
+      "REJECTED": "Spor bol zamietnutý."
     }
   }
 }
