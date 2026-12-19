@@ -4225,6 +4225,8 @@
       "OUTOFSERVICE": "Out of service",
       "UNKNOWN": "Unknown"
     },
-    "locate": "Where I am"
+    "locate": "Where I am",
+    "kw": "kW",
+    "kwh": "kWh"
   }
 }

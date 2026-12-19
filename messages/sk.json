@@ -4225,6 +4225,8 @@
       "OUTOFSERVICE": "Mimo prevádzky",
       "UNKNOWN": "Neznáme"
     },
-    "locate": "Kde som"
+    "locate": "Kde som",
+    "kw": "kW",
+    "kwh": "kWh"
   }
 }
