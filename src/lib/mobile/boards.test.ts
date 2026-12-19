@@ -138,8 +138,25 @@ describe("chargeTiles — что ищут на вкладке зарядки", (
     expect(chargeTiles(GUEST).map((t) => t.key)).toEqual(["map", "routePlan"]);
   });
 
-  it("ничего не закрывает: карта, брони и роуминг работают сегодня", () => {
-    expect(chargeTiles(PLAIN).every((t) => !t.gated)).toBe(true);
+  it("карта, маршрут и брони работают сегодня", () => {
+    const keys = chargeTiles(PLAIN)
+      .filter((t) => !t.gated)
+      .map((t) => t.key);
+    expect(keys).toEqual(["map", "routePlan", "bookings", "favorites", "complaint"]);
+  });
+
+  it("роуминг ждёт договора с хабом: плитка немая, пока гейт закрыт", () => {
+    expect(chargeTiles(PLAIN).find((t) => t.key === "roaming")?.gated).toBe(true);
+  });
+
+  it("с открытым гейтом роуминг становится ссылкой", () => {
+    const open = {
+      HUB_ROAMING: "open",
+      EMSP_PROVIDER_ID: "SK-PWT",
+      HUB_OICP_URL: "https://service.hubject.com",
+      HUB_OICP_TOKEN: "secret-token",
+    };
+    expect(chargeTiles(PLAIN, open).find((t) => t.key === "roaming")?.gated).toBe(false);
   });
 });
 

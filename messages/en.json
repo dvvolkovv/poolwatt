@@ -3456,7 +3456,8 @@
     "destClosed": {
       "identity": "waiting for a provider",
       "crypto": "waiting for a network",
-      "transfers": "waiting for a legal opinion"
+      "transfers": "waiting for a legal opinion",
+      "roaming": "waiting for the hub contract"
     },
     "complaint": {
       "title": "Report a point",

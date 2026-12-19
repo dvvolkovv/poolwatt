@@ -3392,7 +3392,8 @@
     "destClosed": {
       "identity": "čaká na poskytovateľa",
       "crypto": "čaká na výber siete",
-      "transfers": "čaká na právne stanovisko"
+      "transfers": "čaká na právne stanovisko",
+      "roaming": "čaká na zmluvu s hubom"
     },
     "complaint": {
       "title": "Nahlásiť bod",

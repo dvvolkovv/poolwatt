@@ -17,7 +17,7 @@
 // Гейты читаются из окружения теми же функциями, что и серверные действия
 // (`src/lib/exchange/gates.ts`): доска не решает сама, открыта ли возможность.
 
-import { transfersOpen } from "@/lib/exchange/gates";
+import { hubRoamingOpen, transfersOpen } from "@/lib/exchange/gates";
 import type { ShellCapabilities } from "./tabs";
 
 export type MobileDest =
@@ -99,6 +99,10 @@ function isGated(key: MobileDest, env: Env): boolean {
   if (ALWAYS_CLOSED.has(key)) return true;
   // §24.4 — перевод кВт·ч ждёт юридического заключения.
   if (key === "transfers") return !transfersOpen(env);
+  // Этап 1 единого ТЗ — зарядка на чужих станциях: ждёт ID провайдера
+  // мобильности и договора eMSP с хабом. Экраны построены и живут по прямому
+  // адресу; плитка молчит, пока чужих станций нет ни одной.
+  if (key === "roaming") return !hubRoamingOpen(env);
   return false;
 }
 

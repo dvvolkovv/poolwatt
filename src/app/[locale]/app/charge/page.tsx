@@ -24,6 +24,7 @@ import {
   ACTION_TILE_CLASS,
   MobileTile,
 } from "@/components/mobile/mobile-board";
+import { ClosedTile } from "@/components/cabinet/tile";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function ChargeScreen({
   const tMap = await getTranslations("app.map");
   const tRoute = await getTranslations("route");
   const tDest = await getTranslations("app.dest");
+  const tClosed = await getTranslations("app.destClosed");
 
   const session = await auth();
   const userId = session?.user?.id ?? null;
@@ -140,6 +142,20 @@ export default async function ChargeScreen({
       {tiles.map((tile) => {
         const href = destHref(locale, tile.key);
         if (!href) return null;
+        // Закрытая возможность остаётся плиткой и подписывает, чего ждёт —
+        // то же правило макета, что на доске профиля. Роуминг (этап 1) ждёт
+        // договора с хабом, и обещать водителю чужие станции нельзя.
+        if (tile.gated) {
+          return (
+            <ClosedTile
+              key={tile.key}
+              label={tDest(tile.key)}
+              glyph={DEST_GLYPH[tile.key]}
+              hint={tClosed(tile.key)}
+              testId={`tile-${tile.key}`}
+            />
+          );
+        }
         return (
           <MobileTile
             key={tile.key}
