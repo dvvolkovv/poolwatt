@@ -2883,8 +2883,7 @@
       "ALL": "Tout le monde",
       "NEWCOMERS": "Nouveaux arrivants",
       "REGULARS": "Clients réguliers du réseau",
-      "COOP_MEMBERS": "Membres de la coopérative",
-      "CARD_HOLDERS": "Titulaire de carte (pas encore de cartes)"
+      "COOP_MEMBERS": "Membres de la coopérative"
     },
     "status": {
       "DRAFT": "Brouillon",

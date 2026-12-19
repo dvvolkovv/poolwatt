@@ -93,7 +93,7 @@ export default async function MarketingPage({
               "placement",
             ),
             audienceNames: names(
-              ["ALL", "NEWCOMERS", "REGULARS", "COOP_MEMBERS", "CARD_HOLDERS"],
+              ["ALL", "NEWCOMERS", "REGULARS", "COOP_MEMBERS"],
               "audience",
             ),
             weekdayNames: names(["0", "1", "2", "3", "4", "5", "6"], "weekday"),

@@ -1,3 +1,4 @@
+import { MarketingAudience } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import {
   type ContentForDisplay,
@@ -11,7 +12,6 @@ const GUEST: ViewerFacts = {
   signedIn: false,
   chargesInNetwork: 0,
   coopMember: false,
-  cardHolder: false,
 };
 
 function content(over: Partial<ContentForDisplay> = {}): ContentForDisplay {
@@ -120,9 +120,16 @@ describe("matchesAudience", () => {
     expect(matchesAudience(content({ audience: "COOP_MEMBERS" }), GUEST)).toBe(false);
   });
 
-  it("shows a card-holder offer to nobody, because the card does not exist", () => {
-    const holder = { ...GUEST, signedIn: true, cardHolder: true };
-    expect(matchesAudience(content({ audience: "CARD_HOLDERS" }), holder)).toBe(false);
+  // Решение владельца 2026-12-19: карт Poolwatt не будет, и цели «держатели
+  // карт» в перечне больше нет — объявление нельзя нацелить на несуществующий
+  // продукт даже по ошибке.
+  it("has no card-holder audience left to aim at", () => {
+    expect(Object.keys(MarketingAudience)).toEqual([
+      "ALL",
+      "NEWCOMERS",
+      "REGULARS",
+      "COOP_MEMBERS",
+    ]);
   });
 });
 

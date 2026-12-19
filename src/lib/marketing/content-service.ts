@@ -373,7 +373,7 @@ export async function readViewerFacts(
   operatorId: string,
 ): Promise<ViewerFacts> {
   if (!userId) {
-    return { signedIn: false, chargesInNetwork: 0, coopMember: false, cardHolder: false };
+    return { signedIn: false, chargesInNetwork: 0, coopMember: false };
   }
 
   const [chargesInNetwork, coopMember] = await Promise.all([
@@ -391,8 +391,6 @@ export async function readViewerFacts(
     signedIn: true,
     chargesInNetwork,
     coopMember: coopMember > 0,
-    // §19 waits for the EMI; nobody holds a Poolwatt card yet.
-    cardHolder: false,
   };
 }
 

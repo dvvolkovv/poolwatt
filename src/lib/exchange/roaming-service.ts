@@ -401,7 +401,7 @@ export interface NetRoamingPeriodResult {
 /**
  * Close a period of claims against one corridor.
  *
- * The money leaves Poolwatt elsewhere — there is no EMI account to pay a
+ * The money leaves Poolwatt elsewhere — there is no rail yet to pay a
  * clearing partner from — so what this records is the operator's own
  * statement that a period was settled, and by which document. It never
  * invents a transfer, and it never closes a claim twice.

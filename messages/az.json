@@ -2947,8 +2947,7 @@
       "ALL": "Hər kəs",
       "NEWCOMERS": "Yeni başlayanlar",
       "REGULARS": "Şəbəkənin daimi müştəriləri",
-      "COOP_MEMBERS": "Kooperativ üzvləri",
-      "CARD_HOLDERS": "Kart sahibləri (hələ kart yoxdur)"
+      "COOP_MEMBERS": "Kooperativ üzvləri"
     },
     "status": {
       "DRAFT": "Düzəliş",

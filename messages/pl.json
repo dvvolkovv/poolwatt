@@ -2883,8 +2883,7 @@
       "ALL": "Wszyscy",
       "NEWCOMERS": "Nowi",
       "REGULARS": "Stali klienci sieci",
-      "COOP_MEMBERS": "Członkowie kooperatywy",
-      "CARD_HOLDERS": "Posiadacze kart (jeszcze bez kart)"
+      "COOP_MEMBERS": "Członkowie kooperatywy"
     },
     "status": {
       "DRAFT": "Szkic",

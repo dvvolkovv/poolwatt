@@ -2947,8 +2947,7 @@
       "ALL": "모두",
       "NEWCOMERS": "신규 사용자",
       "REGULARS": "정기 사용자",
-      "COOP_MEMBERS": "협동조합 회원",
-      "CARD_HOLDERS": "카드 소지자 (카드 없음)"
+      "COOP_MEMBERS": "협동조합 회원"
     },
     "status": {
       "DRAFT": "초안",

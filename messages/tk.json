@@ -2886,8 +2886,7 @@
       "ALL": "Hemmesi",
       "NEWCOMERS": "Täze gelenler",
       "REGULARS": "Toruň yzygiderli ulanyjylary",
-      "COOP_MEMBERS": "Kooperatiw agzalary",
-      "CARD_HOLDERS": "Kart eýeleri (heniz kart ýok)"
+      "COOP_MEMBERS": "Kooperatiw agzalary"
     },
     "status": {
       "DRAFT": "Taslama",

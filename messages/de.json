@@ -2883,8 +2883,7 @@
       "ALL": "Alle",
       "NEWCOMERS": "Neulinge",
       "REGULARS": "Stammkunden des Netzwerks",
-      "COOP_MEMBERS": "Mitglieder der Genossenschaft",
-      "CARD_HOLDERS": "Karteninhaber (noch keine Karten)"
+      "COOP_MEMBERS": "Mitglieder der Genossenschaft"
     },
     "status": {
       "DRAFT": "Entwurf",

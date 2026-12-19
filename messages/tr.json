@@ -2947,8 +2947,7 @@
       "ALL": "Herkes",
       "NEWCOMERS": "Yeni gelenler",
       "REGULARS": "Ağın düzenli kullanıcıları",
-      "COOP_MEMBERS": "Kooperatif üyeleri",
-      "CARD_HOLDERS": "Kart sahipleri (henüz kart yok)"
+      "COOP_MEMBERS": "Kooperatif üyeleri"
     },
     "status": {
       "DRAFT": "Taslak",

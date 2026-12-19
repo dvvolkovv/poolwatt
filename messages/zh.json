@@ -2883,8 +2883,7 @@
       "ALL": "所有人",
       "NEWCOMERS": "新手",
       "REGULARS": "网络常客",
-      "COOP_MEMBERS": "合作社成员",
-      "CARD_HOLDERS": "持卡人（尚未持卡）"
+      "COOP_MEMBERS": "合作社成员"
     },
     "status": {
       "DRAFT": "草稿",

@@ -2323,8 +2323,7 @@
       "ALL": "Všetci",
       "NEWCOMERS": "Noví klienti",
       "REGULARS": "Stáli klienti siete",
-      "COOP_MEMBERS": "Členovia kooperatívy",
-      "CARD_HOLDERS": "Držitelia kariet (karty zatiaľ nie sú)"
+      "COOP_MEMBERS": "Členovia kooperatívy"
     },
     "status": {
       "DRAFT": "Koncept",

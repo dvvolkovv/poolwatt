@@ -17,7 +17,7 @@ const patchSchema = z.object({
   body: z.string().max(4000).nullable().optional(),
   linkUrl: z.string().url().max(500).nullable().optional(),
   placements: z.array(z.string().max(32)).max(8).optional(),
-  audience: z.enum(["ALL", "NEWCOMERS", "REGULARS", "COOP_MEMBERS", "CARD_HOLDERS"]).optional(),
+  audience: z.enum(["ALL", "NEWCOMERS", "REGULARS", "COOP_MEMBERS"]).optional(),
   pointIds: z.array(z.string().max(40)).max(200).optional(),
   zoneId: z.string().max(40).nullable().optional(),
   radiusKm: z.number().int().positive().max(5000).nullable().optional(),

@@ -2883,8 +2883,7 @@
       "ALL": "全員",
       "NEWCOMERS": "新規参加者",
       "REGULARS": "ネットワークの常連",
-      "COOP_MEMBERS": "協同組合のメンバー",
-      "CARD_HOLDERS": "カード保有者（カードはまだありません）"
+      "COOP_MEMBERS": "協同組合のメンバー"
     },
     "status": {
       "DRAFT": "ドラフト",

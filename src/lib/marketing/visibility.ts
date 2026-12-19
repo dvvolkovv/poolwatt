@@ -50,11 +50,6 @@ export interface ViewerFacts {
   /** Captured charges this person has had at the points of this network. */
   chargesInNetwork: number;
   coopMember: boolean;
-  /**
-   * Whether they hold a white label card. Always false today: §19 waits for
-   * the EMI. Kept as a fact so the day it becomes true nothing else moves.
-   */
-  cardHolder: boolean;
 }
 
 /** §41 "постоянные клиенты сети" — from the third charge in the network. */
@@ -102,11 +97,6 @@ export function matchesAudience(content: ContentForDisplay, viewer: ViewerFacts)
       return viewer.chargesInNetwork >= REGULAR_FROM_CHARGES;
     case "COOP_MEMBERS":
       return viewer.coopMember;
-    case "CARD_HOLDERS":
-      // Nobody. Poolwatt white label cards do not exist (§19 waits for the
-      // EMI), and an offer for holders of a card nobody can have is exactly
-      // the misleading advertising §41 forbids.
-      return false;
     default:
       return false;
   }

@@ -40,7 +40,7 @@ export interface PlanInput {
   active?: boolean;
   /**
    * §53 "Карточные тарифы". Accepted only to refuse it loudly: the rate comes
-   * from the card scheme and the EMI, and there is no contract.
+   * cards at all (owner, 2026-12-19), so the field is refused outright.
    */
   cardIssueFiat?: number;
   cardInterchangePct?: number;

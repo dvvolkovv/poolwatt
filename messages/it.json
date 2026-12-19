@@ -2883,8 +2883,7 @@
       "ALL": "Tutti",
       "NEWCOMERS": "Nuovi arrivati",
       "REGULARS": "Clienti abituali della rete",
-      "COOP_MEMBERS": "Membri della cooperativa",
-      "CARD_HOLDERS": "Titolari di carta (ancora nessuna carta)"
+      "COOP_MEMBERS": "Membri della cooperativa"
     },
     "status": {
       "DRAFT": "Bozza",

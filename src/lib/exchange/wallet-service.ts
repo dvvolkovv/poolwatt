@@ -64,7 +64,7 @@ export function availableFiat(wallet: { fiatBalance: unknown; reservedFiat: unkn
   return roundMoney(num(wallet.fiatBalance as never) - num(wallet.reservedFiat as never));
 }
 
-/** Top up the fiat balance (SEPA credit on the personal IBAN, §21). */
+/** Пополнение денежного остатка — приходит криптоэквайрингом (§21). */
 export async function creditFiat(
   db: Db,
   walletId: string,

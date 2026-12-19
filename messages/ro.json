@@ -2883,8 +2883,7 @@
       "ALL": "Toată lumea",
       "NEWCOMERS": "Începători",
       "REGULARS": "Clienți obișnuiți ai rețelei",
-      "COOP_MEMBERS": "Membri ai cooperativei",
-      "CARD_HOLDERS": "Detinătorii de carduri (fără carduri încă)"
+      "COOP_MEMBERS": "Membri ai cooperativei"
     },
     "status": {
       "DRAFT": "Ciornă",

@@ -2325,8 +2325,7 @@
       "ALL": "Visi",
       "NEWCOMERS": "Naujokai",
       "REGULARS": "Tinklo nuolatiniai klientai",
-      "COOP_MEMBERS": "Kooperatyvo nariai",
-      "CARD_HOLDERS": "Kortelių turėtojai (dar neturi kortelių)"
+      "COOP_MEMBERS": "Kooperatyvo nariai"
     },
     "status": {
       "DRAFT": "Juodraštis",

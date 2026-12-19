@@ -1,7 +1,7 @@
 // Producer listing and onboarding — ТЗ §4, §12 (US-01, US-02), §14, §19.
 //
 // The listing decision is the gate the whole platform hangs off: approving an
-// application is what flips KYB to APPROVED, opens the participant's IBAN
+// application is what flips KYB to APPROVED, opens the participant's ledger
 // (§19 US-13) and lets their assets leave DRAFT for the telemetry probation.
 // Nothing downstream re-checks those preconditions, so they are all applied
 // here, in one transaction.

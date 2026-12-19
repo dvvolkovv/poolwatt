@@ -3058,16 +3058,15 @@ enum MarketingContentType {
   LINK
 }
 
-// §41 "Таргетинг". CARD_HOLDERS never matches anybody: Poolwatt white label
-// cards do not exist yet (§19 waits for the EMI), and an offer aimed at
-// holders of a card nobody can have is an advertisement that misleads — the
-// one thing §41 forbids outright.
+// §41 "Таргетинг". Держателей карт среди целей нет: карт Poolwatt не будет
+// вовсе (решение владельца 2026-12-19), а объявление, нацеленное на держателей
+// несуществующей карты, — это та самая вводящая в заблуждение реклама, которую
+// §41 запрещает прямо.
 enum MarketingAudience {
   ALL
   NEWCOMERS
   REGULARS
   COOP_MEMBERS
-  CARD_HOLDERS
 }
 
 enum MarketingStatus {

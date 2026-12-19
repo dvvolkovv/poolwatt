@@ -382,7 +382,7 @@ describe("readLiveContent — what a point card shows", () => {
 describe("readViewerFacts — §41's targeting needs facts, not guesses", () => {
   it("calls a signed-out visitor a newcomer with no charges", async () => {
     const facts = await readViewerFacts(null, operatorId);
-    expect(facts).toEqual({ signedIn: false, chargesInNetwork: 0, coopMember: false, cardHolder: false });
+    expect(facts).toEqual({ signedIn: false, chargesInNetwork: 0, coopMember: false });
   });
 
   it("counts only captured charges at the points of this network", async () => {
@@ -423,8 +423,6 @@ describe("readViewerFacts — §41's targeting needs facts, not guesses", () => 
     const facts = await readViewerFacts(strangerUserId, operatorId);
     expect(facts.chargesInNetwork).toBe(1);
     expect(facts.signedIn).toBe(true);
-    // §19 waits for the EMI: nobody holds a card.
-    expect(facts.cardHolder).toBe(false);
   });
 });
 

@@ -57,7 +57,7 @@ export async function mayViewPoint(
 
     case PointVisibility.OWN_CLIENTS: {
       // «Свой клиент» — тот, кто в этой сети уже платил или чья бронь была
-      // исполнена. Карты white label у нас нет (§19 ждёт EMI), поэтому
+      // исполнена. Карт у нас нет вовсе (решение владельца 2026-12-19), поэтому
       // признаком служит настоящий приезд, а не несуществующая карта.
       if (!userId) return null;
       const [paid, booked] = await Promise.all([

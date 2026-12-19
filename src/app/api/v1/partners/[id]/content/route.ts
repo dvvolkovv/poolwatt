@@ -23,7 +23,7 @@ const fieldsSchema = z.object({
   body: z.string().max(4000).optional().nullable(),
   linkUrl: z.string().url().max(500).optional().nullable(),
   placements: z.array(z.string().max(32)).max(8).optional(),
-  audience: z.enum(["ALL", "NEWCOMERS", "REGULARS", "COOP_MEMBERS", "CARD_HOLDERS"]).optional(),
+  audience: z.enum(["ALL", "NEWCOMERS", "REGULARS", "COOP_MEMBERS"]).optional(),
   pointIds: z.array(z.string().max(40)).max(200).optional(),
   zoneId: z.string().max(40).optional().nullable(),
   radiusKm: z.number().int().positive().max(5000).optional().nullable(),

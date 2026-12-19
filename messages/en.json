@@ -2387,8 +2387,7 @@
       "ALL": "Everyone",
       "NEWCOMERS": "Newcomers",
       "REGULARS": "Regulars of the network",
-      "COOP_MEMBERS": "Cooperative members",
-      "CARD_HOLDERS": "Card holders (no cards yet)"
+      "COOP_MEMBERS": "Cooperative members"
     },
     "status": {
       "DRAFT": "Draft",

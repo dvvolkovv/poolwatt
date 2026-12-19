@@ -107,7 +107,7 @@ export interface ReceiptDocument {
 
   /**
    * §46 item 6 "Начисленный кэшбэк". US-12 pays it back in promo kWh out of
-   * the partner's own generation; the money half waits for the EMI, and
+   * the partner's own generation; the money half waits for crypto acquiring, and
    * `cashbackFiat` is where it will go.
    */
   cashbackKwh: number | null;

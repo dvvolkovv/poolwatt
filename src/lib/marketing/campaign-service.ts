@@ -82,7 +82,7 @@ async function validate(
   },
 ): Promise<void> {
   if (input.fundingSource === "FIAT") {
-    // §42's money half needs the EMI; the gate says so rather than us
+    // §42's money half needs crypto acquiring; the gate says so rather than us
     // pretending a reserve exists.
     assertCampaignMoneyFundingOpen();
   }

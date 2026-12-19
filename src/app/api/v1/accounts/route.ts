@@ -1,4 +1,4 @@
-// POST /v1/accounts — ТЗ §19 US-13 (company IBAN) and §21 (personal IBAN).
+// POST /v1/accounts — ТЗ §19 US-13 (денежный журнал предприятия) и §21 (журнал человека).
 // GET  /v1/accounts — the caller's accounts.
 import type { NextRequest } from "next/server";
 import { z } from "zod";

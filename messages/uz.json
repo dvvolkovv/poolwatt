@@ -2883,8 +2883,7 @@
       "ALL": "Hamma",
       "NEWCOMERS": "Yangi kelganlar",
       "REGULARS": "Tarmoqning doimiy mijozlari",
-      "COOP_MEMBERS": "Kooperativ a'zolari",
-      "CARD_HOLDERS": "Karta egalari (hali kartalar yo'q)"
+      "COOP_MEMBERS": "Kooperativ a'zolari"
     },
     "status": {
       "DRAFT": "Loyihasi",
