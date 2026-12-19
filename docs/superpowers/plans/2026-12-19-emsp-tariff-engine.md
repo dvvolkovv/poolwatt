@@ -53,7 +53,7 @@ cd ~/poolwatt && POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 - Modify: `src/lib/exchange/gates.ts` (в конец файла)
 - Test: `src/lib/exchange/gates.test.ts`
 
-- [ ] **Шаг 1: падающий тест**
+- [x] **Шаг 1: падающий тест**
 
 ```ts
 describe("hubRoamingOpen", () => {
@@ -82,9 +82,9 @@ describe("hubRoamingOpen", () => {
 });
 ```
 
-- [ ] **Шаг 2: прогон — падает** на `hubRoamingOpen is not a function`.
+- [x] **Шаг 2: прогон — падает** на `hubRoamingOpen is not a function`.
 
-- [ ] **Шаг 3: реализация**
+- [x] **Шаг 3: реализация**
 
 ```ts
 /** Формат ID провайдера мобильности: `SK-PWT`. */
@@ -111,9 +111,9 @@ export function assertHubRoamingOpen(env: Env = process.env): void {
 С комментарием над функцией из спецификации: что значит закрыто, чего не
 значит и почему ID проверяется формой.
 
-- [ ] **Шаг 4: прогон — зелено.**
+- [x] **Шаг 4: прогон — зелено.**
 
-- [ ] **Шаг 5: модуль ядра за гейтом**
+- [x] **Шаг 5: модуль ядра за гейтом**
 
 В `src/lib/core/modules.ts`: импорт `hubRoamingOpen`, строка модуля —
 `hubRoaming: { stage: 1, global: hubRoamingOpen, title: "Роуминг через хаб" }`.
@@ -134,7 +134,7 @@ it("hubRoaming идёт за гейтом и не открывается стр�
 });
 ```
 
-- [ ] **Шаг 6: коммит**
+- [x] **Шаг 6: коммит**
 
 ```bash
 git add src/lib/exchange/gates.ts src/lib/exchange/gates.test.ts \
@@ -150,7 +150,7 @@ git commit -m "feat(emsp): гейт роуминга через хаб — тр�
 - Create: `src/lib/emsp/tariff.ts`
 - Test: `src/lib/emsp/tariff.test.ts`
 
-- [ ] **Шаг 1: падающий тест**
+- [x] **Шаг 1: падающий тест**
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -185,9 +185,9 @@ it("валюта не ISO 4217 — отказ", () => {
 });
 ```
 
-- [ ] **Шаг 2: прогон — падает** (модуля нет).
+- [x] **Шаг 2: прогон — падает** (модуля нет).
 
-- [ ] **Шаг 3: реализация** — типы из спецификации (`PriceComponentType`,
+- [x] **Шаг 3: реализация** — типы из спецификации (`PriceComponentType`,
 `PriceComponent`, `TariffRestrictions`, `TariffElement`, `CpoTariff`,
 `ChargingPeriod`, `PriceBreakdown`), класс `TariffUnknownError extends Error`
 и `priceTariff(tariff, periods)`:
@@ -197,9 +197,9 @@ it("валюта не ISO 4217 — отказ", () => {
    каждый период первый подходящий элемент на каждую размерность;
 3. применить `stepSize`, посчитать строки `roundMoney`, сложить.
 
-- [ ] **Шаг 4: прогон — зелено.**
+- [x] **Шаг 4: прогон — зелено.**
 
-- [ ] **Шаг 5: коммит**
+- [x] **Шаг 5: коммит**
 
 ```bash
 git add src/lib/emsp/tariff.ts src/lib/emsp/tariff.test.ts
@@ -214,7 +214,7 @@ git commit -m "feat(emsp): тариф CPO — расчёт энергии по �
 - Modify: `src/lib/emsp/tariff.ts`
 - Test: `src/lib/emsp/tariff.test.ts`
 
-- [ ] **Шаг 1: падающие тесты**
+- [x] **Шаг 1: падающие тесты**
 
 ```ts
 it("энергия плюс время", () => {
@@ -291,12 +291,12 @@ it("НДС, который передал CPO, виден в строке и в 
 });
 ```
 
-- [ ] **Шаг 2: прогон — падает.**
-- [ ] **Шаг 3: реализация** размерностей TIME (часы), PARKING_TIME (часы),
+- [x] **Шаг 2: прогон — падает.**
+- [x] **Шаг 3: реализация** размерностей TIME (часы), PARKING_TIME (часы),
   FLAT (один раз), `stepSize` к сумме, `vatAmount` сложением НДС по строкам
   (`null`, если ни у одной строки ставки нет).
-- [ ] **Шаг 4: прогон — зелено.**
-- [ ] **Шаг 5: коммит**
+- [x] **Шаг 4: прогон — зелено.**
+- [x] **Шаг 5: коммит**
 
 ```bash
 git add src/lib/emsp/tariff.ts src/lib/emsp/tariff.test.ts
@@ -311,7 +311,7 @@ git commit -m "feat(emsp): время, простой, плата за сеан�
 - Modify: `src/lib/emsp/tariff.ts`
 - Test: `src/lib/emsp/tariff.test.ts`
 
-- [ ] **Шаг 1: падающие тесты**
+- [x] **Шаг 1: падающие тесты**
 
 ```ts
 const dayNight: CpoTariff = {
@@ -398,16 +398,16 @@ it("тариф, из которого не следует цена энерги�
 });
 ```
 
-- [ ] **Шаг 2: прогон — падает.**
-- [ ] **Шаг 3: реализация** `matches(restrictions, period, timeZone)`:
+- [x] **Шаг 2: прогон — падает.**
+- [x] **Шаг 3: реализация** `matches(restrictions, period, timeZone)`:
   местные дата/время периода берутся
   `Intl.DateTimeFormat("en-GB", { timeZone, ... })`; окно `startTime > endTime`
   читается как переход через полночь; `dayOfWeek` — по местному дню;
   мощность, кВт·ч и длительность — по величинам периода (сумма сеанса для
   `minKwh`/`maxKwh`). Строки группируются по паре «размерность + элемент»,
   чтобы периоды с разными элементами дали разные строки.
-- [ ] **Шаг 4: прогон — зелено.**
-- [ ] **Шаг 5: коммит**
+- [x] **Шаг 4: прогон — зелено.**
+- [x] **Шаг 5: коммит**
 
 ```bash
 git add src/lib/emsp/tariff.ts src/lib/emsp/tariff.test.ts
@@ -422,7 +422,7 @@ git commit -m "feat(emsp): ограничения тарифа — ночь, в�
 - Create: `src/lib/emsp/quote.ts`
 - Test: `src/lib/emsp/quote.test.ts`
 
-- [ ] **Шаг 1: падающий тест**
+- [x] **Шаг 1: падающий тест**
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -500,12 +500,12 @@ it("расчёт протухает через 120 секунд", () => {
 });
 ```
 
-- [ ] **Шаг 2: прогон — падает.**
-- [ ] **Шаг 3: реализация** `buildQuote` поверх `priceTariff` с одним
+- [x] **Шаг 2: прогон — падает.**
+- [x] **Шаг 3: реализация** `buildQuote` поверх `priceTariff` с одним
   искусственным периодом; `MarkupNotSetError`; `PREAUTH_FACTOR = 1.3`;
   `DEFAULT_TARGET_KWH = 30`; `QUOTE_TTL_MS = 120_000`; `ceilMoney` на холд.
-- [ ] **Шаг 4: прогон — зелено.**
-- [ ] **Шаг 5: коммит**
+- [x] **Шаг 4: прогон — зелено.**
+- [x] **Шаг 5: коммит**
 
 ```bash
 git add src/lib/emsp/quote.ts src/lib/emsp/quote.test.ts
@@ -521,7 +521,7 @@ git commit -m "feat(emsp): расчёт до старта — ориентир, 
 - Create: `src/lib/emsp/payment-port.ts`
 - Test: `src/lib/emsp/session-state.test.ts`
 
-- [ ] **Шаг 1: падающий тест**
+- [x] **Шаг 1: падающий тест**
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -575,15 +575,15 @@ it("сроки: 60 секунд на старт, 24 и 48 часов на ито
 });
 ```
 
-- [ ] **Шаг 2: прогон — падает.**
-- [ ] **Шаг 3: реализация** — таблица переходов данными
+- [x] **Шаг 2: прогон — падает.**
+- [x] **Шаг 3: реализация** — таблица переходов данными
   (`TRANSITIONS: Record<State, Partial<Record<Event, {state, money}>>>`),
   `IDEMPOTENT` — множество пар «состояние + событие», которые уже случились и
   повтор которых возвращает то же состояние с `money: "none"`; `dueActions`
   чистой функцией. `payment-port.ts` — тип `PaymentPort` с пятью методами из
   ТЗ и комментарием, что реализации нет, пока закрыт `cryptoAcquiringOpen`.
-- [ ] **Шаг 4: прогон — зелено.**
-- [ ] **Шаг 5: коммит**
+- [x] **Шаг 4: прогон — зелено.**
+- [x] **Шаг 5: коммит**
 
 ```bash
 git add src/lib/emsp/session-state.ts src/lib/emsp/session-state.test.ts src/lib/emsp/payment-port.ts
@@ -594,7 +594,7 @@ git commit -m "feat(emsp): машина состояний роумингово�
 
 ### Задача 7: проверка целиком
 
-- [ ] **Шаг 1:** весь модульный прогон
+- [x] **Шаг 1:** весь модульный прогон
 
 ```bash
 cd ~/poolwatt && POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
@@ -604,11 +604,11 @@ cd ~/poolwatt && POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 
 Ожидание: зелёный, случаев на 40+ больше прежних 3386.
 
-- [ ] **Шаг 2:** `./node_modules/.bin/tsc --noEmit` и
+- [x] **Шаг 2:** `./node_modules/.bin/tsc --noEmit` и
   `./node_modules/.bin/next lint --dir src --dir bot` — чисто.
-- [ ] **Шаг 3:** `/admin/modules` после сборки показывает «Роуминг через хаб»
+- [x] **Шаг 3:** `/admin/modules` после сборки показывает «Роуминг через хаб»
   закрытым с именем переменной `HUB_ROAMING`. Сборка и перезапуск
   `poolwatt-web` по рецепту Common ops.
-- [ ] **Шаг 4:** реестр `inbox/TZ-STATUS.md` — раздел о блоке, открытые
+- [x] **Шаг 4:** реестр `inbox/TZ-STATUS.md` — раздел о блоке, открытые
   вопросы владельцу.
-- [ ] **Шаг 5:** коммит и отчёт владельцу тремя частями, MP3 на двух языках.
+- [x] **Шаг 5:** коммит и отчёт владельцу тремя частями, MP3 на двух языках.
