@@ -202,16 +202,20 @@ export function parseCpoTariff(input: {
   if (!timeZone || !knownTimeZone(timeZone)) {
     throw new TariffNotUnderstoodError(`Неизвестный часовой пояс станции: ${timeZone}`);
   }
-  if (!Array.isArray(input.elements) || input.elements.length === 0) {
-    throw new TariffNotUnderstoodError("Тариф без элементов");
-  }
-
   return {
     id: input.tariffId,
     currency: input.currency,
     timeZone,
-    elements: input.elements.map((element, index) => parseElement(element, index)),
+    elements: parseTariffElements(input.elements),
   };
+}
+
+/** Элементы тарифа без привязки к поясу: проверка формы, а не места. */
+export function parseTariffElements(elements: unknown): TariffElement[] {
+  if (!Array.isArray(elements) || elements.length === 0) {
+    throw new TariffNotUnderstoodError("Тариф без элементов");
+  }
+  return elements.map((element, index) => parseElement(element, index));
 }
 
 export async function upsertParty(
@@ -435,20 +439,27 @@ export async function upsertTariff(
 ): Promise<RoamingTariff> {
   assertHubRoamingOpen(env);
 
-  const timeZone = input.timeZone ?? options.fallbackTimeZone;
-  const parsed = parseCpoTariff({
-    tariffId: input.tariffId,
-    currency: input.currency,
-    timeZone,
-    elements: input.elements,
-  });
+  // Пояс у тарифа необязателен, и это не послабление, а свойство предмета: в
+  // OICP прейскурант принадлежит оператору, а оператор бывает в двух странах
+  // сразу. Пояс, по которому считаются ночные ставки, — всегда поясом станции,
+  // и его подставляет `readTariffForConnector`. Подставить здесь пояс первой
+  // попавшейся станции значило бы посчитать чешский сеанс по словацкому времени
+  // (пока это один час разницы, завтра — другой перевод часов).
+  const timeZone = input.timeZone ?? options.fallbackTimeZone ?? "";
+  if (timeZone && !knownTimeZone(timeZone)) {
+    throw new TariffNotUnderstoodError(`Неизвестный часовой пояс тарифа: ${timeZone}`);
+  }
+  if (!CURRENCY_RE.test(input.currency ?? "")) {
+    throw new TariffNotUnderstoodError(`Валюта не по ISO 4217: ${String(input.currency)}`);
+  }
+  const elements = parseTariffElements(input.elements);
 
   const partyRow = await upsertParty(party, env, db);
   const fields = {
     partyRowId: partyRow.id,
-    currency: parsed.currency,
-    timeZone: parsed.timeZone,
-    elements: parsed.elements as unknown as Prisma.InputJsonValue,
+    currency: input.currency,
+    timeZone,
+    elements: elements as unknown as Prisma.InputJsonValue,
     validFrom: input.validFrom ?? null,
     validTo: input.validTo ?? null,
     lastSeenAt: new Date(),
@@ -460,6 +471,35 @@ export async function upsertTariff(
     create: { hubId: input.hubId, tariffId: input.tariffId, ...fields },
     update: fields,
   });
+}
+
+/**
+ * Привязать тарифы CPO к разъёмам точки. В OICP продукты привязаны к точке, а
+ * не к разъёму, поэтому список один на все её разъёмы.
+ *
+ * Точки нет в каталоге — `UnknownEvseError`: цена без станции бесполезна, а
+ * заводить станцию по сообщению о ценах нельзя, у неё не будет ни адреса, ни
+ * разъёмов.
+ */
+export async function applyEvsePricing(
+  input: { hubId: string; evseId: string; tariffIds: readonly string[] },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<number> {
+  assertHubRoamingOpen(env);
+
+  const evse = await db.roamingEvse.findUnique({
+    where: { hubId_evseId: { hubId: input.hubId, evseId: input.evseId } },
+  });
+  if (!evse) {
+    throw new UnknownEvseError(`Цены неизвестной точки ${input.evseId}: станции нет в каталоге`);
+  }
+
+  const updated = await db.roamingConnector.updateMany({
+    where: { evseRowId: evse.id, removedAt: null },
+    data: { tariffIds: [...input.tariffIds] },
+  });
+  return updated.count;
 }
 
 /**
