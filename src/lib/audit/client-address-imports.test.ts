@@ -47,7 +47,15 @@ function importsModule(text: string, module: string): boolean {
 
 const AUDIT = /^src\/lib\/audit\/[^/]+\.ts$/;
 const ALLOWED: Record<string, RegExp[]> = {
-  "client-address": [AUDIT, /^src\/lib\/two-factor\/sign-in\.ts$/, /^src\/lib\/auth\.ts$/, /^src\/lib\/account-state\/session-token\.ts$/],
+  "client-address": [
+    AUDIT,
+    /^src\/lib\/two-factor\/sign-in\.ts$/,
+    /^src\/lib\/auth\.ts$/,
+    /^src\/lib\/account-state\/session-token\.ts$/,
+    // Задание 20261219T1213Z-f57f11: адрес — только ключ предела запросов хода
+    // сессии PLWT. Предел лишь отказывает (429), прав адрес не даёт.
+    /^src\/lib\/plwt\/progress\.ts$/,
+  ],
   "request-meta": [AUDIT, /^src\/lib\/auth\.ts$/, /^src\/lib\/account-state\/session-token\.ts$/],
   "admin-log": [
     AUDIT,
