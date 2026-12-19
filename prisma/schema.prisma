@@ -4305,6 +4305,53 @@ enum RoamingSessionStatus {
   FAILED
 }
 
+/// Правило наценки Poolwatt — решение владельца 2026-12-19: «базовая ставка 18
+/// процентов, но чтобы была возможность её корректировать согласно локациям,
+/// согласно ценам оптовым, розничным».
+///
+/// Любое условие со значением `null` означает «любой». Самое точное правило —
+/// то, у которого задано больше условий, — побеждает; при равной точности
+/// решает `priority`, который ставит экономист. Версии не правятся: новая
+/// закрывает прежнюю датой, потому что наценка — часть цены, которую водитель
+/// видел, когда соглашался.
+model MarkupRule {
+  id   String @id @default(cuid())
+  name String
+
+  /// Страна станции, alpha-2.
+  countryCode  String?
+  /// Наша торговая зона — для своих продаж, когда они пойдут через ту же таблицу.
+  zoneCode     String?
+  /// Сеть CPO в форме `SK*ABC`.
+  operatorKey  String?
+  /// Род станции: AC_1_PHASE | AC_3_PHASE | DC.
+  stationKind  String?
+  /// Вилка цены оператора за кВт·ч: нижняя включается, верхняя исключается.
+  /// Этим и выражается «оптовая или розничная цена»: уровень цены проверяем,
+  /// а слово «опт» — нет.
+  cpoPriceFrom Decimal? @db.Decimal(10, 4)
+  cpoPriceTo   Decimal? @db.Decimal(10, 4)
+
+  /// Три слагаемых наценки — те же, что понимает тарифный движок.
+  percent    Decimal @default(0) @db.Decimal(5, 2)
+  perKwh     Decimal @default(0) @db.Decimal(10, 4)
+  perSession Decimal @default(0) @db.Decimal(10, 2)
+
+  /// Кого предпочесть при равной точности. Ставит экономист.
+  priority Int @default(0)
+
+  activeFrom DateTime  @default(now())
+  activeTo   DateTime?
+  /// `user:<id>` или `script:<имя>@<пользователь ОС>`.
+  authoredBy String
+  note       String?
+
+  createdAt DateTime @default(now())
+
+  @@index([activeTo, activeFrom])
+  @@index([countryCode, activeTo])
+}
+
 // ---------------------------------------------------------------------------
 // Кэшбэк и программа лояльности — решение владельца 2026-12-19.
 //
