@@ -49,6 +49,16 @@ import { purgeWebAuthnChallenges } from "@/lib/webauthn/device-keys";
 import { errorBrief, purgeLoginEvents } from "@/lib/audit/login-events";
 import { warmHotTiles } from "@/lib/points/tile-warmer";
 import { expireSubscriptions } from "@/lib/analytics/subscription-service";
+import { hubRoamingOpen } from "@/lib/exchange/gates";
+import { PRIMARY_HUB_ID } from "@/lib/emsp/hubs";
+import { pullCatalogue, pullPricing, pullStatuses } from "@/lib/emsp/oicp/sync";
+import { runSessionDeadlines } from "@/lib/emsp/session-deadlines";
+import {
+  freshnessLine,
+  readStuckSessions,
+  readSyncFreshness,
+  staleSummary,
+} from "@/lib/emsp/hub-sync-health";
 
 function log(...args: unknown[]) {
   console.log(`[worker]`, ...args);
@@ -465,6 +475,110 @@ export async function runAnalyticsExpiry(): Promise<void> {
   if (closed > 0) log(`analytics: ${closed} subscription(s) expired`);
 }
 
+
+// ---------------------------------------------------------------------------
+// Шлюз eMSP, этап 1 — задачи 1.1.9 и 1.1.10. До 20 декабря воркер шлюз не
+// трогал вовсе: три выгрузки каталога были написаны и покрыты тестами, но
+// звать их было некому, а `dueActions` отвечал, что пора делать, и никто не
+// спрашивал.
+//
+// **Закрытый гейт — тихий пропуск.** Расписание, которое каждые пять минут
+// ломится в закрытый гейт, за год оставит в журнале десятки тысяч отказов и ни
+// одной станции. При закрытом гейте разговора с хабом нет вовсе, значит нечему
+// и падать.
+
+/** Суточная выгрузка: сначала станции, потом цены. */
+export async function runRoamingCatalogueSync(): Promise<void> {
+  if (!hubRoamingOpen()) return;
+
+  try {
+    const result = await pullCatalogue({ hubId: PRIMARY_HUB_ID });
+    const upserted = result.parties.reduce((sum, p) => sum + p.result.upserted, 0);
+    const removed = result.parties.reduce((sum, p) => sum + p.result.removed, 0);
+    log(
+      `roaming catalogue: ${result.parties.length} CPO, ${upserted} upserted, ` +
+        `${removed} gone, ${result.skipped.length} skipped`,
+    );
+  } catch (err) {
+    console.error("[worker] roaming catalogue pull failed:", err);
+  }
+
+  // Своим try: упавшая выгрузка станций не отменяет цен, и наоборот. Порядок
+  // всё же важен — привязать разъём к тарифу, которого в каталоге нет, значит
+  // обещать расчёт, которого не будет.
+  try {
+    const pricing = await pullPricing({ hubId: PRIMARY_HUB_ID });
+    log(
+      `roaming pricing: ${pricing.tariffs} tariff(s), ${pricing.connectors} connector(s), ` +
+        `${pricing.rejected.length} rejected`,
+    );
+  } catch (err) {
+    console.error("[worker] roaming pricing pull failed:", err);
+  }
+
+  await logRoamingFreshness();
+}
+
+/** Доступность точек — выгрузка ТЗ «каждые 5 минут». */
+export async function runRoamingStatusSync(): Promise<void> {
+  if (!hubRoamingOpen()) return;
+
+  try {
+    const result = await pullStatuses({ hubId: PRIMARY_HUB_ID });
+    if (result.applied > 0 || result.unknownEvses.length > 0) {
+      log(
+        `roaming statuses: ${result.applied} applied, ` +
+          `${result.unknownEvses.length} unknown EVSE(s)`,
+      );
+    }
+  } catch (err) {
+    console.error("[worker] roaming status pull failed:", err);
+  }
+}
+
+/** Сроки сеанса: 60 секунд, 24 и 48 часов. Время берёт у базы, не у процесса. */
+export async function runRoamingDeadlines(): Promise<void> {
+  try {
+    const report = await runSessionDeadlines();
+    if (
+      report.cancelled.length > 0 ||
+      report.notified.length > 0 ||
+      report.escalated.length > 0 ||
+      report.failed.length > 0
+    ) {
+      log(
+        `roaming deadlines: ${report.cancelled.length} cancelled, ` +
+          `${report.notified.length} notified, ${report.escalated.length} escalated, ` +
+          `${report.failed.length} failed`,
+      );
+      for (const failure of report.failed) {
+        log(`roaming deadlines: ${failure.sessionId} ${failure.action} — ${failure.reason}`);
+      }
+    }
+  } catch (err) {
+    console.error("[worker] roaming deadlines failed:", err);
+  }
+}
+
+/**
+ * Возраст последней удачной выгрузки и сеансы без итога — обе величины раздела
+ * «Мониторинг» документа архитектуры. Источник правды один: журнал обмена.
+ */
+async function logRoamingFreshness(): Promise<void> {
+  try {
+    const now = new Date();
+    const rows = await readSyncFreshness(PRIMARY_HUB_ID, now);
+    const summary = staleSummary(rows);
+    const stuck = await readStuckSessions(PRIMARY_HUB_ID, now);
+    log(
+      `roaming freshness${summary.ok ? "" : " (ПРОСРОЧЕНО)"}: ${freshnessLine(rows)}; ` +
+        `сеансов без итога >24ч ${stuck.overDay}, >48ч ${stuck.overTwoDays}`,
+    );
+  } catch (err) {
+    console.error("[worker] roaming freshness read failed:", err);
+  }
+}
+
 async function main() {
   log(`starting. cwd=${process.cwd()}`);
 
@@ -480,6 +594,19 @@ async function main() {
   cron.schedule("* * * * *", () => {
     void runAlertSweep();
     void runTileWarm();
+    // Этап 1, 1.1.10 — порог ТЗ в 60 секунд мельче минуты не бывает.
+    void runRoamingDeadlines();
+  });
+
+  // Этап 1, 1.1.9 — доступность чужих точек: выгрузка ТЗ «каждые 5 минут».
+  cron.schedule("*/5 * * * *", () => {
+    void runRoamingStatusSync();
+  });
+
+  // Этап 1, 1.1.9 — полная суточная выгрузка станций и цен, в 03:50: после
+  // сверки реестра и уборок, чтобы ночные прогоны не толкались.
+  cron.schedule("50 3 * * *", () => {
+    void runRoamingCatalogueSync();
   });
 
   // §6, §16.5 — the day-ahead curve is published once a day, but a retry an
@@ -541,7 +668,7 @@ async function main() {
   await runIntervalClose();
   await runSpotRefresh();
   log(
-    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions every min, spot refresh :10, gift expiry :20, analytics expiry :35, lot close :40, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40",
+    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions + roaming deadlines every min, roaming statuses */5 min, spot refresh :10, gift expiry :20, analytics expiry :35, lot close :40, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40, roaming catalogue + pricing 03:50",
   );
 }
 
