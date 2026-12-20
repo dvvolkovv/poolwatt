@@ -4282,6 +4282,13 @@ model RoamingSession {
   lastSeenAt       DateTime?
   endedAt          DateTime?
   closeReason      String?
+  /// Когда водителю сказали «оператор ещё не прислал итог» (порог ТЗ — 24
+  /// часа). Отметка живёт здесь, а не ищется в журнале: иначе прогон сроков
+  /// слал бы одно и то же письмо каждую минуту.
+  delayNoticeAt    DateTime?
+  /// Когда итог запросили у хаба (порог ТЗ — 48 часов). Холд при этом не
+  /// отпускается: отдать чужую энергию даром хуже, чем подержать деньги.
+  hubEscalatedAt   DateTime?
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
