@@ -10,6 +10,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { OICP_MODULES } from "@/lib/emsp/oicp/endpoints";
+
 const ROOT = process.cwd();
 const DOC_PATH = join(ROOT, "docs/integration/emsp-gateway-architecture.md");
 
@@ -95,6 +97,13 @@ describe("документ архитектуры шлюза eMSP", () => {
       const source = readFileSync(join(ROOT, row.reader), "utf8");
       expect(source.includes(row.name), `${row.reader} не читает ${row.name}`).toBe(true);
     }
+  });
+
+  it("перечисляет ровно те модули OICP, что есть у адаптера", () => {
+    const named = new Set(
+      ticked(doc).filter((t) => (OICP_MODULES as readonly string[]).includes(t)),
+    );
+    expect([...named].sort()).toEqual([...OICP_MODULES].sort());
   });
 
   it("транспорт к хабу не предъявляет аутентификации — пока так, так и написано", () => {
