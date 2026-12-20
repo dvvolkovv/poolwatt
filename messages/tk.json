@@ -3659,6 +3659,10 @@
       "loyalty": {
         "title": "Müşteri programy",
         "hint": "Müşteri hyzmat derejesi we satyjylar tarapyndan berilýän keshbek paýy."
+      },
+      "markup": {
+        "title": "Poolwatt markup",
+        "hint": "Esas tarif we ýer we bahanyň derejesi boýunça düzedişler."
       }
     }
   },
@@ -4317,6 +4321,51 @@
       "saved": "Ýatda saklandy.",
       "assign": "Berjaý et",
       "assigned": "Berjaý edildi."
+    }
+  },
+  "markup": {
+    "eyebrow": "Bahalandyrma",
+    "title": "Poolwatt markup",
+    "lead": "Esas tarif 18 % — eýe tarapyndan 2026-njy ýylyň 19-njy dekabrynda kabul edilendir. Aşakdakylaryň hemmesi ony düzediş edýär: ýurt boýunça, söwda zonymyz boýunça, CPO toru boýunça, stansiýanyň görnüşi boýunça we operatoruň bahasynyň derejesi boýunça.",
+    "order": "Iň anyk düzgün ýeňýär — has köp şertler bilen. Iki düzgün deň bolsa, ýokary öncelikli ýeňýär; öncelikler deň bolsa, soňky. Boş tablisanyň bolmagy hiç hili markup ýok diýmekdir, we ýüklemek bahalanmaz: bu öçürmekdir, zero däl.",
+    "activeNow": "Häzirki wagtda güýjdedir",
+    "noRules": "Hiç hili düzgün güýjdede däl. Ol ýok bolsa, roamingde ýüklemek bahalanmaz.",
+    "newRule": "Täze düzgün",
+    "history": "Taryh",
+    "conditions": "Şertler",
+    "markupColumn": "Naýza",
+    "anyConditions": "islegine görä",
+    "since": "Başlangyç",
+    "until": "Güýçde",
+    "now": "güýjdedir",
+    "kwh": "kWh",
+    "session": "sessiya",
+    "tryTitle": "Synap gör",
+    "tryLead": "Bu şertlerde haýsy düzgün ýeňýär we markup näme bolýar. Hiç hili üýtgeşiklik etmeýär.",
+    "winner": "Ýeňýär",
+    "nothingWins": "Hiç hili düzgün gelmeýär — bu ýerde ýüklemek bahalanmaz.",
+    "field": {
+      "name": "Ady",
+      "countryCode": "Ýurt",
+      "zoneCode": "Zona",
+      "operatorKey": "CPO toru",
+      "stationKind": "Stansiýanyň görnüşi",
+      "anyKind": "islegine görä",
+      "priceFrom": "bahasy, /kWh",
+      "priceTo": "bahasy, /kWh",
+      "percent": " paý, %",
+      "perKwh": "her kWh üçin",
+      "perSession": "her sessiya üçin",
+      "priority": "Öncelik",
+      "note": "Bellige almak",
+      "anyHint": "boş = islegine görä",
+      "price": "CPO bahasy, /kWh"
+    },
+    "action": {
+      "save": "Neşir etmek",
+      "saved": "Neşir edildi.",
+      "retire": "aýyrmak",
+      "try": "Synanyň"
     }
   }
 }

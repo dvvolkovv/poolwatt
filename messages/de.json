@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Treueprogramm",
         "hint": "Kundendienstlevel und der Anteil des Cashback der Verkäufer, der sie erreicht."
+      },
+      "markup": {
+        "title": "Poolwatt Aufschlag",
+        "hint": "Basispreis und die Korrekturen nach Standort und Preisniveau."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Gespeichert.",
       "assign": "Zuweisen",
       "assigned": "Zugewiesen."
+    }
+  },
+  "markup": {
+    "eyebrow": "Preisgestaltung",
+    "title": "Poolwatt Aufschlag",
+    "lead": "Der Basispreis beträgt 18 % — die Entscheidung des Eigentümers vom 19. Dezember 2026. Alles, was darunter liegt, korrigiert ihn: nach Land, nach unserer Handelszone, nach CPO-Netzwerk, nach Art der Station und nach dem Preisniveau des Betreibers.",
+    "order": "Die spezifischste Regel gewinnt — die mit mehr festgelegten Bedingungen. Bei zwei gleich spezifischen Regeln gewinnt die mit höherem Prioritätsgrad; bei gleichen Prioritäten die spätere. Eine leere Tabelle bedeutet keinen Aufschlag, und das Laden kann nicht bepreist werden: das ist ein Ausschalten, nicht null.",
+    "activeNow": "Gültig jetzt",
+    "noRules": "Keine Regel ist in Kraft. Das Laden im Roaming kann nicht bepreist werden, solange es keine gibt.",
+    "newRule": "Neue Regel",
+    "history": "Historie",
+    "conditions": "Bedingungen",
+    "markupColumn": "Aufschlag",
+    "anyConditions": "irgendeine",
+    "since": "Seit",
+    "until": "Bis",
+    "now": "gültig",
+    "kwh": "kWh",
+    "session": "Sitzung",
+    "tryTitle": "Versuchen",
+    "tryLead": "Welche Regel gewinnt unter diesen Bedingungen und wie hoch der Aufschlag ausfällt. Ändert nichts.",
+    "winner": "Gewinnt",
+    "nothingWins": "Keine Regel passt — hier kann das Laden nicht bepreist werden.",
+    "field": {
+      "name": "Name",
+      "countryCode": "Land",
+      "zoneCode": "Zone",
+      "operatorKey": "CPO-Netzwerk",
+      "stationKind": "Art der Station",
+      "anyKind": "irgendeine",
+      "priceFrom": "Preis von, /kWh",
+      "priceTo": "Preis bis, /kWh",
+      "percent": "Anteil, %",
+      "perKwh": "pro kWh",
+      "perSession": "pro Sitzung",
+      "priority": "Priorität",
+      "note": "Hinweis",
+      "anyHint": "leer = irgendeine",
+      "price": "CPO-Preis, /kWh"
+    },
+    "action": {
+      "save": "Veröffentlichen",
+      "saved": "Veröffentlicht.",
+      "retire": "zurückziehen",
+      "try": "Versuchen"
     }
   }
 }

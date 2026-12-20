@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Program lojalnościowy",
         "hint": "Poziomy obsługi klientów i udział cashbacku sprzedawców, który do nich dociera."
+      },
+      "markup": {
+        "title": "Markup Poolwatt",
+        "hint": "Stawka podstawowa oraz korekty według lokalizacji i poziomu cen."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Zapisano.",
       "assign": "Przypisz",
       "assigned": "Przypisano."
+    }
+  },
+  "markup": {
+    "eyebrow": "Cennik",
+    "title": "Markup Poolwatt",
+    "lead": "Stawka podstawowa wynosi 18% — decyzja właściciela z 19 grudnia 2026 roku. Wszystko poniżej to korekty: według kraju, naszej strefy handlowej, sieci CPO, rodzaju stacji oraz poziomu ceny operatora.",
+    "order": "Wygrywa najdokładniejsza zasada — ta z większą liczbą warunków. Przy równym poziomie dokładności decyduje priorytet, a przy równych priorytetach — późniejsza. Pusta tabela oznacza brak nałożonej marży, a ładowanie nie może być wycenione: to wyłączenie, a nie zero.",
+    "activeNow": "Obowiązuje teraz",
+    "noRules": "Brak obowiązującej zasady. Ładowanie w roamingu nie może być wycenione, dopóki nie ma zasady.",
+    "newRule": "Nowa zasada",
+    "history": "Historia",
+    "conditions": "Warunki",
+    "markupColumn": "Marża",
+    "anyConditions": "jakiekolwiek",
+    "since": "Od",
+    "until": "Do",
+    "now": "obowiązuje",
+    "kwh": "kWh",
+    "session": "sesja",
+    "tryTitle": "Wypróbuj to",
+    "tryLead": "Która zasada wygrywa w tych warunkach i jaka będzie marża. Nic nie zmienia.",
+    "winner": "Wygrywa",
+    "nothingWins": "Żadna zasada nie pasuje — ładowanie nie może być wycenione tutaj.",
+    "field": {
+      "name": "Nazwa",
+      "countryCode": "Kraj",
+      "zoneCode": "Strefa",
+      "operatorKey": "Sieć CPO",
+      "stationKind": "Rodzaj stacji",
+      "anyKind": "jakikolwiek",
+      "priceFrom": "cena od, /kWh",
+      "priceTo": "cena do, /kWh",
+      "percent": "udział, %",
+      "perKwh": "za kWh",
+      "perSession": "za sesję",
+      "priority": "Priorytet",
+      "note": "Notatka",
+      "anyHint": "puste = jakiekolwiek",
+      "price": "Cena CPO, /kWh"
+    },
+    "action": {
+      "save": "Opublikuj",
+      "saved": "Opublikowano.",
+      "retire": "wycofać",
+      "try": "Spróbuj"
     }
   }
 }

@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Program de loialitate",
         "hint": "Nivelurile de servicii pentru clienți și cota de cashback a vânzătorilor care ajunge la ei."
+      },
+      "markup": {
+        "title": "Markup Poolwatt",
+        "hint": "Tarifă de bază și corecțiile în funcție de locație și nivelul prețului."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Salvat.",
       "assign": "Atribuie",
       "assigned": "Atribuit."
+    }
+  },
+  "markup": {
+    "eyebrow": "Prețuri",
+    "title": "Markup Poolwatt",
+    "lead": "Tarifa de bază este de 18% — decizia proprietarului din 19 decembrie 2026. Tot ce este mai jos o corectează: după țară, după zona noastră de comerț, după rețeaua CPO, după tipul stației și după nivelul prețului operatorului.",
+    "order": "Regula cea mai specifică câștigă — cea cu mai multe condiții stabilite. Când două reguli sunt la fel de specifice, câștigă prioritatea mai mare; când prioritățile se potrivesc, câștigă cea mai recentă. O tabelă goală înseamnă că nu există markup deloc, iar încărcarea nu poate fi prețuită: aceasta este o oprire, nu un zero.",
+    "activeNow": "În vigoare acum",
+    "noRules": "Nicio regulă nu este în vigoare. Încărcarea în roaming nu poate fi prețuită până nu există una.",
+    "newRule": "Regulă nouă",
+    "history": "Istoric",
+    "conditions": "Condiții",
+    "markupColumn": "Marjă",
+    "anyConditions": "orice",
+    "since": "Din",
+    "until": "Până la",
+    "now": "în vigoare",
+    "kwh": "kWh",
+    "session": "ședință",
+    "tryTitle": "Încearcă-l",
+    "tryLead": "Care regulă câștigă în aceste condiții și ce markup rezultă. Nu schimbă nimic.",
+    "winner": "Câștigă",
+    "nothingWins": "Nicio regulă nu se potrivește — încărcarea nu poate fi prețuită aici.",
+    "field": {
+      "name": "Nume",
+      "countryCode": "Țară",
+      "zoneCode": "Zonă",
+      "operatorKey": "Rețea CPO",
+      "stationKind": "Tip stație",
+      "anyKind": "orice",
+      "priceFrom": "preț de la, /kWh",
+      "priceTo": "preț până la, /kWh",
+      "percent": "parte, %",
+      "perKwh": "pe kWh",
+      "perSession": "pe ședință",
+      "priority": "Prioritate",
+      "note": "Notă",
+      "anyHint": "gol = orice",
+      "price": "Preț CPO, /kWh"
+    },
+    "action": {
+      "save": "Publicați",
+      "saved": "Publicat.",
+      "retire": "retrage",
+      "try": "Încearcă"
     }
   }
 }

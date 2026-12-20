@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Lojalumo programa",
         "hint": "Klientų aptarnavimo lygiai ir dalis pardavėjų grąžinimo, kuri pasiekia juos."
+      },
+      "markup": {
+        "title": "Poolwatt antkainis",
+        "hint": "Pagrindinė norma ir korekcijos pagal vietą ir kainų lygį."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Išsaugota.",
       "assign": "Priskirti",
       "assigned": "Priskirta."
+    }
+  },
+  "markup": {
+    "eyebrow": "Kainodara",
+    "title": "Poolwatt antkainis",
+    "lead": "Pagrindinė norma yra 18 % — savininko sprendimas 2026 m. gruodžio 19 d. Viskas, kas žemiau, ją koreguoja: pagal šalį, pagal mūsų prekybos zoną, pagal CPO tinklą, pagal stoties tipą ir pagal operatoriaus kainų lygį.",
+    "order": "Laimi konkretus taisyklė — ta, kuri turi daugiau nustatytų sąlygų. Kai dvi taisyklės yra vienodai konkrečios, laimi aukštesnis prioritetas; kai prioritetai sutampa, laimi vėlesnė. Tuščia lentelė reiškia, kad antkainio visai nėra, ir įkrovimas negali būti įkainotas: tai yra išjungimas, o ne nulis.",
+    "activeNow": "Dabar galioja",
+    "noRules": "Nėra galiojančių taisyklių. Kol jos nėra, įkrovimas roaminge negali būti įkainotas.",
+    "newRule": "Nauja taisyklė",
+    "history": "Istorija",
+    "conditions": "Sąlygos",
+    "markupColumn": "Antkainis",
+    "anyConditions": "bet kokios",
+    "since": "Nuo",
+    "until": "Iki",
+    "now": "galioja",
+    "kwh": "kWh",
+    "session": "sesija",
+    "tryTitle": "Išbandykite",
+    "tryLead": "Kuri taisyklė laimi šios sąlygos, ir koks bus antkainis. Nieko nekeičia.",
+    "winner": "Laimi",
+    "nothingWins": "Nėra atitinkančių taisyklių — čia įkrovimas negali būti įkainotas.",
+    "field": {
+      "name": "Pavadinimas",
+      "countryCode": "Šalis",
+      "zoneCode": "Zona",
+      "operatorKey": "CPO tinklas",
+      "stationKind": "Stoties tipas",
+      "anyKind": "bet koks",
+      "priceFrom": "kaina nuo, /kWh",
+      "priceTo": "kaina iki, /kWh",
+      "percent": "dalis, %",
+      "perKwh": "už kWh",
+      "perSession": "už sesiją",
+      "priority": "Prioritetas",
+      "note": "Pastaba",
+      "anyHint": "tuščia = bet koks",
+      "price": "CPO kaina, /kWh"
+    },
+    "action": {
+      "save": "Paskelbti",
+      "saved": "Paskelbta.",
+      "retire": "atsisakyti",
+      "try": "Išbandyti"
     }
   }
 }

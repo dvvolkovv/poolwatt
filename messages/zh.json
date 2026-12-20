@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "忠诚计划",
         "hint": "客户服务级别和卖家返现的份额。"
+      },
+      "markup": {
+        "title": "Poolwatt 加价",
+        "hint": "基础费率以及按地点和价格水平的修正。"
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "已保存。",
       "assign": "分配",
       "assigned": "已分配。"
+    }
+  },
+  "markup": {
+    "eyebrow": "定价",
+    "title": "Poolwatt 加价",
+    "lead": "基础费率为 18% — 业主于 2026 年 12 月 19 日的决定。以下所有内容都对其进行修正：按国家、按我们的交易区、按 CPO 网络、按站点类型和按运营商价格水平。",
+    "order": "最具体的规则优先 — 条件设置更多的规则。当两个规则同样具体时，优先级高的规则胜出；当优先级相同时，后者胜出。空表意味着没有加价，充电无法定价：这是关闭，而不是零。",
+    "activeNow": "当前有效",
+    "noRules": "没有有效规则。在没有规则的情况下，漫游充电无法定价。",
+    "newRule": "新规则",
+    "history": "历史",
+    "conditions": "条件",
+    "markupColumn": "加价",
+    "anyConditions": "任何",
+    "since": "自",
+    "until": "至",
+    "now": "有效",
+    "kwh": "kWh",
+    "session": "会话",
+    "tryTitle": "尝试",
+    "tryLead": "在这些条件下哪个规则胜出，加价是多少。不会改变任何东西。",
+    "winner": "胜出",
+    "nothingWins": "没有规则匹配 — 这里无法定价充电。",
+    "field": {
+      "name": "名称",
+      "countryCode": "国家",
+      "zoneCode": "区域",
+      "operatorKey": "CPO 网络",
+      "stationKind": "站点类型",
+      "anyKind": "任何",
+      "priceFrom": "价格从，/kWh",
+      "priceTo": "价格至，/kWh",
+      "percent": "份额，%",
+      "perKwh": "每 kWh",
+      "perSession": "每会话",
+      "priority": "优先级",
+      "note": "备注",
+      "anyHint": "空 = 任何",
+      "price": "CPO 价格，/kWh"
+    },
+    "action": {
+      "save": "发布",
+      "saved": "已发布。",
+      "retire": "撤回",
+      "try": "尝试"
     }
   }
 }

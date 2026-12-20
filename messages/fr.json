@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Programme de fidélité",
         "hint": "Niveaux de service client et part du cashback des vendeurs qui leur parvient."
+      },
+      "markup": {
+        "title": "Majoration Poolwatt",
+        "hint": "Taux de base et corrections par emplacement et niveau de prix."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Enregistré.",
       "assign": "Attribuer",
       "assigned": "Attribué."
+    }
+  },
+  "markup": {
+    "eyebrow": "Tarification",
+    "title": "Majoration Poolwatt",
+    "lead": "Le taux de base est de 18 % — décision du propriétaire du 19 décembre 2026. Tout ce qui suit le corrige : par pays, par notre zone de commerce, par réseau CPO, par type de station et par niveau de prix de l'opérateur.",
+    "order": "La règle la plus spécifique l'emporte — celle avec le plus de conditions définies. Lorsque deux règles sont également spécifiques, la priorité la plus élevée l'emporte ; lorsque les priorités correspondent, la plus récente. Un tableau vide signifie aucune majoration, et la tarification ne peut pas être calculée : c'est une coupure, pas un zéro.",
+    "activeNow": "En vigueur maintenant",
+    "noRules": "Aucune règle en vigueur. La tarification en itinérance ne peut pas être calculée tant qu'il n'y en a pas.",
+    "newRule": "Nouvelle règle",
+    "history": "Historique",
+    "conditions": "Conditions",
+    "markupColumn": "Majoration",
+    "anyConditions": "toutes",
+    "since": "Depuis",
+    "until": "Jusqu'à",
+    "now": "en vigueur",
+    "kwh": "kWh",
+    "session": "session",
+    "tryTitle": "Essayez-le",
+    "tryLead": "Quelle règle l'emporte dans ces conditions, et quelle sera la majoration. Ne change rien.",
+    "winner": "Gagne",
+    "nothingWins": "Aucune règle ne correspond — la tarification ne peut pas être calculée ici.",
+    "field": {
+      "name": "Nom",
+      "countryCode": "Pays",
+      "zoneCode": "Zone",
+      "operatorKey": "Réseau CPO",
+      "stationKind": "Type de station",
+      "anyKind": "tous",
+      "priceFrom": "prix à partir de, /kWh",
+      "priceTo": "prix jusqu'à, /kWh",
+      "percent": "part, %",
+      "perKwh": "par kWh",
+      "perSession": "par session",
+      "priority": "Priorité",
+      "note": "Note",
+      "anyHint": "vide = tous",
+      "price": "Prix CPO, /kWh"
+    },
+    "action": {
+      "save": "Publier",
+      "saved": "Publié.",
+      "retire": "retirer",
+      "try": "Essayer"
     }
   }
 }

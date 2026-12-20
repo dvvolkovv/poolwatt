@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Programa de lealtad",
         "hint": "Niveles de servicio al cliente y la parte del cashback de los vendedores que les llega."
+      },
+      "markup": {
+        "title": "Markup de Poolwatt",
+        "hint": "Tarifa base y las correcciones por ubicación y nivel de precio."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Guardado.",
       "assign": "Asignar",
       "assigned": "Asignado."
+    }
+  },
+  "markup": {
+    "eyebrow": "Precios",
+    "title": "Markup de Poolwatt",
+    "lead": "La tarifa base es del 18 % — decisión del propietario del 19 de diciembre de 2026. Todo lo que está debajo la corrige: por país, por nuestra zona de comercio, por red CPO, por tipo de estación y por el nivel del precio del operador.",
+    "order": "Gana la regla más específica — la que tiene más condiciones establecidas. Cuando dos reglas son igualmente específicas, gana la de mayor prioridad; cuando las prioridades coinciden, la más reciente. Una tabla vacía significa que no hay markup en absoluto, y la carga no puede ser valorada: eso es un apagado, no un cero.",
+    "activeNow": "En vigor ahora",
+    "noRules": "No hay ninguna regla en vigor. La carga en roaming no puede ser valorada hasta que haya una.",
+    "newRule": "Nueva regla",
+    "history": "Historia",
+    "conditions": "Condiciones",
+    "markupColumn": "Margen",
+    "anyConditions": "cualquiera",
+    "since": "Desde",
+    "until": "Hasta",
+    "now": "en vigor",
+    "kwh": "kWh",
+    "session": "sesión",
+    "tryTitle": "Pruébalo",
+    "tryLead": "Qué regla gana en estas condiciones y cuál es el resultado del markup. No cambia nada.",
+    "winner": "Gana",
+    "nothingWins": "Ninguna regla coincide — la carga no puede ser valorada aquí.",
+    "field": {
+      "name": "Nombre",
+      "countryCode": "País",
+      "zoneCode": "Zona",
+      "operatorKey": "Red CPO",
+      "stationKind": "Tipo de estación",
+      "anyKind": "cualquiera",
+      "priceFrom": "precio desde, /kWh",
+      "priceTo": "precio hasta, /kWh",
+      "percent": "porcentaje, %",
+      "perKwh": "por kWh",
+      "perSession": "por sesión",
+      "priority": "Prioridad",
+      "note": "Nota",
+      "anyHint": "vacío = cualquiera",
+      "price": "Precio CPO, /kWh"
+    },
+    "action": {
+      "save": "Publicar",
+      "saved": "Publicado.",
+      "retire": "retirar",
+      "try": "Intentar"
     }
   }
 }

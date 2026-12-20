@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Programma di fedeltà",
         "hint": "Livelli di servizio clienti e la quota di cashback dei venditori che arriva a loro."
+      },
+      "markup": {
+        "title": "Markup Poolwatt",
+        "hint": "Tariff base e le correzioni per località e livello di prezzo."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Salvato.",
       "assign": "Assegna",
       "assigned": "Assegnato."
+    }
+  },
+  "markup": {
+    "eyebrow": "Prezzi",
+    "title": "Markup Poolwatt",
+    "lead": "La tariffa base è del 18% — decisione del proprietario del 19 dicembre 2026. Tutto ciò che segue la corregge: per paese, per la nostra zona di trading, per la rete CPO, per il tipo di stazione e per il livello di prezzo dell'operatore.",
+    "order": "Vince la regola più specifica — quella con più condizioni impostate. Quando due regole sono ugualmente specifiche, vince quella con priorità più alta; quando le priorità coincidono, vince quella più recente. Una tabella vuota significa nessun markup, e la ricarica non può essere prezzata: è uno spegnimento, non uno zero.",
+    "activeNow": "In vigore ora",
+    "noRules": "Nessuna regola in vigore. La ricarica in roaming non può essere prezzata finché non ce n'è una.",
+    "newRule": "Nuova regola",
+    "history": "Storia",
+    "conditions": "Condizioni",
+    "markupColumn": "Margine",
+    "anyConditions": "qualsiasi",
+    "since": "Dal",
+    "until": "Fino a",
+    "now": "in vigore",
+    "kwh": "kWh",
+    "session": "sessione",
+    "tryTitle": "Provalo",
+    "tryLead": "Quale regola vince in queste condizioni e quale sarà il markup. Non cambia nulla.",
+    "winner": "Vince",
+    "nothingWins": "Nessuna regola corrisponde — la ricarica non può essere prezzata qui.",
+    "field": {
+      "name": "Nome",
+      "countryCode": "Paese",
+      "zoneCode": "Zona",
+      "operatorKey": "Rete CPO",
+      "stationKind": "Tipo di stazione",
+      "anyKind": "qualsiasi",
+      "priceFrom": "prezzo da, /kWh",
+      "priceTo": "prezzo a, /kWh",
+      "percent": "quota, %",
+      "perKwh": "per kWh",
+      "perSession": "per sessione",
+      "priority": "Priorità",
+      "note": "Nota",
+      "anyHint": "vuoto = qualsiasi",
+      "price": "Prezzo CPO, /kWh"
+    },
+    "action": {
+      "save": "Pubblica",
+      "saved": "Pubblicato.",
+      "retire": "ritirare",
+      "try": "Prova"
     }
   }
 }

@@ -2219,6 +2219,10 @@
       "loyalty": {
         "title": "Chương trình khách hàng thân thiết",
         "hint": "Cấp độ dịch vụ khách hàng và phần chia sẻ tiền hoàn lại của người bán đến tay họ."
+      },
+      "markup": {
+        "title": "Markup Poolwatt",
+        "hint": "Tỷ lệ cơ bản và các điều chỉnh theo vị trí và mức giá."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Đã lưu.",
       "assign": "Gán",
       "assigned": "Đã gán."
+    }
+  },
+  "markup": {
+    "eyebrow": "Giá cả",
+    "title": "Markup Poolwatt",
+    "lead": "Tỷ lệ cơ bản là 18% — quyết định của chủ sở hữu vào ngày 19 tháng 12 năm 2026. Mọi thứ bên dưới sẽ điều chỉnh nó: theo quốc gia, theo khu vực giao dịch của chúng tôi, theo mạng CPO, theo loại trạm và theo mức giá của nhà điều hành.",
+    "order": "Quy tắc cụ thể nhất sẽ thắng — quy tắc có nhiều điều kiện hơn. Khi hai quy tắc có độ cụ thể bằng nhau, quy tắc có ưu tiên cao hơn sẽ thắng; khi ưu tiên bằng nhau, quy tắc sau sẽ thắng. Một bảng trống có nghĩa là không có markup nào cả, và việc sạc không thể được định giá: đó là tắt, không phải là không.",
+    "activeNow": "Hiện có hiệu lực",
+    "noRules": "Không có quy tắc nào có hiệu lực. Việc sạc trong roaming không thể được định giá cho đến khi có một quy tắc.",
+    "newRule": "Quy tắc mới",
+    "history": "Lịch sử",
+    "conditions": "Điều kiện",
+    "markupColumn": "Phí",
+    "anyConditions": "bất kỳ",
+    "since": "Kể từ",
+    "until": "Đến",
+    "now": "có hiệu lực",
+    "kwh": "kWh",
+    "session": "phiên",
+    "tryTitle": "Thử nghiệm",
+    "tryLead": "Quy tắc nào sẽ thắng trong các điều kiện này, và markup sẽ ra sao. Không thay đổi gì cả.",
+    "winner": "Thắng",
+    "nothingWins": "Không có quy tắc nào phù hợp — việc sạc không thể được định giá ở đây.",
+    "field": {
+      "name": "Tên",
+      "countryCode": "Quốc gia",
+      "zoneCode": "Khu vực",
+      "operatorKey": "Mạng CPO",
+      "stationKind": "Loại trạm",
+      "anyKind": "bất kỳ",
+      "priceFrom": "giá từ, /kWh",
+      "priceTo": "giá đến, /kWh",
+      "percent": "tỷ lệ, %",
+      "perKwh": "mỗi kWh",
+      "perSession": "mỗi phiên",
+      "priority": "Ưu tiên",
+      "note": "Ghi chú",
+      "anyHint": "trống = bất kỳ",
+      "price": "Giá CPO, /kWh"
+    },
+    "action": {
+      "save": "Xuất bản",
+      "saved": "Đã xuất bản.",
+      "retire": "rút lui",
+      "try": "Thử"
     }
   }
 }

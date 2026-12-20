@@ -3678,6 +3678,10 @@
       "loyalty": {
         "title": "Sodiqlik dasturi",
         "hint": "Mijozlarga xizmat ko'rsatish darajalari va sotuvchilarning keshbek ulushi."
+      },
+      "markup": {
+        "title": "Poolwatt markup",
+        "hint": "Asosiy tarif va joylashuv va narx darajasi bo'yicha tuzatishlar."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Saqlangan.",
       "assign": "Berish",
       "assigned": "Berilgan."
+    }
+  },
+  "markup": {
+    "eyebrow": "Narx belgilash",
+    "title": "Poolwatt markup",
+    "lead": "Asosiy tarif 18 % — egasi tomonidan 2026 yil 19 dekabrda qabul qilingan qaror. Quyidagi hamma narsa uni tuzatadi: mamlakat bo'yicha, savdo zonamiz bo'yicha, CPO tarmog'i bo'yicha, stansiya turi bo'yicha va operator narxi darajasi bo'yicha.",
+    "order": "Eng aniq qoidalar g'alaba qozonadi — ko'proq shartlar belgilangan qoidalar. Agar ikki qoida bir xil darajada aniq bo'lsa, yuqori ustunlik g'alaba qozonadi; agar ustunliklar bir xil bo'lsa, keyingi qoidalar g'alaba qozonadi. Bo'sh jadval hech qanday markup yo'qligini anglatadi va zaryad narxlash mumkin emas: bu o'chirish, nol emas.",
+    "activeNow": "Hozirda amal qiladi",
+    "noRules": "Hech qanday amal qiluvchi qoida yo'q. Bitta qoida bo'lmaguncha, roamingda zaryad narxlash mumkin emas.",
+    "newRule": "Yangi qoida",
+    "history": "Tarix",
+    "conditions": "Shartlar",
+    "markupColumn": "Markup",
+    "anyConditions": "har qanday",
+    "since": "Beri",
+    "until": "Gacha",
+    "now": "amal qiladi",
+    "kwh": "kWh",
+    "session": "sessiya",
+    "tryTitle": "Sinab ko'ring",
+    "tryLead": "Bu shartlarda qaysi qoida g'alaba qozonadi va markup qanday bo'ladi. Hech narsani o'zgartirmaydi.",
+    "winner": "G'alaba qozonadi",
+    "nothingWins": "Hech qanday qoida mos kelmaydi — bu yerda zaryad narxlash mumkin emas.",
+    "field": {
+      "name": "Nomi",
+      "countryCode": "Mamlakat",
+      "zoneCode": "Zona",
+      "operatorKey": "CPO tarmog'i",
+      "stationKind": "Stansiya turi",
+      "anyKind": "har qanday",
+      "priceFrom": "narxdan, /kWh",
+      "priceTo": "narxgacha, /kWh",
+      "percent": "ulush, %",
+      "perKwh": "har kWh uchun",
+      "perSession": "har sessiya uchun",
+      "priority": "Ustunlik",
+      "note": "Eslatma",
+      "anyHint": "bo'sh = har qanday",
+      "price": "CPO narxi, /kWh"
+    },
+    "action": {
+      "save": "E'lon qilish",
+      "saved": "E'lon qilindi.",
+      "retire": "o'chirish",
+      "try": "Sinab ko'ring"
     }
   }
 }

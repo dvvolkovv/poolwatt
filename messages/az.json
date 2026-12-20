@@ -2219,6 +2219,10 @@
       "loyalty": {
         "title": "Sadiq proqramı",
         "hint": "Müştəri xidmət səviyyələri və satıcıların cashback hissəsi."
+      },
+      "markup": {
+        "title": "Poolwatt qiymətləndirməsi",
+        "hint": "Əsas tarif və yerə və qiymət səviyyəsinə görə düzəlişlər."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Saxlanıldı.",
       "assign": "Təyin et",
       "assigned": "Təyin edildi."
+    }
+  },
+  "markup": {
+    "eyebrow": "Qiymətləndirmə",
+    "title": "Poolwatt qiymətləndirməsi",
+    "lead": "Əsas tarif 18 % — sahibin 19 dekabr 2026-cı il qərarı. Aşağıda olan hər şey bunu düzəldir: ölkə üzrə, ticarət zonamız üzrə, CPO şəbəkəsi üzrə, stansiyanın növü üzrə və operatorun qiymət səviyyəsi üzrə.",
+    "order": "Ən spesifik qayda qalib gəlir — daha çox şərt qoyulmuş olan. İki qayda bərabər spesifik olduqda, daha yüksək prioritet qalib gəlir; prioritetlər eyni olduqda, daha gec olan. Boş cədvəl heç bir markup olmadığını göstərir və şarj qiymətləndirilə bilmir: bu, söndürmədir, sıfır deyil.",
+    "activeNow": "İndiki vaxtda qüvvədədir",
+    "noRules": "Heç bir qüvvədə olan qayda yoxdur. Onu olmadıqda, roamingdə şarj qiymətləndirilə bilmir.",
+    "newRule": "Yeni qayda",
+    "history": "Tarix",
+    "conditions": "Şərtlər",
+    "markupColumn": "Qiymətləndirmə",
+    "anyConditions": "hər hansı",
+    "since": "Bəri",
+    "until": "ədək",
+    "now": "qüvvədədir",
+    "kwh": "kWh",
+    "session": "seans",
+    "tryTitle": "Sınayın",
+    "tryLead": "Bu şərtlərdə hansı qaydanın qalib gələcəyini və markupın necə olacağını. Heç nəyi dəyişmir.",
+    "winner": "Qalib gəlir",
+    "nothingWins": "Heç bir qayda uyğun gəlmir — burada şarj qiymətləndirilə bilmir.",
+    "field": {
+      "name": "Ad",
+      "countryCode": "Ölkə",
+      "zoneCode": "Zona",
+      "operatorKey": "CPO şəbəkəsi",
+      "stationKind": "Stansiya növü",
+      "anyKind": "hər hansı",
+      "priceFrom": "qiymət, /kWh",
+      "priceTo": "qiymət, /kWh",
+      "percent": "pay, %",
+      "perKwh": "hər kWh üçün",
+      "perSession": "hər seans üçün",
+      "priority": "Prioritet",
+      "note": "Qeyd",
+      "anyHint": "boş = hər hansı",
+      "price": "CPO qiyməti, /kWh"
+    },
+    "action": {
+      "save": "Nəşr et",
+      "saved": "Nəşr olundu.",
+      "retire": "geri çəkmək",
+      "try": "Sınamaq"
     }
   }
 }

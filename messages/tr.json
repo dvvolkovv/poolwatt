@@ -2219,6 +2219,10 @@
       "loyalty": {
         "title": "Sadakat programı",
         "hint": "Müşteri hizmetleri seviyeleri ve satıcıların onlara ulaşan nakit iade payı."
+      },
+      "markup": {
+        "title": "Poolwatt marjı",
+        "hint": "Temel oran ve konum ile fiyat seviyesine göre düzeltmeler."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "Kaydedildi.",
       "assign": "Atamak",
       "assigned": "Atandı."
+    }
+  },
+  "markup": {
+    "eyebrow": "Fiyatlandırma",
+    "title": "Poolwatt marjı",
+    "lead": "Temel oran %18'dir — sahibin 19 Aralık 2026 tarihli kararı. Aşağıda her şey bunu düzeltir: ülkeye, ticaret bölgemize, CPO ağına, istasyon türüne ve operatörün fiyat seviyesine göre.",
+    "order": "En spesifik kural kazanır — daha fazla koşul belirlenmiş olan. İki kural eşit spesifikse, daha yüksek öncelik kazanır; öncelikler eşleşirse, daha sonra gelen kazanır. Boş bir tablo hiç marj olmadığını gösterir ve şarj fiyatlandırılamaz: bu bir kapatma, sıfır değil.",
+    "activeNow": "Şu anda geçerli",
+    "noRules": "Hiçbir kural geçerli değil. Bir kural yoksa, dolaşımda şarj fiyatlandırılamaz.",
+    "newRule": "Yeni kural",
+    "history": "Geçmiş",
+    "conditions": "Koşullar",
+    "markupColumn": "Marj",
+    "anyConditions": "herhangi",
+    "since": "İtibaren",
+    "until": "Kadar",
+    "now": "geçerli",
+    "kwh": "kWh",
+    "session": "oturum",
+    "tryTitle": "Deneyin",
+    "tryLead": "Bu koşullarda hangi kural kazanır ve marj ne olur. Hiçbir şeyi değiştirmez.",
+    "winner": "Kazanan",
+    "nothingWins": "Hiçbir kural uymuyor — burada şarj fiyatlandırılamaz.",
+    "field": {
+      "name": "İsim",
+      "countryCode": "Ülke",
+      "zoneCode": "Bölge",
+      "operatorKey": "CPO ağı",
+      "stationKind": "İstasyon türü",
+      "anyKind": "herhangi",
+      "priceFrom": "fiyat, /kWh",
+      "priceTo": "fiyat, /kWh",
+      "percent": "pay, %",
+      "perKwh": "kWh başına",
+      "perSession": "oturum başına",
+      "priority": "Öncelik",
+      "note": "Not",
+      "anyHint": "boş = herhangi",
+      "price": "CPO fiyatı, /kWh"
+    },
+    "action": {
+      "save": "Yayınla",
+      "saved": "Yayınlandı.",
+      "retire": "geri çek",
+      "try": "Denemek"
     }
   }
 }

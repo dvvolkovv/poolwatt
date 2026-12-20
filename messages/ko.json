@@ -2219,6 +2219,10 @@
       "loyalty": {
         "title": "충성도 프로그램",
         "hint": "고객 서비스 수준과 판매자의 캐시백 비율."
+      },
+      "markup": {
+        "title": "Poolwatt 마크업",
+        "hint": "기본 요금 및 위치와 가격 수준에 따른 수정."
       }
     }
   },
@@ -4314,6 +4318,51 @@
       "saved": "저장됨.",
       "assign": "할당",
       "assigned": "할당됨."
+    }
+  },
+  "markup": {
+    "eyebrow": "가격 책정",
+    "title": "Poolwatt 마크업",
+    "lead": "기본 요금은 18%입니다 — 소유자의 결정은 2026년 12월 19일입니다. 그 아래의 모든 것은 국가, 거래 구역, CPO 네트워크, 스테이션 종류 및 운영자의 가격 수준에 따라 수정됩니다.",
+    "order": "가장 구체적인 규칙이 승리합니다 — 조건이 더 많은 규칙이 우선합니다. 두 규칙이 동일하게 구체적일 경우, 우선 순위가 높은 것이 승리하며, 우선 순위가 동일할 경우 나중의 것이 승리합니다. 빈 테이블은 마크업이 전혀 없음을 의미하며, 요금이 책정될 수 없습니다: 이는 꺼짐 상태이지 0이 아닙니다.",
+    "activeNow": "현재 적용 중",
+    "noRules": "적용 중인 규칙이 없습니다. 규칙이 없으면 로밍에서의 요금이 책정될 수 없습니다.",
+    "newRule": "새 규칙",
+    "history": "이력",
+    "conditions": "조건",
+    "markupColumn": "마크업",
+    "anyConditions": "모든",
+    "since": "부터",
+    "until": "까지",
+    "now": "적용 중",
+    "kwh": "kWh",
+    "session": "세션",
+    "tryTitle": "해보세요",
+    "tryLead": "이 조건에서 어떤 규칙이 승리하며, 마크업이 어떻게 나오는지. 아무것도 변경하지 않습니다.",
+    "winner": "승리",
+    "nothingWins": "적합한 규칙이 없습니다 — 여기서는 요금이 책정될 수 없습니다.",
+    "field": {
+      "name": "이름",
+      "countryCode": "국가",
+      "zoneCode": "구역",
+      "operatorKey": "CPO 네트워크",
+      "stationKind": "스테이션 종류",
+      "anyKind": "모든",
+      "priceFrom": "가격 시작, /kWh",
+      "priceTo": "가격 종료, /kWh",
+      "percent": "비율, %",
+      "perKwh": "kWh당",
+      "perSession": "세션당",
+      "priority": "우선 순위",
+      "note": "메모",
+      "anyHint": "비어 있음 = 모든",
+      "price": "CPO 가격, /kWh"
+    },
+    "action": {
+      "save": "발행",
+      "saved": "발행되었습니다.",
+      "retire": "철회",
+      "try": "시도"
     }
   }
 }
