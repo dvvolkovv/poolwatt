@@ -291,6 +291,15 @@ export function RoamingMap({
     setFilters(next);
     setSheetOpen(false);
     filtersRef.current = next;
+
+    // Набор фильтров живёт в адресе — это и есть «сохранить» из ТЗ: найденный
+    // вид должен быть ссылкой, которую можно отложить и отправить. Адрес
+    // меняется историей браузера, а не переходом: перерисовывать страницу ради
+    // строки запроса значило бы гасить карту, которую водитель только что
+    // подвинул.
+    const query = toQuery(next);
+    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+
     runFetch();
   }
 
