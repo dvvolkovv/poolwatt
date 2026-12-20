@@ -114,7 +114,9 @@ OpenAPI 3.1** — [`charging-openapi.json`](charging-openapi.json), он же
 [`emsp-gateway-architecture.md`](emsp-gateway-architecture.md). Что шлюз
 говорит самому хабу — по каждому модулю протокола роль, адреса, частота
 синхронизации, обработка ошибок и исполняемые примеры JSON — в
-[`oicp-module-spec.md`](oicp-module-spec.md).
+[`oicp-module-spec.md`](oicp-module-spec.md). В каком порядке эти методы и
+модули зовут друг друга — от нажатия водителя до чека, со всеми исключениями —
+в [`roaming-sequences.md`](roaming-sequences.md).
 
 161 адрес, 211 методов (сверено 2026-12-09). Столбец «Ключ» — требуется ли `Idempotency-Key`. Столбец
 «Гейт» — переключатель, без которого метод отвечает 503.
