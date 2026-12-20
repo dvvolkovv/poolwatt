@@ -195,13 +195,64 @@ describe("нефункциональные пороги названы числ�
 });
 
 describe("e2e восьми экранов", () => {
-  it("все восемь экранов перечислены и ни один не объявлен написанным", () => {
+  /** Исходы, которые вообще бывают у сценария экрана. */
+  const OUTCOMES = ["не написан", "написан, не прогнан", "прогнан"];
+
+  type ScreenRow = { n: number; what: string; file: string; outcome: string };
+
+  function screenRows(): ScreenRow[] {
     const body = sectionBody("## Сценарии e2e на восемь экранов");
-    const rows = [...body.matchAll(/^\|\s*(\d)\.\s*([^|]+)\|([^|]+)\|([^|]+)\|\s*$/gm)];
-    expect(rows.map((m) => Number(m[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    for (const row of rows) {
-      expect(row[4].trim(), `экран ${row[1]}: исход не «не написан»`).toBe("не написан");
+    return [
+      ...body.matchAll(/^\|\s*(\d)\.\s*([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|\s*$/gm),
+    ].map((m) => ({
+      n: Number(m[1]),
+      what: m[3].trim(),
+      file: m[4].trim(),
+      outcome: m[5].trim(),
+    }));
+  }
+
+  it("все восемь экранов перечислены по порядку", () => {
+    expect(screenRows().map((r) => r.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it("исход назван одним из известных слов", () => {
+    for (const row of screenRows()) {
+      expect(OUTCOMES, `экран ${row.n}: исход «${row.outcome}»`).toContain(row.outcome);
     }
+  });
+
+  it("написанный сценарий назван файлом, и файл существует", () => {
+    // Написанный сценарий без файла — то же самое обещание покрытия, ради
+    // которого этот сторож и стоит.
+    for (const row of screenRows()) {
+      if (row.outcome === "не написан") {
+        expect(row.file, `экран ${row.n}: «не написан», а файл назван`).not.toMatch(/`/);
+        continue;
+      }
+      const paths = [...row.file.matchAll(/`(tests\/e2e\/[^`]+)`/g)].map((m) => m[1]);
+      expect(paths.length, `экран ${row.n}: написан, а файл не назван`).toBe(1);
+      expect(existsSync(join(ROOT, paths[0]!)), `экран ${row.n}: нет файла ${paths[0]}`).toBe(
+        true,
+      );
+    }
+  });
+
+  it("каждый файл сценария экранов назван в документе ровно у своего экрана", () => {
+    const named = new Set(screenRows().map((r) => r.file.replace(/`/g, "")));
+    const onDisk = readdirSync(join(ROOT, "tests/e2e"))
+      .filter((name) => /^roaming-[a-z]+\.mobile\.spec\.ts$/.test(name))
+      .map((name) => `tests/e2e/${name}`);
+    for (const path of onDisk) {
+      expect(named, `файл ${path} не назван в плане`).toContain(path);
+    }
+  });
+
+  it("сказано, что прогона на этом боксе не было", () => {
+    const body = sectionBody("## Сценарии e2e на восемь экранов");
+    // Кириллица не попадает в `\w`, поэтому слово проверяется корнем.
+    expect(body).toContain("не прогон");
+    expect(body).toContain("poolwatt_test");
   });
 
   it("существующий сценарий роуминга назван тем, что он есть", () => {
