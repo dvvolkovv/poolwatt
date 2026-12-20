@@ -24,6 +24,7 @@ import { pinStateOf } from "@/lib/emsp/map-pins";
 import { createMeLayer, type MeLayer } from "@/components/navigator/me-layer";
 import type { MeFix } from "@/lib/navigator/me-position";
 import { RoamingFilterSheet, type RoamingFilterLabels } from "./roaming-filter-sheet";
+import { mapCountLabel } from "./roaming-map-age";
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
@@ -42,7 +43,17 @@ export type RoamingMapLabels = RoamingFilterLabels & {
   found: string;
   closed: string;
   locate: string;
+  /** «Обновлено N мин назад» — метка последних данных при потере связи. */
+  updatedAgo: string;
 };
+
+/**
+ * Как часто пересчитывается возраст последних данных. Возраст написан
+ * минутами, поэтому полминуты хватает; без стрелки метка появлялась бы только
+ * при следующем движении карты, то есть ровно тогда, когда водитель уже
+ * поверил вчерашним пинам.
+ */
+const AGE_TICK_MS = 30_000;
 
 type Props = {
   locale: string;
@@ -84,10 +95,23 @@ export function RoamingMap({
   const [loading, setLoading] = useState(false);
   const [here, setHere] = useState<MeFix | null>(null);
 
+  // Время последних данных. Первый кадр приходит с сервера вместе со
+  // страницей, поэтому он и есть первый удачный ответ. При закрытом гейте
+  // возраста нет вовсе: стареть нечему, и о причине говорит подпись сверху.
+  const [lastOkAt, setLastOkAt] = useState<Date | null>(() => (closed ? null : new Date()));
+  // Стрелка, которая заставляет подпись стареть сама.
+  const [ageTick, setAgeTick] = useState(0);
+
   const filtersRef = useRef(filters);
   useEffect(() => {
     filtersRef.current = filters;
   }, [filters]);
+
+  useEffect(() => {
+    if (closed) return;
+    const tick = setInterval(() => setAgeTick((n) => n + 1), AGE_TICK_MS);
+    return () => clearInterval(tick);
+  }, [closed]);
 
   const inflight = useRef<AbortController | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -117,6 +141,7 @@ export function RoamingMap({
       if (!res.ok) return;
       const body = (await res.json()) as { locations: DriverMapLocation[] };
       setLocations(body.locations);
+      setLastOkAt(new Date());
     } catch (e) {
       // Отказ сети экран не ломает: последние пины остаются на месте.
       if ((e as Error).name !== "AbortError") console.error("[roaming-map] fetch failed", e);
@@ -288,6 +313,21 @@ export function RoamingMap({
 
   const count = useMemo(() => activeFilterCount(filters), [filters]);
 
+  // Пересчитывается стрелкой: сама по себе подпись не стареет.
+  const countLabel = useMemo(
+    () =>
+      mapCountLabel({
+        loading,
+        count: locations.length,
+        lastOkAt,
+        now: new Date(),
+        labels,
+      }),
+    // ageTick — не данные, а повод пересчитать возраст.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loading, locations.length, lastOkAt, labels, ageTick],
+  );
+
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" data-testid="roaming-map" />
@@ -314,7 +354,7 @@ export function RoamingMap({
             className="rounded-full bg-card/95 px-3 py-2 text-[12px] text-muted backdrop-blur-sm"
             data-testid="roaming-map-count"
           >
-            {loading ? labels.loading : `${locations.length} ${labels.found}`}
+            {countLabel}
           </span>
         </div>
 

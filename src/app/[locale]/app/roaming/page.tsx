@@ -67,6 +67,7 @@ export default async function RoamingMapScreen({ params, searchParams }: Props) 
     found: t("found"),
     closed: t("closed"),
     locate: t("locate"),
+    updatedAgo: t("updatedAgo", { minutes: "{minutes}" }),
   };
 
   return (
