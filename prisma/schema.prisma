@@ -124,6 +124,7 @@ model User {
   // Этап 1 единого ТЗ — роуминговые сеансы через хаб.
   hubRoamingSessions     RoamingSession[]        @relation("HubRoamingDriver")
   hubRoamingDisputes     RoamingDispute[]        @relation("HubRoamingDisputeAuthor")
+  hubRoamingHolds        RoamingHold[]           @relation("HubRoamingHoldOwner")
   loyaltyMembership      LoyaltyMembership?      @relation("LoyaltyClient")
   loyaltyAssignmentsMade LoyaltyMembership[]     @relation("LoyaltyAssignedBy")
 }
@@ -4286,6 +4287,7 @@ model RoamingSession {
 
   cdr     RoamingCdr?
   dispute RoamingDispute?
+  hold    RoamingHold?
 
   @@unique([hubId, sessionId])
   @@index([userId, status])
@@ -4551,4 +4553,159 @@ model HubMessage {
   @@index([hubId, receivedAt])
   @@index([correlationId])
   @@index([module, receivedAt])
+}
+
+/// Удержание у эквайринга — вся жизнь предавторизации одной строкой: сколько
+/// взяли, по какому курсу, когда, что списали по итоговой записи, что вернули и
+/// сколько доплатили сверх. До 20 декабря холд жил полем `holdAmount` в строке
+/// сеанса: поле помнит сумму и забывает всё остальное, а спрашивают именно
+/// остальное — когда водитель приходит со спором о деньгах.
+///
+/// Денег эта таблица не двигает. Она записывает то, что сделал платёжный
+/// контур; исполнителя у контура нет, гейт `cryptoAcquiringOpen` закрыт, и
+/// разделение нарочное: историю можно проверить тестом без эквайринга.
+model RoamingHold {
+  id           String         @id @default(cuid())
+  sessionRowId String         @unique
+  session      RoamingSession @relation(fields: [sessionRowId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User           @relation("HubRoamingHoldOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Ключ нажатия из браузера. Уникален: одно нажатие — один холд, и второе
+  /// нажатие возвращает первый, а не заводит второй. Индексом, а не проверкой
+  /// перед вставкой: между проверкой и вставкой есть окно, и в него проходит
+  /// второе удержание денег водителя.
+  idempotencyKey String @unique
+
+  status RoamingHoldStatus @default(HELD)
+
+  /// Валюта тарифа CPO и удержанная в ней сумма.
+  currency String  @default("EUR")
+  amount   Decimal @db.Decimal(18, 2)
+
+  /// Та же сумма в крипте и курс на момент холда — ТЗ требует хранить оба.
+  cryptoAmount   Decimal? @db.Decimal(28, 8)
+  cryptoCurrency String?
+  rate           Decimal? @db.Decimal(28, 8)
+
+  /// Номер холда у эквайринга. Уникален, когда есть: один холд у них — один у нас.
+  externalId String? @unique
+
+  /// Списание. Без номера итоговой записи не бывает: `cdrId` обязателен для
+  /// перехода в `CAPTURED`, и это проверяет код, а не только комментарий.
+  cdrId          String?
+  capturedAmount Decimal? @db.Decimal(18, 2)
+  /// Курс на момент списания — второй из двух, которые требует ТЗ.
+  captureRate    Decimal? @db.Decimal(28, 8)
+  capturedAt     DateTime?
+
+  /// Доплата сверх удержанного. Не четвёртое состояние: деньги списаны, вопрос
+  /// лишь в том, хватило ли холда.
+  extraAmount Decimal?  @db.Decimal(18, 2)
+  extraAt     DateTime?
+  /// Остаток, которого не хватило на балансе, — долг водителя.
+  shortfall   Decimal?  @db.Decimal(18, 2)
+
+  releasedAt    DateTime?
+  releaseReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@index([cdrId])
+}
+
+/// Три состояния, и больше не нужно: удержано, отпущено, списано.
+enum RoamingHoldStatus {
+  HELD
+  RELEASED
+  CAPTURED
+}
+
+/// Период сверки — требование ТЗ: «ежедневно CDR с порталом хаба; ежемесячно
+/// счёт хаба/CPO с суммой CDR; отчёт по марже». Один период на вид и дату
+/// начала: повторный прогон за те же сутки переписывает итоги, а не заводит
+/// второй период.
+model RoamingReconciliation {
+  id    String                    @id @default(cuid())
+  hubId String
+  kind  RoamingReconciliationKind
+
+  periodStart DateTime
+  periodEnd   DateTime
+
+  status RoamingReconciliationStatus @default(OPEN)
+
+  currency String @default("EUR")
+
+  /// Наша сторона: итоговые записи за период.
+  ourCount Int     @default(0)
+  ourTotal Decimal @default(0) @db.Decimal(18, 2)
+
+  /// Их сторона: портал хаба или счёт оператора.
+  theirCount Int     @default(0)
+  theirTotal Decimal @default(0) @db.Decimal(18, 2)
+
+  /// Расхождение — число строк и сумма по модулю.
+  diffCount Int     @default(0)
+  diffTotal Decimal @default(0) @db.Decimal(18, 2)
+
+  /// Отчёт по марже: что водитель заплатил нам сверх итога оператора.
+  marginTotal Decimal @default(0) @db.Decimal(18, 2)
+
+  note     String?   @db.Text
+  closedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items RoamingReconciliationItem[]
+
+  @@unique([hubId, kind, periodStart])
+  @@index([hubId, kind, periodStart])
+  @@index([status, periodStart])
+}
+
+enum RoamingReconciliationKind {
+  DAILY_CDR
+  MONTHLY_INVOICE
+}
+
+enum RoamingReconciliationStatus {
+  OPEN
+  MATCHED
+  MISMATCHED
+  CLOSED
+}
+
+/// Строка расхождения. Уникальна по паре «период + номер записи»: один и тот же
+/// номер не попадает в период дважды, сколько бы раз сверку ни прогнали.
+model RoamingReconciliationItem {
+  id                  String                @id @default(cuid())
+  reconciliationRowId String
+  reconciliation      RoamingReconciliation @relation(fields: [reconciliationRowId], references: [id], onDelete: Cascade)
+
+  /// Номер итоговой записи. Строкой, а не ссылкой: записи может не быть у нас
+  /// вовсе — это и есть одно из расхождений.
+  cdrId String
+  kind  RoamingReconciliationItemKind
+
+  ourTotal   Decimal? @db.Decimal(18, 2)
+  theirTotal Decimal? @db.Decimal(18, 2)
+  note       String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([reconciliationRowId, cdrId])
+  @@index([kind])
+}
+
+/// Три вида расхождения: запись есть у них и нет у нас, есть у нас и нет у них,
+/// есть у обоих и суммы разные.
+enum RoamingReconciliationItemKind {
+  MISSING_OURS
+  MISSING_THEIRS
+  AMOUNT_DIFF
 }
