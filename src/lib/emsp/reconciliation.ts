@@ -18,13 +18,19 @@
 //   * **закрытый период не трогается.** Закрытие — подпись под цифрами;
 //     переписать её новым прогоном значит потерять то, что подписали.
 
-import { Prisma, type RoamingReconciliation, type RoamingReconciliationItem } from "@prisma/client";
+import {
+  Prisma,
+  type PrismaClient,
+  type RoamingReconciliation,
+  type RoamingReconciliationItem,
+} from "@prisma/client";
 
 import { writeAudit } from "@/lib/exchange/audit";
 import { assertHubRoamingOpen } from "@/lib/exchange/gates";
 import { prisma } from "@/lib/prisma";
 
 type Env = Record<string, string | undefined>;
+type Db = PrismaClient | Prisma.TransactionClient;
 
 const ZERO = new Prisma.Decimal(0);
 
@@ -63,16 +69,21 @@ type Discrepancy = {
  * Сличить наш перечень итоговых записей с чужим за период. Всё — в одной
  * транзакции: период, его строки расхождения и запись в журнал. Иначе бывает
  * период с итогами от одного прогона и строками от другого.
+ *
+ * Чужую транзакцию принимает третьим доводом — чтобы действие админки положило
+ * свою строку `AdminAuditLog` в ту же транзакцию, а не после неё (ред. 7 §2,
+ * «атомарность»). Без довода открывает свою.
  */
 export async function reconcile(
   input: ReconcileInput,
   env: Env = process.env,
+  outerTx?: Db,
 ): Promise<ReconcileResult> {
   assertHubRoamingOpen(env);
 
   const currency = input.currency ?? "EUR";
 
-  return prisma.$transaction(async (tx) => {
+  const run = async (tx: Db): Promise<ReconcileResult> => {
     const existing = await tx.roamingReconciliation.findUnique({
       where: {
         hubId_kind_periodStart: {
@@ -211,5 +222,7 @@ export async function reconcile(
     });
 
     return { reconciliation, items };
-  });
+  };
+
+  return outerTx ? run(outerTx) : prisma.$transaction((tx) => run(tx));
 }

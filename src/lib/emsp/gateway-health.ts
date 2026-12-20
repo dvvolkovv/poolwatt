@@ -227,41 +227,70 @@ export async function readGatewayHealth(
   };
 }
 
-/** Одна строка словами — для диспетчерской и для лога. */
-export function healthLine(health: GatewayHealth): string {
-  if (!health.gateOpen) {
-    return "гейт роуминга закрыт — обменов с хабом нет по замыслу";
-  }
+/**
+ * Слова строки состояния. Правило «о чём говорить» одно, а язык — разный:
+ * скрипты и лог читают по-русски, диспетчерская — на языке оператора, и
+ * страница подставляет сюда свои строки интерфейса. Второй такой функции быть
+ * не должно: разойдись они, страница и лог рассказывали бы о разном.
+ */
+export type HealthWords = {
+  gateClosed: string;
+  idle: string;
+  failures: (share: string, worst: string | null) => string;
+  stale: (list: string) => string;
+  never: (list: string) => string;
+  stuckDay: (count: number) => string;
+  stuckTwoDays: (count: number) => string;
+  unanswered: (count: number) => string;
+  refused: (count: number) => string;
+  ok: string;
+};
+
+/** Слова по умолчанию — для лога воркера и для скриптов команды. */
+export const RU_HEALTH_WORDS: HealthWords = {
+  gateClosed: "гейт роуминга закрыт — обменов с хабом нет по замыслу",
+  idle: "обменов за час не было",
+  failures: (share, worst) =>
+    `неудач за час ${share} %` + (worst ? `, хуже всего ${worst}` : ""),
+  stale: (list) => `устарели: ${list}`,
+  never: (list) => `не было ни разу: ${list}`,
+  stuckDay: (count) => `сеансов без итога дольше 24 ч: ${count}`,
+  stuckTwoDays: (count) => `сеансов без итога дольше 48 ч: ${count}`,
+  unanswered: (count) => `команд без ответа: ${count}`,
+  refused: (count) => `команд с отказом: ${count}`,
+  ok: "шлюз в порядке",
+};
+
+/** Одна строка словами — для диспетчерской, для лога и для скриптов. */
+export function healthLine(health: GatewayHealth, words: HealthWords = RU_HEALTH_WORDS): string {
+  if (!health.gateOpen) return words.gateClosed;
 
   const parts: string[] = [];
 
   if (health.failures.state === "idle") {
-    parts.push("обменов за час не было");
+    parts.push(words.idle);
   } else if (health.failures.state === "attention") {
     const worst = health.failures.modules[0];
     parts.push(
-      `неудач за час ${(health.failures.share! * 100).toFixed(1)} %` +
-        (worst ? `, хуже всего ${worst.module}` : ""),
+      words.failures(((health.failures.share ?? 0) * 100).toFixed(1), worst?.module ?? null),
     );
   }
 
-  if (health.stale.stale.length > 0) parts.push(`устарели: ${health.stale.stale.join(", ")}`);
-  if (health.stale.never.length > 0) {
-    parts.push(`не было ни разу: ${health.stale.never.join(", ")}`);
-  }
+  if (health.stale.stale.length > 0) parts.push(words.stale(health.stale.stale.join(", ")));
+  if (health.stale.never.length > 0) parts.push(words.never(health.stale.never.join(", ")));
 
   if (health.stuck.overTwoDays > 0) {
-    parts.push(`сеансов без итога дольше 48 ч: ${health.stuck.overTwoDays}`);
+    parts.push(words.stuckTwoDays(health.stuck.overTwoDays));
   } else if (health.stuck.overDay > 0) {
-    parts.push(`сеансов без итога дольше 24 ч: ${health.stuck.overDay}`);
+    parts.push(words.stuckDay(health.stuck.overDay));
   }
 
   if (health.commands.unanswered.length > 0) {
-    parts.push(`команд без ответа: ${health.commands.unanswered.length}`);
+    parts.push(words.unanswered(health.commands.unanswered.length));
   }
   if (health.commands.refused.length > 0) {
-    parts.push(`команд с отказом: ${health.commands.refused.length}`);
+    parts.push(words.refused(health.commands.refused.length));
   }
 
-  return parts.length === 0 ? "шлюз в порядке" : parts.join("; ");
+  return parts.length === 0 ? words.ok : parts.join("; ");
 }

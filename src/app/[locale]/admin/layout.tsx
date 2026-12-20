@@ -26,6 +26,7 @@ export default async function AdminLayout({
   const tJournal = await getTranslations("adminJournal");
   const tModules = await getTranslations("adminModules");
   const tAnalytics = await getTranslations("adminAnalytics");
+  const tEmsp = await getTranslations("adminEmsp");
   const tCardTemplates = await getTranslations("cardTemplates");
 
   return (
@@ -166,6 +167,14 @@ export default async function AdminLayout({
                 className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
               >
                 📈 {tAnalytics("nav")}
+              </Link>
+              {/* Этап 1 единого ТЗ — мониторинг шлюза eMSP и сверка роуминга. */}
+              <Link
+                href={`/${locale}/admin/emsp`}
+                prefetch={false}
+                className="text-[14px] text-muted hover:text-foreground py-2 md:py-2.5"
+              >
+                🛰 {tEmsp("nav")}
               </Link>
               {/* ред. 7 §4 — входы и действия администраторов. */}
               <Link

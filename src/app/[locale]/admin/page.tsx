@@ -15,6 +15,8 @@ import {
   readAdminQueues,
   sectionHref,
 } from "@/lib/admin/overview";
+import { healthLine, readGatewayHealth } from "@/lib/emsp/gateway-health";
+import { PRIMARY_HUB_ID } from "@/lib/emsp/hubs";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,20 @@ export default async function AdminOverviewPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("adminOverview");
-  const queues = await readAdminQueues();
+  const tEmsp = await getTranslations("adminEmsp");
+  const [queues, gateway] = await Promise.all([
+    readAdminQueues(),
+    // Строка состояния шлюза eMSP — задача 1.2.6: «строка состояния в
+    // диспетчерской». Очередью она не притворяется: у шлюза нет работы,
+    // ждущей решения, у него есть состояние.
+    readGatewayHealth(PRIMARY_HUB_ID, new Date()),
+  ]);
+  const gatewayAttention =
+    gateway.failures.state === "attention" ||
+    !gateway.stale.ok ||
+    gateway.stuck.overDay > 0 ||
+    gateway.commands.unanswered.length > 0 ||
+    gateway.commands.refused.length > 0;
 
   return (
     <div>
@@ -35,6 +50,32 @@ export default async function AdminOverviewPage({
       <p className="mb-6 mt-1 max-w-[90ch] text-[13px] text-muted">
         {t("intro")}
       </p>
+
+      <Link
+        href={`/${locale}/admin/emsp`}
+        prefetch={false}
+        data-testid="admin-gateway-line"
+        className="mb-6 block rounded-lg border border-hairline px-4 py-3 text-[13px] transition-colors hover:border-[color:var(--tile-line-strong)]"
+      >
+        <span className="text-muted">{tEmsp("title")}: </span>
+        <span className={gatewayAttention ? "text-amber-400" : ""}>
+          {healthLine(gateway, {
+            gateClosed: tEmsp("line.gateClosed"),
+            idle: tEmsp("line.idle"),
+            failures: (share, module) =>
+              module
+                ? tEmsp("line.failuresWorst", { share, module })
+                : tEmsp("line.failures", { share }),
+            stale: (list) => tEmsp("line.stale", { list }),
+            never: (list) => tEmsp("line.never", { list }),
+            stuckDay: (count) => tEmsp("line.stuckDay", { count }),
+            stuckTwoDays: (count) => tEmsp("line.stuckTwoDays", { count }),
+            unanswered: (count) => tEmsp("line.unanswered", { count }),
+            refused: (count) => tEmsp("line.refused", { count }),
+            ok: tEmsp("line.ok"),
+          })}
+        </span>
+      </Link>
 
       <div
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"

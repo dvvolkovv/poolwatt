@@ -55,7 +55,12 @@ describe("журнал сообщений хаба", () => {
 
   it("ни один код не удаляет строки журнала", () => {
     // ТЗ требует хранения не менее 10 лет, и уборки у журнала нет ни одной.
-    // Единственное исключение — сами тесты, которые убирают за собой.
+    // Исключения два, и оба — проверки, убирающие за собой: сами тесты и
+    // нагрузочная проба. Проба с записью отказывает вне `*test*`-базы (ключа
+    // `--force` у неё нет), а убирает только строки своего `hubId`
+    // `load-probe-*`. Не убирать их нельзя: проба доступности читает журнал
+    // по всем хабам, и оставленные строки перекосили бы её следующий замер.
+    const PROBES = new Set([path.join(ROOT, "scripts/load-roaming.ts")]);
     const offenders = [
       ...walk(path.join(ROOT, "src")),
       ...walk(path.join(ROOT, "worker")),
@@ -63,6 +68,7 @@ describe("журнал сообщений хаба", () => {
       ...walk(path.join(ROOT, "scripts")),
     ].filter((file) => {
       if (/\.test\.tsx?$/.test(file)) return false;
+      if (PROBES.has(file)) return false;
       const text = readFileSync(file, "utf8");
       return /hubMessage\s*\.\s*delete(Many)?\s*\(/.test(text);
     });

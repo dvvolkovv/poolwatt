@@ -82,6 +82,10 @@ export const AUDIT_FIELDS = {
   GridZone: ["id", "code", "country", "name", "currency", "spotSource", "spotAreaCode", "spotPrice", "spotPriceAt"],
   // Сверка по требованию: строки сущности нет, всё — в `details`.
   Reconciliation: [],
+  // Сверка роуминга (этап 1, задача 1.2.5): прогон и закрытие периода. Поля
+  // «до» и «после» не берутся — числа периода целиком в `details`, а снимок
+  // строки повторял бы их вторым способом.
+  RoamingReconciliation: [],
 } as const satisfies Record<string, readonly string[]>;
 
 export type AuditEntity = keyof typeof AUDIT_FIELDS;

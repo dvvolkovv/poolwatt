@@ -90,6 +90,10 @@ const SCRIPT_EXEMPT = new Map<string, string>([
   // Один тестовый пункт для оракула PLWT, идемпотентно по имени; учёток и
   // прав не трогает.
   ["scripts/seed-plwt-test-point.ts", "тестовый пункт имитатора PLWT"],
+  // Нагрузочные пробы шлюза eMSP — как и замер матчинга, только на одноразовой
+  // базе: проба с записью вне `*test*`-базы отказывает, и ключа `--force` у неё
+  // нет вовсе. Строки заводятся под своим `hubId` и убираются за собой.
+  ["scripts/load-roaming.ts", "нагрузочные пробы шлюза на одноразовой базе"],
 ]);
 
 const SCRIPT_WRITES = /\.(update|updateMany|create|createMany|upsert|delete|deleteMany)\(/;
