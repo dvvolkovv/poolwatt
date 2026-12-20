@@ -20,6 +20,21 @@ function ticked(text: string): string[] {
   return [...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
 }
 
+/** Строки таблицы секретов: переменная и файл, который её читает. */
+function secretRows(): { name: string; reader: string | null }[] {
+  const section = doc.split("\n## Хранилище секретов\n")[1]?.split("\n## ")[0] ?? "";
+  const out: { name: string; reader: string | null }[] = [];
+  for (const line of section.split("\n")) {
+    const cells = line.split("|").map((c) => c.trim());
+    if (cells.length < 5) continue;
+    const name = cells[1].replace(/`/g, "");
+    if (!/^[A-Z][A-Z0-9_]{2,}$/.test(name)) continue;
+    const reader = cells[3].replace(/`/g, "").trim();
+    out.push({ name, reader: reader === "—" ? null : reader });
+  }
+  return out;
+}
+
 const SECTIONS = [
   "Рамки и место шлюза",
   "Стек: почему сами, а не на библиотеке",
@@ -68,5 +83,25 @@ describe("документ архитектуры шлюза eMSP", () => {
 
     const missing = models.filter((m) => !doc.includes(m));
     expect(missing).toEqual([]);
+  });
+
+  it("в таблице секретов у каждой переменной назван читатель, и он её читает", () => {
+    const rows = secretRows();
+    expect(rows.length).toBeGreaterThan(3);
+
+    for (const row of rows) {
+      if (!row.reader) continue;
+      expect(existsSync(join(ROOT, row.reader)), `${row.reader} не существует`).toBe(true);
+      const source = readFileSync(join(ROOT, row.reader), "utf8");
+      expect(source.includes(row.name), `${row.reader} не читает ${row.name}`).toBe(true);
+    }
+  });
+
+  it("транспорт к хабу не предъявляет аутентификации — пока так, так и написано", () => {
+    const client = readFileSync(join(ROOT, "src/lib/emsp/oicp/client.ts"), "utf8");
+    // Появится mTLS или заголовок с токеном — этот случай упадёт, и раздел
+    // «Чего ещё нет» придётся переписать. Так и задумано.
+    expect(client).not.toMatch(/HUB_OICP_TOKEN|authorization|\bcert\b|pfx/i);
+    expect(doc).toContain("аутентификации к хабу");
   });
 });
