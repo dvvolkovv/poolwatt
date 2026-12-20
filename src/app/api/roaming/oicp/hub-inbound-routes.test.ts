@@ -8,8 +8,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+type Written = Record<string, unknown>;
+
 const { recordHubMessage } = vi.hoisted(() => ({
-  recordHubMessage: vi.fn(async () => ({}) as never),
+  recordHubMessage: vi.fn(async (input: Record<string, unknown>) => input as never),
 }));
 vi.mock("@/lib/emsp/hub-journal", () => ({ recordHubMessage }));
 
@@ -30,7 +32,13 @@ const OPEN = {
 function request(body: unknown, key = KEY): NextRequest {
   return new NextRequest(`https://poolwatt.com/api/roaming/oicp/${key}/authorize-start`, {
     method: "POST",
-    headers: { "content-type": "application/json", "user-agent": "Hubject/2.3" },
+    headers: {
+      "content-type": "application/json",
+      "user-agent": "Hubject/2.3",
+      // Два заголовка, которым в журнале на десять лет делать нечего.
+      authorization: "Bearer not-a-real-token",
+      "x-forwarded-for": "203.0.113.7",
+    },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -78,7 +86,7 @@ describe("дверь входящего адреса", () => {
       StatusCode: { Code: "022" },
     });
     expect(recordHubMessage).toHaveBeenCalledTimes(1);
-    expect(recordHubMessage.mock.calls[0][0]).toMatchObject({
+    expect((recordHubMessage.mock.calls[0]![0] as Written)).toMatchObject({
       direction: "IN",
       module: "Sessions",
       ok: false,
@@ -106,7 +114,7 @@ describe("дверь входящего адреса", () => {
       ProviderID: "SK-PWT",
       StatusCode: { Code: "102" },
     });
-    expect(recordHubMessage.mock.calls[0][0]).toMatchObject({
+    expect((recordHubMessage.mock.calls[0]![0] as Written)).toMatchObject({
       module: "Authorization",
       action: "authorizeStart",
       correlationId: "f9a1c0de-0000-4000-8000-000000000001",
@@ -120,13 +128,19 @@ describe("дверь входящего адреса", () => {
       params(),
     );
 
-    const written = JSON.stringify(recordHubMessage.mock.calls[0][0]);
+    const written = JSON.stringify((recordHubMessage.mock.calls[0]![0] as Written));
     expect(written).not.toContain(KEY);
   });
 
   it("в журнал идут только отобранные заголовки", async () => {
     await authorizeStart(request({ EvseID: "E", Identification: {} }), params());
-    const headers = recordHubMessage.mock.calls[0][0].headers as Record<string, string>;
+    const headers = (recordHubMessage.mock.calls[0]![0] as Written).headers as Record<
+      string,
+      string
+    >;
     expect(Object.keys(headers).sort()).toEqual(["content-type", "user-agent"]);
+    // Журнал живёт десять лет: чужой токен и адрес клиента в нём не хранятся.
+    expect(JSON.stringify(headers)).not.toContain("not-a-real-token");
+    expect(JSON.stringify(headers)).not.toContain("203.0.113.7");
   });
 });
