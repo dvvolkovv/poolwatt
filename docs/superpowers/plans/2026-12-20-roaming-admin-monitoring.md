@@ -5,20 +5,20 @@
 
 ## Шаг 1. Здоровье шлюза — чистые правила
 
-- [ ] `gateway-health.test.ts`: доля неудач по модулям считается по `IN`;
+- [x] `gateway-health.test.ts`: доля неудач по модулям считается по `IN`;
       пустой час — `idle`, а не успех; порог 99,5 % даёт `attention`;
       команда без строки `IN` и команда с `ok = false` — разные числа;
       `healthLine` называет то, что не в порядке, поимённо.
-- [ ] `src/lib/emsp/gateway-health.ts` — чистые функции.
-- [ ] Запросы `readGatewayHealth` + `gateway-health-store.test.ts` (база).
+- [x] `src/lib/emsp/gateway-health.ts` — чистые функции.
+- [x] Запросы `readGatewayHealth` + `gateway-health-store.test.ts` (база).
 
 ## Шаг 2. Расхождения за период
 
-- [ ] `reconciliation-csv.test.ts`: шапка, экранирование, строка без сеанса,
+- [x] `reconciliation-csv.test.ts`: шапка, экранирование, строка без сеанса,
       границы периода в каждой строке.
-- [ ] `src/lib/emsp/reconciliation-view.ts` — чтение периодов и разбор по
+- [x] `src/lib/emsp/reconciliation-view.ts` — чтение периодов и разбор по
       сеансам; `renderReconciliationCsv`.
-- [ ] `reconciliation-view.test.ts` (база): перечень, разбор, `MISSING_OURS`
+- [x] `reconciliation-view.test.ts` (база): перечень, разбор, `MISSING_OURS`
       без сеанса.
 
 ## Шаг 3. Страницы
