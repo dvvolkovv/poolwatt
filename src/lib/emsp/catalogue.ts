@@ -45,6 +45,12 @@ export class TariffNotUnderstoodError extends Error {}
 /** Станция или точка, которой каталог не знает. */
 export class UnknownEvseError extends Error {}
 
+/**
+ * У разъёмов точки действуют разные тарифы, а сообщение назвало только точку.
+ * Выбрать за оператора нельзя: это деньги водителя, и разбирают такое люди.
+ */
+export class TariffAmbiguousError extends Error {}
+
 export const EVSE_STATUSES = [
   "AVAILABLE",
   "OCCUPIED",
@@ -550,5 +556,64 @@ export async function readTariffForConnector(
 
   throw new TariffUnknownError(
     `У разъёма ${input.connectorId} точки ${input.evseId} нет действующего тарифа`,
+  );
+}
+
+/**
+ * Действующий тариф **точки** — для итоговой записи, в которой разъёма нет
+ * вовсе: в OICP CDR называет только `EvseID`.
+ *
+ * Отвечает, только если тариф у всех неснятых разъёмов точки один. Разные —
+ * `TariffAmbiguousError`: взять первый попавшийся значит посчитать итог наугад,
+ * а по этому итогу списывают деньги.
+ */
+export async function readTariffForEvse(
+  input: { hubId: string; evseId: string; at?: Date },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<CpoTariff> {
+  assertHubRoamingOpen(env);
+
+  const evse = await db.roamingEvse.findUnique({
+    where: { hubId_evseId: { hubId: input.hubId, evseId: input.evseId } },
+    include: { location: true, connectors: true },
+  });
+  if (!evse) {
+    throw new UnknownEvseError(`Точки ${input.evseId} нет в каталоге`);
+  }
+
+  const at = input.at ?? new Date();
+  const found = new Map<string, CpoTariff>();
+
+  for (const connector of evse.connectors) {
+    if (connector.removedAt) continue;
+    for (const tariffId of connector.tariffIds) {
+      if (found.has(tariffId)) continue;
+      const row = await db.roamingTariff.findUnique({
+        where: { hubId_tariffId: { hubId: input.hubId, tariffId } },
+      });
+      if (!row || row.removedAt) continue;
+      if (row.validFrom && row.validFrom > at) continue;
+      if (row.validTo && row.validTo < at) continue;
+
+      found.set(
+        tariffId,
+        parseCpoTariff({
+          tariffId: row.tariffId,
+          currency: row.currency,
+          timeZone: row.timeZone || evse.location.timeZone,
+          elements: row.elements,
+        }),
+      );
+    }
+  }
+
+  if (found.size === 1) return [...found.values()][0];
+  if (found.size === 0) {
+    throw new TariffUnknownError(`У точки ${input.evseId} нет действующего тарифа`);
+  }
+  throw new TariffAmbiguousError(
+    `У разъёмов точки ${input.evseId} разные тарифы (${[...found.keys()].join(", ")}): ` +
+      "итог называет только точку, и выбрать тариф за оператора нельзя",
   );
 }

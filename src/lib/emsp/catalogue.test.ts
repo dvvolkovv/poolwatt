@@ -5,10 +5,13 @@ import { prisma } from "@/lib/prisma";
 
 import {
   type CatalogueLocation,
+  TariffAmbiguousError,
   TariffNotUnderstoodError,
+  UnknownEvseError,
   applyEvseStatus,
   parseCpoTariff,
   readTariffForConnector,
+  readTariffForEvse,
   syncLocations,
   upsertLocation,
   upsertParty,
@@ -373,5 +376,83 @@ describe("тариф разъёма", () => {
         OPEN_ENV,
       ),
     ).rejects.toBeInstanceOf(TariffUnknownError);
+  });
+});
+
+describe("тариф точки — для итоговой записи, в которой разъёма нет", () => {
+  // В итоговой записи OICP разъём не называется вовсе: только EvseID. Поэтому
+  // цена итога ищется по точке, и ищется осторожно.
+  const TWO_CONNECTORS = location({
+    evses: [
+      {
+        evseId: "SK*ABC*E1001",
+        status: "AVAILABLE",
+        maxPowerKw: 150,
+        connectors: [
+          {
+            connectorId: "1",
+            standard: "IEC_62196_T2_COMBO",
+            format: "CABLE",
+            powerType: "DC",
+            maxPowerKw: 150,
+            tariffIds: ["TAR-DC"],
+          },
+          {
+            connectorId: "2",
+            standard: "CHADEMO",
+            format: "CABLE",
+            powerType: "DC",
+            maxPowerKw: 50,
+            tariffIds: ["TAR-DC"],
+          },
+        ],
+      },
+    ],
+  });
+
+  it("один тариф на все разъёмы точки — он и отдаётся", async () => {
+    await upsertLocation({ hubId: HUB, party: PARTY, location: TWO_CONNECTORS }, OPEN_ENV);
+    await upsertTariff(TARIFF_INPUT, PARTY, OPEN_ENV);
+
+    const tariff = await readTariffForEvse({ hubId: HUB, evseId: "SK*ABC*E1001" }, OPEN_ENV);
+    expect(tariff.id).toBe("TAR-DC");
+  });
+
+  it("разные тарифы у разъёмов — TariffAmbiguousError: цена итога пошла бы наугад", async () => {
+    const mixed = structuredClone(TWO_CONNECTORS);
+    mixed.evses[0].connectors[1].tariffIds = ["TAR-AC"];
+    await upsertLocation({ hubId: HUB, party: PARTY, location: mixed }, OPEN_ENV);
+    await upsertTariff(TARIFF_INPUT, PARTY, OPEN_ENV);
+    await upsertTariff({ ...TARIFF_INPUT, tariffId: "TAR-AC" }, PARTY, OPEN_ENV);
+
+    await expect(
+      readTariffForEvse({ hubId: HUB, evseId: "SK*ABC*E1001" }, OPEN_ENV),
+    ).rejects.toBeInstanceOf(TariffAmbiguousError);
+  });
+
+  it("снятый разъём в счёт не идёт", async () => {
+    const mixed = structuredClone(TWO_CONNECTORS);
+    mixed.evses[0].connectors[1].tariffIds = ["TAR-AC"];
+    await upsertLocation({ hubId: HUB, party: PARTY, location: mixed }, OPEN_ENV);
+    await upsertTariff(TARIFF_INPUT, PARTY, OPEN_ENV);
+    await upsertTariff({ ...TARIFF_INPUT, tariffId: "TAR-AC" }, PARTY, OPEN_ENV);
+    // Второй разъём ушёл из выгрузки: остался один, и неясности больше нет.
+    await upsertLocation({ hubId: HUB, party: PARTY, location: location() }, OPEN_ENV);
+
+    const tariff = await readTariffForEvse({ hubId: HUB, evseId: "SK*ABC*E1001" }, OPEN_ENV);
+    expect(tariff.id).toBe("TAR-DC");
+  });
+
+  it("тарифа нет ни у одного разъёма — TariffUnknownError", async () => {
+    await upsertLocation({ hubId: HUB, party: PARTY, location: TWO_CONNECTORS }, OPEN_ENV);
+    await expect(
+      readTariffForEvse({ hubId: HUB, evseId: "SK*ABC*E1001" }, OPEN_ENV),
+    ).rejects.toBeInstanceOf(TariffUnknownError);
+  });
+
+  it("точки нет в каталоге — UnknownEvseError", async () => {
+    await expect(
+      readTariffForEvse({ hubId: HUB, evseId: "SK*ABC*E9999" }, OPEN_ENV),
+    ).rejects.toBeInstanceOf(UnknownEvseError);
   });
 });
