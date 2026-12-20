@@ -8,7 +8,8 @@
 `charging-openapi.json` — «что приложение просит у бэкенда». Здесь четвёртый
 вопрос: **кто кого зовёт и в каком порядке** — от нажатия водителя до чека.
 
-Сторож документа — `src/lib/ops/roaming-sequence-doc.test.ts`.
+Сторож документа — `src/lib/ops/roaming-sequence-doc.test.ts`. Чем эти
+сценарии проверяются — в `docs/integration/roaming-test-plan.md`.
 
 ## Рамки и как читать
 
