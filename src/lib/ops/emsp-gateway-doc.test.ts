@@ -57,4 +57,16 @@ describe("документ архитектуры шлюза eMSP", () => {
     const missing = paths.filter((p) => !existsSync(join(ROOT, p)));
     expect(missing).toEqual([]);
   });
+
+  it("называет все таблицы шлюза, какие есть в схеме", () => {
+    const schema = readFileSync(join(ROOT, "prisma/schema.prisma"), "utf8");
+    // `RoamingAgreement` и `RoamingSettlement` исключены нарочно: это
+    // взаимозачёт зон §16, а не шлюз этапа 1.
+    const models = [...schema.matchAll(/^model (Roaming\w+|HubMessage|MarkupRule)\s/gm)]
+      .map((m) => m[1])
+      .filter((m) => m !== "RoamingAgreement" && m !== "RoamingSettlement");
+
+    const missing = models.filter((m) => !doc.includes(m));
+    expect(missing).toEqual([]);
+  });
 });
