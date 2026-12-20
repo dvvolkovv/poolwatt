@@ -34,9 +34,9 @@
 
 ## Что уже покрыто автотестами
 
-Сегодня шлюз покрывают **39 файлов** модульных тестов. Тринадцать из них ходят в
+Сегодня шлюз покрывают **43 файла** модульных тестов. Пятнадцать из них ходят в
 базу и на боевом боксе не прогоняются вовсе (см. «Окружения и данные»),
-остальные двадцать шесть — чистые и идут за секунду.
+остальные двадцать восемь — чистые и идут за секунду.
 
 | Модуль перечня ТЗ | Что проверено | Файлы |
 | --- | --- | --- |
@@ -48,6 +48,7 @@
 | Sessions | четыре вида уведомления станции, машина состояний целиком, память сеанса и идемпотентность | `src/lib/emsp/oicp/notifications.test.ts`, `src/lib/emsp/session-state.test.ts`, `src/lib/emsp/session-store.test.ts`, `src/lib/emsp/session-view.test.ts` |
 | CDRs | разбор итоговой записи, приём, повтор и расхождение, чек по записи | `src/lib/emsp/oicp/cdr.test.ts`, `src/lib/emsp/receipt-view.test.ts` |
 | Входящий адрес хаба | тайна в адресе, порядок отказов (404 → 503 → 200), конверт ответа и коды, решение по уведомлению, приём уведомлений и итогов, отказ авторизации по карте | `src/lib/emsp/oicp/inbound-auth.test.ts`, `src/lib/emsp/oicp/acknowledgement.test.ts`, `src/lib/emsp/oicp/inbound.test.ts`, `src/lib/emsp/oicp/inbound-store.test.ts`, `src/app/api/roaming/oicp/hub-inbound-routes.test.ts` |
+| Расписание шлюза | сроки сеанса (60 с, 24 и 48 ч) по времени базы, извещение и обращение по одному разу, холд на 48 часах не тронут, возраст последней удачной выгрузки по журналу, вызовы в воркере | `src/lib/emsp/session-deadlines.test.ts`, `src/lib/emsp/session-deadlines-store.test.ts`, `src/lib/emsp/hub-sync-health.test.ts`, `src/lib/emsp/hub-sync-health-store.test.ts`, `src/lib/ops/roaming-worker-schedule.test.ts` |
 | Холды | открытие по ключу нажатия, отпускание, списание только по итоговой записи, доплата и долг | `src/lib/emsp/hold-store.test.ts` |
 | Сверка | суточное сличение с порталом хаба, три вида расхождения, маржа, закрытый период | `src/lib/emsp/reconciliation.test.ts` |
 | Экраны водителя | фильтры, пины карты, свежесть статуса, разбор QR, расчёт перед стартом, список и выгрузка истории, карточка станции | `src/lib/emsp/driver-filters.test.ts`, `src/lib/emsp/map-pins.test.ts`, `src/lib/emsp/freshness.test.ts`, `src/lib/emsp/evse-qr.test.ts`, `src/lib/emsp/driver-quote.test.ts`, `src/lib/emsp/driver-sessions.test.ts`, `src/lib/emsp/driver-sessions-csv.test.ts`, `src/lib/emsp/driver-catalogue.test.ts` |
