@@ -97,10 +97,12 @@ const TRANSITIONS: TransitionTable = {
  * прямо: хаб вправе прислать CDR дважды, и второй раз он ничего не двигает.
  */
 const ALREADY_DONE: Partial<Record<RoamingSessionState, readonly RoamingSessionEvent[]>> = {
-  SETTLED: ["cdrWithinHold", "cdrOverHold", "extraCharged", "sessionEnded"],
+  SETTLED: ["cdrWithinHold", "cdrOverHold", "extraCharged", "sessionEnded", "cableUnplugged"],
   FAILED: ["startRejected", "timeout"],
   STOPPING: ["stopRequested", "holdExhausted"],
-  COMPLETED: ["sessionEnded"],
+  COMPLETED: ["sessionEnded", "cableUnplugged"],
+  // Расчёт уже идёт, а станция всё ещё повторяет своё «кабель вынут».
+  PAYMENT_DUE: ["cableUnplugged", "sessionEnded"],
   CHARGING: ["startAccepted"],
 };
 

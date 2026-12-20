@@ -96,6 +96,22 @@ describe("applyEvent — повторы и отказы", () => {
     });
   });
 
+  it("повторная доставка «кабель вынут» ничего не двигает — хаб вправе прислать её дважды", () => {
+    // Уведомление вида End приходит от станции через хаб, и прийти оно может
+    // и после CDR: до 20 декабря такой повтор был исключением, то есть 500 в
+    // ответ хабу и бесконечный повтор с его стороны.
+    for (const state of ["COMPLETED", "SETTLED", "PAYMENT_DUE"] as const) {
+      expect(applyEvent(state, "cableUnplugged")).toEqual({ state, money: "none" });
+    }
+  });
+
+  it("повтор конца сеанса после расчёта — тоже не ошибка", () => {
+    expect(applyEvent("PAYMENT_DUE", "sessionEnded")).toEqual({
+      state: "PAYMENT_DUE",
+      money: "none",
+    });
+  });
+
   it("повтор стопа, пока сеанс уже останавливается, — не ошибка", () => {
     expect(applyEvent("STOPPING", "stopRequested")).toEqual({
       state: "STOPPING",
