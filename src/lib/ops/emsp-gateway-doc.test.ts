@@ -6,7 +6,7 @@
 // Trientes и тот, кто сядет за шлюз после нас. Поэтому сверка идёт в обе
 // стороны.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -104,6 +104,40 @@ describe("документ архитектуры шлюза eMSP", () => {
       ticked(doc).filter((t) => (OICP_MODULES as readonly string[]).includes(t)),
     );
     expect([...named].sort()).toEqual([...OICP_MODULES].sort());
+  });
+
+  it("у каждой строки «чего ещё нет» названа причина", () => {
+    const section = doc.split("\n## Чего ещё нет\n")[1]?.split("\n## ")[0] ?? "";
+    // Строка списка переносится по ширине, поэтому продолжения склеиваются:
+    // причина меряется целиком, а не по первой строке.
+    const items: string[] = [];
+    for (const line of section.split("\n")) {
+      if (line.startsWith("- **")) items.push(line);
+      else if (line.startsWith("  ") && items.length > 0) items[items.length - 1] += ` ${line.trim()}`;
+    }
+    expect(items.length).toBeGreaterThanOrEqual(5);
+
+    for (const item of items) {
+      const reason = item.split("** — ")[1] ?? "";
+      expect(reason.length, `без причины: ${item.slice(0, 80)}`).toBeGreaterThan(80);
+    }
+  });
+
+  it("граница ядра и адаптера: ядро знает про протокол ровно один раз", () => {
+    // Документ обещает, что единственный импорт адаптера в ядре — словарь
+    // стандартов разъёмов. Появится второй — обещание станет неправдой, и
+    // переписать придётся раздел, а не тест.
+    const dir = join(ROOT, "src/lib/emsp");
+    const offenders: string[] = [];
+    for (const entry of readdirSync(dir)) {
+      if (!entry.endsWith(".ts") || entry.endsWith(".test.ts")) continue;
+      const source = readFileSync(join(dir, entry), "utf8");
+      for (const match of source.matchAll(/from "\.\/oicp\/([a-z-]+)"/g)) {
+        offenders.push(`${entry} → oicp/${match[1]}`);
+      }
+    }
+    expect(offenders).toEqual(["driver-filters.ts → oicp/plugs"]);
+    expect(doc).toContain("src/lib/emsp/driver-filters.ts");
   });
 
   it("транспорт к хабу не предъявляет аутентификации — пока так, так и написано", () => {
