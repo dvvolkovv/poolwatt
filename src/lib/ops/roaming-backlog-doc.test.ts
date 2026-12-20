@@ -66,7 +66,12 @@ function tasks(): Task[] {
 }
 
 function pathsOf(cell: string): string[] {
-  return [...cell.matchAll(/`((?:src|docs|prisma|tests|worker|bot)\/[^`]+)`/g)].map((m) => m[1]);
+  // `scripts/` в этом перечне с 20.12: задача бэклога бывает закрыта скриптом
+  // (нагрузочные пробы, подставной узел), и без этой приставки такая строка не
+  // могла назвать свой файл вовсе.
+  return [...cell.matchAll(/`((?:src|docs|prisma|tests|worker|bot|scripts)\/[^`]+)`/g)].map(
+    (m) => m[1],
+  );
 }
 
 const gatesSrc = existsSync(join(ROOT, "src/lib/exchange/gates.ts"))
