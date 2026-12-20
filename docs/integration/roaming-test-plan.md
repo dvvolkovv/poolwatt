@@ -9,7 +9,8 @@
 порядке, `charging-openapi.json` — что приложение просит у бэкенда. Здесь —
 пятый вопрос: **чем доказывается, что всё это работает.**
 
-Сторож документа — `src/lib/ops/roaming-test-plan-doc.test.ts`.
+Сторож документа — `src/lib/ops/roaming-test-plan-doc.test.ts`. В каком порядке
+и за сколько делается непокрытое — в `docs/integration/roaming-backlog.md`.
 
 ## Рамки и как читать
 
