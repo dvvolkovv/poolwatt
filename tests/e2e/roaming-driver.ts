@@ -150,6 +150,12 @@ export type StationRows = {
   locationId: string;
   /** EVSE ID в том же порядке, что и в `evses`. */
   evseIds: string[];
+  /**
+   * Строки точек — в том же порядке. Нужны сеансу: станцию, её имя и часовой
+   * пояс он берёт через `evseRowId`, а без связи чек подписан голым EVSE ID и
+   * считает время по UTC.
+   */
+  evseRowIds: string[];
 };
 
 /**
@@ -190,6 +196,7 @@ export async function makeStation(
   });
 
   const evseIds: string[] = [];
+  const evseRowIds: string[] = [];
   for (const evse of input.evses) {
     const evseId = `${evsePrefixOf(fx.prefix)}${evse.suffix}`;
     const row = await db.roamingEvse.create({
@@ -217,9 +224,10 @@ export async function makeStation(
       });
     }
     evseIds.push(evseId);
+    evseRowIds.push(row.id);
   }
 
-  return { id: location.id, locationId, evseIds };
+  return { id: location.id, locationId, evseIds, evseRowIds };
 }
 
 export type SessionStatus =
