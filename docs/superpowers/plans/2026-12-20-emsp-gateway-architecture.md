@@ -48,7 +48,7 @@
 - Create: `src/lib/ops/emsp-gateway-doc.test.ts`
 - Create: `docs/integration/emsp-gateway-architecture.md`
 
-- [ ] **Step 1: Написать падающий тест**
+- [x] **Step 1: Написать падающий тест**
 
 Создать `src/lib/ops/emsp-gateway-doc.test.ts`:
 
@@ -115,7 +115,7 @@ describe("документ архитектуры шлюза eMSP", () => {
 });
 ```
 
-- [ ] **Step 2: Прогнать и убедиться, что падает**
+- [x] **Step 2: Прогнать и убедиться, что падает**
 
 Run:
 ```bash
@@ -123,7 +123,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: FAIL — `ENOENT ... docs/integration/emsp-gateway-architecture.md`.
 
-- [ ] **Step 3: Написать первые три раздела документа**
+- [x] **Step 3: Написать первые три раздела документа**
 
 Создать `docs/integration/emsp-gateway-architecture.md` с заголовком, девятью
 заголовками `##` из `SECTIONS` (остальные шесть пока пустые — их наполняют
@@ -151,7 +151,7 @@ Next.js 16 + Prisma + Postgres + Redis; решение писать адапте
 `src/lib/emsp/oicp/tokens.ts`, `src/lib/emsp/oicp/endpoints.ts`); восемь
 экранов водителя в `src/app/[locale]/app/roaming/page.tsx` и соседях.
 
-- [ ] **Step 4: Прогнать — три случая зелёные**
+- [x] **Step 4: Прогнать — три случая зелёные**
 
 Run:
 ```bash
@@ -159,7 +159,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: PASS, 3 passed.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 ```bash
 git add docs/integration/emsp-gateway-architecture.md src/lib/ops/emsp-gateway-doc.test.ts
@@ -174,7 +174,7 @@ git commit -m "docs(emsp): остов документа архитектуры 
 - Modify: `docs/integration/emsp-gateway-architecture.md`
 - Modify: `src/lib/ops/emsp-gateway-doc.test.ts`
 
-- [ ] **Step 1: Написать падающий тест**
+- [x] **Step 1: Написать падающий тест**
 
 Добавить в `describe` файла `src/lib/ops/emsp-gateway-doc.test.ts`:
 
@@ -193,7 +193,7 @@ git commit -m "docs(emsp): остов документа архитектуры 
 `RoamingAgreement` и `RoamingSettlement` исключены нарочно: это взаимозачёт
 зон §16, а не шлюз этапа 1.
 
-- [ ] **Step 2: Прогнать и убедиться, что падает**
+- [x] **Step 2: Прогнать и убедиться, что падает**
 
 Run:
 ```bash
@@ -201,7 +201,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: FAIL — список непомянутых моделей непуст.
 
-- [ ] **Step 3: Написать разделы «Данные» и «Очереди и расписание»**
+- [x] **Step 3: Написать разделы «Данные» и «Очереди и расписание»**
 
 Раздел **«Данные»** — таблица: модель, что хранит, чем идентифицируется,
 где идемпотентность. Содержание (сверено по `prisma/schema.prisma`):
@@ -231,7 +231,7 @@ Postgres (`hubId + sessionId`, `hubId + cdrId`) — ровно то, что тр
 суточные выгрузки (`pullCatalogue`, `pullPricing`) написаны, но в расписании
 воркера их нет — см. раздел «Чего ещё нет».
 
-- [ ] **Step 4: Прогнать — четыре случая зелёные**
+- [x] **Step 4: Прогнать — четыре случая зелёные**
 
 Run:
 ```bash
@@ -239,7 +239,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: PASS, 4 passed.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 ```bash
 git add docs/integration/emsp-gateway-architecture.md src/lib/ops/emsp-gateway-doc.test.ts
@@ -254,7 +254,7 @@ git commit -m "docs(emsp): данные и расписание шлюза, ст
 - Modify: `docs/integration/emsp-gateway-architecture.md`
 - Modify: `src/lib/ops/emsp-gateway-doc.test.ts`
 
-- [ ] **Step 1: Написать падающий тест**
+- [x] **Step 1: Написать падающий тест**
 
 Добавить в `src/lib/ops/emsp-gateway-doc.test.ts` — сперва разбор таблицы
 (рядом с `ticked`, до `describe`):
@@ -300,7 +300,7 @@ function secretRows(): { name: string; reader: string | null }[] {
   });
 ```
 
-- [ ] **Step 2: Прогнать и убедиться, что падает**
+- [x] **Step 2: Прогнать и убедиться, что падает**
 
 Run:
 ```bash
@@ -308,7 +308,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: FAIL — раздела в документе ещё нет, `rows.length` равен 0.
 
-- [ ] **Step 3: Написать раздел «Хранилище секретов»**
+- [x] **Step 3: Написать раздел «Хранилище секретов»**
 
 Таблица с колонками «Переменная | Что это | Кто читает | Состояние»:
 
@@ -337,7 +337,7 @@ cd ~/poolwatt && for v in HUB_ROAMING HUB_OICP_URL HUB_OICP_TOKEN EMSP_PROVIDER_
 done
 ```
 
-- [ ] **Step 4: Прогнать — шесть случаев зелёные**
+- [x] **Step 4: Прогнать — шесть случаев зелёные**
 
 Run:
 ```bash
@@ -345,7 +345,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: PASS, 6 passed.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 ```bash
 git add docs/integration/emsp-gateway-architecture.md src/lib/ops/emsp-gateway-doc.test.ts
@@ -360,7 +360,7 @@ git commit -m "docs(emsp): хранилище секретов шлюза, ст�
 - Modify: `docs/integration/emsp-gateway-architecture.md`
 - Modify: `src/lib/ops/emsp-gateway-doc.test.ts`
 
-- [ ] **Step 1: Написать падающий тест**
+- [x] **Step 1: Написать падающий тест**
 
 Добавить импорт в начало файла сторожа:
 
@@ -379,7 +379,7 @@ import { OICP_MODULES } from "@/lib/emsp/oicp/endpoints";
   });
 ```
 
-- [ ] **Step 2: Прогнать и убедиться, что падает**
+- [x] **Step 2: Прогнать и убедиться, что падает**
 
 Run:
 ```bash
@@ -387,7 +387,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: FAIL — найдено меньше семи модулей.
 
-- [ ] **Step 3: Дописать таблицу модулей и два раздела**
+- [x] **Step 3: Дописать таблицу модулей и два раздела**
 
 В раздел «Сервисы» — таблица семи адресов адаптера (ключ, модуль перечня ТЗ,
 push или pull, частота): `pullEvseData`, `pullEvseStatus`,
@@ -422,7 +422,7 @@ push или pull, частота): `pullEvseData`, `pullEvseStatus`,
 `pm2 logs poolwatt-worker`. Отдельной системы метрик у проекта нет, и ради
 шлюза её заводить не предлагается: пока источник правды один — журнал.
 
-- [ ] **Step 4: Прогнать — семь случаев зелёные**
+- [x] **Step 4: Прогнать — семь случаев зелёные**
 
 Run:
 ```bash
@@ -430,7 +430,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: PASS, 7 passed.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 ```bash
 git add docs/integration/emsp-gateway-architecture.md src/lib/ops/emsp-gateway-doc.test.ts
@@ -445,7 +445,7 @@ git commit -m "docs(emsp): модули OICP, развёртывание и мо
 - Modify: `docs/integration/emsp-gateway-architecture.md`
 - Modify: `src/lib/ops/emsp-gateway-doc.test.ts`
 
-- [ ] **Step 1: Написать падающий тест**
+- [x] **Step 1: Написать падающий тест**
 
 Добавить случай:
 
@@ -462,7 +462,7 @@ git commit -m "docs(emsp): модули OICP, развёртывание и мо
   });
 ```
 
-- [ ] **Step 2: Прогнать и убедиться, что падает**
+- [x] **Step 2: Прогнать и убедиться, что падает**
 
 Run:
 ```bash
@@ -470,7 +470,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: FAIL — `items.length` равен 0.
 
-- [ ] **Step 3: Написать раздел «Чего ещё нет»**
+- [x] **Step 3: Написать раздел «Чего ещё нет»**
 
 Пять строк, каждая формой `- **<что>** — <причина>`:
 
@@ -494,7 +494,7 @@ Expected: FAIL — `items.length` равен 0.
   нему готово (протокол знает только `src/lib/emsp/oicp/`), и это проверяется
   тем, что каталог ядра не импортирует ни одного файла адаптера.
 
-- [ ] **Step 4: Прогнать — восемь случаев зелёные**
+- [x] **Step 4: Прогнать — восемь случаев зелёные**
 
 Run:
 ```bash
@@ -502,7 +502,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/emsp-g
 ```
 Expected: PASS, 8 passed.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 ```bash
 git add docs/integration/emsp-gateway-architecture.md src/lib/ops/emsp-gateway-doc.test.ts
@@ -517,14 +517,14 @@ git commit -m "docs(emsp): чего у шлюза ещё нет и чем это
 - Modify: `docs/integration/api-catalogue.md`
 - Modify: `inbox/TZ-STATUS.md` (вне git)
 
-- [ ] **Step 1: Поставить ссылку**
+- [x] **Step 1: Поставить ссылку**
 
 В `docs/integration/api-catalogue.md`, в тот же абзац части 1, где уже стоит
 ссылка на `charging-openapi.json`, добавить предложение со ссылкой на
 `emsp-gateway-architecture.md` — «как устроен сам шлюз, который отвечает на
 эти методы». Раздел не дублировать.
 
-- [ ] **Step 2: Прогнать весь сторожевой файл и типы**
+- [x] **Step 2: Прогнать весь сторожевой файл и типы**
 
 Run:
 ```bash
@@ -533,7 +533,7 @@ cd ~/poolwatt && NODE_ENV=test ./node_modules/.bin/vitest run src/lib/ops/
 ```
 Expected: `tsc` без вывода; все случаи `src/lib/ops/` зелёные.
 
-- [ ] **Step 3: Прогнать всё дерево на отдельной базе**
+- [ ] **Step 3: Прогнать всё дерево на отдельной базе** — не сделано нарочно: прогон с базой на боевом боксе запрещён (CLAUDE.md, ревью 7b). Документ и сторож базы не касаются; проверено `src/lib/ops/` без базы.
 
 Run (на боксе база прогона живёт рядом с боевой — прогон с базой делается
 только тогда, когда это допустимо по CLAUDE.md; без базы запускается
@@ -545,14 +545,14 @@ cd ~/poolwatt && POOLWATT_TESTS_NETWORK=1 NODE_ENV=test \
 ```
 Expected: зелёный прогон, файлов на один больше прежнего.
 
-- [ ] **Step 4: Коммит**
+- [x] **Step 4: Коммит**
 
 ```bash
 git add docs/integration/api-catalogue.md
 git commit -m "docs(api): ссылка на документ архитектуры шлюза в перечне API"
 ```
 
-- [ ] **Step 5: Запись в трекер и отчёт**
+- [x] **Step 5: Запись в трекер и отчёт**
 
 Дописать в `inbox/TZ-STATUS.md` раздел о результате 1 — что сдано, чем
 проверено, что осталось по этапу 1 — и отчитаться владельцу тремя частями
