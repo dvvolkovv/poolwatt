@@ -34,7 +34,7 @@
 
 ## Что уже покрыто автотестами
 
-Сегодня шлюз покрывают **33 файла** модульных тестов. Десять из них ходят в
+Сегодня шлюз покрывают **35 файлов** модульных тестов. Двенадцать из них ходят в
 базу и на боевом боксе не прогоняются вовсе (см. «Окружения и данные»),
 остальные двадцать три — чистые и идут за секунду.
 
@@ -47,6 +47,8 @@
 | Commands | тела старта и стопа, чтение ответа хаба, запрет повтора команды, транспорт и журнал | `src/lib/emsp/oicp/commands.test.ts`, `src/lib/emsp/oicp/client.test.ts`, `src/lib/emsp/hub-journal.test.ts` |
 | Sessions | четыре вида уведомления станции, машина состояний целиком, память сеанса и идемпотентность | `src/lib/emsp/oicp/notifications.test.ts`, `src/lib/emsp/session-state.test.ts`, `src/lib/emsp/session-store.test.ts`, `src/lib/emsp/session-view.test.ts` |
 | CDRs | разбор итоговой записи, приём, повтор и расхождение, чек по записи | `src/lib/emsp/oicp/cdr.test.ts`, `src/lib/emsp/receipt-view.test.ts` |
+| Холды | открытие по ключу нажатия, отпускание, списание только по итоговой записи, доплата и долг | `src/lib/emsp/hold-store.test.ts` |
+| Сверка | суточное сличение с порталом хаба, три вида расхождения, маржа, закрытый период | `src/lib/emsp/reconciliation.test.ts` |
 | Экраны водителя | фильтры, пины карты, свежесть статуса, разбор QR, расчёт перед стартом, список и выгрузка истории, карточка станции | `src/lib/emsp/driver-filters.test.ts`, `src/lib/emsp/map-pins.test.ts`, `src/lib/emsp/freshness.test.ts`, `src/lib/emsp/evse-qr.test.ts`, `src/lib/emsp/driver-quote.test.ts`, `src/lib/emsp/driver-sessions.test.ts`, `src/lib/emsp/driver-sessions-csv.test.ts`, `src/lib/emsp/driver-catalogue.test.ts` |
 | Платёжный контур | пять методов объявлены, исполнителя нет, закрытый гейт отличается от непостроенного | `src/lib/emsp/payment-port.test.ts` |
 | Гейты | ни один путь роуминга не открывается при закрытом гейте | `src/lib/emsp/roaming-guards.test.ts` |

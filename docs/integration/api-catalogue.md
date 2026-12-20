@@ -121,7 +121,9 @@ OpenAPI 3.1** — [`charging-openapi.json`](charging-openapi.json), он же
 сертификации хаба и нагрузки, — в
 [`roaming-test-plan.md`](roaming-test-plan.md). В каком порядке и за сколько
 это строится — задачи по шагам 1.0–1.3 с оценками — в
-[`roaming-backlog.md`](roaming-backlog.md).
+[`roaming-backlog.md`](roaming-backlog.md). Где что лежит в базе — таблицы
+шлюза, их ключи и уникальные ограничения — в
+[`emsp-db-schema.md`](emsp-db-schema.md).
 
 161 адрес, 211 методов (сверено 2026-12-09). Столбец «Ключ» — требуется ли `Idempotency-Key`. Столбец
 «Гейт» — переключатель, без которого метод отвечает 503.
