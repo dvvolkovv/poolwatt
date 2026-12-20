@@ -545,6 +545,21 @@ and `docs/superpowers/plans/2026-05-25-android-build-pipeline.md`.
   allowed to read these headers is `src/lib/plwt/oracle-auth.ts`, and
   `src/lib/plwt/localhost-trust.test.ts` fails if any other file starts.
 
+- **Входящий адрес хаба закрыт тайной в самом адресе.** С 2026-12-20 у шлюза
+  eMSP есть три маршрута приёма от Hubject —
+  `POST /api/roaming/oicp/<ключ>/charging-notification`, `/charge-detail-record`
+  и `/authorize-start`. В OICP у входящих вызовов нет ни заголовка авторизации,
+  ни токена в теле: подлинность держится на клиентском сертификате mTLS,
+  которого до онбординга нет. Поэтому ключ живёт в `HUB_INBOUND_KEY` (не короче
+  32 знаков) и сверяется из `src/lib/emsp/oicp/inbound-auth.ts`. **Переменная не
+  задана — все три маршрута отвечают 404**, и это по умолчанию: адрес, о
+  котором никому не сказано, не подтверждает, что он есть. Порядок отказов —
+  404 (не тот ключ) → 503 (гейт `HUB_ROAMING` закрыт) → 200 с `Result: false`
+  (поняли, но не берём: для хаба 4xx значит «у них сломалось», и он повторяет
+  вечно). Заголовки `X-SSL-Client-*` не читает никто и читать их нельзя, пока
+  nginx не начнёт ставить их сам на обоих `location`, — иначе назваться хабом
+  сможет кто угодно (тот же урок, что с `x-forwarded-for` выше).
+
 - **A PM2 process can carry a stale environment forever.** `poolwatt-web`
   was started by hand long ago in a shell that had `NEXTAUTH_SECRET=CHANGE_ME`,
   and Next.js never overrides a variable that already exists in
