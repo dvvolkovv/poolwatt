@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { driverCost } from "./driver-cost";
 import { buildSessionView, HOLD_WARN_RATIO } from "./session-view";
 
 const base = {
@@ -26,6 +27,30 @@ describe("buildSessionView", () => {
     const v = buildSessionView({ ...base, driverCost: 32 }, now);
     expect(v.holdUsedPercent).toBe(HOLD_WARN_RATIO * 100);
     expect(v.holdWarning).toBe(true);
+  });
+
+  it("доля считается от денег водителя: 100 % там, где цена оператора дала бы 85 %", () => {
+    // Та самая ошибка, ради которой затеяно переименование: в поле лежала цена
+    // оператора, а делилась она на удержание — деньги водителя с наценкой.
+    const money = driverCost({ cpoTotal: 85, energyKwh: 200, markup: { percent: 18 } });
+    expect(money?.total).toBe(100.3);
+
+    const v = buildSessionView({ ...base, holdAmount: 100, driverCost: money!.total }, now);
+    expect(v.holdUsedPercent).toBe(100);
+    expect(v.holdWarning).toBe(true);
+
+    // Ценой оператора экран показал бы 85 %, верхний порог ТЗ не сработал бы
+    // вовсе, а нижний — с опозданием на размер наценки.
+    const wrong = buildSessionView({ ...base, holdAmount: 100, driverCost: 85 }, now);
+    expect(wrong.holdUsedPercent).toBe(85);
+  });
+
+  it("экран сам денег не считает: число проходит насквозь", () => {
+    // Наценка в него уже вошла там, где её считают. Прибавь экран к ней
+    // что-нибудь своё — счётчиков наценки снова стало бы два.
+    const v = buildSessionView({ ...base, holdAmount: 100, driverCost: 11.8 }, now);
+    expect(v.driverCost).toBe(11.8);
+    expect(v.holdUsedPercent).toBe(11);
   });
 
   it("стоимости ещё нет — доли нет, а не ноль процентов", () => {
