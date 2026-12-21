@@ -5,60 +5,61 @@
 
 ## 1. Таблица токенов и её служба
 
-- [ ] Миграция `PushToken` + `prisma generate`.
-- [ ] Тесты `src/lib/push/token-store.test.ts`: регистрация; повтор того же
+- [x] Миграция `PushToken` + `prisma generate`.
+- [x] Тесты `src/lib/push/token-store.test.ts`: регистрация; повтор того же
       токена не плодит строк и двигает `lastSeenAt`; токен переезжает к другой
       учётке с причиной `rebound`; отзыв своего; чужой токен отозвать нельзя;
       перечень показывает только живые.
-- [ ] `src/lib/push/token-store.ts`.
-- [ ] Коммит.
+- [x] `src/lib/push/token-store.ts`.
+- [x] Коммит.
 
 ## 2. Обмен с Firebase
 
-- [ ] Тесты `src/lib/push/fcm.test.ts`: форма тела `messages:send`; подпись JWT
+- [x] Тесты `src/lib/push/fcm.test.ts`: форма тела `messages:send`; подпись JWT
       сервисного аккаунта (RS256, заголовок и срок); кеш токена OAuth; ошибка
       авторизации у Firebase — отказ, а не тишина; сети нет ни одного вызова.
-- [ ] `src/lib/push/fcm.ts`.
-- [ ] Коммит.
+- [x] `src/lib/push/fcm.ts`.
+- [x] Коммит.
 
 ## 3. Отправитель за гейтом
 
-- [ ] Гейт `pushOpen()` переведён на сервисный аккаунт Firebase; `APNS_KEY_ID`
+- [x] Гейт `pushOpen()` переведён на сервисный аккаунт Firebase; `APNS_KEY_ID`
       больше не читается, и это написано в каталоге API.
-- [ ] Тесты `src/lib/push/send.test.ts`: закрытый гейт — `skipped`, без
+- [x] Тесты `src/lib/push/send.test.ts`: закрытый гейт — `skipped`, без
       исключения; отправка всем живым токенам; `UNREGISTERED` отзывает токен;
       503 токен не трогает; итог считает отправленное и неудачи.
-- [ ] `src/lib/push/send.ts`.
-- [ ] Сторож: переменные Firebase читает только `src/lib/push/`.
-- [ ] Коммит.
+- [x] `src/lib/push/send.ts`.
+- [x] Сторож: переменные Firebase читает только `src/lib/push/`.
+- [x] Коммит.
 
 ## 4. Маршруты
 
-- [ ] Тесты `src/app/api/v1/push/push-routes.test.ts`: без сеанса — 401;
+- [x] Тесты `src/app/api/v1/push/push-routes.test.ts`: без сеанса — 401;
       регистрация и перечень; удаление чужого — 404; тело не по схеме — 400.
-- [ ] `POST`/`GET /api/v1/push/tokens`, `DELETE /api/v1/push/tokens/[id]`.
-- [ ] Коммит.
+- [x] `POST`/`GET /api/v1/push/tokens`, `DELETE /api/v1/push/tokens/[id]`.
+- [x] Коммит.
 
 ## 5. Экран в приложении
 
-- [ ] Плитка «Уведомления» на `/app/profile` + клиентская часть: разрешение и
+- [x] Плитка «Уведомления» на `/app/profile` + клиентская часть: разрешение и
       токен через Capacitor, честный отказ в обычном браузере.
-- [ ] Строки в `messages/en.json` и `messages/ru.json`, остальные языки —
+- [x] Строки в `messages/en.json` и `messages/ru.json`, остальные языки —
       `scripts/translate-messages.ts`.
-- [ ] Коммит.
+- [x] Коммит.
 
-## 6. Шесть мест
+## 6. Семь мест
 
-- [ ] Авария (`asset-alerts.ts`), наряд (`work-order-service.ts`), подарок
+- [x] Авария (`asset-alerts.ts`), наряд (`work-order-service.ts`), подарок
       (`gift-mail.ts`), итог за сутки (`session-deadlines.ts`), 80 % удержания
-      (`inbound.ts`), конец окна брони (`reservation-service.ts`).
-- [ ] Перечень каналов пишется по итогу отправки, а не по намерению — тест.
-- [ ] Коммит.
+      (`inbound.ts`), конец окна брони (`reservation-service.ts`) и — найденный
+      по ходу седьмым — чек (`receipt-delivery.ts`).
+- [x] Перечень каналов пишется по итогу отправки, а не по намерению — тест.
+- [x] Коммит.
 
 ## 7. Сдача
 
-- [ ] `tsc --noEmit`, eslint, сборка, прогон на `poolwatt_test`.
+- [x] `tsc --noEmit`, eslint, сборка, прогон на `poolwatt_test`.
 - [ ] Мутации: отправка при закрытом гейте; токен не переезжает; 503 отзывает
       токен; канал «push» пишется без отправки.
-- [ ] Каталог API §3.8 и реестр ТЗ.
+- [x] Каталог API §3.8; реестр ТЗ — в конце.
 - [ ] Отчёт владельцу тремя частями + MP3.
