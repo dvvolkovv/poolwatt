@@ -80,7 +80,11 @@ Hubject, и его основной протокол в MVP — OICP 2.3, где
 
 **Ядро — `src/lib/emsp/`,** про протокол не знает ничего:
 
-- `src/lib/emsp/catalogue.ts` — каталог станций, EVSE, разъёмов и тарифов;
+- `src/lib/emsp/catalogue.ts` — каталог станций, EVSE, разъёмов и тарифов. Полная
+  выгрузка принимается **частями**: станции пишутся пачками по ходу потока, а
+  всё, чего прогон не подтвердил, помечает снятым одна уборка после полного
+  потока (`sweepCatalogue`, признак — `lastSeenAt` раньше начала прогона).
+  Оборванный поток и пустая выгрузка каталог не сокращают;
 - `src/lib/emsp/tariff.ts` — тарифный движок (кВт·ч, минуты, сессия, простой);
 - `src/lib/emsp/markup.ts` и `src/lib/emsp/markup-service.ts` — наценка Poolwatt;
 - `src/lib/emsp/session-state.ts` — машина состояний сеанса, семь состояний ТЗ;
@@ -95,6 +99,12 @@ Hubject, и его основной протокол в MVP — OICP 2.3, где
 
 - `src/lib/emsp/oicp/endpoints.ts` — адреса хаба и ID провайдера;
 - `src/lib/emsp/oicp/client.ts` — транспорт: гейт, журнал, запрет повторов;
+- `src/lib/emsp/oicp/stream.ts` и `src/lib/emsp/oicp/json-stream.ts` — потоковое
+  чтение выгрузок станций: тело разбирается по кускам, запись уходит в приём и в
+  памяти не остаётся. Иначе никак: в OICP у `pullEvseData` нет постраничного
+  обхода, хаб отвечает всем каталогом в одном теле, а миллион точек строкой
+  JavaScript не становится вовсе. Потоком ходит только модуль `Locations` —
+  команда, пущенная потоком, получила бы повтор;
 - `src/lib/emsp/oicp/envelope.ts`, `src/lib/emsp/oicp/evse-data.ts`,
   `src/lib/emsp/oicp/places.ts`, `src/lib/emsp/oicp/plugs.ts`,
   `src/lib/emsp/oicp/pricing.ts` — разбор формы данных хаба;
@@ -123,8 +133,8 @@ Hubject, и его основной протокол в MVP — OICP 2.3, где
 
 | Ключ адаптера | Модуль перечня ТЗ | Как идёт |
 | --- | --- | --- |
-| `pullEvseData` | Locations | выгрузка, полная раз в сутки |
-| `pullEvseStatus` | Locations (статусы) | выгрузка, часто |
+| `pullEvseData` | Locations | выгрузка, полная раз в сутки, тело читается потоком |
+| `pullEvseStatus` | Locations (статусы) | выгрузка, часто, тело читается потоком |
 | `pullPricingProductData` | Tariffs | выгрузка, раз в сутки |
 | `pullEvsePricing` | Tariffs (цена точки) | выгрузка, раз в сутки |
 | `authorizeRemoteStart` | Commands | отправка, по действию водителя |
