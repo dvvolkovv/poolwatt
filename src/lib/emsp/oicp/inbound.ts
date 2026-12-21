@@ -13,6 +13,7 @@
 import { randomUUID } from "node:crypto";
 
 import { readTariffForEvse, TariffAmbiguousError, UnknownEvseError } from "../catalogue";
+import { driverCost, markupRateOf } from "../driver-cost";
 import { PRIMARY_HUB_ID } from "../hubs";
 import { acquiring } from "../payment-port";
 import {
@@ -22,7 +23,7 @@ import {
   applyEvent,
 } from "../session-state";
 import { UnknownSessionError, ingestCdr, updateSession } from "../session-store";
-import { TariffUnknownError } from "../tariff";
+import { type ChargingPeriod, TariffUnknownError, priceTariff } from "../tariff";
 import { prisma } from "@/lib/prisma";
 
 import { type HubStatusCode, authorizationStart, hubAcknowledgement } from "./acknowledgement";
@@ -149,6 +150,66 @@ function refuse(args: {
   };
 }
 
+/**
+ * Деньги водителя на середине зарядки: тариф разъёма из каталога тем же
+ * читателем, что у итоговой записи, период — измеренные кВт·ч и время, наценка
+ * — ставка из снимка расчёта.
+ *
+ * **Нечем оценить — не повод отказать.** Зарядка идёт физически, и `Result:
+ * false` заставил бы хаб повторять уведомление вечно, а кВт·ч потерялись бы.
+ * Поэтому неизвестный тариф и неизвестная ставка возвращают причину словами:
+ * она уходит в журнал, число в строке сеанса остаётся прежним, а уведомление
+ * принимается.
+ */
+async function priceSoFar(args: {
+  session: { startedAt: Date | null; currency: string; quote: unknown };
+  note: { evseId: string; durationSec: number | null };
+  energyKwh: number;
+  env: Env;
+  db: Db;
+}): Promise<{ total?: number; reason: string | null }> {
+  const { session, note, energyKwh } = args;
+
+  const markup = markupRateOf(session.quote);
+  if (markup === null) {
+    return { reason: "ставки наценки в снимке расчёта нет: деньги водителя не пересчитаны" };
+  }
+
+  let breakdown;
+  try {
+    const tariff = await readTariffForEvse(
+      { hubId: PRIMARY_HUB_ID, evseId: note.evseId, at: new Date() },
+      args.env,
+      args.db,
+    );
+    if (tariff.currency !== session.currency) {
+      // Пересчёта валют у нас нет: курс даёт эквайринг. Положить чужую валюту
+      // в строку сеанса значило бы сравнить с холдом разные деньги.
+      return {
+        reason:
+          `тариф точки в ${tariff.currency}, а сеанс в ${session.currency}: ` +
+          "деньги водителя не пересчитаны",
+      };
+    }
+    const period: ChargingPeriod = {
+      startedAt: session.startedAt ?? new Date(),
+      energyKwh,
+      durationSec: note.durationSec ?? 0,
+    };
+    breakdown = priceTariff(tariff, [period]);
+  } catch (error) {
+    const priceUnknown =
+      error instanceof UnknownEvseError ||
+      error instanceof TariffUnknownError ||
+      error instanceof TariffAmbiguousError;
+    if (!priceUnknown) throw error;
+    return { reason: `тариф точки неизвестен: ${(error as Error).message}` };
+  }
+
+  const cost = driverCost({ cpoTotal: breakdown.cpoTotal, energyKwh, markup });
+  return cost === null ? { reason: "ставка наценки неизвестна" } : { total: cost.total, reason: null };
+}
+
 /** `eRoamingChargingNotification` — ход зарядки. */
 export async function receiveChargingNotification(
   raw: Record<string, unknown>,
@@ -218,6 +279,8 @@ export async function receiveChargingNotification(
   const energyKwh =
     note.energyKwh !== null && note.energyKwh >= stored ? note.energyKwh : undefined;
 
+  const priced = energyKwh === undefined ? null : await priceSoFar({ session, note, energyKwh, env, db });
+
   try {
     await updateSession(
       {
@@ -225,6 +288,7 @@ export async function receiveChargingNotification(
         sessionId: note.sessionId,
         event: plan.event ?? undefined,
         energyKwh,
+        driverCost: priced?.total,
         lastSeenAt: new Date(),
         closeReason: note.type === "Error" ? (note.errorType ?? "station error") : undefined,
       },
@@ -250,7 +314,7 @@ export async function receiveChargingNotification(
     note:
       energyKwh === undefined && note.energyKwh !== null
         ? `объём ${note.energyKwh} меньше сохранённого ${stored}: не тронут`
-        : null,
+        : (priced?.reason ?? null),
   });
 }
 

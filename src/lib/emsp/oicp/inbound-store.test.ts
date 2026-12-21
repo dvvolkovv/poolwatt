@@ -88,9 +88,13 @@ async function cleanup() {
   await prisma.user.deleteMany({ where: { username: { startsWith: PREFIX } } });
 }
 
-async function session(status?: "CHARGING" | "COMPLETED" | "FAILED") {
+async function session(
+  status?: "CHARGING" | "COMPLETED" | "FAILED",
+  quote?: unknown,
+  holdAmount = 30,
+) {
   const { session: row } = await openSession(
-    { hubId: HUB, sessionId: SESSION_ID, userId, evseId: EVSE_ID, holdAmount: 30 },
+    { hubId: HUB, sessionId: SESSION_ID, userId, evseId: EVSE_ID, holdAmount, quote },
     OPEN,
   );
   if (status) {
@@ -144,6 +148,59 @@ describe("приём уведомлений станции", () => {
     const row = await stored();
     expect(Number(row.energyKwh)).toBe(11.2);
     expect(row.status).toBe("CHARGING");
+  });
+
+  it("ход зарядки пишет деньги водителя, а не цену оператора", async () => {
+    // Тариф 0,50 за кВт·ч, ставка 18 %: 11,2 кВт·ч — это 5,60 оператору и
+    // 1,01 наценки, итого 6,61. Прежде приёмник не писал стоимость вовсе, и
+    // экран хода зарядки показывал прочерк всю зарядку.
+    await session("CHARGING", { markup: { percent: 18 } });
+    await receiveChargingNotification(
+      {
+        Type: "Progress",
+        SessionID: SESSION_ID,
+        EvseID: EVSE_ID,
+        ConsumedEnergyProgress: 11.2,
+        ChargingDuration: 1_800_000,
+      },
+      OPEN,
+    );
+
+    expect(Number((await stored()).driverCost)).toBe(6.61);
+  });
+
+  it("ставки в снимке нет — деньги не выдумываются, причина в журнале", async () => {
+    await session("CHARGING", { total: 19.2 });
+    const result = await receiveChargingNotification(
+      { Type: "Progress", SessionID: SESSION_ID, EvseID: EVSE_ID, ConsumedEnergyProgress: 11.2 },
+      OPEN,
+    );
+
+    expect(result.body).toMatchObject({ Result: true });
+    expect((await stored()).driverCost).toBeNull();
+    expect(result.journal.error).toMatch(/ставк/i);
+  });
+
+  it("тариф неизвестен — уведомление принято, число прежнее, причина в журнале", async () => {
+    // Зарядка идёт физически. Отказать по такому уведомлению значит заставить
+    // хаб повторять его вечно и потерять кВт·ч.
+    await session("CHARGING", { markup: { percent: 18 } });
+    await receiveChargingNotification(
+      { Type: "Progress", SessionID: SESSION_ID, EvseID: EVSE_ID, ConsumedEnergyProgress: 11.2 },
+      OPEN,
+    );
+    await prisma.roamingTariff.deleteMany({ where: { hubId: HUB, tariffId: TARIFF.tariffId } });
+
+    const result = await receiveChargingNotification(
+      { Type: "Progress", SessionID: SESSION_ID, EvseID: EVSE_ID, ConsumedEnergyProgress: 20 },
+      OPEN,
+    );
+
+    expect(result.body).toMatchObject({ Result: true });
+    const row = await stored();
+    expect(Number(row.energyKwh)).toBe(20);
+    expect(Number(row.driverCost)).toBe(6.61);
+    expect(result.journal.error).toMatch(/тариф/i);
   });
 
   it("объём назад не едет: уведомления приходят не по порядку", async () => {
