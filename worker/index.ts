@@ -692,7 +692,7 @@ async function main() {
   await runIntervalClose();
   await runSpotRefresh();
   log(
-    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions + roaming deadlines every min, roaming statuses */5 min, spot refresh :10, gift expiry :20, analytics expiry :35, lot close :40, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40, roaming catalogue + pricing 03:50",
+    "schedules registered: interval close + spot apply */5 min, alerts, work orders, receipts + reservations + campaign gifts + charge sessions + roaming deadlines + roaming stop commands every min, roaming statuses */5 min, spot refresh :10, gift expiry :20, analytics expiry :35, lot close :40, birthday gifts 06:05, reconciliation 03:15, idempotency + connector log + webauthn challenge purge 03:40, roaming catalogue + pricing 03:50",
   );
 }
 

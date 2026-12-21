@@ -64,10 +64,23 @@ describe("расписание шлюза eMSP", () => {
     }
   });
 
-  it("итоговая строка лога называет все три прогона", () => {
+  it("итоговая строка лога называет все четыре прогона", () => {
     const line = worker.slice(worker.indexOf("schedules registered:"));
-    for (const what of ["roaming deadlines", "roaming statuses", "roaming catalogue"]) {
+    for (const what of [
+      "roaming deadlines",
+      "roaming stop commands",
+      "roaming statuses",
+      "roaming catalogue",
+    ]) {
       expect(line, what).toContain(what);
     }
+  });
+
+  it("команда остановки при закрытом гейте никуда не ходит", () => {
+    // Прогон живёт в адаптере: ядро шлюза знает про протокол ровно один раз.
+    const source = readFileSync(join(ROOT, "src/lib/emsp/oicp/stop-commands.ts"), "utf8");
+    expect(source).toContain("if (!hubRoamingOpen(env)) return report;");
+    // Решение «кому слать» остаётся у ядра, а не переписывается здесь заново.
+    expect(source).toContain("pendingActions");
   });
 });
