@@ -22,6 +22,12 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "node",
       setupFiles: ["./src/test-setup.ts"],
+      // `--expose-gc` — ради одного сторожа: потоковый разбор каталога обязан
+      // не держать тело в памяти, а проверить это можно только после
+      // принудительной уборки мусора (`heapUsed` сам по себе говорит, насколько
+      // V8 дал куче вырасти, а не сколько мы держим). Сторож —
+      // `src/lib/emsp/oicp/json-stream.test.ts`.
+      execArgv: ["--expose-gc"],
       clearMocks: true,
       // Nothing in a test run may post real mail: the box's own keys are in
       // this environment. `email.test.ts` turns it off for itself.

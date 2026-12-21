@@ -253,6 +253,36 @@ describe("pullCatalogue — приём частями", () => {
     expect(await prisma.roamingLocation.count({ where: { hubId: HUB } })).toBe(20);
   });
 
+  it("станция, точки которой пришли разными пачками, не теряет первую", async () => {
+    // Точки одного двора лежат в выгрузке не подряд: приём пачки обязан идти
+    // без поэлементной уборки, иначе вторая пачка снимет точки первой.
+    const paired = {
+      EvseData: {
+        OperatorEvseData: [
+          {
+            OperatorID: "SK*ABC",
+            EvseDataRecord: [0, 1].map((i) => ({
+              EvseID: `SK*ABC*E${2000 + i}`,
+              ChargingPoolID: "SK*ABC*PAIR",
+              Address: { Country: "SVK", City: "Bratislava", Street: "Einsteinova", HouseNum: "1" },
+              GeoCoordinates: { DecimalDegree: { Latitude: "48.1", Longitude: "17.1" } },
+              Plugs: ["Type 2 Outlet"],
+            })),
+          },
+        ],
+      },
+    };
+
+    const out = await pullCatalogue({ hubId: HUB, batchSize: 1 }, OPEN_ENV, {
+      fetch: responder([paired]),
+    });
+
+    expect(out.records).toBe(2);
+    const evses = await prisma.roamingEvse.findMany({ where: { hubId: HUB } });
+    expect(evses).toHaveLength(2);
+    expect(evses.filter((row) => row.removedAt === null)).toHaveLength(2);
+  });
+
   it("станции, которой в выгрузке больше нет, ставит отметку снятия", async () => {
     await pullCatalogue({ hubId: HUB, batchSize: 3 }, OPEN_ENV, {
       fetch: responder([manyEvses(5)]),

@@ -264,3 +264,50 @@ describe("streamJson — отмеченные записи", () => {
     ).rejects.toThrow("приём в базу упал");
   });
 });
+
+describe("streamJson — память", () => {
+  /**
+   * Тело одним куском: имя оператора и запись на 8 МиБ приходят вместе. Это
+   * важно — срез держит именно тот кусок, из которого вырезан, и разложи мы
+   * имя и запись по разным кускам, сторож ничего бы не поймал.
+   */
+  function* hugeBody(): Generator<string> {
+    yield (
+      '{"EvseData":{"OperatorEvseData":[{"OperatorName":"Nabíjačky s.r.o. Bratislava",' +
+      '"EvseDataRecord":[' +
+      `{"EvseID":"SK*ABC*E1","Padding":"${"x".repeat(8_000_000)}"}` +
+      "]}]}}"
+    );
+  }
+
+  it("строка конверта не держит кусок тела, из которого вырезана", async () => {
+    // Сторож находки 21.12: `slice` в V8 даёт SlicedString со ссылкой на
+    // родителя, и `OperatorName` в конверте удерживал весь кусок тела — на
+    // миллионе точек это было 1,25 ГиБ живого набора при конверте в 14 тысяч
+    // знаков. Конверт обязан держать **свои** строки.
+    const gc = (globalThis as { gc?: () => void }).gc;
+    expect(gc, "прогон без --expose-gc: сторож памяти не работает").toBeTypeOf("function");
+
+    gc!();
+    const before = process.memoryUsage().heapUsed;
+
+    let seen = 0;
+    const { envelope } = await streamJson(hugeBody(), {
+      paths: [["EvseData", "OperatorEvseData", "*", "EvseDataRecord"]],
+      onRecord: () => {
+        seen += 1;
+      },
+    });
+
+    gc!();
+    const after = process.memoryUsage().heapUsed;
+
+    expect(seen).toBe(1);
+    expect(
+      (envelope as { EvseData: { OperatorEvseData: { OperatorName: string }[] } }).EvseData
+        .OperatorEvseData[0].OperatorName,
+    ).toBe("Nabíjačky s.r.o. Bratislava");
+    // Запись весила 8 МиБ, в памяти — 16 МиБ. Срез удержал бы её целиком.
+    expect((after - before) / 1048576).toBeLessThan(2);
+  });
+});
