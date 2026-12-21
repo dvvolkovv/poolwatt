@@ -7,15 +7,16 @@
 // comes back for it each minute, which is also what makes a failed send
 // recoverable.
 //
-// Push is not sent: it needs APNs and FCM keys that only the owner can get
-// (gates.pushOpen). Until then the alarm reaches people by mail and on the
-// station console.
+// Push уходит владельцу оборудования через `sendPushToUser`: отправитель сам
+// смотрит на гейт `pushOpen()` и при закрытом гейте отвечает «не отправляли»,
+// не поднимая исключения. Письмо и пульт станции работают в любом случае —
+// закрытый гейт никогда не означает «авария потеряна».
 
 import { AssetAlertKind, AssetStatus, type AssetAlert } from "@prisma/client";
 import { sendEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { type Db, writeAudit } from "./audit";
-import { pushOpen } from "./gates";
+import { sendPushToUser } from "@/lib/push/send";
 
 const BASE = process.env.NEXTAUTH_URL ?? "https://poolwatt.com";
 
@@ -162,7 +163,7 @@ export async function notifyPendingAlerts(options: NotifyOptions = {}): Promise<
             select: {
               legalName: true,
               contactEmail: true,
-              owner: { select: { email: true, emailVerified: true } },
+              owner: { select: { id: true, email: true, emailVerified: true } },
             },
           },
         },
@@ -193,7 +194,20 @@ export async function notifyPendingAlerts(options: NotifyOptions = {}): Promise<
 
     try {
       for (const to of recipients) await send(to, subject, html);
-      if (pushOpen()) await sendPush(alert.asset.id, subject);
+      // Push — владельцу оборудования: авария на его объекте, и смотреть пульт
+      // он будет с телефона. Письмо уже ушло, поэтому итог отправки только
+      // пишется в лог: упавший push не отменяет письма и не оставляет аварию
+      // неотмеченной.
+      if (owner?.id) {
+        const push = await sendPushToUser(owner.id, {
+          title: alertTitle(alert.kind),
+          body: `${alert.asset.name}: ${alert.note}`,
+          url,
+        });
+        if (push.failed > 0) {
+          console.warn(`[alerts] push failed for ${alert.id}: ${push.errors.join("; ")}`);
+        }
+      }
       await prisma.assetAlert.update({
         where: { id: alert.id },
         data: { notifiedAt: new Date() },
@@ -218,7 +232,3 @@ function alertTitle(kind: AssetAlertKind): string {
   }
 }
 
-/** Reached only once the owner supplies APNs and FCM keys (gates.pushOpen). */
-async function sendPush(assetId: string, subject: string): Promise<void> {
-  console.warn(`[alerts] push is open but no provider is wired yet: ${assetId} ${subject}`);
-}

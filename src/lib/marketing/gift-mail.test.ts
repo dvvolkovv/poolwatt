@@ -2,7 +2,7 @@
 // the owner's to obtain), so what actually reaches the driver today is a
 // letter; `notifiedAt` is what makes "within a minute" checkable either way.
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { notifyPendingGrants, tellClientAboutGift } from "./gift-mail";
@@ -148,10 +148,26 @@ describe("tellClientAboutGift", () => {
     expect(after.notifiedAt).toBeNull();
   });
 
-  it("adds push once the keys exist", async () => {
+  it("пишет «push» только тогда, когда он правда ушёл", async () => {
     const g = await grant(driverUserId);
-    const channels = await tellClientAboutGift(g.id, { sendTo: spy, pushIsOpen: true });
-    expect(channels).toEqual(["email", "push"]);
+
+    const sent = vi.fn(async () => ({ sent: 1, failed: 0, revoked: 0, skipped: null, errors: [] }));
+    expect(await tellClientAboutGift(g.id, { sendTo: spy, sendPushTo: sent })).toEqual([
+      "email",
+      "push",
+    ]);
+
+    const another = await grant(driverUserId);
+    const closed = vi.fn(async () => ({
+      sent: 0,
+      failed: 0,
+      revoked: 0,
+      skipped: "gate-closed" as const,
+      errors: [],
+    }));
+    expect(await tellClientAboutGift(another.id, { sendTo: spy, sendPushTo: closed })).toEqual([
+      "email",
+    ]);
   });
 });
 

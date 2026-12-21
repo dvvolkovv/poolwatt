@@ -14,7 +14,7 @@ import { randomUUID } from "node:crypto";
 
 import { sendEmail } from "@/lib/email";
 import { writeAudit } from "@/lib/exchange/audit";
-import { pushOpen } from "@/lib/exchange/gates";
+import { pushChannel, sendPushToUser } from "@/lib/push/send";
 
 import { readTariffForEvse, TariffAmbiguousError, UnknownEvseError } from "../catalogue";
 import { driverCost, markupRateOf } from "../driver-cost";
@@ -397,8 +397,13 @@ async function warnHoldUsed(
       });
       channels.push("email");
     }
-    // §25 — пуш ждёт ключей APNs и FCM, их даёт владелец.
-    if (pushOpen()) channels.push("push");
+    // §25 — push о деньгах. В перечень каналов попадает по итогу отправки:
+    // строка `AuditLog` обязана говорить, чем водителю правда сказали.
+    const push = await sendPushToUser(input.userId, {
+      title: "Удержано 80 % суммы зарядки",
+      body: `${input.total.toFixed(2)} ${input.currency} из ${input.holdAmount.toFixed(2)} ${input.currency}. На ста процентах зарядка остановится.`,
+    });
+    channels.push(...pushChannel(push));
   } catch (error) {
     return `о 80 % удержания сказать не удалось: ${(error as Error).message}`;
   }

@@ -15,7 +15,7 @@ import {
 import { sendEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { writeAudit } from "@/lib/exchange/audit";
-import { pushOpen } from "@/lib/exchange/gates";
+import { sendPushToUser } from "@/lib/push/send";
 import { checklistBlocking } from "./work-order-checklist";
 import { readSignature } from "./work-order-media";
 import { systemChatMessage } from "./chat-service";
@@ -378,12 +378,16 @@ export async function notifyPendingWorkOrders(
     },
     orderBy: { createdAt: "asc" },
     include: {
-      assignee: { include: { user: { select: { email: true, emailVerified: true } } } },
+      assignee: { include: { user: { select: { id: true, email: true, emailVerified: true } } } },
       crew: {
         select: {
           name: true,
           members: {
-            select: { employee: { select: { user: { select: { email: true, emailVerified: true } } } } },
+            select: {
+              employee: {
+                select: { user: { select: { id: true, email: true, emailVerified: true } } },
+              },
+            },
           },
         },
       },
@@ -396,14 +400,18 @@ export async function notifyPendingWorkOrders(
   let notified = 0;
   for (const order of pending) {
     const recipients = new Set<string>();
+    // Push идёт тем же людям, что и письмо: наряд читают в дороге с телефона.
+    const phones = new Set<string>();
     const assignee = order.assignee?.user;
     if (assignee?.email && assignee.emailVerified) recipients.add(assignee.email);
+    if (assignee?.id) phones.add(assignee.id);
     // §48 — наряд бригады: письмо каждому, кто поедет. Если ни у кого почта
     // не подтверждена, ниже сработает прежняя ветка владельца: наряд, о
     // котором никто не узнал, хуже наряда, о котором узнал владелец.
     for (const member of order.crew?.members ?? []) {
       const user = member.employee.user;
       if (user.email && user.emailVerified) recipients.add(user.email);
+      phones.add(user.id);
     }
     // Nobody assigned yet: whoever answers for the equipment hears about it.
     if (recipients.size === 0) {
@@ -427,8 +435,15 @@ export async function notifyPendingWorkOrders(
 
     try {
       for (const to of recipients) await send(to, subject, html);
-      if (pushOpen()) {
-        console.warn(`[work-orders] push is open but no provider is wired yet: ${order.id}`);
+      for (const userId of phones) {
+        const push = await sendPushToUser(userId, {
+          title: order.title,
+          body: where || order.description.slice(0, 120),
+          url: `${BASE}/en/me/work-orders/${order.id}`,
+        });
+        if (push.failed > 0) {
+          console.warn(`[work-orders] push failed for ${order.id}: ${push.errors.join("; ")}`);
+        }
       }
       await prisma.workOrder.update({
         where: { id: order.id },

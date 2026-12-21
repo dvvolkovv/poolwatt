@@ -723,14 +723,17 @@ export async function markExtendReminded(reservationId: string): Promise<void> {
 /**
  * US-31 — "Push за 10 минут до конца окна с кнопкой «Продлить»".
  *
- * Push needs APNs and FCM keys, which are the owner's to obtain, so what
- * reaches the driver today is a letter with the same button. The gate being
- * closed costs nothing: the booking page carries the button either way.
+ * Уведомление идёт двумя каналами: письмо и push на привязанные устройства.
+ * Push отправляется **после** письма — иначе упавшее письмо оставляло бы строку
+ * в долгу, и следующая минута слала бы push заново. При закрытом гейте
+ * отправитель отвечает «не отправляли», и письмо с той же кнопкой доходит
+ * по-прежнему.
  */
 export async function remindAboutClosingWindow(
   options: NotifyReservationOptions = {},
 ): Promise<number> {
   const { sendEmail } = await import("@/lib/email");
+  const { sendPushToUser } = await import("@/lib/push/send");
   const { emailLink, emailText } = await import("@/lib/email-i18n");
   const send =
     options.sendTo ??
@@ -750,20 +753,33 @@ export async function remindAboutClosingWindow(
     });
     if (!full) continue;
 
+    const t = await emailText(full.user.preferredLocale);
+    const minutes = Math.max(
+      1,
+      Math.round((reservation.windowEnd.getTime() - Date.now()) / 60_000),
+    );
+    const pushMessage = {
+      title: t.text("reservationClosing.subject", { point: full.point.name }),
+      body: t.text("reservationClosing.body", {
+        point: full.point.name,
+        city: full.point.city ?? "",
+        minutes: String(minutes),
+      }),
+      url: `${base}/${t.locale}/me/bookings`,
+    };
+
     const to = full.user.emailVerified ? full.user.email : null;
     if (!to) {
-      // Nothing to retry.
+      // Почты нет — остаётся телефон. Ушёл push, значит водителю сказали;
+      // не ушёл — повторять всё равно нечего, и строка закрывается.
+      const push = await sendPushToUser(reservation.userId, pushMessage);
       await markExtendReminded(reservation.id);
+      if (push.sent > 0) told += 1;
       continue;
     }
 
     try {
-      const t = await emailText(full.user.preferredLocale);
-      const minutes = Math.max(
-        1,
-        Math.round((reservation.windowEnd.getTime() - Date.now()) / 60_000),
-      );
-      const subject = t.text("reservationClosing.subject", { point: full.point.name });
+      const subject = pushMessage.title;
       const html = t.layout(
         t.html("reservationClosing.body", {
           point: full.point.name,
@@ -773,6 +789,9 @@ export async function remindAboutClosingWindow(
         ...emailLink(`${base}/${t.locale}/me/bookings`, t.html("reservationClosing.cta")),
       );
       await send(to, subject, html);
+      // После письма: упавший push письма не отменяет и строку в долгу не
+      // оставляет, иначе следующая минута отправила бы его заново.
+      await sendPushToUser(reservation.userId, pushMessage);
       await markExtendReminded(reservation.id);
       told += 1;
     } catch (err) {

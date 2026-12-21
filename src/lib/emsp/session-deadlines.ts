@@ -21,7 +21,8 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { writeAudit } from "@/lib/exchange/audit";
 import { sendEmail } from "@/lib/email";
-import { hubRoamingOpen, pushOpen } from "@/lib/exchange/gates";
+import { hubRoamingOpen } from "@/lib/exchange/gates";
+import { pushChannel, sendPushToUser } from "@/lib/push/send";
 import { prisma } from "@/lib/prisma";
 
 import { acquiring } from "./payment-port";
@@ -248,8 +249,14 @@ async function noticeDelay(
     });
     channels.push("email");
   }
-  // §25 — пуш ждёт ключей APNs и FCM, их даёт владелец.
-  if (pushOpen()) channels.push("push");
+  // §25 — push водителю. В перечень каналов он попадает по итогу отправки:
+  // при закрытом гейте отправитель отвечает «не отправляли», а не падает.
+  const push = await sendPushToUser(input.userId, {
+    title: "Оператор ещё не прислал итог зарядки",
+    body: "Сумма остаётся удержанной и не списана: списываем только по итогу оператора.",
+    url: `${BASE}/ru/app/roaming/s/${input.rowId}`,
+  });
+  channels.push(...pushChannel(push));
 
   await prisma.$transaction(async (tx) => {
     await tx.roamingSession.update({

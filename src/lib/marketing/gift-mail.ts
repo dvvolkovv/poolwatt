@@ -15,15 +15,15 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { emailLink, emailText } from "@/lib/email-i18n";
 import { num } from "@/lib/exchange/decimal";
-import { pushOpen } from "@/lib/exchange/gates";
+import { sendPushToUser, pushChannel } from "@/lib/push/send";
 
 const BASE = process.env.NEXTAUTH_URL ?? "https://poolwatt.com";
 
 export interface GiftNotifyOptions {
   /** Injected by tests so no mail leaves the machine. */
   sendTo?: (to: string, subject: string, html: string) => Promise<void>;
-  /** Overrides the push gate, for tests. */
-  pushIsOpen?: boolean;
+  /** Подставляется тестами: настоящая отправка ходит к Firebase. */
+  sendPushTo?: typeof sendPushToUser;
   limit?: number;
 }
 
@@ -47,7 +47,7 @@ export async function tellClientAboutGift(
       where: { id: grantId },
       include: {
         operator: { select: { displayName: true } },
-        user: { select: { email: true, emailVerified: true, preferredLocale: true } },
+        user: { select: { id: true, email: true, emailVerified: true, preferredLocale: true } },
       },
     });
     if (!grant || grant.notifiedAt) return [];
@@ -82,9 +82,19 @@ export async function tellClientAboutGift(
 
     await send(to, subject, html);
 
-    const channels = ["email"];
-    // US-41 asks for a push. Until the keys exist it is not pretended to.
-    if (options.pushIsOpen ?? pushOpen()) channels.push("push");
+    // US-41 просит и push. В перечень каналов он попадает **по итогу**
+    // отправки, а не по открытому гейту: до 21.12 здесь писалось «push», когда
+    // отправлять было нечем, и строка журнала утверждала, что человеку
+    // сказали.
+    const push = await (options.sendPushTo ?? sendPushToUser)(grant.user.id, {
+      title: subject,
+      body: t.text("gift.subject", {
+        kwh: String(amount),
+        network: grant.operator.displayName,
+      }),
+      url,
+    });
+    const channels = ["email", ...pushChannel(push)];
 
     await prisma.promoGrant.update({
       where: { id: grantId },

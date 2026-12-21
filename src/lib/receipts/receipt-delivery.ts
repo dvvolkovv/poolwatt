@@ -15,7 +15,7 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { emailText, escapeHtml } from "@/lib/email-i18n";
-import { pushOpen } from "@/lib/exchange/gates";
+import { pushChannel, sendPushToUser } from "@/lib/push/send";
 import type { ReceiptDocument } from "./receipt-document";
 import { readReceiptDocument } from "./receipt-store";
 
@@ -25,7 +25,8 @@ export interface DeliveryOptions {
   /** Injected by tests so no mail leaves the machine. */
   sendTo?: (to: string, subject: string, html: string) => Promise<void>;
   /** Overrides the push gate, for tests. */
-  pushIsOpen?: boolean;
+  /** Подставляется тестами: настоящая отправка ходит к Firebase. */
+  sendPushTo?: typeof sendPushToUser;
 }
 
 export interface DeliveryResult {
@@ -56,6 +57,10 @@ export async function deliverReceipt(
         number: true,
         deliveredAt: true,
         breakdown: true,
+        // Для короткой строки уведомления: объём и сумма, без документа.
+        totalKwh: true,
+        totalFiat: true,
+        currency: true,
         payment: { select: { wallet: { select: { owner: recipientSelect } } } },
         reservation: { select: { user: recipientSelect } },
         trade: {
@@ -104,11 +109,16 @@ export async function deliverReceipt(
       }
     }
 
-    // §25 — push needs keys only the owner can obtain (gates.pushOpen).
-    const push = options.pushIsOpen ?? pushOpen();
-    if (user.receiptPush && push) {
-      await sendPush(user.id, receipt.number ?? receipt.id);
-      channels.push("push");
+    // §46 — чек на телефон. Канал пишется по итогу отправки: при закрытом
+    // гейте отправитель отвечает «не отправляли», а чек всё равно лежит в
+    // кошельке и уходит письмом.
+    if (user.receiptPush) {
+      const push = await (options.sendPushTo ?? sendPushToUser)(user.id, {
+        title: `[Poolwatt] ${receipt.number ?? receipt.id}`,
+        body: receiptPushBody(receipt),
+        url: `${BASE}/ru/me/wallet/receipts/${receipt.id}`,
+      });
+      channels.push(...pushChannel(push));
     }
 
     await prisma.receipt.update({
@@ -220,7 +230,9 @@ export async function receiptEmail(
   return { subject, html };
 }
 
-/** Reached only once the owner supplies APNs and FCM keys (gates.pushOpen). */
-async function sendPush(userId: string, number: string): Promise<void> {
-  console.warn(`[receipts] push is open but no provider is wired yet: ${userId} ${number}`);
+/** Короткая строка чека для уведомления: сумма и объём, без ссылок и HTML. */
+function receiptPushBody(receipt: { totalKwh: unknown; totalFiat: unknown; currency: string }): string {
+  const kwh = Number(receipt.totalKwh ?? 0);
+  const total = Number(receipt.totalFiat ?? 0);
+  return `${kwh.toFixed(3)} кВт·ч, ${total.toFixed(2)} ${receipt.currency}`;
 }

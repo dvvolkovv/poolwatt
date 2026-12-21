@@ -192,16 +192,28 @@ describe("deliverReceipt", () => {
     ).resolves.toEqual({ channels: [] });
   });
 
-  it("records push only when the owner has supplied the keys", async () => {
+  it("пишет «push» только тогда, когда уведомление правда ушло", async () => {
     const receipt = await makeReceipt();
-    const closed = await deliverReceipt(receipt.id, { sendTo: async () => {}, pushIsOpen: false });
+    const closed = await deliverReceipt(receipt.id, {
+      sendTo: async () => {},
+      sendPushTo: async () => ({
+        sent: 0,
+        failed: 0,
+        revoked: 0,
+        skipped: "gate-closed" as const,
+        errors: [],
+      }),
+    });
     expect(closed.channels).toEqual(["email"]);
 
     await prisma.receipt.update({
       where: { id: receipt.id },
       data: { deliveredAt: null, deliveryChannels: [] },
     });
-    const open = await deliverReceipt(receipt.id, { sendTo: async () => {}, pushIsOpen: true });
+    const open = await deliverReceipt(receipt.id, {
+      sendTo: async () => {},
+      sendPushTo: async () => ({ sent: 1, failed: 0, revoked: 0, skipped: null, errors: [] }),
+    });
     expect(open.channels).toEqual(["email", "push"]);
   });
 
