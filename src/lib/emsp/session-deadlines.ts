@@ -45,6 +45,7 @@ export type DeadlineRow = {
   updatedAt: Date;
   delayNoticeAt: Date | null;
   hubEscalatedAt: Date | null;
+  stopCommandAt: Date | null;
   hasCdr: boolean;
 };
 
@@ -63,6 +64,13 @@ export function sinceFor(row: DeadlineRow): Date {
 export function pendingActions(row: DeadlineRow, now: Date): DueAction[] {
   // Итог пришёл — сроки сеанса кончились, о чём бы ни говорили часы.
   if (row.hasCdr) return [];
+
+  // Останов часов не ждёт: решение остановить уже принято приёмником
+  // уведомлений, осталось сказать об этом хабу. Отметка — чтобы сказать один
+  // раз: повтор команды меняет мир.
+  if (row.status === "STOPPING") {
+    return row.stopCommandAt === null ? ["sendStop"] : [];
+  }
 
   const due = dueActions({ state: row.status, since: sinceFor(row) }, now);
 
@@ -88,7 +96,11 @@ export async function databaseNow(db: Db = prisma): Promise<Date> {
   return rows[0].now;
 }
 
-/** Состояния, у которых сроки вообще бывают. */
+/**
+ * Состояния, у которых сроки вообще бывают. STOPPING сюда не входит: команду
+ * остановки шлёт адаптер (`oicp/stop-commands.ts`), потому что ядро шлюза
+ * знает про протокол ровно один раз — так обещает документ архитектуры.
+ */
 const WATCHED: RoamingSessionState[] = ["STARTING", "COMPLETED"];
 
 const BASE = process.env.NEXTAUTH_URL ?? "https://poolwatt.com";
@@ -98,7 +110,13 @@ export async function runSessionDeadlines(
   deps: { send?: typeof sendEmail } = {},
 ): Promise<DeadlineReport> {
   const now = await databaseNow();
-  const report: DeadlineReport = { now, cancelled: [], notified: [], escalated: [], failed: [] };
+  const report: DeadlineReport = {
+    now,
+    cancelled: [],
+    notified: [],
+    escalated: [],
+    failed: [],
+  };
 
   // При закрытом гейте память сеанса сама отказывается двигать строки
   // (`updateSession`), и живых сеансов при нём не заводится. Закрой владелец
@@ -119,6 +137,7 @@ export async function runSessionDeadlines(
       endedAt: true,
       delayNoticeAt: true,
       hubEscalatedAt: true,
+      stopCommandAt: true,
       cdr: { select: { id: true } },
       hold: { select: { id: true, status: true } },
     },
@@ -136,6 +155,7 @@ export async function runSessionDeadlines(
         updatedAt: row.updatedAt,
         delayNoticeAt: row.delayNoticeAt,
         hubEscalatedAt: row.hubEscalatedAt,
+        stopCommandAt: row.stopCommandAt,
         hasCdr: row.cdr !== null,
       },
       now,

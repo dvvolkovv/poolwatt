@@ -123,7 +123,12 @@ export function applyEvent(
 }
 
 /** Что делать по истечении срока. Решает вызывающий; машина только отвечает. */
-export type DueAction = "cancelAndRelease" | "notifyDelay" | "askHub";
+/**
+ * `sendStop` стоит в этом перечне особняком: он не по часам, а по состоянию —
+ * сеанс в STOPPING, которому команда остановки ещё не уходила. Поэтому
+ * `dueActions` его не возвращает никогда, а решает о нём `pendingActions`.
+ */
+export type DueAction = "cancelAndRelease" | "notifyDelay" | "askHub" | "sendStop";
 
 export type SessionClock = {
   state: RoamingSessionState;

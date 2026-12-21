@@ -53,6 +53,7 @@ import { hubRoamingOpen } from "@/lib/exchange/gates";
 import { PRIMARY_HUB_ID } from "@/lib/emsp/hubs";
 import { pullCatalogue, pullPricing, pullStatuses } from "@/lib/emsp/oicp/sync";
 import { runSessionDeadlines } from "@/lib/emsp/session-deadlines";
+import { runStopCommands } from "@/lib/emsp/oicp/stop-commands";
 import {
   freshnessLine,
   readStuckSessions,
@@ -561,6 +562,25 @@ export async function runRoamingDeadlines(): Promise<void> {
 }
 
 /**
+ * Команда остановки сеансам, у которых исчерпано удержание (порог 100 % ТЗ).
+ * Решение принял приёмник уведомлений, а исходящий вызов делается отсюда: в
+ * ответе хабу чужой узел может молчать тридцать секунд.
+ */
+export async function runRoamingStopCommands(): Promise<void> {
+  try {
+    const report = await runStopCommands();
+    if (report.stopped.length > 0 || report.failed.length > 0) {
+      log(`roaming stop commands: ${report.stopped.length} sent, ${report.failed.length} failed`);
+      for (const failure of report.failed) {
+        log(`roaming stop commands: ${failure.sessionId} — ${failure.reason}`);
+      }
+    }
+  } catch (err) {
+    console.error("[worker] roaming stop commands failed:", err);
+  }
+}
+
+/**
  * Возраст последней удачной выгрузки и сеансы без итога — обе величины раздела
  * «Мониторинг» документа архитектуры. Источник правды один: журнал обмена.
  */
@@ -596,6 +616,10 @@ async function main() {
     void runTileWarm();
     // Этап 1, 1.1.10 — порог ТЗ в 60 секунд мельче минуты не бывает.
     void runRoamingDeadlines();
+    // Этап 1 — остановка на 100 % удержания. О стоимости мы узнаём только из
+    // очередного уведомления хаба, а они приходят раз в несколько минут:
+    // минута воркера на этом фоне не видна.
+    void runRoamingStopCommands();
   });
 
   // Этап 1, 1.1.9 — доступность чужих точек: выгрузка ТЗ «каждые 5 минут».

@@ -1,7 +1,7 @@
 // Приём уведомлений и итоговых записей — с базой. На боевом боксе не
 // прогоняется: `poolwatt_test` там в одном Postgres с боевой базой.
 
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 
@@ -201,6 +201,63 @@ describe("приём уведомлений станции", () => {
     expect(Number(row.energyKwh)).toBe(20);
     expect(Number(row.driverCost)).toBe(6.61);
     expect(result.journal.error).toMatch(/тариф/i);
+  });
+
+  it("80 % удержания — одно письмо и одна строка журнала, второе уведомление — ни одного", async () => {
+    // Холд 10, тариф 0,50, ставка 18 %: 14 кВт·ч — это 8,26, то есть 82,6 %.
+    await prisma.user.update({
+      where: { id: userId },
+      data: { email: `${PREFIX}driver@test.local`, emailVerified: new Date() },
+    });
+    await session("CHARGING", { markup: { percent: 18 } }, 10);
+    const send = vi.fn();
+
+    const first = await receiveChargingNotification(
+      { Type: "Progress", SessionID: SESSION_ID, EvseID: EVSE_ID, ConsumedEnergyProgress: 14 },
+      OPEN,
+      prisma,
+      { send },
+    );
+
+    expect(first.body).toMatchObject({ Result: true });
+    expect(send).toHaveBeenCalledTimes(1);
+    const row = await stored();
+    expect(row.holdWarnedAt).not.toBeNull();
+    expect(row.status).toBe("CHARGING");
+
+    const audit = await prisma.auditLog.findMany({
+      where: { entity: "RoamingSession", entityId: row.id, action: "roaming.hold.warned" },
+    });
+    expect(audit).toHaveLength(1);
+
+    // 88,5 % — порог тот же самый, и говорить о нём второй раз незачем.
+    await receiveChargingNotification(
+      { Type: "Progress", SessionID: SESSION_ID, EvseID: EVSE_ID, ConsumedEnergyProgress: 15 },
+      OPEN,
+      prisma,
+      { send },
+    );
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("100 % удержания — сеанс уходит в останов с названной причиной", async () => {
+    // 20 кВт·ч — это 11,80 при холде 10: дальше заряжать нельзя.
+    await session("CHARGING", { markup: { percent: 18 } }, 10);
+
+    const result = await receiveChargingNotification(
+      { Type: "Progress", SessionID: SESSION_ID, EvseID: EVSE_ID, ConsumedEnergyProgress: 20 },
+      OPEN,
+      prisma,
+      { send: vi.fn() },
+    );
+
+    expect(result.body).toMatchObject({ Result: true });
+    const row = await stored();
+    expect(row.status).toBe("STOPPING");
+    expect(row.closeReason).toMatch(/удержание исчерпано/i);
+    // Команду хабу шлёт прогон сроков: внутри ответа хабу чужой узел может
+    // молчать тридцать секунд.
+    expect(row.stopCommandAt).toBeNull();
   });
 
   it("объём назад не едет: уведомления приходят не по порядку", async () => {

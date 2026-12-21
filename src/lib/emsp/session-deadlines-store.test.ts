@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 import { PRIMARY_HUB_ID } from "./hubs";
 import { openSession } from "./session-store";
+import { runStopCommands } from "./oicp/stop-commands";
 import { databaseNow, runSessionDeadlines } from "./session-deadlines";
 
 const HUB = PRIMARY_HUB_ID;
@@ -29,15 +30,25 @@ async function cleanup() {
   await prisma.roamingSession.deleteMany({
     where: { hubId: HUB, sessionId: { startsWith: PREFIX } },
   });
+  await prisma.hubMessage.deleteMany({ where: { correlationId: { startsWith: PREFIX } } });
   await prisma.user.deleteMany({ where: { username: { startsWith: PREFIX } } });
+}
+
+/** Ответ хаба «команду принял». */
+function acceptedAck(sessionId: string): Response {
+  return new Response(JSON.stringify({ Result: true, SessionID: sessionId, StatusCode: { Code: "000" } }), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 async function session(args: {
   name: string;
-  status: "STARTING" | "COMPLETED";
+  status: "STARTING" | "COMPLETED" | "STOPPING";
   ageMs: number;
   delayNoticeAt?: Date | null;
   hubEscalatedAt?: Date | null;
+  stopCommandAt?: Date | null;
 }) {
   const sessionId = `${PREFIX}${args.name}`;
   const { session: row } = await openSession(
@@ -53,6 +64,7 @@ async function session(args: {
       endedAt: args.status === "COMPLETED" ? at : null,
       delayNoticeAt: args.delayNoticeAt ?? null,
       hubEscalatedAt: args.hubEscalatedAt ?? null,
+      stopCommandAt: args.stopCommandAt ?? null,
     },
   });
 }
@@ -185,6 +197,65 @@ describe("24 и 48 часов без итоговой записи", () => {
     expect(send).not.toHaveBeenCalled();
     expect(report.notified).toEqual([`${PREFIX}waiting`]);
     expect((await stored("waiting")).delayNoticeAt).not.toBeNull();
+  });
+});
+
+describe("удержание исчерпано: команда остановки", () => {
+  it("сеанс в останове получает команду хабу, и ровно одну", async () => {
+    const row = await session({ name: "stopping", status: "STOPPING", ageMs: MINUTE });
+    const fetchMock = vi.fn<typeof fetch>(async () => acceptedAck(`${PREFIX}stopping`));
+
+    const first = await runStopCommands(OPEN, { fetch: fetchMock });
+
+    expect(first.stopped).toEqual([`${PREFIX}stopping`]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("authorize-remote/stop");
+    expect((await stored("stopping")).stopCommandAt).not.toBeNull();
+
+    const audit = await prisma.auditLog.findFirst({
+      where: { entity: "RoamingSession", entityId: row.id, action: "roaming.session.stop.commanded" },
+    });
+    expect(audit).not.toBeNull();
+
+    // Повтор команды меняет мир: второй прогон её не шлёт.
+    const second = await runStopCommands(OPEN, { fetch: fetchMock });
+    expect(second.stopped).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("хаб молчит — отметка не ставится, следующая минута пробует снова", async () => {
+    await session({ name: "stopping", status: "STOPPING", ageMs: MINUTE });
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new Error("соединение оборвалось"))
+      .mockResolvedValue(acceptedAck(`${PREFIX}stopping`));
+
+    const first = await runStopCommands(OPEN, { fetch: fetchMock });
+
+    expect(first.stopped).toEqual([]);
+    expect(first.failed[0]).toMatchObject({ action: "sendStop" });
+    expect((await stored("stopping")).stopCommandAt).toBeNull();
+
+    const second = await runStopCommands(OPEN, { fetch: fetchMock });
+    expect(second.stopped).toEqual([`${PREFIX}stopping`]);
+    expect((await stored("stopping")).stopCommandAt).not.toBeNull();
+  });
+
+  it("хаб отказал — отметки тоже нет: зарядка идёт и деньги растут", async () => {
+    await session({ name: "stopping", status: "STOPPING", ageMs: MINUTE });
+    const fetchMock = vi.fn<typeof fetch>(
+      async () =>
+        new Response(JSON.stringify({ Result: false, StatusCode: { Code: "200" } }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    );
+
+    const report = await runStopCommands(OPEN, { fetch: fetchMock });
+
+    expect(report.stopped).toEqual([]);
+    expect(report.failed[0]?.reason).toMatch(/станция недоступна/i);
+    expect((await stored("stopping")).stopCommandAt).toBeNull();
   });
 });
 

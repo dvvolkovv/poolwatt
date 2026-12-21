@@ -12,6 +12,10 @@
 
 import { randomUUID } from "node:crypto";
 
+import { sendEmail } from "@/lib/email";
+import { writeAudit } from "@/lib/exchange/audit";
+import { pushOpen } from "@/lib/exchange/gates";
+
 import { readTariffForEvse, TariffAmbiguousError, UnknownEvseError } from "../catalogue";
 import { driverCost, markupRateOf } from "../driver-cost";
 import { PRIMARY_HUB_ID } from "../hubs";
@@ -22,6 +26,7 @@ import {
   InvalidTransitionError,
   applyEvent,
 } from "../session-state";
+import { HOLD_WARN_RATIO } from "../session-view";
 import { UnknownSessionError, ingestCdr, updateSession } from "../session-store";
 import { type ChargingPeriod, TariffUnknownError, priceTariff } from "../tariff";
 import { prisma } from "@/lib/prisma";
@@ -215,6 +220,7 @@ export async function receiveChargingNotification(
   raw: Record<string, unknown>,
   env: Env = process.env,
   db: Db = prisma,
+  deps: { send?: typeof sendEmail } = {},
 ): Promise<InboundResult> {
   const hubId = PRIMARY_HUB_ID;
   const action = "chargingNotification";
@@ -281,16 +287,27 @@ export async function receiveChargingNotification(
 
   const priced = energyKwh === undefined ? null : await priceSoFar({ session, note, energyKwh, env, db });
 
+  const hold = Number(session.holdAmount);
+  const ratio = priced?.total !== undefined && hold > 0 ? priced.total / hold : null;
+  // 100 % удержания — зарядку заканчиваем мы. Событие применяется только там,
+  // где машина состояний его принимает: по «кабель вынут» сеанс и так уходит
+  // в завершение, и подменять это нечем.
+  const exhausted = ratio !== null && ratio >= 1 && plan.event === null;
+
   try {
     await updateSession(
       {
         hubId,
         sessionId: note.sessionId,
-        event: plan.event ?? undefined,
+        event: exhausted ? "holdExhausted" : (plan.event ?? undefined),
         energyKwh,
         driverCost: priced?.total,
         lastSeenAt: new Date(),
-        closeReason: note.type === "Error" ? (note.errorType ?? "station error") : undefined,
+        closeReason: exhausted
+          ? "удержание исчерпано"
+          : note.type === "Error"
+            ? (note.errorType ?? "station error")
+            : undefined,
       },
       env,
       db,
@@ -307,6 +324,22 @@ export async function receiveChargingNotification(
     });
   }
 
+  const warned =
+    ratio !== null && ratio >= HOLD_WARN_RATIO && session.holdWarnedAt === null
+      ? await warnHoldUsed(
+          {
+            rowId: session.id,
+            sessionId: note.sessionId,
+            userId: session.userId,
+            currency: session.currency,
+            total: priced?.total ?? 0,
+            holdAmount: hold,
+          },
+          db,
+          deps,
+        )
+      : null;
+
   return accept({
     module: "Sessions",
     action,
@@ -314,8 +347,84 @@ export async function receiveChargingNotification(
     note:
       energyKwh === undefined && note.energyKwh !== null
         ? `объём ${note.energyKwh} меньше сохранённого ${stored}: не тронут`
-        : (priced?.reason ?? null),
+        : [priced?.reason ?? null, exhausted ? "удержание исчерпано: сеанс переведён в останов" : null, warned]
+            .filter(Boolean)
+            .join("; ") || null,
   });
+}
+
+/**
+ * 80 % удержания — предупреждение водителю. Требование ТЗ, и разговор о
+ * деньгах, поэтому строка в `AuditLog` обязательна.
+ *
+ * Отметка `holdWarnedAt` ставится **после** письма и в одной транзакции со
+ * строкой журнала: отметка без письма потеряла бы предупреждение навсегда, а
+ * письмо каждую минуту — то же самое, от чего отметка и заведена.
+ * Не удалось отправить — отметки нет, причина уходит в журнал обмена, а
+ * уведомление всё равно принимается: зарядка идёт.
+ */
+async function warnHoldUsed(
+  input: {
+    rowId: string;
+    sessionId: string;
+    userId: string;
+    currency: string;
+    total: number;
+    holdAmount: number;
+  },
+  db: Db,
+  deps: { send?: typeof sendEmail },
+): Promise<string | null> {
+  const send = deps.send ?? sendEmail;
+  const user = await db.user.findUnique({
+    where: { id: input.userId },
+    select: { email: true, emailVerified: true },
+  });
+
+  const channels: string[] = [];
+  try {
+    if (user?.email && user.emailVerified) {
+      await send({
+        to: user.email,
+        subject: "[Poolwatt] Удержано 80 % суммы зарядки",
+        html: `
+          <p>Зарядка подошла к 80 % удержанной суммы:
+             ${input.total.toFixed(2)} ${input.currency} из
+             ${input.holdAmount.toFixed(2)} ${input.currency}.</p>
+          <p>На ста процентах мы остановим зарядку сами — заряжать дальше
+             нечем.</p>
+        `,
+      });
+      channels.push("email");
+    }
+    // §25 — пуш ждёт ключей APNs и FCM, их даёт владелец.
+    if (pushOpen()) channels.push("push");
+  } catch (error) {
+    return `о 80 % удержания сказать не удалось: ${(error as Error).message}`;
+  }
+
+  await db.$transaction(async (tx) => {
+    await tx.roamingSession.update({
+      where: { id: input.rowId },
+      data: { holdWarnedAt: new Date() },
+    });
+    await writeAudit(tx, {
+      actor: "system:roaming",
+      entity: "RoamingSession",
+      entityId: input.rowId,
+      action: "roaming.hold.warned",
+      after: {
+        sessionId: input.sessionId,
+        channels,
+        percent: 80,
+        driverCost: input.total.toFixed(2),
+        holdAmount: input.holdAmount.toFixed(2),
+        currency: input.currency,
+      },
+    });
+  });
+
+  return channels.length === 0 ? "о 80 % удержания сказать нечем: подтверждённой почты нет" : null;
 }
 
 /** `eRoamingChargeDetailRecord` — итоговая запись сеанса. */

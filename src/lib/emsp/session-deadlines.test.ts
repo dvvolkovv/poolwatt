@@ -20,6 +20,7 @@ function row(over: Partial<DeadlineRow> = {}): DeadlineRow {
     updatedAt: new Date(NOW.getTime() - 5 * MINUTE),
     delayNoticeAt: null,
     hubEscalatedAt: null,
+    stopCommandAt: null,
     hasCdr: false,
     ...over,
   };
@@ -94,9 +95,32 @@ describe("что по сеансу ещё не сделано", () => {
     expect(pendingActions(settled, NOW)).toEqual([]);
   });
 
-  it("у зарядки, останова и расчёта сроков нет", () => {
-    for (const status of ["CHARGING", "STOPPING", "SETTLED", "PAYMENT_DUE", "FAILED"] as const) {
+  it("у зарядки и расчёта сроков нет", () => {
+    for (const status of ["CHARGING", "SETTLED", "PAYMENT_DUE", "FAILED"] as const) {
       expect(pendingActions(row({ status }), NOW), status).toEqual([]);
     }
+  });
+});
+
+describe("останов ждёт команды, а не часов", () => {
+  it("сеанс в останове без отметки — команду надо послать", () => {
+    // Решение остановить принял приёмник уведомлений: удержание исчерпано.
+    // Исходящий вызов делает прогон, потому что внутри ответа хабу чужой узел
+    // может молчать тридцать секунд.
+    expect(pendingActions(row({ status: "STOPPING" }), NOW)).toEqual(["sendStop"]);
+  });
+
+  it("команда уже ушла — второй раз не посылаем: повтор меняет мир", () => {
+    const sent = row({ status: "STOPPING", stopCommandAt: new Date(NOW.getTime() - MINUTE) });
+    expect(pendingActions(sent, NOW)).toEqual([]);
+  });
+
+  it("часы тут ни при чём: и свежий останов ждёт команды", () => {
+    const fresh = row({ status: "STOPPING", createdAt: new Date(NOW.getTime() - 1000) });
+    expect(pendingActions(fresh, NOW)).toEqual(["sendStop"]);
+  });
+
+  it("итог уже пришёл — останавливать нечего", () => {
+    expect(pendingActions(row({ status: "STOPPING", hasCdr: true }), NOW)).toEqual([]);
   });
 });
