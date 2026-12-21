@@ -151,7 +151,8 @@ describe("pullCatalogue", () => {
     });
 
     expect(out.parties).toHaveLength(1);
-    expect(out.parties[0].result.upserted).toBe(1);
+    expect(out.parties[0].locations).toBe(1);
+    expect(out.records).toBe(2);
     expect(out.skipped).toHaveLength(1);
     expect(out.skipped[0].evseId).toBe("SK*ABC*E999");
 
@@ -216,5 +217,122 @@ describe("pullPricing", () => {
     // 23,456 × 0,39 = 9,14784 → 9,15
     expect(price.cpoTotal).toBe(9.15);
     expect(price.currency).toBe("EUR");
+  });
+});
+
+describe("pullCatalogue — приём частями", () => {
+  /** Выгрузка одного оператора на `count` точек. */
+  function manyEvses(count: number, options: { operatorLast?: boolean } = {}) {
+    const records = Array.from({ length: count }, (_, i) => ({
+      EvseID: `SK*ABC*E${1000 + i}`,
+      ChargingPoolID: `SK*ABC*P${i}`,
+      Address: {
+        Country: "SVK",
+        City: "Bratislava",
+        Street: "Einsteinova",
+        HouseNum: String(i),
+      },
+      GeoCoordinates: { DecimalDegree: { Latitude: "48.1234", Longitude: "17.1056" } },
+      Plugs: ["Type 2 Outlet"],
+    }));
+
+    const wrapper = options.operatorLast
+      ? { EvseDataRecord: records, OperatorID: "SK*ABC", OperatorName: "Nabíjačky s.r.o." }
+      : { OperatorID: "SK*ABC", OperatorName: "Nabíjačky s.r.o.", EvseDataRecord: records };
+
+    return { EvseData: { OperatorEvseData: [wrapper] } };
+  }
+
+  it("принимает выгрузку, которая больше пачки", async () => {
+    const out = await pullCatalogue({ hubId: HUB, batchSize: 7 }, OPEN_ENV, {
+      fetch: responder([manyEvses(20)]),
+    });
+
+    expect(out.records).toBe(20);
+    expect(out.parties[0].locations).toBe(20);
+    expect(await prisma.roamingLocation.count({ where: { hubId: HUB } })).toBe(20);
+  });
+
+  it("станции, которой в выгрузке больше нет, ставит отметку снятия", async () => {
+    await pullCatalogue({ hubId: HUB, batchSize: 3 }, OPEN_ENV, {
+      fetch: responder([manyEvses(5)]),
+    });
+
+    const out = await pullCatalogue({ hubId: HUB, batchSize: 3 }, OPEN_ENV, {
+      fetch: responder([manyEvses(3)]),
+    });
+
+    expect(out.swept.locations).toBe(2);
+    const gone = await prisma.roamingLocation.findMany({
+      where: { hubId: HUB, removedAt: { not: null } },
+    });
+    expect(gone.map((row) => row.locationId).sort()).toEqual(["pool:SK*ABC*P3", "pool:SK*ABC*P4"]);
+  });
+
+  it("оборванный поток ничего не снимает: принятое остаётся, уборки нет", async () => {
+    await pullCatalogue({ hubId: HUB, batchSize: 3 }, OPEN_ENV, {
+      fetch: responder([manyEvses(5)]),
+    });
+
+    const torn = JSON.stringify(manyEvses(5)).slice(0, 400);
+    await expect(
+      pullCatalogue({ hubId: HUB, batchSize: 1, retries: 0 }, OPEN_ENV, {
+        fetch: vi.fn().mockResolvedValue(new Response(torn, { status: 200 })),
+      }),
+    ).rejects.toThrow();
+
+    const alive = await prisma.roamingLocation.count({
+      where: { hubId: HUB, removedAt: null },
+    });
+    expect(alive).toBe(5);
+  });
+
+  it("пустая выгрузка каталог не сокращает", async () => {
+    await pullCatalogue({ hubId: HUB, batchSize: 3 }, OPEN_ENV, {
+      fetch: responder([manyEvses(5)]),
+    });
+
+    const out = await pullCatalogue({ hubId: HUB }, OPEN_ENV, {
+      fetch: responder([{ EvseData: { OperatorEvseData: [{ OperatorID: "SK*ABC", EvseDataRecord: [] }] } }]),
+    });
+
+    expect(out.records).toBe(0);
+    expect(out.swept).toEqual({ locations: 0, evses: 0, connectors: 0 });
+    expect(await prisma.roamingLocation.count({ where: { hubId: HUB, removedAt: null } })).toBe(5);
+  });
+
+  it("ответ без нужного ключа — отказ разбора, а не «станций нет»", async () => {
+    await expect(
+      pullCatalogue({ hubId: HUB, retries: 0 }, OPEN_ENV, {
+        fetch: responder([{ content: { Result: true } }]),
+      }),
+    ).rejects.toThrow(/EvseDataRecord/);
+  });
+
+  it("имя стороны после массива записей выгрузку не ломает", async () => {
+    const out = await pullCatalogue({ hubId: HUB, batchSize: 3 }, OPEN_ENV, {
+      fetch: responder([manyEvses(10, { operatorLast: true })]),
+    });
+
+    expect(out.records).toBe(10);
+    expect(out.skippedTotal).toBe(0);
+    expect(out.parties[0].party.partyId).toBe("ABC");
+    expect(await prisma.roamingLocation.count({ where: { hubId: HUB } })).toBe(10);
+  });
+
+  it("придерживать записи без стороны бесконечно не станет", async () => {
+    await expect(
+      pullCatalogue(
+        { hubId: HUB, batchSize: 3, unnamedLimit: 5, retries: 0 },
+        OPEN_ENV,
+        { fetch: responder([manyEvses(20, { operatorLast: true })]) },
+      ),
+    ).rejects.toThrow(/OperatorID/);
+  });
+
+  it("в ответе о выгрузке есть и байты потока", async () => {
+    const body = manyEvses(4);
+    const out = await pullCatalogue({ hubId: HUB }, OPEN_ENV, { fetch: responder([body]) });
+    expect(out.bodyBytes).toBe(Buffer.byteLength(JSON.stringify(body), "utf8"));
   });
 });

@@ -494,11 +494,11 @@ export async function runRoamingCatalogueSync(): Promise<void> {
 
   try {
     const result = await pullCatalogue({ hubId: PRIMARY_HUB_ID });
-    const upserted = result.parties.reduce((sum, p) => sum + p.result.upserted, 0);
-    const removed = result.parties.reduce((sum, p) => sum + p.result.removed, 0);
+    const upserted = result.parties.reduce((sum, p) => sum + p.locations, 0);
     log(
-      `roaming catalogue: ${result.parties.length} CPO, ${upserted} upserted, ` +
-        `${removed} gone, ${result.skipped.length} skipped`,
+      `roaming catalogue: ${result.records} record(s), ${(result.bodyBytes / 1024 / 1024).toFixed(1)} MiB streamed, ` +
+        `${result.parties.length} CPO, ${upserted} upserted, ` +
+        `${result.swept.locations} gone, ${result.skippedTotal} skipped`,
     );
   } catch (err) {
     console.error("[worker] roaming catalogue pull failed:", err);
@@ -526,10 +526,10 @@ export async function runRoamingStatusSync(): Promise<void> {
 
   try {
     const result = await pullStatuses({ hubId: PRIMARY_HUB_ID });
-    if (result.applied > 0 || result.unknownEvses.length > 0) {
+    if (result.applied > 0 || result.unknownTotal > 0) {
       log(
         `roaming statuses: ${result.applied} applied, ` +
-          `${result.unknownEvses.length} unknown EVSE(s)`,
+          `${result.unknownTotal} unknown EVSE(s)`,
       );
     }
   } catch (err) {

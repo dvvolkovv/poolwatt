@@ -62,6 +62,8 @@ export type HubStreamCall = {
 
 export type HubStreamResult = {
   records: number;
+  /** Тело без записей: по нему видно форму ответа — был ли нужный ключ вообще. */
+  envelope: unknown;
   /** Байты, пришедшие по проводу: точнее длины `JSON.stringify`. */
   bodyBytes: number;
   bodyHash: string;
@@ -190,6 +192,7 @@ export async function streamFromHub(
 
         return {
           records: result.records,
+          envelope: result.envelope,
           bodyBytes: bytes,
           bodyHash: hash.digest("hex"),
           httpStatus: response.status,
