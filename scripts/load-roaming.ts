@@ -31,16 +31,13 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import {
   applyEvseStatus,
-  syncLocations,
-  type CatalogueLocation,
-  type CatalogueParty,
 } from "@/lib/emsp/catalogue";
 import { toMeasuredCdr } from "@/lib/emsp/oicp/cdr";
 import { statusOf, toCatalogue } from "@/lib/emsp/oicp/evse-data";
-import {
-  evseDataRecordsOf,
-  evseStatusRecordsOf,
-} from "@/lib/emsp/oicp/envelope";
+import { streamJson } from "@/lib/emsp/oicp/json-stream";
+import { pullCatalogue } from "@/lib/emsp/oicp/sync";
+import type { OicpEvseDataRecord } from "@/lib/emsp/oicp/types";
+import { evseStatusRecordsOf } from "@/lib/emsp/oicp/envelope";
 import { openHold } from "@/lib/emsp/hold-store";
 import { ingestCdr, openSession } from "@/lib/emsp/session-store";
 import {
@@ -91,7 +88,6 @@ type Options = {
   inboundKey: string;
   batchSize: number;
   /** Мерить так, как приходит ответ хаба: строкой JSON, которую ещё надо разобрать. */
-  wire: boolean;
   keep: boolean;
 };
 
@@ -122,7 +118,6 @@ function options(): Options {
     baseUrl: word("base-url", "http://127.0.0.1:3000"),
     inboundKey: word("inbound-key", process.env.HUB_INBOUND_KEY ?? ""),
     batchSize: flag("batch", 1_000),
-    wire: process.argv.includes("--wire"),
     keep: process.argv.includes("--keep"),
   };
 }
@@ -226,30 +221,6 @@ function mib(bytes: number): string {
  * шаг выгрузки, и без него проба занижает и время, и пик памяти: объекты
  * генератора попадают в разбор, минуя сериализацию.
  */
-function overTheWire(
-  body: unknown,
-  wire: boolean,
-  countBytes: (size: number) => void,
-): unknown {
-  if (!wire) return body;
-  let text: string;
-  try {
-    text = JSON.stringify(body);
-  } catch (error) {
-    // `RangeError: Invalid string length` — это не сбой пробы, а ответ на её
-    // вопрос: такой ответ хаба не становится строкой JavaScript вовсе, а
-    // `postToHub` делает ровно `await response.text()`. Отличать это от
-    // нехватки кучи важно: первое не лечится размером кучи.
-    if (error instanceof RangeError) throw new BodyTooLargeError(error.message);
-    throw error;
-  }
-  countBytes(Buffer.byteLength(text, "utf8"));
-  return JSON.parse(text);
-}
-
-/** Ответ хаба больше, чем строка JavaScript. Кучей это не лечится. */
-class BodyTooLargeError extends Error {}
-
 /** Выполнить задачи пачками по `limit` штук одновременно. */
 async function inParallel<T>(
   tasks: (() => Promise<T>)[],
@@ -290,42 +261,65 @@ async function probeCatalogue(o: Options): Promise<Verdict> {
   let evses = 0;
   let skipped = 0;
   let peakHeap = 0;
+  let peakLive = 0;
   let bytes = 0;
   const perBatch = new Latencies();
-  const applyGroup = catalogueApplier(hubId);
 
-  let tooLarge: string | null = null;
   const started = Date.now();
-  try {
-    for (const batch of evseDataBatches(plan)) {
+
+  if (o.stage === "apply") {
+    // Стадия приёма идёт настоящим путём целиком: `pullCatalogue` сам читает
+    // поток, копит пачки, пишет журнал и подметает каталог после полного
+    // прогона. Подставлен только `fetch`.
+    openGate();
+    const out = await pullCatalogue({ hubId, batchSize: o.batchSize }, process.env, {
+      fetch: async () => streamedResponse(catalogueBody(plan), (size) => (bytes += size)),
+    });
+    records = out.records;
+    evses = out.parties.reduce((sum, party) => sum + party.evses, 0);
+    skipped = out.skippedTotal;
+    peakHeap = process.memoryUsage().heapUsed;
+    peakLive = liveHeap();
+    lines.push(
+      `принято станций: ${out.parties.reduce((sum, p) => sum + p.locations, 0)}, ` +
+        `сторон: ${out.parties.length}, снято уборкой: ${out.swept.locations}`,
+    );
+  } else {
+    // Стадия разбора — тот же поток и тот же перевод, но без единого обращения
+    // к базе: `streamJson` с теми же отмеченными путями, что у `pullCatalogue`,
+    // и `toCatalogue` теми же пачками.
+    let batch: OicpEvseDataRecord[] = [];
+    const translate = () => {
+      if (batch.length === 0) return;
       const at = Date.now();
-      // `--wire` добавляет шаг, который в бою есть всегда: ответ хаба приходит
-      // строкой JSON, и разбор строки стоит и времени, и памяти. Без этого шага
-      // проба меряет перевод, а не выгрузку.
-      const body = overTheWire(batch.body, o.wire, (size) => (bytes += size));
-      const parsed = evseDataRecordsOf(body);
-      const catalogue = toCatalogue(parsed, { hubId });
-      records += parsed.length;
+      const catalogue = toCatalogue(batch, { hubId });
       skipped += catalogue.skipped.length;
       evses += catalogue.groups.reduce(
-        (sum, group) =>
-          sum + group.locations.reduce((n, l) => n + l.evses.length, 0),
+        (sum, group) => sum + group.locations.reduce((n, l) => n + l.evses.length, 0),
         0,
       );
-
-      if (o.stage === "apply") {
-        for (const group of catalogue.groups) {
-          await applyGroup(group.party, group.locations);
-        }
-      }
-
+      batch = [];
       perBatch.add(Date.now() - at);
       peakHeap = Math.max(peakHeap, process.memoryUsage().heapUsed);
-    }
-  } catch (error) {
-    if (!(error instanceof BodyTooLargeError)) throw error;
-    tooLarge = error.message;
+      peakLive = Math.max(peakLive, liveHeap());
+    };
+
+    const out = await streamJson(bytesOf(catalogueBody(plan), (size) => (bytes += size)), {
+      paths: CATALOGUE_PATHS,
+      onRecord: (record) => {
+        const parent = record.parent ?? {};
+        batch.push({
+          OperatorID: parent.OperatorID as string | undefined,
+          OperatorName: parent.OperatorName as string | undefined,
+          ...(record.value as OicpEvseDataRecord),
+        });
+        if (batch.length >= o.batchSize) translate();
+      },
+    });
+    translate();
+    records = out.records;
   }
+
   const elapsed = Date.now() - started;
 
   lines.push(
@@ -337,47 +331,93 @@ async function probeCatalogue(o: Options): Promise<Verdict> {
   lines.push(
     `время: ${(elapsed / 1000).toFixed(1)} с, ${Math.round(records / (elapsed / 1000))} записей/с`,
   );
-  lines.push(`пачка по ${o.batchSize}: ${perBatch.line()}`);
-  lines.push(
-    o.wire
-      ? `тело ответа: ${mib(bytes)} JSON (разбор строки учтён)`
-      : "тело ответа: не считалось (ключ --wire добавляет разбор строки JSON)",
-  );
+  if (perBatch.count > 0) lines.push(`пачка по ${o.batchSize}: ${perBatch.line()}`);
+  lines.push(`тело ответа: ${mib(bytes)} — прочитано потоком, целиком не собиралось`);
   lines.push(`пик кучи: ${mib(peakHeap)}`);
+  lines.push(
+    peakLive > 0
+      ? `пик живого набора: ${mib(peakLive)} (после принудительной уборки мусора)`
+      : "живой набор: не мерился (прогон с NODE_OPTIONS=--expose-gc его показывает)",
+  );
   lines.push(
     `окно суточной выгрузки ${(CATALOGUE_WINDOW_MS / 60000).toFixed(0)} мин: ` +
       `${elapsed <= CATALOGUE_WINDOW_MS ? "уложилось" : "НЕ УЛОЖИЛОСЬ"}`,
   );
-  if (tooLarge) {
-    lines.push(
-      `ОТВЕТ НЕ ПРИНЯТ ВОВСЕ: ${tooLarge}. Такой ответ хаба не становится строкой ` +
-        `JavaScript, а транспорт читает тело через response.text()`,
-    );
-  }
 
   return {
-    ok: !tooLarge && elapsed <= CATALOGUE_WINDOW_MS && records === o.evses,
+    ok: elapsed <= CATALOGUE_WINDOW_MS && records === o.evses,
     lines,
   };
 }
 
 /**
- * Приём станций стороны. `syncLocations` — полная выгрузка одной стороны, и
- * второй её вызов с другой пачкой снял бы станции первой: приём по кускам
- * обязан помнить всё, что уже принято по этой стороне. Отсюда накопитель — цена
- * честности, и в отчёте пробы она видна пиком кучи.
+ * Живой набор: сколько памяти занято **после** уборки мусора. Без неё
+ * `heapUsed` говорит, насколько V8 дал куче вырасти, а не сколько мы держим, —
+ * и у потоковой выгрузки разница в сто раз. Мерится только под
+ * `NODE_OPTIONS=--expose-gc`.
  */
-function catalogueApplier(hubId: string) {
-  const applied = new Map<string, CatalogueLocation[]>();
-  return async (
-    party: CatalogueParty,
-    locations: readonly CatalogueLocation[],
-  ) => {
-    const key = `${party.countryCode}-${party.partyId}`;
-    const merged = [...(applied.get(key) ?? []), ...locations];
-    applied.set(key, merged);
-    await syncLocations({ hubId, party, locations: merged });
-  };
+function liveHeap(): number {
+  const gc = (globalThis as { gc?: () => void }).gc;
+  if (!gc) return 0;
+  gc();
+  return process.memoryUsage().heapUsed;
+}
+
+/** Отмеченные пути записей — те же, что у `pullCatalogue`. */
+const CATALOGUE_PATHS = [
+  ["EvseData", "OperatorEvseData", "*", "EvseDataRecord"],
+  ["EvseData", "EvseDataRecord"],
+] as const;
+
+/**
+ * Тело выгрузки кусками. Хаб отдаёт весь каталог одним телом, поэтому и здесь
+ * тело одно: куски — это обёртки операторов, идущие в один массив. Строкой
+ * целиком это тело не становится никогда — ровно в этом и был декабрьский
+ * `RangeError`.
+ */
+function* catalogueBody(plan: Parameters<typeof evseDataBatches>[0]): Generator<string> {
+  yield '{"content":{"EvseData":{"OperatorEvseData":[';
+  let first = true;
+  for (const batch of evseDataBatches(plan)) {
+    const envelope = batch.body as {
+      content: { EvseData: { OperatorEvseData: unknown[] } };
+    };
+    for (const operator of envelope.content.EvseData.OperatorEvseData) {
+      yield `${first ? "" : ","}${JSON.stringify(operator)}`;
+      first = false;
+    }
+  }
+  yield "]}}}";
+}
+
+function* bytesOf(
+  pieces: Iterable<string>,
+  countBytes: (size: number) => void,
+): Generator<Uint8Array> {
+  for (const piece of pieces) {
+    const chunk = new TextEncoder().encode(piece);
+    countBytes(chunk.byteLength);
+    yield chunk;
+  }
+}
+
+/** Ответ, тело которого приходит кусками: так его отдаёт и настоящий хаб. */
+function streamedResponse(
+  pieces: Iterable<string>,
+  countBytes: (size: number) => void,
+): Response {
+  const iterator = bytesOf(pieces, countBytes)[Symbol.iterator]();
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const next = iterator.next();
+      if (next.done) controller.close();
+      else controller.enqueue(next.value);
+    },
+  });
+  return new Response(body, {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 /* ─────────────────────── проба 2: поток состояний ─────────────────────── */

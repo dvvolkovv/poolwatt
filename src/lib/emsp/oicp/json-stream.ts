@@ -299,7 +299,6 @@ class Parser {
 
   private readString(final: boolean): string | typeof MORE {
     let at = this.pos + 1;
-    let plain = true;
     for (;;) {
       if (at >= this.buf.length) {
         if (!final) return MORE;
@@ -308,7 +307,6 @@ class Parser {
       const char = this.buf[at];
       if (char === '"') break;
       if (char === "\\") {
-        plain = false;
         at += 2;
         continue;
       }
@@ -318,7 +316,13 @@ class Parser {
 
     const raw = this.buf.slice(this.pos, at + 1);
     this.pos = at + 1;
-    return plain ? raw.slice(1, -1) : unescape(raw);
+    // **Собственная копия, а не срез куска.** `slice` в V8 даёт SlicedString,
+    // которая держит ссылку на родителя, — и `OperatorName` в 18 знаков,
+    // попавший в конверт, удерживал в памяти весь кусок тела, из которого
+    // вырезан. На миллионе точек это 1,25 ГиБ живого набора при конверте в 14
+    // тысяч знаков (найдено снимком кучи 21.12). `JSON.parse` строит строку
+    // заново, и заодно это те же правила экранирования, что у записей.
+    return unescape(raw);
   }
 
   /** Число, `true`, `false`, `null`. */
@@ -408,7 +412,7 @@ class Parser {
   }
 }
 
-/** Экранированная строка JSON — родным разбором: правила те же, что у записей. */
+/** Строка JSON родным разбором: и правила экранирования, и своя память. */
 function unescape(raw: string): string {
   try {
     const value = JSON.parse(raw);
