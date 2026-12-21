@@ -250,7 +250,7 @@ export async function makeSession(
     evseId?: string;
     evseRowId?: string | null;
     energyKwh?: number;
-    runningCost?: number | null;
+    driverCost?: number | null;
     holdAmount?: number;
     startedAt?: Date | null;
     lastSeenAt?: Date | null;
@@ -274,8 +274,8 @@ export async function makeSession(
       quote: input.quote ?? { markupTotal: 1.8, total: 11.8 },
       holdAmount: new Prisma.Decimal(input.holdAmount ?? 20),
       energyKwh: new Prisma.Decimal(input.energyKwh ?? 12.5),
-      runningCost:
-        input.runningCost === null ? null : new Prisma.Decimal(input.runningCost ?? 10),
+      driverCost:
+        input.driverCost === null ? null : new Prisma.Decimal(input.driverCost ?? 10),
       startedAt: input.startedAt === undefined ? new Date() : input.startedAt,
       lastSeenAt: input.lastSeenAt === undefined ? new Date() : input.lastSeenAt,
       endedAt: input.endedAt ?? null,

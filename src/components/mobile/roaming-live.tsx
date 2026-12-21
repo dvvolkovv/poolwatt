@@ -97,7 +97,7 @@ export function RoamingLive({
         <div className="flex justify-between gap-3">
           <dt className="text-muted">{labels.cost}</dt>
           <dd className="num">
-            {view.runningCost === null ? "—" : `${view.runningCost.toFixed(2)} ${currency}`}
+            {view.driverCost === null ? "—" : `${view.driverCost.toFixed(2)} ${currency}`}
           </dd>
         </div>
         <div className="flex justify-between gap-3">

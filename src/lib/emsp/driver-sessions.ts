@@ -40,7 +40,7 @@ export type DriverSessionRow = {
   currency: string;
   holdAmount: number;
   energyKwh: number;
-  runningCost: number | null;
+  driverCost: number | null;
   startedAt: Date | null;
   lastSeenAt: Date | null;
   endedAt: Date | null;
@@ -81,7 +81,7 @@ function toRow(row: NonNullable<Row>): DriverSessionRow {
     currency: row.currency,
     holdAmount: num(row.holdAmount),
     energyKwh: num(row.energyKwh),
-    runningCost: row.runningCost === null ? null : num(row.runningCost),
+    driverCost: row.driverCost === null ? null : num(row.driverCost),
     startedAt: row.startedAt,
     lastSeenAt: row.lastSeenAt,
     endedAt: row.endedAt,

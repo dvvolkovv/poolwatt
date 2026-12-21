@@ -22,7 +22,7 @@ const HEADER = [
   "evse_id",
   "status",
   "kwh",
-  "cost",
+  "driver_cost",
   "currency",
   "session_id",
 ] as const;
@@ -53,7 +53,7 @@ export function renderSessionsCsv(rows: readonly DriverSessionRow[]): string {
         row.evseId,
         row.status,
         row.energyKwh.toFixed(3),
-        row.runningCost === null ? "" : row.runningCost.toFixed(2),
+        row.driverCost === null ? "" : row.driverCost.toFixed(2),
         row.currency,
         row.sessionId,
       ]

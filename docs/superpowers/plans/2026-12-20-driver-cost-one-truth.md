@@ -17,11 +17,11 @@
 
 ## Шаг 2. Переименование поля
 
-- [ ] Миграция `runningCost` → `driverCost` с комментарием, чьи это деньги.
-- [ ] Все читатели: `session-view`, `session-store`, `driver-sessions`,
+- [x] Миграция `runningCost` → `driverCost` с комментарием, чьи это деньги.
+- [x] Все читатели: `session-view`, `session-store`, `driver-sessions`,
       `driver-sessions-csv` (колонка `driver_cost`), экраны `roaming-live` и
       истории, `tests/e2e/roaming-driver.ts`.
-- [ ] Договор `/v1`: `SessionView.driverCost`, `SessionRow.driverCost` и примеры
+- [x] Договор `/v1`: `SessionView.driverCost`, `SessionRow.driverCost` и примеры
       в `docs/integration/charging-openapi.json`; сторож договора зелёный.
 
 ## Шаг 3. Доля удержания считается от денег водителя

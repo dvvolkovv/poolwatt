@@ -80,7 +80,7 @@ describe("readChargingNotification", () => {
       EvseID: "SK*ABC*E100",
       ConsumedEnergyProgress: 11.5,
     });
-    expect("runningCost" in out).toBe(false);
+    expect("driverCost" in out).toBe(false);
   });
 
   it("незнакомый вид уведомления не выдаёт за известный", () => {

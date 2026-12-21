@@ -126,12 +126,12 @@ describe("updateSession", () => {
     await openStarted();
     await updateSession({ hubId: HUB, sessionId: "S-1", event: "startAccepted" }, OPEN_ENV);
     const session = await updateSession(
-      { hubId: HUB, sessionId: "S-1", energyKwh: 12.5, runningCost: 7.4 },
+      { hubId: HUB, sessionId: "S-1", energyKwh: 12.5, driverCost: 7.4 },
       OPEN_ENV,
     );
 
     expect(Number(session.energyKwh)).toBe(12.5);
-    expect(Number(session.runningCost)).toBe(7.4);
+    expect(Number(session.driverCost)).toBe(7.4);
     expect(session.status).toBe("CHARGING");
   });
 

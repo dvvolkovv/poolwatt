@@ -29,7 +29,7 @@ export type SessionViewInput = {
   currency: string;
   holdAmount: number;
   energyKwh: number;
-  runningCost: number | null;
+  driverCost: number | null;
   startedAt: Date | null;
   lastSeenAt: Date | null;
   endedAt: Date | null;
@@ -43,7 +43,7 @@ export type SessionView = {
   awaitingCdr: boolean;
   currency: string;
   energyKwh: number;
-  runningCost: number | null;
+  driverCost: number | null;
   holdAmount: number;
   holdUsedPercent: number | null;
   holdWarning: boolean;
@@ -58,8 +58,8 @@ export function buildSessionView(input: SessionViewInput, now: Date): SessionVie
     : null;
 
   const ratio =
-    input.runningCost !== null && input.holdAmount > 0
-      ? input.runningCost / input.holdAmount
+    input.driverCost !== null && input.holdAmount > 0
+      ? input.driverCost / input.holdAmount
       : null;
 
   return {
@@ -68,7 +68,7 @@ export function buildSessionView(input: SessionViewInput, now: Date): SessionVie
     awaitingCdr: input.status === "COMPLETED",
     currency: input.currency,
     energyKwh: input.energyKwh,
-    runningCost: input.runningCost,
+    driverCost: input.driverCost,
     holdAmount: input.holdAmount,
     holdUsedPercent: ratio === null ? null : Math.min(100, Math.floor(ratio * 100)),
     holdWarning: ratio !== null && ratio >= HOLD_WARN_RATIO,

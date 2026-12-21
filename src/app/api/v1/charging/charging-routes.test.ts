@@ -103,7 +103,7 @@ beforeEach(async () => {
         currency: "EUR",
         holdAmount: 40,
         energyKwh: 5,
-        runningCost: 2,
+        driverCost: 2,
         startedAt: new Date(),
         lastSeenAt: new Date(),
       },

@@ -104,9 +104,9 @@ export default async function RoamingHistoryScreen({
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-[15px]">{row.locationName ?? row.evseId}</span>
                   <span className="num text-[15px]">
-                    {row.runningCost === null
+                    {row.driverCost === null
                       ? "—"
-                      : `${row.runningCost.toFixed(2)} ${row.currency}`}
+                      : `${row.driverCost.toFixed(2)} ${row.currency}`}
                   </span>
                 </div>
                 <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">

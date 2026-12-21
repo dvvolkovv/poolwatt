@@ -15,7 +15,7 @@ const row: DriverSessionRow = {
   currency: "EUR",
   holdAmount: 15,
   energyKwh: 21.5,
-  runningCost: 9.15,
+  driverCost: 9.15,
   startedAt: new Date("2026-12-19T09:00:00.000Z"),
   lastSeenAt: null,
   endedAt: new Date("2026-12-19T10:00:00.000Z"),
@@ -30,6 +30,12 @@ describe("renderSessionsCsv", () => {
     expect(header.split(";")[0]).toBe("started");
     expect(first).toContain('"Centrum"');
     expect(first).toContain('"21.500"');
+  });
+
+  it("колонка денег названа водительской: в ней не цена оператора", () => {
+    const header = renderSessionsCsv([row]).split("\n")[0].split(";");
+    expect(header).toContain("driver_cost");
+    expect(header).not.toContain("cost");
   });
 
   it("время — в поясе станции, а не в UTC", () => {
@@ -48,7 +54,7 @@ describe("renderSessionsCsv", () => {
   });
 
   it("стоимости ещё нет — пустая ячейка, а не ноль", () => {
-    const csv = renderSessionsCsv([{ ...row, runningCost: null }]);
+    const csv = renderSessionsCsv([{ ...row, driverCost: null }]);
     expect(csv.split("\n")[1]).toContain(';"";"EUR"');
   });
 

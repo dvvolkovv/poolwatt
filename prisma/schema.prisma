@@ -4274,9 +4274,12 @@ model RoamingSession {
   /// Сумма предавторизации у эквайринга.
   holdAmount       Decimal              @default(0) @db.Decimal(18, 2)
   energyKwh        Decimal              @default(0) @db.Decimal(18, 3)
-  /// Текущая стоимость по данным хаба — ориентир для экрана, не основание
-  /// списания: списывают только по CDR.
-  runningCost      Decimal?             @db.Decimal(18, 2)
+  /// Деньги водителя: цена оператора плюс наценка Poolwatt, в валюте сеанса.
+  /// Единственное число, которое сравнивают с удержанием и показывают
+  /// водителю; цена оператора живёт отдельно — в `RoamingCdr.cpoTotal` и
+  /// строках разбивки. Ориентир для экрана, не основание списания: списывают
+  /// только по CDR.
+  driverCost       Decimal?             @db.Decimal(18, 2)
   authorizationRef String?
   startedAt        DateTime?
   lastSeenAt       DateTime?
@@ -4289,6 +4292,12 @@ model RoamingSession {
   /// Когда итог запросили у хаба (порог ТЗ — 48 часов). Холд при этом не
   /// отпускается: отдать чужую энергию даром хуже, чем подержать деньги.
   hubEscalatedAt   DateTime?
+  /// Когда водителю сказали «удержано 80 %» — один раз на сеанс, как и
+  /// `delayNoticeAt`.
+  holdWarnedAt     DateTime?
+  /// Когда хабу ушла команда остановки (порог ТЗ — 100 % удержания). Повторов
+  /// нет ни одного: повтор команды меняет мир.
+  stopCommandAt    DateTime?
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 

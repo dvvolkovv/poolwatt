@@ -94,7 +94,7 @@ export type UpdateSessionInput = {
   sessionId: string;
   event?: RoamingSessionEvent;
   energyKwh?: number;
-  runningCost?: number;
+  driverCost?: number;
   lastSeenAt?: Date;
   closeReason?: string | null;
 };
@@ -120,7 +120,7 @@ export async function updateSession(
 
   const data: Prisma.RoamingSessionUpdateInput = {};
   if (input.energyKwh !== undefined) data.energyKwh = input.energyKwh;
-  if (input.runningCost !== undefined) data.runningCost = input.runningCost;
+  if (input.driverCost !== undefined) data.driverCost = input.driverCost;
   data.lastSeenAt = input.lastSeenAt ?? new Date();
   if (input.closeReason !== undefined) data.closeReason = input.closeReason;
 
@@ -249,7 +249,7 @@ export async function ingestCdr(input: CdrInput, env: Env = process.env): Promis
             status: next.state,
             endedAt: session.endedAt ?? input.endedAt,
             energyKwh: input.totalEnergyKwh,
-            runningCost: input.cpoTotal,
+            driverCost: input.cpoTotal,
           },
         });
       }

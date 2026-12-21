@@ -6,7 +6,7 @@ const base = {
   currency: "EUR",
   holdAmount: 40,
   energyKwh: 12.5,
-  runningCost: 10,
+  driverCost: 10,
   startedAt: new Date("2026-12-19T10:00:00.000Z"),
   lastSeenAt: new Date("2026-12-19T10:30:00.000Z"),
   endedAt: null,
@@ -23,13 +23,13 @@ describe("buildSessionView", () => {
   });
 
   it("за 80 % холда поднимается признак", () => {
-    const v = buildSessionView({ ...base, runningCost: 32 }, now);
+    const v = buildSessionView({ ...base, driverCost: 32 }, now);
     expect(v.holdUsedPercent).toBe(HOLD_WARN_RATIO * 100);
     expect(v.holdWarning).toBe(true);
   });
 
   it("стоимости ещё нет — доли нет, а не ноль процентов", () => {
-    const v = buildSessionView({ ...base, runningCost: null }, now);
+    const v = buildSessionView({ ...base, driverCost: null }, now);
     expect(v.holdUsedPercent).toBeNull();
     expect(v.holdWarning).toBe(false);
   });
@@ -39,7 +39,7 @@ describe("buildSessionView", () => {
   });
 
   it("доля не вылезает за сто процентов", () => {
-    expect(buildSessionView({ ...base, runningCost: 60 }, now).holdUsedPercent).toBe(100);
+    expect(buildSessionView({ ...base, driverCost: 60 }, now).holdUsedPercent).toBe(100);
   });
 
   it("законченный сеанс считает длительность до конца", () => {
@@ -58,7 +58,7 @@ describe("buildSessionView", () => {
 
   it("ещё не стартовавший сеанс не показывает времени", () => {
     const v = buildSessionView(
-      { ...base, status: "STARTING", startedAt: null, energyKwh: 0, runningCost: null },
+      { ...base, status: "STARTING", startedAt: null, energyKwh: 0, driverCost: null },
       now,
     );
     expect(v.durationSec).toBeNull();

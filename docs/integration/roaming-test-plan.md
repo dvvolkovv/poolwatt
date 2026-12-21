@@ -34,15 +34,15 @@
 
 ## Что уже покрыто автотестами
 
-Сегодня шлюз покрывают **49 файлов** модульных тестов. Семнадцать из них ходят
+Сегодня шлюз покрывают **50 файлов** модульных тестов. Семнадцать из них ходят
 в базу и на боевом боксе не прогоняются вовсе (см. «Окружения и данные»),
-остальные тридцать два — чистые и идут за секунду.
+остальные тридцать три — чистые и идут за секунду.
 
 | Модуль перечня ТЗ | Что проверено | Файлы |
 | --- | --- | --- |
 | Versions, Credentials | адрес хаба только по TLS и только на известный узел, форма ID провайдера | `src/lib/emsp/oicp/endpoints.test.ts` |
 | Locations | разбор конверта, записи оператора и точки, разъёмы, состояния, адреса и координаты, каталог и его обновление | `src/lib/emsp/oicp/envelope.test.ts`, `src/lib/emsp/oicp/evse-data.test.ts`, `src/lib/emsp/oicp/plugs.test.ts`, `src/lib/emsp/oicp/places.test.ts`, `src/lib/emsp/catalogue.test.ts`, `src/lib/emsp/oicp/sync.test.ts` |
-| Tariffs | разбор цен оператора, элементы тарифа, расчёт по объёму и времени, наценка и правила-поправки | `src/lib/emsp/oicp/pricing.test.ts`, `src/lib/emsp/tariff.test.ts`, `src/lib/emsp/quote.test.ts`, `src/lib/emsp/markup.test.ts`, `src/lib/emsp/markup-rule.test.ts`, `src/lib/emsp/markup-service.test.ts` |
+| Tariffs | разбор цен оператора, элементы тарифа, расчёт по объёму и времени, наценка и правила-поправки, деньги водителя одним счётчиком | `src/lib/emsp/oicp/pricing.test.ts`, `src/lib/emsp/tariff.test.ts`, `src/lib/emsp/quote.test.ts`, `src/lib/emsp/markup.test.ts`, `src/lib/emsp/markup-rule.test.ts`, `src/lib/emsp/markup-service.test.ts`, `src/lib/emsp/driver-cost.test.ts` |
 | Tokens | контракт водителя, приведение UID карты, тело выгрузки токенов | `src/lib/emsp/oicp/tokens.test.ts` |
 | Commands | тела старта и стопа, чтение ответа хаба, запрет повтора команды, транспорт и журнал | `src/lib/emsp/oicp/commands.test.ts`, `src/lib/emsp/oicp/client.test.ts`, `src/lib/emsp/hub-journal.test.ts` |
 | Sessions | четыре вида уведомления станции, машина состояний целиком, память сеанса и идемпотентность | `src/lib/emsp/oicp/notifications.test.ts`, `src/lib/emsp/session-state.test.ts`, `src/lib/emsp/session-store.test.ts`, `src/lib/emsp/session-view.test.ts` |

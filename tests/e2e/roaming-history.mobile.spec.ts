@@ -50,7 +50,7 @@ test.beforeAll(async () => {
       evseId: station.evseIds[0],
       evseRowId: station.evseRowIds[0],
       energyKwh: 12.5,
-      runningCost: 10,
+      driverCost: 10,
       startedAt: at,
       lastSeenAt: at,
       endedAt: at,

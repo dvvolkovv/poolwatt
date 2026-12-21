@@ -521,7 +521,7 @@
                       "currency": "EUR",
                       "holdAmount": 15,
                       "energyKwh": 21.5,
-                      "runningCost": 9.15,
+                      "driverCost": 9.15,
                       "startedAt": "2026-12-19T09:00:00.000Z",
                       "lastSeenAt": null,
                       "endedAt": "2026-12-19T10:00:00.000Z",
@@ -671,7 +671,7 @@
                     "awaitingCdr": false,
                     "currency": "EUR",
                     "energyKwh": 12.5,
-                    "runningCost": 10,
+                    "driverCost": 10,
                     "holdAmount": 40,
                     "holdUsedPercent": 25,
                     "holdWarning": false,
@@ -1485,12 +1485,12 @@
           "energyKwh": {
             "type": "number"
           },
-          "runningCost": {
+          "driverCost": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Ориентир по данным хаба, не основание списания: списывают только по CDR."
+            "description": "Деньги водителя: цена оператора плюс наценка Poolwatt. Ориентир по данным хаба, не основание списания: списывают только по CDR. `null` — ставка наценки или тариф ещё неизвестны, и нуля тут нет."
           },
           "holdAmount": {
             "type": "number"
@@ -1580,11 +1580,12 @@
           "energyKwh": {
             "type": "number"
           },
-          "runningCost": {
+          "driverCost": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "description": "Деньги водителя: цена оператора плюс наценка Poolwatt. В выгрузке CSV — колонка `driver_cost`."
           },
           "startedAt": {
             "type": [
