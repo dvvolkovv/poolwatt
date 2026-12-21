@@ -490,8 +490,11 @@ export async function applyCatalogueBatch(
     });
   }
 
-  // Сторона заводится до параллельной части: одновременный `upsert` одной и той
-  // же стороны из восьми мест — гонка уникального ключа на ровном месте.
+  // Сторона заводится до параллельной части, и это про число обращений, а не
+  // про гонку: саму гонку Postgres разрешил бы сам (`upsert` по уникальному
+  // ключу — это `ON CONFLICT DO UPDATE`), но восемь работников с пустым кешем
+  // сходили бы за одной и той же строкой восемь раз на каждую пачку. Тестом это
+  // не ловится: поведение от такой правки не меняется, меняется счёт запросов.
   const party = await upsertParty(input.party, env, db, options.partyCache);
   const cache: PartyCache = options.partyCache ?? new Map();
   cache.set(partyCacheKey(input.party), party);
