@@ -26,11 +26,12 @@ import { assertHubRoamingOpen } from "@/lib/exchange/gates";
 import {
   type CatalogueParty,
   type CatalogueSweep,
+  type PartyCache,
   UnknownEvseError,
+  applyCatalogueBatch,
   applyEvsePricing,
   applyEvseStatus,
   sweepCatalogue,
-  upsertLocation,
   upsertTariff,
 } from "../catalogue";
 import { type ClientDeps, postToHub } from "./client";
@@ -88,6 +89,8 @@ export async function pullCatalogue(
   const startedAt = new Date();
 
   const parties = new Map<string, { party: CatalogueParty; locations: number; evses: number }>();
+  // Сторона запрашивается раз на прогон, а не раз на станцию.
+  const partyCache: PartyCache = new Map();
   const skipped: { evseId: string; reason: string }[] = [];
   const unknownPlugs: { evseId: string; plugs: string[] }[] = [];
   let skippedTotal = 0;
@@ -112,16 +115,14 @@ export async function pullCatalogue(
     for (const group of catalogue.groups) {
       const key = `${group.party.countryCode}-${group.party.partyId}`;
       const seen = parties.get(key) ?? { party: group.party, locations: 0, evses: 0 };
-      for (const location of group.locations) {
-        await upsertLocation(
-          { hubId: input.hubId, party: group.party, location },
-          env,
-          undefined,
-          { sweepEvses: false },
-        );
-        seen.locations += 1;
-        seen.evses += location.evses.length;
-      }
+      const applied = await applyCatalogueBatch(
+        { hubId: input.hubId, party: group.party, locations: group.locations },
+        env,
+        undefined,
+        { sweepEvses: false, partyCache },
+      );
+      seen.locations += applied.locations;
+      seen.evses += applied.evses;
       parties.set(key, seen);
     }
   };

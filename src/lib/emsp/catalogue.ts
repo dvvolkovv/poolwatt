@@ -224,12 +224,29 @@ export function parseTariffElements(elements: unknown): TariffElement[] {
   return elements.map((element, index) => parseElement(element, index));
 }
 
+/**
+ * Кеш сторон одного прогона выгрузки. Сторон в выгрузке десятки, станций —
+ * миллион, и без кеша строка стороны запрашивалась заново на каждую станцию:
+ * одно лишнее обращение к базе из шести. Заодно это снимает соперничество —
+ * параллельный приём упирался бы в `upsert` одной и той же стороны из
+ * нескольких мест сразу.
+ */
+export type PartyCache = Map<string, RoamingParty>;
+
+export function partyCacheKey(party: CatalogueParty): string {
+  return [party.hubId, party.countryCode, party.partyId, party.role].join("|");
+}
+
 export async function upsertParty(
   party: CatalogueParty,
   env: Env = process.env,
   db: Db = prisma,
+  cache?: PartyCache,
 ): Promise<RoamingParty> {
   assertHubRoamingOpen(env);
+
+  const cached = cache?.get(partyCacheKey(party));
+  if (cached) return cached;
 
   const where = {
     hubId_countryCode_partyId_role: {
@@ -246,7 +263,7 @@ export async function upsertParty(
     statusAt: party.statusAt ?? null,
   };
 
-  return db.roamingParty.upsert({
+  const row = await db.roamingParty.upsert({
     where,
     create: {
       hubId: party.hubId,
@@ -257,6 +274,8 @@ export async function upsertParty(
     },
     update: fields,
   });
+  cache?.set(partyCacheKey(party), row);
+  return row;
 }
 
 async function upsertEvseTree(
@@ -338,7 +357,7 @@ async function upsertEvseTree(
  * первой; при таком приёме точки подметает один проход в конце прогона
  * (`sweepCatalogue`) по тому же признаку `lastSeenAt`.
  */
-export type UpsertLocationOptions = { sweepEvses?: boolean };
+export type UpsertLocationOptions = { sweepEvses?: boolean; partyCache?: PartyCache };
 
 export async function upsertLocation(
   input: { hubId: string; party: CatalogueParty; location: CatalogueLocation },
@@ -355,7 +374,7 @@ export async function upsertLocation(
     );
   }
 
-  const party = await upsertParty(input.party, env, db);
+  const party = await upsertParty(input.party, env, db, options.partyCache);
   const seenAt = new Date();
 
   const fields = {
@@ -427,6 +446,76 @@ export async function syncLocations(
   });
 
   return { upserted: input.locations.length, removed: removed.count, restored: wereRemoved };
+}
+
+/**
+ * Сколько станций пачки принято одновременно. Пул соединений Prisma конечен
+ * (`2 × ядра + 1` по умолчанию), и тысяча одновременных записей дала бы очередь
+ * в пуле вместо скорости. Восемь заведомо меньше пула на любой машине и даёт
+ * основной выигрыш: приём шёл по строке за раз и упирался не в Postgres, а в
+ * ожидание ответа.
+ */
+const BATCH_CONCURRENCY = 8;
+
+export type CatalogueBatchResult = { locations: number; evses: number };
+
+/**
+ * Приём пачки станций одной стороны. Внутри станции всё по-прежнему
+ * последовательно — точка, её разъёмы, уборка её разъёмов, — а разные станции
+ * идут одновременно: общей строки у них нет ни одной, кроме строки стороны, а
+ * она берётся из кеша прогона.
+ *
+ * Пачка группируется по `locationId` до записи: две записи одного двора ушли бы
+ * иначе в два одновременных `upsert` одной строки и получили бы гонку
+ * уникального ключа.
+ */
+export async function applyCatalogueBatch(
+  input: { hubId: string; party: CatalogueParty; locations: readonly CatalogueLocation[] },
+  env: Env = process.env,
+  db: Db = prisma,
+  options: UpsertLocationOptions = {},
+): Promise<CatalogueBatchResult> {
+  assertHubRoamingOpen(env);
+
+  const merged = new Map<string, CatalogueLocation>();
+  for (const location of input.locations) {
+    const seen = merged.get(location.locationId);
+    if (!seen) {
+      merged.set(location.locationId, location);
+      continue;
+    }
+    merged.set(location.locationId, {
+      ...seen,
+      evses: [...seen.evses, ...location.evses],
+    });
+  }
+
+  // Сторона заводится до параллельной части: одновременный `upsert` одной и той
+  // же стороны из восьми мест — гонка уникального ключа на ровном месте.
+  const party = await upsertParty(input.party, env, db, options.partyCache);
+  const cache: PartyCache = options.partyCache ?? new Map();
+  cache.set(partyCacheKey(input.party), party);
+
+  const queue = [...merged.values()];
+  let next = 0;
+  let evses = 0;
+
+  const workers = Array.from({ length: Math.min(BATCH_CONCURRENCY, queue.length) }, async () => {
+    for (;;) {
+      const index = next;
+      next += 1;
+      const location = queue[index];
+      if (!location) return;
+      await upsertLocation({ hubId: input.hubId, party: input.party, location }, env, db, {
+        ...options,
+        partyCache: cache,
+      });
+      evses += location.evses.length;
+    }
+  });
+  await Promise.all(workers);
+
+  return { locations: queue.length, evses };
 }
 
 /** Что сняла уборка после полного прогона выгрузки. */

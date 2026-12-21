@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 import {
   type CatalogueLocation,
+  applyCatalogueBatch,
   TariffAmbiguousError,
   TariffNotUnderstoodError,
   UnknownEvseError,
@@ -578,5 +579,148 @@ describe("приём каталога частями", () => {
     await expect(sweepCatalogue({ hubId: HUB, since: new Date() }, {})).rejects.toBeInstanceOf(
       FeatureClosedError,
     );
+  });
+});
+
+describe("пачечный приём станций", () => {
+  function many(count: number, over: Partial<CatalogueLocation> = {}): CatalogueLocation[] {
+    return Array.from({ length: count }, (_, i) =>
+      location({
+        locationId: `LOC-B${i}`,
+        evses: [
+          {
+            evseId: `SK*ABC*B${i}`,
+            status: "AVAILABLE",
+            connectors: [
+              { connectorId: "1", standard: "IEC_62196_T2", format: "SOCKET", powerType: "AC_3_PHASE" },
+            ],
+          },
+        ],
+        ...over,
+      }),
+    );
+  }
+
+  it("принимает пачку станций целиком", async () => {
+    const out = await applyCatalogueBatch(
+      { hubId: HUB, party: PARTY, locations: many(25) },
+      OPEN_ENV,
+    );
+
+    expect(out).toMatchObject({ locations: 25, evses: 25 });
+    expect(await prisma.roamingLocation.count({ where: { hubId: HUB } })).toBe(25);
+    expect(await prisma.roamingEvse.count({ where: { hubId: HUB } })).toBe(25);
+    expect(await prisma.roamingConnector.count({ where: { evse: { hubId: HUB } } })).toBe(25);
+  });
+
+  it("сторону заводит один раз на всю пачку", async () => {
+    await applyCatalogueBatch({ hubId: HUB, party: PARTY, locations: many(10) }, OPEN_ENV);
+    await applyCatalogueBatch(
+      { hubId: HUB, party: PARTY, locations: many(10) },
+      OPEN_ENV,
+      undefined,
+      { partyCache: new Map() },
+    );
+
+    expect(await prisma.roamingParty.count({ where: { hubId: HUB } })).toBe(1);
+  });
+
+  it("две записи одного двора в пачке дают одну станцию с двумя точками", async () => {
+    const twin = [
+      location({
+        locationId: "LOC-TWIN",
+        evses: [{ evseId: "SK*ABC*T1", status: "AVAILABLE", connectors: [] }],
+      }),
+      location({
+        locationId: "LOC-TWIN",
+        evses: [{ evseId: "SK*ABC*T2", status: "AVAILABLE", connectors: [] }],
+      }),
+    ];
+
+    const out = await applyCatalogueBatch({ hubId: HUB, party: PARTY, locations: twin }, OPEN_ENV);
+
+    expect(out.locations).toBe(1);
+    const rows = await prisma.roamingLocation.findMany({
+      where: { hubId: HUB },
+      include: { evses: true },
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].evses.map((e) => e.evseId).sort()).toEqual(["SK*ABC*T1", "SK*ABC*T2"]);
+  });
+
+  it("кеш стороны помнит её между пачками и не заводит второй строки", async () => {
+    const cache = new Map();
+    await applyCatalogueBatch({ hubId: HUB, party: PARTY, locations: many(3) }, OPEN_ENV, undefined, {
+      partyCache: cache,
+    });
+    expect(cache.size).toBe(1);
+
+    await applyCatalogueBatch({ hubId: HUB, party: PARTY, locations: many(3) }, OPEN_ENV, undefined, {
+      partyCache: cache,
+    });
+    expect(await prisma.roamingParty.count({ where: { hubId: HUB } })).toBe(1);
+  });
+
+  it("кеш не путает стороны: у каждой своя строка", async () => {
+    const cache = new Map();
+    const other = { ...PARTY, countryCode: "CZ", partyId: "XYZ", name: "Druhá sieť" };
+
+    await applyCatalogueBatch({ hubId: HUB, party: PARTY, locations: many(2) }, OPEN_ENV, undefined, {
+      partyCache: cache,
+    });
+    await applyCatalogueBatch(
+      {
+        hubId: HUB,
+        party: other,
+        locations: [location({ locationId: "LOC-CZ-1", evses: [{ evseId: "CZ*XYZ*B1", status: "AVAILABLE", connectors: [] }] })],
+      },
+      OPEN_ENV,
+      undefined,
+      { partyCache: cache },
+    );
+
+    const parties = await prisma.roamingParty.findMany({ where: { hubId: HUB } });
+    expect(parties.map((p) => p.partyId).sort()).toEqual(["ABC", "XYZ"]);
+    const czech = await prisma.roamingLocation.findFirst({
+      where: { hubId: HUB, locationId: "LOC-CZ-1" },
+      include: { party: true },
+    });
+    expect(czech?.party.partyId).toBe("XYZ");
+  });
+
+  it("пачечный приём за гейтом", async () => {
+    await expect(
+      applyCatalogueBatch({ hubId: HUB, party: PARTY, locations: many(1) }, {}),
+    ).rejects.toBeInstanceOf(FeatureClosedError);
+  });
+
+  it("без уборки точек пачка не снимает точки прошлой пачки", async () => {
+    await applyCatalogueBatch(
+      {
+        hubId: HUB,
+        party: PARTY,
+        locations: [
+          location({ locationId: "LOC-P", evses: [{ evseId: "SK*ABC*P1", status: "AVAILABLE", connectors: [] }] }),
+        ],
+      },
+      OPEN_ENV,
+      undefined,
+      { sweepEvses: false },
+    );
+    await applyCatalogueBatch(
+      {
+        hubId: HUB,
+        party: PARTY,
+        locations: [
+          location({ locationId: "LOC-P", evses: [{ evseId: "SK*ABC*P2", status: "AVAILABLE", connectors: [] }] }),
+        ],
+      },
+      OPEN_ENV,
+      undefined,
+      { sweepEvses: false },
+    );
+
+    const evses = await prisma.roamingEvse.findMany({ where: { hubId: HUB } });
+    expect(evses.filter((e) => e.removedAt === null)).toHaveLength(2);
   });
 });
