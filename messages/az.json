@@ -2001,6 +2001,17 @@
       "pick": "Yükləndiyiniz nöqtəni seçin",
       "empty": "Hələ yükləmə yoxdur — xəritədə bir nöqtə seçin.",
       "onMap": "Xəritədə seçin"
+    },
+    "push": {
+      "title": "Bu telefonda bildirişlər",
+      "enable": "Bildirişləri aktiv et",
+      "enabling": "İcazə gözlənilir…",
+      "none": "Hələ heç bir cihaz bildiriş almır. Fövqəladə hallar və iş tapşırıqları poçtla gəlir.",
+      "off": "Söndür",
+      "added": "əlavə edildi",
+      "webOnly": "Bildirişlər Poolwatt tətbiqində işləyir: telefon çatdırılma tokenini verir, veb səhifə bunu edə bilmir.",
+      "denied": "Telefon icazə vermədi, buna görə heç nə göndərilmir. Hələ də poçt gəlir.",
+      "why": "§25 — qəza, iş tapşırığı, şarjın sonu və rezervasiya pəncərəsinin sonu. Token yalnız haraya çatdırılacağını bildirir və serverdən çıxmır."
     }
   },
   "admin": {

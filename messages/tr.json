@@ -2001,6 +2001,17 @@
       "pick": "Şarj olduğunuz noktayı seçin",
       "empty": "Henüz şarj yok — haritadan bir nokta seçin.",
       "onMap": "Haritada seçin"
+    },
+    "push": {
+      "title": "Bu telefonda bildirimler",
+      "enable": "Bildirimleri aç",
+      "enabling": "İzin bekleniyor…",
+      "none": "Henüz hiçbir cihaza bildirim gelmiyor. Alarm ve iş emirleri e-posta ile geliyor.",
+      "off": "Kapat",
+      "added": "eklendi",
+      "webOnly": "Bildirimler Poolwatt uygulamasında çalışır: telefon teslimat jetonunu verir, web sayfası veremez.",
+      "denied": "Telefon izin vermedi, bu yüzden hiçbir şey gönderilmiyor. E-posta hala geliyor.",
+      "why": "§25 — bir arıza, bir iş emri, bir şarjın sonu ve bir rezervasyon penceresinin sonu. Jeton nereye teslim edileceğini söyler ve başka bir şey değil; sunucudan asla çıkmaz."
     }
   },
   "admin": {

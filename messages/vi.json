@@ -2001,6 +2001,17 @@
       "pick": "Chọn điểm bạn đã sạc",
       "empty": "Chưa có lần sạc nào — chọn một điểm trên bản đồ.",
       "onMap": "Chọn trên bản đồ"
+    },
+    "push": {
+      "title": "Thông báo trên điện thoại này",
+      "enable": "Bật thông báo",
+      "enabling": "Đang chờ quyền…",
+      "none": "Chưa có thiết bị nào nhận thông báo. Cảnh báo và đơn công việc được gửi qua email.",
+      "off": "Tắt",
+      "added": "đã thêm",
+      "webOnly": "Thông báo hoạt động trong ứng dụng Poolwatt: điện thoại phát hành mã giao hàng, trang web không thể.",
+      "denied": "Điện thoại không cho phép, vì vậy không có gì được gửi. Email vẫn đến.",
+      "why": "§25 — sự cố, đơn công việc, kết thúc sạc và kết thúc khoảng thời gian đặt chỗ. Mã chỉ nói nơi giao hàng và không gì khác; nó không bao giờ rời khỏi máy chủ."
     }
   },
   "admin": {

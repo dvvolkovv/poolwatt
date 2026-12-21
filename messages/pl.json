@@ -2001,6 +2001,17 @@
       "pick": "Wybierz punkt, w którym ładowałeś",
       "empty": "Brak ładowań — wybierz punkt na mapie.",
       "onMap": "Wybierz na mapie"
+    },
+    "push": {
+      "title": "Powiadomienia na tym telefonie",
+      "enable": "Włącz powiadomienia",
+      "enabling": "Czekam na pozwolenie…",
+      "none": "Żadne urządzenie jeszcze nie otrzymuje powiadomień. Alarmy i zlecenia przychodzą pocztą.",
+      "off": "Wyłącz",
+      "added": "dodano",
+      "webOnly": "Powiadomienia działają w aplikacji Poolwatt: telefon wydaje token dostawy, strona internetowa nie może.",
+      "denied": "Telefon nie dał pozwolenia, więc nic nie jest wysyłane. Poczta nadal przychodzi.",
+      "why": "§25 — awaria, zlecenie, koniec ładowania i koniec okna rezerwacji. Token mówi tylko, gdzie dostarczyć, i nigdy nie opuszcza serwera."
     }
   },
   "admin": {

@@ -2001,6 +2001,17 @@
       "pick": "Wählen Sie den Punkt, an dem Sie geladen haben",
       "empty": "Noch keine Ladevorgänge — wählen Sie einen Punkt auf der Karte.",
       "onMap": "Auf der Karte wählen"
+    },
+    "push": {
+      "title": "Benachrichtigungen auf diesem Telefon",
+      "enable": "Benachrichtigungen aktivieren",
+      "enabling": "Warten auf Genehmigung…",
+      "none": "Noch empfängt kein Gerät Benachrichtigungen. Alarme und Arbeitsaufträge kommen per E-Mail.",
+      "off": "Ausschalten",
+      "added": "hinzugefügt",
+      "webOnly": "Benachrichtigungen funktionieren in der Poolwatt-App: das Telefon gibt das Liefer-Token aus, eine Webseite kann das nicht.",
+      "denied": "Das Telefon hat keine Genehmigung erteilt, daher wird nichts gesendet. E-Mails kommen weiterhin an.",
+      "why": "§25 — ein Ausfall, ein Arbeitsauftrag, das Ende des Ladevorgangs und das Ende des Buchungsfensters. Das Token sagt nur, wohin geliefert werden soll, und verlässt den Server nie."
     }
   },
   "dispatch": {

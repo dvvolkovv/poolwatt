@@ -2001,6 +2001,17 @@
       "pick": "Choisissez le point où vous avez chargé",
       "empty": "Aucune charge pour l'instant — choisissez un point sur la carte.",
       "onMap": "Choisir sur la carte"
+    },
+    "push": {
+      "title": "Notifications sur ce téléphone",
+      "enable": "Activer les notifications",
+      "enabling": "En attente de permission…",
+      "none": "Aucun appareil ne reçoit encore de notifications. Les alarmes et les ordres de travail arrivent par mail.",
+      "off": "Désactiver",
+      "added": "ajouté",
+      "webOnly": "Les notifications fonctionnent dans l'application Poolwatt : le téléphone délivre le jeton de livraison, une page web ne peut pas.",
+      "denied": "Le téléphone n'a pas donné la permission, donc rien n'est envoyé. Le mail arrive toujours.",
+      "why": "§25 — une panne, un ordre de travail, la fin d'une charge et la fin d'une fenêtre de réservation. Le jeton indique où livrer et rien d'autre ; il ne quitte jamais le serveur."
     }
   },
   "admin": {

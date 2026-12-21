@@ -2004,6 +2004,17 @@
       "pick": "Zarýad eden punktuňyzy saýlaň",
       "empty": "Heniz zarýad edilmedi — kartoçkadan punkt saýlaň.",
       "onMap": "Kartoçkadan saýlaň"
+    },
+    "push": {
+      "title": "Bu telefonda habarlar",
+      "enable": "Habar bermek",
+      "enabling": "Ýetimlik üçin garaşylýar…",
+      "none": "Heniz hiç hili enjam habar almady. Aşakda we iş buýruklary poçta bilen gelýär.",
+      "off": "Öçürmek",
+      "added": " goşuldy",
+      "webOnly": "Habarlar Poolwatt programmasynda işleýär: telefon gowşuryş tokenini berýär, web sahypasy ony alyp bilemok.",
+      "denied": "Telefon ygtyýar bermedi, şonuň üçin hiç zat iberilmeýär. Poçta henizem gelýär.",
+      "why": "§25 — aşakda, iş buýruk, zarýadyň tamamlanmagy we rezervasiýa wagtynyň tamamlanmagy. Token diňe nirede ýetirmek barada aýdýar we serverden çykmaýar."
     }
   },
   "admin": {

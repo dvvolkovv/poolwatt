@@ -2001,6 +2001,17 @@
       "pick": "Zaryad olgan nuqtani tanlang",
       "empty": "Hali zaryadlar yo'q — xaritada nuqtani tanlang.",
       "onMap": "Xaritadan tanlang"
+    },
+    "push": {
+      "title": "Ushbu telefonda xabarnomalar",
+      "enable": "Xabarnomalarni yoqish",
+      "enabling": "Ruxsatni kutyapmiz…",
+      "none": "Hozircha hech qanday qurilmaga xabarnomalar kelmayapti. Favqulodda vaziyatlar va ish buyruqlari pochta orqali keladi.",
+      "off": "O'chirish",
+      "added": "qo'shildi",
+      "webOnly": "Xabarnomalar Poolwatt ilovasida ishlaydi: telefon yetkazib berish tokenini beradi, veb-sahifa buni qila olmaydi.",
+      "denied": "Telefon ruxsat bermadi, shuning uchun hech narsa yuborilmaydi. Pochta hali ham keladi.",
+      "why": "§25 — nosozlik, ish buyruqi, zaryadlash tugashi va bron qilish oynasining tugashi. Token faqat qayerga yetkazish kerakligini aytadi va boshqa hech narsa; u serverdan chiqmaydi."
     }
   },
   "admin": {

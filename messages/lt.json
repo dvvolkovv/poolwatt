@@ -3402,6 +3402,17 @@
       "pick": "Pasirinkite punktą, kuriame įkrovėtės",
       "empty": "Dar nebuvo įkrovimų — pasirinkite punktą žemėlapyje.",
       "onMap": "Pasirinkti žemėlapyje"
+    },
+    "push": {
+      "title": "Pranešimai šiame telefone",
+      "enable": "Įjungti pranešimus",
+      "enabling": "Laukiama leidimo…",
+      "none": "Kol kas nė vienas įrenginys negauna pranešimų. Avizai ir darbo užsakymai atkeliauja paštu.",
+      "off": "Išjungti",
+      "added": "pridėta",
+      "webOnly": "Pranešimai veikia Poolwatt programėlėje: telefonas išduoda pristatymo tokeną, o interneto puslapis to padaryti negali.",
+      "denied": "Telefonas nesuteikė leidimo, todėl niekas nesiunčiama. Paštas vis tiek atkeliauja.",
+      "why": "§25 — gedimas, darbo užsakymas, įkrovimo pabaiga ir rezervacijos lango pabaiga. Tokenas nurodo, kur pristatyti, ir nieko daugiau; jis niekada nepalieka serverio."
     }
   },
   "route": {

@@ -23,6 +23,7 @@ import { SignOutTile } from "@/components/cabinet/sign-out-tile";
 import { SectionLabel } from "@/components/mobile/screen";
 import { MobileTile } from "@/components/mobile/mobile-board";
 import { DeviceKeys } from "@/components/mobile/device-key-button";
+import { PushNotifications } from "@/components/mobile/push-notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export default async function ProfileScreen({
   const tGroup = await getTranslations("app.groups");
   const tStatus = await getTranslations("app.status");
   const tDev = await getTranslations("app.devices");
+  const tPush = await getTranslations("app.push");
 
   const session = await auth();
   if (!session?.user) {
@@ -185,6 +187,22 @@ export default async function ProfileScreen({
           lastUsed: tDev("lastUsed"),
           never: tDev("never"),
           why: tDev("why"),
+        }}
+      />
+
+      {/* §25 — куда слать уведомление. Тоже не плитка: кнопка спрашивает
+          разрешение у самого телефона, а не ведёт в раздел. */}
+      <PushNotifications
+        labels={{
+          title: tPush("title"),
+          enable: tPush("enable"),
+          enabling: tPush("enabling"),
+          none: tPush("none"),
+          off: tPush("off"),
+          added: tPush("added"),
+          webOnly: tPush("webOnly"),
+          denied: tPush("denied"),
+          why: tPush("why"),
         }}
       />
     </div>

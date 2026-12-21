@@ -3255,6 +3255,17 @@
       "never": "not used yet",
       "why": "§25 asks for payments to be confirmed under SCA. The signature is checked by the server, so the fingerprint protects the kWh, not just the screen. The private key never leaves your phone."
     },
+    "push": {
+      "title": "Notifications on this phone",
+      "enable": "Turn notifications on",
+      "enabling": "Waiting for permission…",
+      "none": "No device receives notifications yet. Alarms and work orders arrive by mail.",
+      "off": "Turn off",
+      "added": "added",
+      "webOnly": "Notifications work in the Poolwatt app: the phone issues the delivery token, a web page cannot.",
+      "denied": "The phone did not give permission, so nothing is sent. Mail still arrives.",
+      "why": "§25 — a breakdown, a work order, the end of a charge and the end of a booking window. The token says where to deliver and nothing else; it never leaves the server."
+    },
     "station": {
       "title": "My station",
       "none": "You have no station listed yet.",

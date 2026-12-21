@@ -2001,6 +2001,17 @@
       "pick": "Alege punctul unde ai încărcat",
       "empty": "Încărcări nu sunt — alege un punct pe hartă.",
       "onMap": "Alege pe hartă"
+    },
+    "push": {
+      "title": "Notificări pe acest telefon",
+      "enable": "Activare notificări",
+      "enabling": "Așteptare permisiune…",
+      "none": "Niciun dispozitiv nu primește notificări încă. Alarmele și comenzile de lucru sosesc prin poștă.",
+      "off": "Dezactivare",
+      "added": "adăugat",
+      "webOnly": "Notificările funcționează în aplicația Poolwatt: telefonul emite tokenul de livrare, o pagină web nu poate.",
+      "denied": "Telefonul nu a dat permisiunea, așa că nimic nu este trimis. Poșta sosește în continuare.",
+      "why": "§25 — o defecțiune, o comandă de lucru, sfârșitul unei încărcări și sfârșitul unei feronerie de rezervare. Tokenul indică unde să livrăm și nimic altceva; nu părăsește niciodată serverul."
     }
   },
   "admin": {

@@ -2001,6 +2001,17 @@
       "pick": "Elige el punto donde cargaste",
       "empty": "Aún no hay cargas — elige un punto en el mapa.",
       "onMap": "Elegir en el mapa"
+    },
+    "push": {
+      "title": "Notificaciones en este teléfono",
+      "enable": "Activar notificaciones",
+      "enabling": "Esperando permiso…",
+      "none": "Ningún dispositivo recibe notificaciones aún. Las alarmas y órdenes de trabajo llegan por correo.",
+      "off": "Desactivar",
+      "added": "agregado",
+      "webOnly": "Las notificaciones funcionan en la aplicación Poolwatt: el teléfono emite el token de entrega, una página web no puede.",
+      "denied": "El teléfono no dio permiso, por lo que no se envía nada. El correo sigue llegando.",
+      "why": "§25 — una avería, una orden de trabajo, el final de una carga y el final de una ventana de reserva. El token indica dónde entregar y nada más; nunca sale del servidor."
     }
   },
   "admin": {

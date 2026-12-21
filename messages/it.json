@@ -2001,6 +2001,17 @@
       "pick": "Seleziona il punto dove hai ricaricato",
       "empty": "Nessuna ricarica ancora - seleziona un punto sulla mappa.",
       "onMap": "Seleziona sulla mappa"
+    },
+    "push": {
+      "title": "Notifiche su questo telefono",
+      "enable": "Attiva notifiche",
+      "enabling": "In attesa di autorizzazione…",
+      "none": "Nessun dispositivo riceve ancora notifiche. Allarmi e ordini di lavoro arrivano via email.",
+      "off": "Disattiva",
+      "added": "aggiunto",
+      "webOnly": "Le notifiche funzionano nell'app Poolwatt: il telefono emette il token di consegna, una pagina web non può.",
+      "denied": "Il telefono non ha dato autorizzazione, quindi nulla viene inviato. L'email continua ad arrivare.",
+      "why": "§25 — un guasto, un ordine di lavoro, la fine di una ricarica e la fine di una finestra di prenotazione. Il token indica dove consegnare e nient'altro; non lascia mai il server."
     }
   },
   "admin": {
