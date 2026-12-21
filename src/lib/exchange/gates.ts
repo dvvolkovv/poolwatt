@@ -59,12 +59,24 @@ export function assertSpotFeedOpen(): void {
 }
 
 /**
- * §25, US-29 — push needs APNs and FCM credentials and a mobile build
- * registered with both stores. Closed means an alarm still reaches people by
- * mail and on the station console; it never means the alarm is lost.
+ * §25, US-08 и US-29 — уведомления на телефон. Открыт, когда есть сервисный
+ * аккаунт Firebase целиком: именно им подписывается отправка
+ * (`src/lib/push/fcm.ts`), и другого ключа у отправителя нет.
+ *
+ * `APNS_KEY_ID` больше не спрашивается, и это не послабление: прямого канала к
+ * Apple у нас нет вовсе — ключ APNs загружается в консоль Firebase, после чего
+ * до Apple уведомление доносит Google. Переменная, которую никто не читает,
+ * говорила бы о намерении, а не о деле; если ключ в Firebase не загружен,
+ * Android работает, iOS — нет, и видно это по ответу
+ * `THIRD_PARTY_AUTH_ERROR`, а не по молчанию.
+ *
+ * Закрыто означает, что авария всё равно доходит письмом и на пульт станции;
+ * это никогда не означает «авария потеряна».
  */
 export function pushOpen(env: Env = process.env): boolean {
-  return Boolean(env.APNS_KEY_ID?.trim() && env.FCM_PROJECT_ID?.trim());
+  return Boolean(
+    env.FCM_PROJECT_ID?.trim() && env.FCM_CLIENT_EMAIL?.trim() && env.FCM_PRIVATE_KEY?.trim(),
+  );
 }
 
 export function assertPushOpen(): void {
