@@ -219,6 +219,90 @@ describe("ingestCdr", () => {
     expect(result.money).toBe("none");
   });
 
+  it("решение принимается в деньгах водителя: итог CPO в холде, итог водителя — нет", async () => {
+    // Цена оператора 85 при холде 100 уложилась бы, но ставка 18 % даёт
+    // 100,30 — водитель должен 30 центов. Прежде сеанс уходил в SETTLED с
+    // «списать холд», а чек по той же записи показывал долг.
+    await openSession(
+      {
+        hubId: HUB,
+        sessionId: "S-2",
+        userId,
+        evseId: EVSE_ID,
+        currency: "EUR",
+        holdAmount: 100,
+        quote: { markup: { percent: 18 }, total: 100.3 },
+      },
+      OPEN_ENV,
+    );
+    await updateSession({ hubId: HUB, sessionId: "S-2", event: "startAccepted" }, OPEN_ENV);
+
+    const result = await ingestCdr(
+      cdrInput({ cdrId: "CDR-2", sessionId: "S-2", cpoTotal: 85 }),
+      OPEN_ENV,
+    );
+
+    expect(result.session?.status).toBe("PAYMENT_DUE");
+    expect(result.money).toBe("none");
+    expect(Number(result.session?.driverCost)).toBe(100.3);
+
+    const audit = await prisma.auditLog.findMany({
+      where: { actor: `hub:${HUB}`, action: "roaming.cdr.received", entityId: result.cdr.id },
+    });
+    const after = audit[0].after as Record<string, unknown>;
+    // Строка журнала называет оба числа: по одному принято решение, второе
+    // объясняет, почему оно такое.
+    expect(after.cpoTotal).toBe("85");
+    expect(after.driverCost).toBe("100.3");
+    expect(after.markupUnknown).toBe(false);
+  });
+
+  it("ставка неизвестна — решение по цене оператора, и это сказано в журнале", async () => {
+    // Снимок старой формы: пересчитать наценку нечем. Отказаться принимать
+    // итог нельзя — сеанс повиснет навсегда, — поэтому сравниваем тем, что
+    // есть, и помечаем строку.
+    await openStarted();
+    await updateSession({ hubId: HUB, sessionId: "S-1", event: "startAccepted" }, OPEN_ENV);
+
+    const result = await ingestCdr(cdrInput(), OPEN_ENV);
+
+    expect(result.session?.status).toBe("SETTLED");
+    expect(result.money).toBe("capture");
+    expect(result.session?.driverCost).toBeNull();
+
+    const audit = await prisma.auditLog.findMany({
+      where: { actor: `hub:${HUB}`, action: "roaming.cdr.received", entityId: result.cdr.id },
+    });
+    const after = audit[0].after as Record<string, unknown>;
+    expect(after.markupUnknown).toBe(true);
+    expect(after.driverCost).toBeNull();
+  });
+
+  it("деньги водителя считаются по настоящему объёму, а не по ориентиру", async () => {
+    // Ставка 0,05 за кВт·ч, ориентир был 30 кВт·ч — взято 40. Наценка 2,00, а
+    // не 1,50: за полтора евро наценки водитель получил бы десять лишних
+    // киловатт-часов даром.
+    await openSession(
+      {
+        hubId: HUB,
+        sessionId: "S-3",
+        userId,
+        evseId: EVSE_ID,
+        currency: "EUR",
+        holdAmount: 40,
+        quote: { markup: { perKwh: 0.05 }, total: 19.2 },
+      },
+      OPEN_ENV,
+    );
+
+    const result = await ingestCdr(
+      cdrInput({ cdrId: "CDR-3", sessionId: "S-3", cpoTotal: 16, totalEnergyKwh: 40 }),
+      OPEN_ENV,
+    );
+
+    expect(Number(result.session?.driverCost)).toBe(18);
+  });
+
   it("повтор того же CDR с той же суммой ничего не удваивает", async () => {
     await openStarted();
     await ingestCdr(cdrInput(), OPEN_ENV);

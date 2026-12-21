@@ -17,6 +17,7 @@
 import { prisma } from "@/lib/prisma";
 import { num } from "@/lib/exchange/decimal";
 
+import { markupRateOf } from "./driver-cost";
 import type { ReceiptCdr, ReceiptOperator, ReceiptSession } from "./receipt-view";
 import type { RoamingSessionState } from "./session-state";
 
@@ -184,7 +185,9 @@ export async function readDriverReceipt(
       currency: row.currency,
       holdAmount: num(row.holdAmount),
       quote: {
-        markupTotal: typeof quote.markupTotal === "number" ? quote.markupTotal : null,
+        // Ставка, а не наценка с ориентира: чек пересчитывает её по настоящему
+        // объёму. Снимок старой формы ставки не помнит — `null`.
+        markup: markupRateOf(quote),
         total: typeof quote.total === "number" ? quote.total : null,
         eurTotal: typeof quote.eurTotal === "number" ? quote.eurTotal : null,
       },

@@ -10,12 +10,18 @@
 // действие (`capture`, `none`), а исполняет его платёжный контур через
 // `payment-port.ts` — эквайринга у нас нет, и гейт `cryptoAcquiringOpen`
 // закрыт.
+//
+// Деньги сеанса — деньги водителя: цена оператора плюс наценка Poolwatt
+// (`driver-cost.ts`). Цена оператора живёт в `RoamingCdr.cpoTotal`, и
+// сравнивать её с удержанием нельзя никогда: в удержании наценка уже есть.
 
 import { Prisma, type PrismaClient, type RoamingCdr, type RoamingSession } from "@prisma/client";
 
 import { writeAudit } from "@/lib/exchange/audit";
 import { assertHubRoamingOpen } from "@/lib/exchange/gates";
 import { prisma } from "@/lib/prisma";
+
+import { driverCost, markupRateOf } from "./driver-cost";
 
 import {
   type MoneyAction,
@@ -233,13 +239,26 @@ export async function ingestCdr(input: CdrInput, env: Env = process.env): Promis
 
       let updated: RoamingSession | null = session;
       let money: MoneyAction = "none";
+      let cost: { markupTotal: number; total: number } | null = null;
 
       if (session && session.status !== "FAILED") {
         let state = session.status as RoamingSessionState;
         for (const step of pathToCompleted(state)) {
           state = applyEvent(state, step).state;
         }
-        const overHold = new Prisma.Decimal(input.cpoTotal).greaterThan(session.holdAmount);
+        // Решение «уложились в холд или нет» принимается в деньгах водителя:
+        // в холде наценка уже есть, и сравнивать с ним цену оператора значит
+        // списывать холд там, где чек по той же записи показывает долг.
+        cost = driverCost({
+          cpoTotal: input.cpoTotal,
+          energyKwh: input.totalEnergyKwh,
+          markup: markupRateOf(session.quote),
+        });
+        // Ставки нет — сравниваем тем, что есть. Занизить списание — долг,
+        // который мы знаем; отказаться принять итог значит оставить сеанс
+        // висеть навсегда.
+        const decided = cost === null ? input.cpoTotal : cost.total;
+        const overHold = new Prisma.Decimal(decided).greaterThan(session.holdAmount);
         const next = applyEvent(state, overHold ? "cdrOverHold" : "cdrWithinHold");
         money = next.money;
 
@@ -249,7 +268,7 @@ export async function ingestCdr(input: CdrInput, env: Env = process.env): Promis
             status: next.state,
             endedAt: session.endedAt ?? input.endedAt,
             energyKwh: input.totalEnergyKwh,
-            driverCost: input.cpoTotal,
+            driverCost: cost === null ? null : cost.total,
           },
         });
       }
@@ -263,6 +282,10 @@ export async function ingestCdr(input: CdrInput, env: Env = process.env): Promis
           cdrId: input.cdrId,
           sessionId: input.sessionId ?? null,
           cpoTotal: String(input.cpoTotal),
+          // Оба числа: по деньгам водителя принято решение, цена оператора
+          // объясняет, из чего они сложились.
+          driverCost: cost === null ? null : String(cost.total),
+          markupUnknown: cost === null,
           currency: input.currency,
           energyKwh: String(input.totalEnergyKwh),
           money,

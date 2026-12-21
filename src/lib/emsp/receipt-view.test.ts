@@ -41,7 +41,9 @@ const cdr = {
 const session = {
   currency: "EUR",
   holdAmount: 15,
-  quote: { markupTotal: 0.5, total: 9.65, eurTotal: 9.65 },
+  // Снимок помнит саму ставку: 0,50 за сеанс — столько же, сколько водитель
+  // видел в расчёте, но пересчитанное по настоящему объёму.
+  quote: { markup: { perSession: 0.5 }, total: 9.65, eurTotal: 9.65 },
 };
 
 const operator = { name: "CPO Example", countryCode: "SK" };
@@ -58,6 +60,41 @@ describe("buildReceiptView", () => {
     const v = buildReceiptView(args);
     expect(v.markupTotal).toBe(0.5);
     expect(v.total).toBe(9.65);
+  });
+
+  it("наценка считается ставкой по настоящему объёму, а не по ориентиру", () => {
+    // Ставка 0,05 за кВт·ч. Ориентир был 30 кВт·ч (наценка 1,50), взято 21,5 —
+    // в чеке 21,5 × 0,05 = 1,075 → 1,08.
+    const v = buildReceiptView({
+      ...args,
+      session: { ...session, quote: { markup: { perKwh: 0.05 } } },
+    });
+    expect(v.markupTotal).toBe(1.08);
+    expect(v.markupUnknown).toBe(false);
+    expect(v.total).toBe(10.23);
+  });
+
+  it("снимок старой формы ставки не помнит — наценка неизвестна", () => {
+    // В старом снимке лежала только наценка с ориентира. Подставить то число
+    // значило бы взять с водителя наценку за объём, которого не было, — и
+    // `markupRateOf` читает такой снимок как «ставка неизвестна».
+    const v = buildReceiptView({
+      ...args,
+      session: { ...session, quote: { total: 10.65 } },
+    });
+    expect(v.markupUnknown).toBe(true);
+    expect(v.markupTotal).toBeNull();
+    expect(v.total).toBe(9.15);
+  });
+
+  it("нулевая ставка — это цена, а не неизвестность", () => {
+    const v = buildReceiptView({
+      ...args,
+      session: { ...session, quote: { markup: { percent: 0 } } },
+    });
+    expect(v.markupUnknown).toBe(false);
+    expect(v.markupTotal).toBe(0);
+    expect(v.total).toBe(9.15);
   });
 
   it("поставщик энергии — оператор станции, Poolwatt — посредник", () => {
@@ -89,7 +126,7 @@ describe("buildReceiptView", () => {
       session: {
         currency: "CZK",
         holdAmount: 400,
-        quote: { markupTotal: 0.5, total: 9.65, eurTotal: null },
+        quote: { markup: { perSession: 0.5 }, total: 9.65, eurTotal: null },
       },
       timeZone: "Europe/Prague",
     });

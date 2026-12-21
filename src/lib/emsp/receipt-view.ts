@@ -9,9 +9,11 @@
  *     периодов цены — считает наш движок, и его строки единственное, по чему
  *     потом разбирают спор. CDR без разбивки чеком не становится: показать
  *     итог без оснований значит предложить водителю поверить на слово;
- *   * **наценка Poolwatt — отдельная строка.** Растворить её в цене CPO
- *     значило бы выдать свою выручку за цену энергии. Нет снимка расчёта —
- *     наценка объявляется неизвестной, а итогом остаётся цена CPO;
+ *   * **наценка Poolwatt — отдельная строка, и считается она ставкой по
+ *     настоящему объёму.** Растворить её в цене CPO значило бы выдать свою
+ *     выручку за цену энергии, а взять наценку с ориентира — взять деньги за
+ *     кВт·ч, которых не было. Нет ставки в снимке — наценка объявляется
+ *     неизвестной, а итогом остаётся цена CPO;
  *   * **НДС — только тот, что передал оператор**, и страна НДС — страна
  *     станции. Своей ставки мы на чужую энергию не ставим;
  *   * **списано и возвращено пусты, пока нет эквайринга.** Это единственные
@@ -20,6 +22,7 @@
  */
 
 import { roundMoney } from "@/lib/exchange/precision";
+import { driverCost, type MarkupRate } from "./driver-cost";
 import type { PriceBreakdown } from "./tariff";
 
 /** CDR без разбивки движка — чек не собирается. */
@@ -40,7 +43,12 @@ export type ReceiptCdr = {
 
 /** Снимок расчёта, который водитель видел, когда соглашался. */
 export type ReceiptQuoteSnapshot = {
-  markupTotal?: number | null;
+  /**
+   * Ставка наценки из снимка. `null`/нет — ставка неизвестна, и наценку мы не
+   * выдумываем. Наценки с ориентира (`markupTotal` снимка) чеку мало: объём
+   * оказался другим, а ставка за кВт·ч считается по настоящему.
+   */
+  markup?: MarkupRate | null;
   total?: number | null;
   eurTotal?: number | null;
 };
@@ -110,10 +118,15 @@ export function buildReceiptView(input: {
   const { cdr, session, operator } = input;
   const breakdown = asBreakdown(cdr.breakdown);
 
-  const markupTotal =
-    typeof session.quote.markupTotal === "number" ? session.quote.markupTotal : null;
-  const total =
-    markupTotal === null ? roundMoney(cdr.cpoTotal) : roundMoney(cdr.cpoTotal + markupTotal);
+  // Тем же счётчиком, что и расчёт до старта, — иначе цена, которую водитель
+  // принял, и цена в чеке снова разойдутся.
+  const money = driverCost({
+    cpoTotal: cdr.cpoTotal,
+    energyKwh: cdr.totalEnergyKwh,
+    markup: session.quote.markup ?? null,
+  });
+  const markupTotal = money === null ? null : money.markupTotal;
+  const total = money === null ? roundMoney(cdr.cpoTotal) : money.total;
 
   const isEur = cdr.currency === "EUR";
 
