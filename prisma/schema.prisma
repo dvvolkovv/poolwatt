@@ -114,6 +114,7 @@ model User {
   chargeSessions         ChargeSession[]         @relation("ChargeSessionDriver")
   pointReviews           PointReview[]
   deviceKeys             DeviceKey[]
+  pushTokens             PushToken[]
   webauthnChallenges     WebAuthnChallenge[]
   // Этап 5 единого ТЗ, часть «в» — подписка на аналитику энергии.
   analyticsSubscriptions AnalyticsSubscription[] @relation("AnalyticsSubscriber")
@@ -4724,4 +4725,49 @@ enum RoamingReconciliationItemKind {
   MISSING_OURS
   MISSING_THEIRS
   AMOUNT_DIFF
+}
+
+/// §25, US-08 и US-29 — куда слать уведомление. Токен устройства выдаёт
+/// Firebase (на iOS — через загруженный туда ключ APNs), и живёт он ровно до
+/// переустановки приложения.
+///
+/// Три правила, которые легко сломать правкой:
+///
+///   * **Токен не секрет учётки, но и не безделица.** Им можно отправить
+///     уведомление на устройство, а прочесть по нему нельзя ничего. Хешировать
+///     его невозможно — им отправляют; поэтому в логи и в `AuditLog` идут
+///     только последние шесть знаков.
+///   * **Один токен — одна учётка.** Тот же токен от другого человека (телефон
+///     перепродан, вторая учётка на том же устройстве) переезжает, а прежняя
+///     строка закрывается причиной `rebound`: иначе уведомление о чужих
+///     деньгах придёт новому владельцу телефона.
+///   * **Отозванный токен не удаляется.** `revokedReason` отвечает на вопрос
+///     «почему человек перестал получать уведомления»: сам выключил, переехал
+///     на другую учётку или провайдер сказал «такого устройства нет».
+model PushToken {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform   PushPlatform
+  /// Сам токен устройства. Уникален: его выдаёт провайдер, а не мы.
+  token      String           @unique
+  /// Как человеку узнать это устройство в списке: «iPhone 15», «Pixel 8».
+  deviceName String?
+  /// Язык уведомлений: в приложении выбран один, а в учётке может быть другой.
+  locale     String?
+  appVersion String?
+  createdAt  DateTime         @default(now())
+  /// Когда устройство последний раз подтверждало токен или получало отправку.
+  lastSeenAt DateTime         @default(now())
+  revokedAt  DateTime?
+  /// `self` | `rebound` | `provider-unregistered`
+  revokedReason String?
+
+  @@index([userId, revokedAt])
+}
+
+enum PushPlatform {
+  IOS
+  ANDROID
+  WEB
 }
