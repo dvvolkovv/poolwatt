@@ -265,6 +265,7 @@ async function upsertEvseTree(
   locationRowId: string,
   evses: readonly CatalogueEvse[],
   seenAt: Date,
+  sweep: boolean,
 ): Promise<void> {
   for (const evse of evses) {
     const status = (evse.status ?? "UNKNOWN") as EvseStatus;
@@ -320,6 +321,7 @@ async function upsertEvseTree(
     });
   }
 
+  if (!sweep) return;
   await db.roamingEvse.updateMany({
     where: {
       locationRowId,
@@ -330,10 +332,19 @@ async function upsertEvseTree(
   });
 }
 
+/**
+ * `sweepEvses: false` — приём станции **частью** выгрузки. Точки одной станции
+ * лежат в потоке каталога не подряд, поэтому вторая пачка сняла бы точки
+ * первой; при таком приёме точки подметает один проход в конце прогона
+ * (`sweepCatalogue`) по тому же признаку `lastSeenAt`.
+ */
+export type UpsertLocationOptions = { sweepEvses?: boolean };
+
 export async function upsertLocation(
   input: { hubId: string; party: CatalogueParty; location: CatalogueLocation },
   env: Env = process.env,
   db: Db = prisma,
+  options: UpsertLocationOptions = {},
 ): Promise<RoamingLocation> {
   assertHubRoamingOpen(env);
 
@@ -369,7 +380,7 @@ export async function upsertLocation(
     update: fields,
   });
 
-  await upsertEvseTree(db, hubId, row.id, location.evses, seenAt);
+  await upsertEvseTree(db, hubId, row.id, location.evses, seenAt, options.sweepEvses ?? true);
   return row;
 }
 
@@ -397,16 +408,69 @@ export async function syncLocations(
     where: { hubId: input.hubId, locationId: { in: ids }, removedAt: { not: null } },
   });
 
+  const partyRow = await upsertParty(input.party, env, db);
   for (const location of input.locations) {
     await upsertLocation({ hubId: input.hubId, party: input.party, location }, env, db);
   }
 
+  // Уборка — только по станциям этой стороны. Без фильтра по стороне выгрузка
+  // второго оператора снимала станции первого, и на настоящем Hubject, где
+  // операторов сотни, в каталоге оставался бы последний.
   const removed = await db.roamingLocation.updateMany({
-    where: { hubId: input.hubId, locationId: { notIn: ids }, removedAt: null },
+    where: {
+      hubId: input.hubId,
+      partyRowId: partyRow.id,
+      locationId: { notIn: ids },
+      removedAt: null,
+    },
     data: { removedAt: new Date() },
   });
 
   return { upserted: input.locations.length, removed: removed.count, restored: wereRemoved };
+}
+
+/** Что сняла уборка после полного прогона выгрузки. */
+export type CatalogueSweep = { locations: number; evses: number; connectors: number };
+
+/**
+ * Уборка после **полного** прогона потоковой выгрузки: всё, чего прогон не
+ * подтвердил, помечается снятым. Признак — `lastSeenAt` раньше начала прогона:
+ * приём частями не знает заранее, какие станции придут, и список
+ * идентификаторов, как у `syncLocations`, пришлось бы держать в памяти целиком
+ * — ровно тот гигабайт, от которого уходит поток.
+ *
+ * **Зовётся только после полного потока и не с нуля записей.** Оборванная
+ * выгрузка каталог не сокращает: хаб мог оборваться на первом операторе, и
+ * уборка по такому прогону сняла бы всё остальное.
+ */
+export async function sweepCatalogue(
+  input: { hubId: string; since: Date },
+  env: Env = process.env,
+  db: Db = prisma,
+): Promise<CatalogueSweep> {
+  assertHubRoamingOpen(env);
+
+  const at = new Date();
+  const scope = { lastSeenAt: { lt: input.since }, removedAt: null };
+
+  const connectors = await db.roamingConnector.updateMany({
+    where: { evse: { hubId: input.hubId }, ...scope },
+    data: { removedAt: at },
+  });
+  const evses = await db.roamingEvse.updateMany({
+    where: { hubId: input.hubId, ...scope },
+    data: { removedAt: at },
+  });
+  const locations = await db.roamingLocation.updateMany({
+    where: { hubId: input.hubId, ...scope },
+    data: { removedAt: at },
+  });
+
+  return {
+    locations: locations.count,
+    evses: evses.count,
+    connectors: connectors.count,
+  };
 }
 
 export async function applyEvseStatus(

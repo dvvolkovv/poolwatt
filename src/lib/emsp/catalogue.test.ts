@@ -12,6 +12,7 @@ import {
   parseCpoTariff,
   readTariffForConnector,
   readTariffForEvse,
+  sweepCatalogue,
   syncLocations,
   upsertLocation,
   upsertParty,
@@ -454,5 +455,128 @@ describe("тариф точки — для итоговой записи, в к�
     await expect(
       readTariffForEvse({ hubId: HUB, evseId: "SK*ABC*E9999" }, OPEN_ENV),
     ).rejects.toBeInstanceOf(UnknownEvseError);
+  });
+});
+
+describe("приём каталога частями", () => {
+  const OTHER = { ...PARTY, countryCode: "CZ", partyId: "XYZ", name: "Druhá sieť" };
+
+  it("выгрузка одной стороны не снимает станции другой", async () => {
+    // Настоящий Hubject отдаёт сотни операторов в одном ответе, и приём шёл по
+    // стороне: уборка без фильтра по стороне оставляла в каталоге последнюю.
+    await syncLocations({ hubId: HUB, party: PARTY, locations: [location()] }, OPEN_ENV);
+    await syncLocations(
+      { hubId: HUB, party: OTHER, locations: [location({ locationId: "LOC-CZ" })] },
+      OPEN_ENV,
+    );
+
+    const rows = await prisma.roamingLocation.findMany({ where: { hubId: HUB } });
+    expect(rows).toHaveLength(2);
+    expect(rows.filter((r) => r.removedAt === null)).toHaveLength(2);
+  });
+
+  it("без уборки точек станция, пришедшая двумя пачками, не теряет первую", async () => {
+    const batchOne = location({ evses: [location().evses[0]] });
+    const batchTwo = location({
+      evses: [{ evseId: "SK*ABC*E1002", status: "AVAILABLE", connectors: [] }],
+    });
+
+    await upsertLocation({ hubId: HUB, party: PARTY, location: batchOne }, OPEN_ENV, undefined, {
+      sweepEvses: false,
+    });
+    await upsertLocation({ hubId: HUB, party: PARTY, location: batchTwo }, OPEN_ENV, undefined, {
+      sweepEvses: false,
+    });
+
+    const evses = await prisma.roamingEvse.findMany({ where: { hubId: HUB } });
+    expect(evses).toHaveLength(2);
+    expect(evses.filter((e) => e.removedAt === null)).toHaveLength(2);
+  });
+
+  it("с уборкой точек (как было) вторая пачка снимает точки первой", async () => {
+    await upsertLocation(
+      { hubId: HUB, party: PARTY, location: location({ evses: [location().evses[0]] }) },
+      OPEN_ENV,
+    );
+    await upsertLocation(
+      {
+        hubId: HUB,
+        party: PARTY,
+        location: location({
+          evses: [{ evseId: "SK*ABC*E1002", status: "AVAILABLE", connectors: [] }],
+        }),
+      },
+      OPEN_ENV,
+    );
+
+    const first = await prisma.roamingEvse.findFirst({
+      where: { hubId: HUB, evseId: "SK*ABC*E1001" },
+    });
+    expect(first?.removedAt).toBeInstanceOf(Date);
+  });
+
+  it("уборка снимает всё, чего прогон не подтвердил, и не трогает подтверждённое", async () => {
+    await upsertLocation({ hubId: HUB, party: PARTY, location: location() }, OPEN_ENV);
+    await upsertLocation(
+      {
+        hubId: HUB,
+        party: OTHER,
+        location: location({
+          locationId: "LOC-CZ",
+          evses: [
+            {
+              evseId: "CZ*XYZ*E1",
+              status: "AVAILABLE",
+              connectors: [
+                { connectorId: "1", standard: "IEC_62196_T2", format: "SOCKET", powerType: "AC_3_PHASE" },
+              ],
+            },
+          ],
+        }),
+      },
+      OPEN_ENV,
+    );
+
+    // Прогон начался; в нём подтвердилась только первая станция.
+    const since = new Date();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await upsertLocation({ hubId: HUB, party: PARTY, location: location() }, OPEN_ENV, undefined, {
+      sweepEvses: false,
+    });
+
+    const swept = await sweepCatalogue({ hubId: HUB, since }, OPEN_ENV);
+    expect(swept).toMatchObject({ locations: 1, evses: 1, connectors: 1 });
+
+    const alive = await prisma.roamingLocation.findFirst({
+      where: { hubId: HUB, locationId: "LOC-1" },
+    });
+    const gone = await prisma.roamingLocation.findFirst({
+      where: { hubId: HUB, locationId: "LOC-CZ" },
+    });
+    expect(alive?.removedAt).toBeNull();
+    expect(gone?.removedAt).toBeInstanceOf(Date);
+    // Точки и разъёмы снятой станции тоже сняты: иначе карта показала бы
+    // свободный разъём станции, которой у оператора больше нет.
+    const goneEvse = await prisma.roamingEvse.findFirst({
+      where: { hubId: HUB, locationRowId: gone?.id },
+    });
+    expect(goneEvse?.removedAt).toBeInstanceOf(Date);
+  });
+
+  it("вторая уборка подряд ничего не меняет", async () => {
+    await upsertLocation({ hubId: HUB, party: PARTY, location: location() }, OPEN_ENV);
+    const since = new Date(Date.now() + 1000);
+
+    const first = await sweepCatalogue({ hubId: HUB, since }, OPEN_ENV);
+    const second = await sweepCatalogue({ hubId: HUB, since }, OPEN_ENV);
+
+    expect(first.locations).toBe(1);
+    expect(second).toMatchObject({ locations: 0, evses: 0, connectors: 0 });
+  });
+
+  it("уборка за гейтом", async () => {
+    await expect(sweepCatalogue({ hubId: HUB, since: new Date() }, {})).rejects.toBeInstanceOf(
+      FeatureClosedError,
+    );
   });
 });
