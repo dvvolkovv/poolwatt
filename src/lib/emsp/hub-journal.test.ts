@@ -189,4 +189,44 @@ describe("recordHubMessage", () => {
     expect(row.httpStatus).toBe(503);
     expect(row.error).toBe("hub unavailable");
   });
+  it("о потоковой выгрузке пишет хеш и байты принятого, а тело — срезом", async () => {
+    const row = await recordHubMessage(
+      {
+        hubId: HUB,
+        direction: "IN",
+        module: "Locations",
+        action: "pullEvseData",
+        httpStatus: 200,
+        ok: true,
+        body: { envelope: { EvseData: { OperatorEvseData: [] } }, sample: [], records: 400_000 },
+        rawHash: "a".repeat(64),
+        rawBytes: 261_000_000,
+      },
+      OPEN_ENV,
+    );
+
+    expect(row.bodyHash).toBe("a".repeat(64));
+    expect(row.bodyBytes).toBe(261_000_000);
+    // Строка обязана признаться, что тела в ней нет: в `payload` конверт и
+    // образец, а каталог в 249 МиБ никто не держал.
+    expect(row.truncated).toBe(true);
+    expect(JSON.stringify(row.payload)).toContain("400000");
+  });
+
+  it("обычный обмен от этого не изменился: хеш считается по затёртому телу", async () => {
+    const row = await recordHubMessage(
+      {
+        hubId: HUB,
+        direction: "IN",
+        module: "Sessions",
+        action: "get",
+        body: { token: "t-secret", sessionId: "s-1" },
+      },
+      OPEN_ENV,
+    );
+
+    const expected = capturePayload({ headers: null, body: { token: "t-secret", sessionId: "s-1" } });
+    expect(row.bodyHash).toBe(expected.bodyHash);
+    expect(row.truncated).toBe(false);
+  });
 });

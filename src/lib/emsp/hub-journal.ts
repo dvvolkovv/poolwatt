@@ -173,6 +173,17 @@ export type HubMessageInput = {
   error?: string | null;
   headers?: unknown;
   body: unknown;
+  /**
+   * Тело целиком не держали: выгрузка читалась потоком. Тогда `bodyHash` —
+   * sha256 **полученных байтов**, а не затёртого тела, и это единственное
+   * исключение из правила «хеш считается по затёртому». Затирать поток нечем:
+   * решение о секретности принимается по имени поля, а поле целиком видно
+   * только собрав тело. Поэтому поток разрешён одному модулю `Locations`, у
+   * которого секретов в теле нет по устройству протокола (сторож —
+   * `oicp/stream.ts`), а `body` при этом всё равно проходит затирание.
+   */
+  rawHash?: string;
+  rawBytes?: number;
 };
 
 export function retainUntilFor(receivedAt: Date): Date {
@@ -211,9 +222,11 @@ export async function recordHubMessage(
       ok: input.ok ?? true,
       error: input.error ?? null,
       payload: captured.payload as Prisma.InputJsonValue,
-      truncated: captured.truncated,
-      bodyHash: captured.bodyHash,
-      bodyBytes: captured.bodyBytes,
+      // Поток всегда «срез»: в `payload` лежит конверт и образец записей, а не
+      // тело. Иначе строка журнала обещала бы тело, которого в ней нет.
+      truncated: captured.truncated || input.rawHash !== undefined,
+      bodyHash: input.rawHash ?? captured.bodyHash,
+      bodyBytes: input.rawBytes ?? captured.bodyBytes,
       receivedAt,
       retainUntil: retainUntilFor(receivedAt),
     },

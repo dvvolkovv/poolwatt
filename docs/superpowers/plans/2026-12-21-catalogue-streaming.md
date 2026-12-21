@@ -12,22 +12,22 @@
       пары; испорченное тело — отказ; мусор после корня — отказ; ожидание
       обработчика записи.
 - [x] `src/lib/emsp/oicp/json-stream.ts`: `streamJson(chunks, options)`.
-- [ ] Коммит.
+- [x] Коммит.
 
 ## 2. Транспорт `streamFromHub`
 
-- [ ] Тесты `src/lib/emsp/oicp/stream.test.ts`: гейт закрыт — отказ; строка `OUT`
+- [x] Тесты `src/lib/emsp/oicp/stream.test.ts`: гейт закрыт — отказ; строка `OUT`
       до запроса; строка `IN` с байтами и хешем потока; ошибка кода — повтор;
       обрыв после первой записи — отказ без повтора; не-`Locations` — отказ.
-- [ ] `src/lib/emsp/oicp/stream.ts`.
-- [ ] Коммит.
+- [x] `src/lib/emsp/oicp/stream.ts`.
+- [x] Коммит.
 
 ## 3. Журнал о теле, которого не держали
 
-- [ ] Тесты в `hub-journal.test.ts`: `rawHash`/`rawBytes` попадают в строку,
+- [x] Тесты в `hub-journal.test.ts`: `rawHash`/`rawBytes` попадают в строку,
       `truncated` взведён, обычный путь не изменился.
-- [ ] Правка `src/lib/emsp/hub-journal.ts`.
-- [ ] Коммит.
+- [x] Правка `src/lib/emsp/hub-journal.ts`.
+- [x] Коммит.
 
 ## 4. Приём частями
 
