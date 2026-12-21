@@ -9,6 +9,7 @@ import {
   PREAUTH_FACTOR,
   DEFAULT_TARGET_KWH,
 } from "./quote";
+import { markupFor, markupRateOf } from "./driver-cost";
 import type { CpoTariff } from "./tariff";
 import { TariffUnknownError } from "./tariff";
 
@@ -112,6 +113,31 @@ describe("buildQuote — наценка Poolwatt", () => {
     });
     expect(quote.markupTotal).toBe(0);
     expect(quote.total).toBe(4);
+  });
+
+  it("снимок помнит саму ставку, а не только наценку с ориентира", () => {
+    const quote = buildQuote({
+      tariff,
+      targetKwh: 10,
+      powerKw: 22,
+      now,
+      markup: { percent: 10, perSession: 0.5 },
+    });
+    // Без ставки в снимке пересчитать наценку по настоящему объёму нечем:
+    // ход зарядки, итоговая запись и чек берут её отсюда все трое.
+    expect(quote.markup).toEqual({ percent: 10, perSession: 0.5 });
+    expect(markupRateOf(quote)).toEqual({ percent: 10, perSession: 0.5 });
+  });
+
+  it("наценка с ориентира — та же ставка тем же счётчиком", () => {
+    const quote = buildQuote({
+      tariff,
+      targetKwh: 10,
+      powerKw: 22,
+      now,
+      markup: { percent: 10, perSession: 0.5 },
+    });
+    expect(quote.markupTotal).toBe(markupFor(quote.markup, 10, quote.cpoTotal));
   });
 });
 

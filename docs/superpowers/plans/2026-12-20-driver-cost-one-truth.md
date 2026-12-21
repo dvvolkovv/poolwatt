@@ -7,12 +7,12 @@
 
 ## Шаг 1. Модуль расчёта денег водителя
 
-- [ ] `driver-cost.test.ts`: ставка по кВт·ч, за сеанс, процентом и всеми тремя
+- [x] `driver-cost.test.ts`: ставка по кВт·ч, за сеанс, процентом и всеми тремя
       сразу; `null` при неизвестной ставке (не ноль); округление до цента;
       `markupRateOf` читает снимок со ставкой, без ставки и мусор.
-- [ ] `src/lib/emsp/driver-cost.ts` — `MarkupRate`, `markupFor`, `driverCost`,
+- [x] `src/lib/emsp/driver-cost.ts` — `MarkupRate`, `markupFor`, `driverCost`,
       `markupRateOf`.
-- [ ] `quote.ts` зовёт `markupFor` вместо своей `markupOf`; `Quote.markup`
+- [x] `quote.ts` зовёт `markupFor` вместо своей `markupOf`; `Quote.markup`
       отдаёт применённую ставку; `Markup` — псевдоним `MarkupRate`.
 
 ## Шаг 2. Переименование поля

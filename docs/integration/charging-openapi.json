@@ -1714,6 +1714,21 @@
             "type": "number",
             "description": "Наценка Poolwatt — отдельной строкой, а не растворена в цене оператора."
           },
+          "markup": {
+            "type": "object",
+            "description": "Ставка наценки, принятая вместе с расчётом: по ней наценка пересчитывается на настоящий объём. Все три составляющие необязательны.",
+            "properties": {
+              "perKwh": {
+                "type": "number"
+              },
+              "perSession": {
+                "type": "number"
+              },
+              "percent": {
+                "type": "number"
+              }
+            }
+          },
           "total": {
             "type": "number"
           },

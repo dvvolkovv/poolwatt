@@ -7,6 +7,7 @@
 // — то же самое, что выдуманная цена.
 
 import { ceilMoney, roundMoney } from "@/lib/exchange/precision";
+import { markupFor, type MarkupRate } from "./driver-cost";
 import { priceTariff, type ChargingPeriod, type CpoTariff, type PriceBreakdown } from "./tariff";
 
 /** ТЗ: «ориентировочная цена … по умолчанию 30 кВт·ч». */
@@ -21,15 +22,12 @@ export const QUOTE_TTL_MS = 120_000;
 /**
  * Наценка Poolwatt. Настраивается по стране, CPO и типу станции — но
  * значения по умолчанию у неё нет ни одного: ноль тоже цена, и поставить её
- * за владельца значит продавать чужую энергию по решению программы. Источник
- * настройки (таблица и страница оператора) — следующая часть этапа 1; здесь
- * только её форма и то, как она считается.
+ * за владельца значит продавать чужую энергию по решению программы. Сама
+ * форма ставки и счёт наценки живут в `driver-cost.ts` — там же, где считают
+ * деньги водителя по факту, иначе расчёт до старта и расчёт по факту
+ * расходятся.
  */
-export type Markup = {
-  perKwh?: number;
-  perSession?: number;
-  percent?: number;
-};
+export type Markup = MarkupRate;
 
 /**
  * Кто отвечает на вопрос «какая у нас наценка здесь». Источник — таблица
@@ -76,6 +74,12 @@ export type Quote = {
   durationKnown: boolean;
   breakdown: PriceBreakdown;
   cpoTotal: number;
+  /**
+   * Ставка наценки, которую водитель принял, нажимая «начать». Снимок кладётся
+   * в строку сеанса, и дальше ставку берут отсюда ход зарядки, итоговая запись
+   * и чек: без неё пересчитать наценку по настоящему объёму нечем.
+   */
+  markup: MarkupRate;
   markupTotal: number;
   total: number;
   holdAmount: number;
@@ -87,13 +91,6 @@ export type Quote = {
   createdAt: Date;
   expiresAt: Date;
 };
-
-function markupOf(markup: Markup, kwh: number, cpoTotal: number): number {
-  const perKwh = (markup.perKwh ?? 0) * kwh;
-  const perSession = markup.perSession ?? 0;
-  const percent = (cpoTotal * (markup.percent ?? 0)) / 100;
-  return roundMoney(perKwh + perSession + percent);
-}
 
 export function buildQuote(input: QuoteInput): Quote {
   if (input.markup === null) {
@@ -118,7 +115,7 @@ export function buildQuote(input: QuoteInput): Quote {
   };
 
   const breakdown = priceTariff(input.tariff, [period]);
-  const markupTotal = markupOf(input.markup, estimateKwh, breakdown.cpoTotal);
+  const markupTotal = markupFor(input.markup, estimateKwh, breakdown.cpoTotal);
   const total = roundMoney(breakdown.cpoTotal + markupTotal);
 
   // Округление вверх: удержание не имеет права недобрать.
@@ -148,6 +145,7 @@ export function buildQuote(input: QuoteInput): Quote {
     durationKnown,
     breakdown,
     cpoTotal: breakdown.cpoTotal,
+    markup: input.markup,
     markupTotal,
     total,
     holdAmount,
