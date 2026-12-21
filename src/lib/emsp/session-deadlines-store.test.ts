@@ -233,7 +233,7 @@ describe("удержание исчерпано: команда остановк
     const first = await runStopCommands(OPEN, { fetch: fetchMock });
 
     expect(first.stopped).toEqual([]);
-    expect(first.failed[0]).toMatchObject({ action: "sendStop" });
+    expect(first.failed[0]?.reason).toMatch(/хаб недоступен/i);
     expect((await stored("stopping")).stopCommandAt).toBeNull();
 
     const second = await runStopCommands(OPEN, { fetch: fetchMock });
